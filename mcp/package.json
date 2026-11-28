@@ -1,0 +1,24 @@
+{
+  "name": "archive-bm-tools-mcp",
+  "version": "1.0.0",
+  "private": true,
+  "description": "archive-bm-tools 원격 MCP 서버 — 법정 보존기간 10,084건 · 위임 추적 10,829행 · 2027 개정 이관 일정 계산 · 기록관리 스킬 44종",
+  "license": "MIT",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "dataset": "python3 scripts/build_dataset.py",
+    "verify": "node scripts/ci-verify.mjs"
+  },
+  "dependencies": {
+    "mcp-handler": "1.1.0",
+    "next": "15.5.29",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
+    "zod": "3.24.1"
+  },
+  "engines": {
+    "node": "24.x"
+  }
+}
