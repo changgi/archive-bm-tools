@@ -8,8 +8,10 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import { fileURLToPath } from 'node:url';
 
-const ROOT = process.cwd();
+// 스크립트 위치 기준(mcp/) — 어디서 부르든 같은 파일을 본다: node mcp/scripts/ci-verify.mjs
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const results = [];
 const check = (label, ok, detail = '') => results.push([label, !!ok, detail]);
 
