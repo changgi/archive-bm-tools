@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // mcp/ 정적 검증 — 빌드·서버 없이 데이터와 도구 정의를 점검한다.
 //   node mcp/scripts/ci-verify.mjs
-//   1) 데이터 무결성: id 연속·중복 없음, 법령/기간 빈 값 없음, 44종 정규식이 JS에서 컴파일됨
+//   1) 데이터 무결성: id 연속·중복 없음, 법령/기간 빈 값 없음, 기준(51종) 정규식이 JS에서 컴파일됨
 //   2) 수치 일치: counts 가 실제 행 수와 같은지
 //   3) 도구 정의: route.js 의 server.tool 11종이 예상 목록과 같은지 · 전부 readOnly/idempotent 래퍼를 쓰는지
 //   4) 정직성 문구: 외부 의존 없음·기준일·연혁 202판본 고지가 들어 있는지
@@ -47,9 +47,9 @@ for (const m of ret.minimum) {
     }
   }
 }
-check('44종 기준 정규식이 JS에서 읽힘', badRe.length === 0, badRe.slice(0, 3).join(' · '));
+check(`${ret.minimum.length}종 기준 정규식이 JS에서 읽힘`, badRe.length === 0, badRe.slice(0, 3).join(' · '));
 const rankable = (p) => /^(\d+년|\d+일|\d+개월|영구|준영구)/.test(String(p).replace(/\s/g, ''));
-check('44종 기준 기간이 모두 순위로 읽힘', ret.minimum.every((m) => rankable(m.per)),
+check(`${ret.minimum.length}종 기준 기간이 모두 순위로 읽힘`, ret.minimum.every((m) => rankable(m.per)),
   ret.minimum.filter((m) => !rankable(m.per)).map((m) => `${m.law} ${m.per}`).slice(0, 3).join(','));
 
 // 2) 수치 일치
@@ -72,6 +72,7 @@ check('전 도구 readOnly · idempotent · openWorld 래퍼', route.includes('r
 check('24KB 가드(clamp) 적용', route.includes("from '../../../lib/text.js'") && route.includes('clamp('));
 check('stateless(세션 헤더 없음) — 응답 경로에 세션 생성 없음', !route.includes('sessionIdGenerator'));
 check('계산 리전 icn1', route.includes("preferredRegion = 'icn1'"));
+check('retention_compare 단건(name+period)·프리셋(sample) 입력', route.includes("preset: z.enum(['none', 'sample'])") && route.includes('SAMPLE_ROWS') && route.includes(".max(20).optional()"))
 check('도구 설명 1024자 이하', [...route.matchAll(/server\.tool\('([a-z_]+)',\s*'([^']*)'/gs)].every((m) => m[2].length <= 1024));
 
 // 4) 정직성 문구

@@ -5,14 +5,14 @@
   plugins/records-skills/skills/retention-review/assets/law/statutory_catalog.csv   법정 보존기간 전수 목록
   plugins/records-skills/skills/retention-review/assets/law/statutory_items.csv     위임 추적(항·호별 기간)
   plugins/records-skills/skills/retention-review/assets/law/statutory_history.csv   법정 기간 연혁(판본별)
-  plugins/records-skills/skills/retention-review/assets/law/statutory_minimum.csv   44종 법정 최소 기준(기준표 대조용)
+  plugins/records-skills/skills/retention-review/assets/law/statutory_minimum.csv   51종 법정 최소 기준(기준표 대조용)
   plugins/records-skills/skills/records-qa-gate/references/*.md                     해외표준·KS·NAK·표준 메뉴 대응표
   plugins/records-skills/skills/*/SKILL.md                                          44종 스킬 안내
   docs/skills.md                                                                    스킬별 사용법
   examples/시나리오/*                                                               시나리오 8종
 
 출력
-  mcp/data/retention.json.gz   법정 보존기간·위임 추적·연혁·44종 기준(압축)
+  mcp/data/retention.json.gz   법정 보존기간·위임 추적·연혁·51종 기준(압축)
   mcp/data/guide.json          표준 대응표·스킬 44종·시나리오 8종
 
 같은 저장소 상태면 같은 바이트가 나온다(정렬 고정 · 시각 값 없음 · gzip mtime 0).
@@ -369,7 +369,7 @@ def main():
         f.write(guide_payload)
 
     print(f"retention: 법정 목록 {cnt['catalog']}행 · 법령 {cnt['catalog_laws']} · 위임 추적 {cnt['items']}행 · "
-          f"연혁 {cnt['history']}행({cnt['history_laws']}법령) · 44종 기준 {cnt['minimum']}행")
+          f"연혁 {cnt['history']}행({cnt['history_laws']}법령) · {cnt['minimum']}종 기준 {cnt['minimum']}행")
     print(f"guide: 스킬 {cnt['skills']} · 시나리오 {cnt['scenarios']} · 해외표준 {cnt['foreign']} · KS {cnt['ks']} · NAK {cnt['nak']}")
     print(f"sha256 retention {sha(ret_payload)[:16]} ({len(ret_payload)}B → gz {os.path.getsize(os.path.join(out_dir, 'retention.json.gz'))}B)")
     print(f"sha256 guide     {sha(guide_payload)[:16]} ({len(guide_payload)}B)")

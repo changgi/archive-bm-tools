@@ -24,6 +24,14 @@ const TOOLS = [
 const nfmt = (n) => Number(n).toLocaleString('en-US');
 const per = (r) => (r.per ? r.per : '기간 없음');
 
+// retention_compare 프리셋 — 심사위원·빌더가 인자 없이 바로 눌러 보는 예시 4행
+const SAMPLE_ROWS = [
+  { name: '진료기록부', period: '3년', desc: '' },
+  { name: '근로자 명부', period: '3년', desc: '' },
+  { name: '개인정보 처리시스템 접속기록', period: '1년', desc: '' },
+  { name: '소방훈련·교육 기록', period: '1년', desc: '' },
+];
+
 const linkOf = (r) => {
   const rows = [];
   if (r.url) rows.push(`원문: ${r.url}`);
@@ -151,32 +159,53 @@ const handler = createMcpHandler(
 
     // ── 4. 기준표 ↔ 법정 최소 대조 ──────────────────────────────────────
     server.tool('retention_compare',
-      `기관 기록관리기준표의 기록 이름과 보존기간을 44종 법정 최소 기준과 대조해 '법정 최소 미달'을 찾는다(근로기준법·산업안전보건법·의료법 시행규칙 9종·개인정보·보조금·재난·공직자윤리 등). 심사·자체 점검에서 기준표가 법보다 짧게 잡힌 과제를 찾을 때 쓴다. 한 번에 20행까지.`,
+      `기관 기록관리기준표의 기록 이름과 보존기간을 ${C.minimum}종 법정 최소 기준(${C.minimum_laws}개 법령 — 근로기준법·산업안전보건법·의료법 시행규칙 9종·개인정보·보조금·재난·공직자윤리·소방훈련·급식·전기·저수조·폐기물·화학물질 등)과 대조해 '법정 최소 미달'을 찾는다. 배열 없이 name+period 한 건만 넣어도 되고, preset="sample"로 예시 행을 바로 대조해 볼 수 있다. 심사·자체 점검에서 기준표가 법보다 짧게 잡힌 과제를 찾을 때 쓴다. 한 번에 20행까지.`,
       {
         items: z.array(z.object({
           name: z.string().describe('기록 이름·단위과제명. 예: "근로자 명부", "진료기록부", "개인정보 접속기록"'),
           period: z.string().describe('기관 기준표의 보존기간. 예: "3년", "5년", "준영구"'),
           desc: z.string().optional().describe('단위과제 설명(이름만으로 못 찾을 때 낱말을 넓혀 봄)'),
-        })).min(1).max(20).describe('대조할 기준표 행들'),
+        })).max(20).optional().describe('대조할 기준표 행들(배열). 한 건이면 name+period를 대신 쓴다'),
+        name: z.string().default('').describe('한 건만 대조할 때의 기록 이름·단위과제명. 예: "진료기록부"'),
+        period: z.string().default('').describe('한 건만 대조할 때의 기관 기준표 보존기간. 예: "3년"'),
+        desc: z.string().default('').describe('한 건만 대조할 때의 단위과제 설명(선택)'),
+        preset: z.enum(['none', 'sample']).default('none').describe('sample=예시 4행(진료기록부·근로자 명부·개인정보 접속기록·소방훈련 기록)으로 바로 대조'),
       },
-      async ({ items }) => {
-        const out = compareMinimum(items);
+      async ({ items, name, period, desc, preset }) => {
+        let rowsIn = Array.isArray(items) ? items.filter((x) => x && String(x.name || '').trim()) : [];
+        let how = '배열 items';
+        if (!rowsIn.length && String(name || '').trim()) {
+          rowsIn = [{ name, period, desc }];
+          how = '단건 name+period';
+        }
+        if (!rowsIn.length && preset === 'sample') {
+          rowsIn = SAMPLE_ROWS.map((x) => ({ ...x }));
+          how = '프리셋 sample';
+        }
+        if (!rowsIn.length) {
+          return text('대조할 행이 없습니다 — 세 가지 중 하나로 부르세요.\n'
+            + `· 한 건: retention_compare(name="진료기록부", period="3년")\n`
+            + '· 여러 건: retention_compare(items=[{"name":"진료기록부","period":"3년"}, {"name":"근로자 명부","period":"3년"}])\n'
+            + '· 바로 보기: retention_compare(preset="sample") — 예시 4행으로 대조');
+        }
+        const out = compareMinimum(rowsIn);
         const short = out.filter((x) => x.judge.startsWith('법정 최소 미달'));
         const blocks = out.map((x, k) => {
           const b = x.best;
           const base = `${k + 1}) ${x.name} — 기준표 ${x.period || '(없음)'} · ${x.judge}${x.via === '업무 설명' ? ' (업무 설명으로 찾음)' : ''}`;
           if (!b) {
-            return `${base}\n   사유: 이 이름과 맞는 44종 법정 최소 기준이 없습니다. 개별 법령(예: 소방·급식·연구비)이나 기관 자체 판단 영역일 수 있습니다 → retention_search로 확인하세요.`;
+            return `${base}\n   사유: 이 이름과 맞는 ${C.minimum}종 법정 최소 기준이 없습니다. 개별 법령이나 기관 자체 판단 영역일 수 있습니다 → retention_search로 확인하세요.`;
           }
           const others = x.others.length ? `\n   다른 후보: ${x.others.map((o) => `${o.what} ${o.per}(${o.law})`).join(' · ')}` : '';
+          const note = b.note ? `\n   비고: ${b.note}` : '';
           return `${base}\n   근거: ${b.law} ${b.art} — ${b.what} ${b.per}${b.eff ? ` [시행 ${b.eff}]` : ''}\n`
-            + `   기산: ${b.bas || '—'} · 대상: ${b.who || '—'}${others}`;
+            + `   기산: ${b.bas || '—'} · 대상: ${b.who || '—'}${note}${others}`;
         });
-        return text(`■ 기준표 ↔ 법정 최소 대조 — 기준 ${nfmt(C.minimum)}행(${C.minimum_laws}개 법령) · 입력 ${out.length}건\n`
+        return text(`■ 기준표 ↔ 법정 최소 대조 — 기준 ${nfmt(C.minimum)}행(${C.minimum_laws}개 법령) · 입력 ${out.length}건(${how})\n`
           + `결과: 미달 ${short.length} · 같음 ${out.filter((x) => x.judge === '법정 최소와 같음').length} · 기준 없음 ${out.filter((x) => x.judge.startsWith('법정 최소 기준 없음')).length}\n\n`
           + blocks.join('\n\n')
           + `\n\n※ 법정 최소는 하한입니다. 기준표가 더 길면 그대로 두고, 짧으면 법정 기간 이상으로 고칩니다(가이드보다 법령 우선).`
-          + `\n※ 44종에 없는 법령은 retention_search(law=…)로 조문을 확인하세요.`);
+          + `\n※ ${C.minimum}종에 없는 법령은 retention_search(law=…)로 조문을 확인하세요.`);
       });
 
     // ── 5. 위임 추적 ───────────────────────────────────────────────────
@@ -344,7 +373,7 @@ const handler = createMcpHandler(
 
     // ── 10. 데이터 통계 ────────────────────────────────────────────────
     server.tool('bm_stats',
-      '이 서버의 데이터 규모와 지문 — 법정 보존기간 목록·위임 추적·연혁·44종 기준·표준 대응표·스킬 44종의 건수와 분포, 파일 sha256. 심사·점검용이며 언제나 같은 값이 나온다.',
+      `이 서버의 데이터 규모와 지문 — 법정 보존기간 목록·위임 추적·연혁·${C.minimum}종 기준·표준 대응표·스킬 44종의 건수와 분포, 파일 sha256. 심사·점검용이며 언제나 같은 값이 나온다.`,
       {},
       async () => {
         const d = load();
@@ -358,7 +387,7 @@ const handler = createMcpHandler(
           + `   기간(상위): ${dist(C.catalog_periods)}\n`
           + `위임 추적 ${nfmt(C.items)}행 — 법령 ${nfmt(C.items_laws)}개 · 상태: ${Object.entries(C.items_states).map(([k, v]) => `${k} ${nfmt(v)}`).join(' · ')}\n`
           + `연혁 ${nfmt(C.history)}행 — ${C.history_laws}법령 · ${C.history_kinds}기록 종류\n`
-          + `44종 법정 최소 기준 ${nfmt(C.minimum)}행 — ${C.minimum_laws}개 법령\n`
+          + `${C.minimum}종 법정 최소 기준 ${nfmt(C.minimum)}행 — ${C.minimum_laws}개 법령\n`
           + `표준 대응표 — 해외표준 ${C.foreign} · KS ${C.ks} · NAK ${C.nak}\n`
           + `스킬 ${C.skills}종 · 시나리오 ${C.scenarios}종\n`
           + `■ 데이터 지문\nretention.json.gz sha256 ${d.SHA.retention}… · ${nfmt(d.SHA.bytes.retention)}B(압축 해제)\n`
@@ -377,7 +406,7 @@ const handler = createMcpHandler(
         return text([
           `archive-bm-tools MCP v${VERSION} — Streamable HTTP(stateless) · protocol 2025-06-18 · region icn1`,
           `도구 ${TOOLS.length}종(readOnly · idempotent · openWorld): ${TOOLS.join(', ')}`,
-          `데이터: 법정 보존기간 ${nfmt(C.catalog)} · 위임 추적 ${nfmt(C.items)} · 연혁 ${nfmt(C.history)} · 44종 기준 ${C.minimum} · 스킬 ${C.skills}`,
+          `데이터: 법정 보존기간 ${nfmt(C.catalog)} · 위임 추적 ${nfmt(C.items)} · 연혁 ${nfmt(C.history)} · ${C.minimum}종 기준 ${C.minimum} · 스킬 ${C.skills}`,
           `데이터 지문 sha256 retention ${d.SHA.retention}… · guide ${d.SHA.guide}…`,
           '외부 의존: 없음 — 모든 도구가 저장소에 커밋된 데이터만 읽고 계산합니다(법령 사이트·API 호출 없음).',
           '응답 한도: 24KB(넘으면 UTF-8 경계에서 자르고 사실을 알립니다). 같은 입력 → 같은 바이트.',
@@ -386,7 +415,7 @@ const handler = createMcpHandler(
       });
   },
   {
-    instructions: '공공기관 기록관리 담당자를 돕는 읽기 전용 커넥터입니다. (1) 법정 보존기간을 찾을 때는 retention_search → retention_row, 법령 하나를 통째로 볼 때는 retention_law를 씁니다. (2) 기관 기준표가 법보다 짧은지 볼 때는 retention_compare에 기록 이름과 기준표 기간을 넘깁니다. (3) 항·호·단서와 아래 법령(시행령·시행규칙·고시)으로 넘어간 기간은 retention_delegation으로 근거 경로를 확인합니다. (4) 옛 기록의 생산 당시 기간은 retention_history를 씁니다. (5) 이관 기한은 transfer_schedule로 계산하고, 여러 철을 한 번에 다룰 때는 저장소의 transfer-schedule 스킬을 안내합니다. (6) 표준·지침·해외표준·KS는 standard_lookup, 스킬 44종은 skill_catalog로 찾습니다. (7) 답할 때는 데이터에 있는 법령명·조문·기간만 인용하고 새로 지어내지 마세요. 44종 기준에 없는 법령은 "이 서버의 44종 기준에 없다"고 밝히고 retention_search로 확인하라고 안내하세요. (8) 이 서버는 데이터만 읽고 기관 시스템에 쓰지 않습니다 — 실제 이관·폐기·공개 결정은 사람이 합니다.',
+    instructions: '공공기관 기록관리 담당자를 돕는 읽기 전용 커넥터입니다. (1) 법정 보존기간을 찾을 때는 retention_search → retention_row, 법령 하나를 통째로 볼 때는 retention_law를 씁니다. (2) 기관 기준표가 법보다 짧은지 볼 때는 retention_compare에 기록 이름과 기준표 기간을 넘깁니다 — 배열(items) 없이 name+period 한 건으로도 되고, preset="sample"은 예시 4행을 바로 대조합니다. (3) 항·호·단서와 아래 법령(시행령·시행규칙·고시)으로 넘어간 기간은 retention_delegation으로 근거 경로를 확인합니다. (4) 옛 기록의 생산 당시 기간은 retention_history를 씁니다. (5) 이관 기한은 transfer_schedule로 계산하고, 여러 철을 한 번에 다룰 때는 저장소의 transfer-schedule 스킬을 안내합니다. (6) 표준·지침·해외표준·KS는 standard_lookup, 스킬 44종은 skill_catalog로 찾습니다. (7) 답할 때는 데이터에 있는 법령명·조문·기간만 인용하고 새로 지어내지 마세요. 이 서버의 기준에 없는 법령은 "이 서버의 기준에 없다"고 밝히고 retention_search로 확인하라고 안내하세요. (8) 이 서버는 데이터만 읽고 기관 시스템에 쓰지 않습니다 — 실제 이관·폐기·공개 결정은 사람이 합니다.',
   },
   { basePath: '/api' },
 );
