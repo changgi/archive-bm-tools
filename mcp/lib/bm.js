@@ -1,5 +1,5 @@
 // archive-bm-tools MCP — 데이터 로더와 결정론적 조회·계산.
-//   데이터: mcp/data/retention.json.gz (법정 보존기간 10,084 · 위임 추적 10,829 · 연혁 202 · 44종 기준)
+//   데이터: mcp/data/retention.json.gz (법정 보존기간 10,084 · 위임 추적 10,829 · 연혁 202 · 51종 기준)
 //           mcp/data/guide.json         (표준 대응표 · 스킬 44종 · 시나리오 8종)
 //   외부 API·네트워크 없음 — 같은 입력이면 같은 바이트가 나온다.
 import fs from 'node:fs';
@@ -167,7 +167,7 @@ export function lawProfile(name, limit = 14) {
   return { law: q, rows, items, shown: rows.slice(0, limit) };
 }
 
-// ── 3. 기관 기준표 ↔ 44종 법정 최소 대조 ─────────────────────────────────
+// ── 3. 기관 기준표 ↔ 51종 법정 최소 대조 ─────────────────────────────────
 export function compareMinimum(rowsIn) {
   const { MIN } = load();
   const out = [];
