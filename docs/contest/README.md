@@ -11,7 +11,7 @@
 | 파일 | 무엇 | 원본 |
 |---|---|---|
 | `index.html` | 발표 허브 (자료 6종·장면 미리보기·핵심 수치·엔드포인트) | 이 폴더에서 직접 관리 |
-| `archive_bm_tools_3d_presentation.html` | 3D 인터랙티브 발표 7장면 (단일 파일, 외부 요청 0 · anime.js 타임라인 · Proton 3D 입자 · Ola 보간) | `downloads/be_my_agent_2026/` |
+| `archive_bm_tools_3d_presentation.html` | 3D 인터랙티브 발표 7장면 + **자유 탐험 모드** (단일 파일, 외부 요청 0 · anime.js 타임라인 · Proton 3D 입자 · Ola 보간 · Raycaster 상세 카드) | `downloads/be_my_agent_2026/` |
 | `archive_bm_tools_presentation_deck.html` | PPT 웹덱 14장 (←/→ · N 노트 · F 전체화면 · P 인쇄) | 〃 |
 | `archive_bm_tools_presentation.pptx` | 발표 원본 PPTX | 〃 |
 | `archive_bm_tools_mcp_proposal.pdf` · `.md` | 기획(제안)서 | 〃 |
