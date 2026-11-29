@@ -2463,8 +2463,8 @@ function dust(n, w, h, d, cx, cy, cz, color){
     pos[i * 3 + 2] = (Math.random() - 0.5) * d;
   }
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  const m = new THREE.PointsMaterial({color: color || 0xFFE2B8, size: 0.05, map: GLOW_TEX,
-    transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending, depthWrite: false,
+  const m = new THREE.PointsMaterial({color: color || 0xFFE2B8, size: 0.022, map: GLOW_TEX,
+    transparent: true, opacity: 0.26, blending: THREE.AdditiveBlending, depthWrite: false,
     sizeAttenuation: true, toneMapped: false});
   const p = new THREE.Points(g, m);
   p.position.set(cx || 0, cy || 0, cz || 0);
@@ -3648,9 +3648,9 @@ const JUD_REF = {};
     g.add(ring);
   }
   const domeMat = MAT.stone.clone(); domeMat.side = THREE.DoubleSide;
-  g.add(domeShell(R, 0, 24, cz, 0.32, Math.PI / 2 - 0.32, domeMat));
+  g.add(domeShell(R, 0, 24, cz, 0.0, Math.PI / 2, domeMat));
   g.add(domeRibs(R, 0, 24, cz, 3, 12, MAT.brass, 0.09));
-  const apex = glow(9, 0xFFDCA8, 0.35);
+  const apex = glow(7, 0xFFDCA8, 0.18);
   apex.position.set(0, 24 + R * 0.93, cz);
   g.add(apex);
 
@@ -3661,7 +3661,7 @@ const JUD_REF = {};
     const b = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), EMM.red);
     b.position.set(x, 15, z);
     g.add(b);
-    const gl = glow(7, 0xFF4A34, 0.0);
+    const gl = glow(4.2, 0xFF4A34, 0.0);
     gl.position.set(x, 15, z);
     g.add(gl);
     const cone = shaft(0.22, 2.2, 9, 0xFF5A42, 0.02);
@@ -3710,7 +3710,7 @@ const JUD_REF = {};
   vSeam.position.set(0, 2.2, 2.5); vault.add(vSeam);
   const vEmblem = new THREE.Mesh(new THREE.TorusGeometry(1.25, 0.09, 8, 28), MAT.brassBright);
   vEmblem.position.set(0, 2.5, 2.46); vault.add(vEmblem);
-  const vGlow = glow(16, 0xFFD08A, 0.0);
+  const vGlow = glow(6.0, 0xFFD08A, 0.0);
   vGlow.position.set(0, 2.4, 0);
   vault.add(vGlow);
 
@@ -3780,8 +3780,8 @@ const JUD_REF = {};
     doorR.rotation.y = open * 1.9;
     const rise = smooth(0.4, 0.95, jt);
     vault.position.y = -4.6 + rise * 4.6;
-    vGlow.material.opacity = rise * 0.5;
-    vBeam.material.opacity = rise * 0.075;
+    vGlow.material.opacity = rise * 0.22;
+    vBeam.material.opacity = rise * 0.03;
     vLight.intensity = rise * 34;
     const alarm = (1 - rise) * (0.35 + 0.65 * Math.abs(Math.sin(t * 2.6)));
     beacons.forEach(function(b, i){
@@ -4582,8 +4582,8 @@ const SCENES = [
       kf([0, 10.6, -3], [0, 7, -18], 56, 0),
       kf([4.4, 9.4, -8], [0, 6.2, -20], 52, 0.02),
       kf([8.8, 8.2, -15], [0, 6.4, -20], 48, 0),
-      kf([7.6, 7.4, -23], [0, 7.4, -20], 46, 0),
-      kf([3.4, 8.2, -27.5], [0, 9.0, -20.4], 46, 0)
+      kf([7.2, 8.0, -17.6], [0, 7.4, -20], 46, 0),
+      kf([3.0, 8.6, -22.4], [0, 9.0, -20.2], 46, 0)
     ]
   },
   {
