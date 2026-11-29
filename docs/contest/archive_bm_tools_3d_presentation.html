@@ -207,7 +207,8 @@
     #auto{bottom:92px}
     #ovBtn{right:12px;bottom:12px;padding:9px 11px;font-size:8.5px;letter-spacing:.08em;gap:6px}
     #ovBtn em{display:none}
-    #ov .wrap{padding:44px 14px 0}
+    #ov.on{justify-content:flex-start}
+    #ov .wrap{padding:52px 14px 0}
     .ovh{align-items:flex-start;gap:10px;margin-bottom:16px}
     .ovh .tt{margin-bottom:8px;font-size:8px}
     .ovh h2{font-size:21px}
@@ -1768,7 +1769,7 @@ function buildScene3(root){
     const p = displayPanel(gP, {
       w:4.6, h:1.55, x:1.15, y:YP[i], z:1.0, opacity:0,
       draw:function(ctx, w, h){
-        const s = Math.min(w/1000, h/170);
+        const s = h/178;
         glassBG(ctx, w, h, {r:15*s+6, a1:0.70, a2:0.56, a3:0.68});
         text(ctx, d.idx, w*0.05, 40*s, {size:21*s, weight:700, color:CSS.gold});
         textF(ctx, d.law, w*0.15, 37*s, {size:17*s, weight:600, color:CSS.cream}, w*0.62);
