@@ -15,7 +15,7 @@
 ![license](https://img.shields.io/badge/코드-MIT-lightgrey)
 ![docs](https://img.shields.io/badge/문서-CC%20BY%204.0-lightgrey)
 
-**[🌐 소개 페이지](https://changgi.github.io/archive-bm-tools/)** · **[📖 사용 안내](docs/README.md)** · [🚀 처음 시작하기](docs/getting-started.md) · [🧰 스킬 사용법](docs/skills.md) · [🧪 예제](examples/시나리오) · [📅 업무 달력](docs/calendar.md) · [❓ FAQ](docs/faq.md)
+**[🌐 소개 페이지](https://changgi.github.io/archive-bm-tools/)** · **[🎤 공모전 발표자료](https://changgi.github.io/archive-bm-tools/contest/)** · **[📖 사용 안내](docs/README.md)** · [🚀 처음 시작하기](docs/getting-started.md) · [🧰 스킬 사용법](docs/skills.md) · [🧪 예제](examples/시나리오) · [📅 업무 달력](docs/calendar.md) · [❓ FAQ](docs/faq.md)
 
 </div>
 

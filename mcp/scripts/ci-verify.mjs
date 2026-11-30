@@ -1,0 +1,93 @@
+#!/usr/bin/env node
+// mcp/ 정적 검증 — 빌드·서버 없이 데이터와 도구 정의를 점검한다.
+//   node mcp/scripts/ci-verify.mjs
+//   1) 데이터 무결성: id 연속·중복 없음, 법령/기간 빈 값 없음, 기준(51종) 정규식이 JS에서 컴파일됨
+//   2) 수치 일치: counts 가 실제 행 수와 같은지
+//   3) 도구 정의: route.js 의 server.tool 11종이 예상 목록과 같은지 · 전부 readOnly/idempotent 래퍼를 쓰는지
+//   4) 정직성 문구: 외부 의존 없음·기준일·연혁 202판본 고지가 들어 있는지
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import { fileURLToPath } from 'node:url';
+
+// 스크립트 위치 기준(mcp/) — 어디서 부르든 같은 파일을 본다: node mcp/scripts/ci-verify.mjs
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const results = [];
+const check = (label, ok, detail = '') => results.push([label, !!ok, detail]);
+
+const ret = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data/retention.json.gz'))).toString('utf8'));
+const guide = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/guide.json'), 'utf8'));
+const route = fs.readFileSync(path.join(ROOT, 'app/api/[transport]/route.js'), 'utf8');
+const bmlib = fs.readFileSync(path.join(ROOT, 'lib/bm.js'), 'utf8');
+const C = ret.counts;
+
+// 1) 데이터 무결성
+const ids = ret.catalog.map((r) => r.i);
+check('법정 목록 id 연속(1..N)', ids.every((v, k) => v === k + 1), `${ids.length}행`);
+check('법정 목록 중복 id 없음', new Set(ids).size === ids.length);
+const noLaw = ret.catalog.filter((r) => !r.law || !r.law.trim());
+check('법정 목록 빈 법령은 3행 이하(행정규칙 별표·서식 잔재)', noLaw.length <= 3, `${noLaw.length}행 — 원문 링크로 확인`);
+check('빈 법령 행도 원문 링크는 있음', noLaw.every((r) => r.url));
+check('법정 목록 기간 없는 행은 5% 이하', ret.catalog.filter((r) => !r.per).length / ret.catalog.length < 0.05,
+  `${ret.catalog.filter((r) => !r.per).length}행`);
+const iids = ret.items.map((r) => r.i);
+check('위임 추적 id 연속(1..N)', iids.every((v, k) => v === k + 1), `${iids.length}행`);
+check('위임 추적 근거 경로 있음(위임 못 찾음 1건 제외)', ret.items.filter((r) => !r.path).length <= 2,
+  `${ret.items.filter((r) => !r.path).length}행`);
+check('연혁 판본 시행일 있음', ret.history.every((r) => r.from), `${ret.history.length}행`);
+
+let badRe = [];
+for (const m of ret.minimum) {
+  for (const p of [m.word, m.skip]) {
+    if (!p) continue;
+    try {
+      new RegExp(p);
+    } catch {
+      badRe.push(`${m.law} ${m.what}`);
+    }
+  }
+}
+check(`${ret.minimum.length}종 기준 정규식이 JS에서 읽힘`, badRe.length === 0, badRe.slice(0, 3).join(' · '));
+const rankable = (p) => /^(\d+년|\d+일|\d+개월|영구|준영구)/.test(String(p).replace(/\s/g, ''));
+check(`${ret.minimum.length}종 기준 기간이 모두 순위로 읽힘`, ret.minimum.every((m) => rankable(m.per)),
+  ret.minimum.filter((m) => !rankable(m.per)).map((m) => `${m.law} ${m.per}`).slice(0, 3).join(','));
+
+// 2) 수치 일치
+check('counts.catalog = 실제 행', C.catalog === ret.catalog.length);
+check('counts.items = 실제 행', C.items === ret.items.length);
+check('counts.history = 실제 행', C.history === ret.history.length);
+check('counts.minimum = 실제 행', C.minimum === ret.minimum.length);
+check('counts.skills = 44', C.skills === 44 && guide.skills.length === 44);
+check('counts.scenarios = 8', C.scenarios === 8 && guide.scenarios.length === 8);
+check('counts.foreign = 실제 행', C.foreign === guide.standards.foreign.length);
+check('행정규칙·자치법규가 목록에 실제로 있음', (C.catalog_sources['자치법규'] || 0) > 1000 && (C.catalog_sources['행정규칙'] || 0) > 1000);
+check('최소 보존/파기 상한 구분 존재', (C.catalog_natures['최소 보존'] || 0) > 0 && (C.catalog_natures['지나면 파기(상한)'] || 0) > 0);
+
+// 3) 도구 정의
+const EXPECTED = ['retention_search', 'retention_row', 'retention_law', 'retention_compare', 'retention_delegation',
+  'retention_history', 'transfer_schedule', 'standard_lookup', 'skill_catalog', 'bm_stats', 'health'];
+const found = [...route.matchAll(/server\.tool\('([a-z_]+)'/g)].map((m) => m[1]);
+check('도구 11종 이름 일치', found.length === 11 && EXPECTED.every((n) => found.includes(n)), found.join(','));
+check('전 도구 readOnly · idempotent · openWorld 래퍼', route.includes('readOnlyHint: true') && route.includes('idempotentHint: true') && route.includes('openWorldHint: true'));
+check('24KB 가드(clamp) 적용', route.includes("from '../../../lib/text.js'") && route.includes('clamp('));
+check('stateless(세션 헤더 없음) — 응답 경로에 세션 생성 없음', !route.includes('sessionIdGenerator'));
+check('계산 리전 icn1', route.includes("preferredRegion = 'icn1'"));
+check('retention_compare 단건(name+period)·프리셋(sample) 입력', route.includes("preset: z.enum(['none', 'sample'])") && route.includes('SAMPLE_ROWS') && route.includes(".max(20).optional()"))
+check('도구 설명 1024자 이하', [...route.matchAll(/server\.tool\('([a-z_]+)',\s*'([^']*)'/gs)].every((m) => m[2].length <= 1024));
+
+// 4) 정직성 문구
+check('health 가 외부 의존 없음을 밝힘', route.includes('외부 의존: 없음'));
+check('연혁 202판본 고지', route.includes('1,414') && route.includes('저장소에 커밋된'));
+check('기준일 2026-11-21 표기', bmlib.includes("RELEASE: '2026-11-21'"));
+check('법령 근거(시행령 제36607호) 표기', route.includes('제36607호'));
+check('없는 것을 없다고 답하는 경로', route.includes('맞는 행이 없습니다') && bmlib.includes('법정 최소 기준 없음'));
+
+
+let all = true;
+for (const [label, ok, detail] of results) {
+  all = all && ok;
+  console.log(`${ok ? 'PASS' : 'FAIL'}  ${label}${detail ? ` — ${detail}` : ''}`);
+}
+const n = results.filter((r) => r[1]).length;
+console.log(`\nRESULT: ${all ? 'PASS' : 'FAIL'} — 정적 검증 ${n}/${results.length}`);
+process.exit(all ? 0 : 1);
