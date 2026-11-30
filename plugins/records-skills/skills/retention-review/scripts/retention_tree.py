@@ -121,7 +121,7 @@ def hos(text):
             if want < len(MOK) and m.group(1) == MOK[want]:
                 mk.append(m)
                 want += 1
-        if len(mk) >= 2 and re.search(r"다음과\s*같|다음\s*각\s*목|다음\s*구분", text[:mk[0].start()]):
+        if len(mk) >= 2 and re.search(r"다음과\s*같|다음\s*각\s*(?:목|호)|다음\s*구분", text[:mk[0].start()]):
             seq = mk
     if not seq:
         return text, []
@@ -213,7 +213,7 @@ def main_period(clause):
     bare = re.sub(r"^\s*(?:다만,?|단\s*,)\s*", "", bare)  # 따로 떨어진 단서 문장('… 10년간 보존한다. 다만, 서면 인계인수서는 5년간') — 그 문장 자체의 기간
     bare = re.split(r"다만,?|(?:^|\s)단\s*,", bare)[0]
     # '보존기간이 30년 이상인 기록물'처럼 보존기간 구분을 가리키는 말은 의무 기간이 아님
-    bare = re.sub(r"보존\s*기간(?:이|은)?\s*(?:영구|준영구|\d+\s*년)\s*(?:이상|이하|미만|초과)?\s*(?:인|으로\s*정하여진|으로\s*분류된|에\s*해당하는)", " ", bare)
+    bare = re.sub(r"보존\s*기간(?:이|은)?\s*(?:영구|준영구|\d+\s*년)\s*(?:(?:이상|이하|미만|초과)\s*(?:인|의)?|인|으로\s*정하여진|으로\s*분류된|에\s*해당하는)", " ", bare)  # '보존기간 10년 이하 기록물의 폐기를 심의할 때' 
     lp = LAPSE.search(bare)
     if lp:  # 'N년이 지나면 파기' — 그보다 오래 두면 안 되는 상한
         return norm_period(lp.group(1)) + "(지나면 파기)"
@@ -226,6 +226,10 @@ def main_period(clause):
         if re.search(r"(?:보유|거주|임대|소유|운영|경력)\s*기간\s*이\s*[^.]{0,30}$", bare[max(0, pm.start() - 40):pm.start()]) \
                 and re.match(r"[^.]{0,40}?이상(?:인|일|이어야)", bare[pm.end():pm.end() + 45]):
             continue  # '해당 주택의 보유기간이 2년(… 3년) 이상인 것' — 요건
+        if re.match(r"\s*마다", tail) or re.search(r"매\s*$", bare[max(0, pm.start() - 3):pm.start()]):
+            continue  # '매 3개월마다 절연저항을 측정하고 그 기록을 유지'·'매 5년마다 주기적으로 점검' — 주기
+        if re.match(r"\s*의\s*범위\s*에서\s*[^.]{0,40}?연장할\s*수", tail + bare[pm.end() + 25: pm.end() + 60]):
+            continue  # '3개월의 범위에서 … 보존기간을 연장할 수 있다' — 연장 한도
         if pm.group(0).rstrip().endswith("이내") and re.match(r"\s*에\s", tail):
             continue  # '대출한 날로부터 7일 이내에 회수'·'10일 이내에 게시' — 기한
         if re.search(r"(보유|유지)", tail) and not re.search(r"(보존|보관|비치|저장|관리하여야|관리해야)", tail) \
@@ -244,6 +248,8 @@ def main_period(clause):
     if not cands:
         for m in re.finditer(r"(?:보존|보관)\s*(?:\([^)]*\))?\s*기간\s*(?:은|을|는|이)?\s*(?:각각\s*)?", bare):
             pm = PERIOD.search(bare, m.end(), m.end() + 12)
+            if pm and re.match(r"\s*(?:으로|로)\s*재책정", bare[pm.end():pm.end() + 8]):
+                continue  # '보존기간을 영구로 재책정하거나 보류 또는 폐기로 구분' — 평가 결과 중 하나
             if pm:
                 cands.append(pm)
     if cands:
@@ -709,6 +715,10 @@ def analyze(corpus, law, jo, title, body, depth=0, path=None, seen=None, hang=No
                     main = re.split(r"다만,?", htext)[0]
                     rows += follow_gosi(corpus, law, jo, hn, g.group(1), cl, depth, path, seen, title, parent_obj=subject_object(main))
     settle_unfound(rows)
+    for r in list(rows):  # '영구(준영구)'·'영구 또는 준영구로 보존' — 둘 다
+        if r["보존기간"] == "영구" and re.search(r"영구\s*(?:\(\s*준영구\s*\)|또는\s*준영구)", r.get("문장", "")[:400]) \
+                and not any(x is not r and x["조문"] == r["조문"] and x["항"] == r["항"] and x["호"] == r["호"] and x["보존기간"] == "준영구" for x in rows):
+            rows.append(dict(r, **{"보존기간": "준영구", "조건": (r.get("조건", "") + " 영구 또는 준영구").strip()}))
     # 기간이 없는 행은 버림(보존 의무와 무관한 위임 조문을 따라간 것) — 위임을 못 찾은 보존 조문만 남겨 사람 확인
     rows = [r for r in rows if not r.get("_drop") and (r["보존기간"] or r["상태"] in ("위임 못 찾음", "방법만 위임(기간 없음)"))]
     last = {}
