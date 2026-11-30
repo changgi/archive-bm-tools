@@ -3497,7 +3497,7 @@ function setScene(i, instant) {
   LOOK.enter(i, !!instant);
   window.__scene = i;
   if (S.fx) S.fx.scene(i, !!instant, prev);
-  if (S.living) S.living.scene(i, !!instant);
+  if (S.living && typeof S.living.scene === 'function') S.living.scene(i, !!instant);
 }
 
 /* =========================================================================
@@ -3582,7 +3582,7 @@ function frame() {
   /* FX 레이어 (Ola 보간·Proton 파티클) */
   if (S.fx) S.fx.tick(dt, t);
   /* LIVING ARCHIVE — 원문 종이·디오라마·카메라 경로 */
-  if (S.living) S.living.tick(dt, t);
+  if (S.living && typeof S.living.tick === 'function') S.living.tick(dt, t);
 
   /* 자동 진행 */
   if (S.playing && S.t > SCENES[S.i].dur) setScene(S.i + 1);
