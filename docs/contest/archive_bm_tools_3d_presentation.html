@@ -1681,7 +1681,7 @@ const SCENES = [
     lead: '명동의 곡면 LED 벽이 켜집니다. 6,338개 법령에 흩어진 보존기간이 <b>화면 밖으로 입체로 솟아오르는</b> 아나모픽 3D 파사드. 기록관리 법정 기준 커넥터, <b>archive-bm-tools MCP</b>.',
     chips: ['51종 법정 기준', '28법령', '11도구', '16/16 PASS'],
     cap: ['ANAMORPHIC LED FACADE', 'MYEONGDONG · SEOUL'],
-    shot: { p: [0, 7.6, 68], t: [0, 15.0, 0] }, dur: 11000
+    shot: { p: [0, 7.6, 68], t: [0, 15.0, 0] }, dur: 11000, vid: { k: 'v4', f: 0.15, t: 4.25, c: [0, 1, 0, 1] }
   },
   {
     id: 'vault', n: '01', kick: 'CHAPTER 01', en: 'PERMANENT PRESERVATION',
@@ -1689,7 +1689,7 @@ const SCENES = [
     lead: '보존기간은 1년·3년·5년·10년·30년·영구로 갈립니다. 기관의 기준표가 법정 최소보다 짧게 잡히면, 그 차이는 <b>감사에서 그대로 드러납니다</b>.',
     chips: ['10,084건 법정 기간', '51행 법정 최소', '28개 법령', '영구보존'],
     cap: ['CHAPTER 01 · 永久保存', 'MARBLE VAULT'],
-    shot: { p: [-1, 8.2, 57], t: [0, 15.4, 0] }, dur: 11500
+    shot: { p: [-1, 8.2, 57], t: [0, 15.4, 0] }, dur: 11500, vid: { k: 'v1', f: 0.15, t: 4.30, c: [0, 1, 0, 1] }
   },
   {
     id: 'codex', n: '02', kick: 'CHAPTER 02', en: '51 STANDARDS · 28 STATUTES',
@@ -1697,7 +1697,7 @@ const SCENES = [
     lead: '51종 법정 최소 기준은 <b>28개 법령</b>에서 나옵니다. 의료법 시행규칙 9종을 포함해, 2026-11-29에 7종을 현행 원문으로 확인해 더했습니다.',
     chips: ['51종 · 28법령', '의료법 시행규칙 9종', '법령 1,350', '행정규칙 3,029'],
     cap: ['CHAPTER 02 · 法典', 'GOLD CODEX HALL'],
-    shot: { p: [4.5, 8.4, 54], t: [0.5, 15.6, 0] }, dur: 11500
+    shot: { p: [4.5, 8.4, 54], t: [0.5, 15.6, 0] }, dur: 11500, vid: { k: 'v2', f: 0.20, t: 9.20, c: [0, 1, 0, 1] }
   },
   {
     id: 'delegation', n: '03', kick: 'CHAPTER 03', en: 'DELEGATION · 별표 15',
@@ -1705,7 +1705,7 @@ const SCENES = [
     lead: '법률은 "대통령령으로 정하는 바에 따라"라고만 씁니다. 실제 기간은 시행령·시행규칙·별표 15가 정합니다. <b>위임 추적 10,829행</b>이 그 사슬을 따라갑니다.',
     chips: ['10,829행 위임 추적', '법령 5,634', '위임 못 찾음 1', '별표 15'],
     cap: ['CHAPTER 03 · 委任', 'DELEGATION CHAIN'],
-    shot: { p: [-9, 8.8, 53], t: [-2, 15.6, 0] }, dur: 11500
+    shot: { p: [-9, 8.8, 53], t: [-2, 15.6, 0] }, dur: 11500, vid: { k: 'v3', f: 0.30, t: 9.20, c: [0, 1, 0.01, 0.99] }
   },
   {
     id: 'y2027', n: '04', kick: 'CHAPTER 04', en: '2027 — TWO AMENDMENTS',
@@ -1729,7 +1729,7 @@ const SCENES = [
     lead: '<b>51종 스킬 · 28법령 · 11도구 · 16/16 PASS</b>. 표준 대응 NAK 33 · KS 12 · 해외 134. <b>archive-bm-tools-mcp.vercel.app/api/mcp</b>',
     chips: ['MCP ENDPOINT', 'archive-bm-tools-mcp.vercel.app/api/mcp'],
     cap: ['ARCHIVE BM TOOLS MCP', '법령이 곧 기록의 기준이 됩니다'],
-    shot: { p: [0, 9.6, 50], t: [0, 15.7, 0] }, dur: 15000
+    shot: { p: [0, 9.6, 50], t: [0, 15.7, 0] }, dur: 15000, vid: { k: 'v1', f: 0.15, t: 4.30, c: [0, 1, 0, 1] }
   }
 ];
 const N = SCENES.length;
@@ -2236,7 +2236,7 @@ function buildFacade() {
     uMix: { value: 0 }, uDisp: { value: FR.DISP }, uIntro: { value: 0.0 },
     uCA: { value: new THREE.Vector4(0, 1, 0, 1) }, uCB: { value: new THREE.Vector4(0, 1, 0, 1) },
     uTime: { value: 0 }, uOpacity: { value: 1 }, uSweep: { value: -3 },
-    uSweepAmt: { value: 0 }, uGlow: { value: 0.96 }
+    uSweepAmt: { value: 0 }, uGlow: { value: 0.96 }, uVid: { value: 0 }
   };
   screenMat = new THREE.ShaderMaterial({
     uniforms: screenU,
@@ -2263,7 +2263,7 @@ function buildFacade() {
       }`,
     fragmentShader: `
       uniform sampler2D uArtA, uArtB, uHA, uHB;
-      uniform float uMix, uOpacity, uTime, uSweep, uSweepAmt, uGlow;
+      uniform float uMix, uOpacity, uTime, uSweep, uSweepAmt, uGlow, uVid;
       uniform vec4 uCA, uCB;
       varying vec2 vUv; varying vec3 vN; varying vec3 vWP; varying float vH;
       void main(){
@@ -2273,6 +2273,16 @@ function buildFacade() {
         vec3 a = texture2D(uArtA, uvA).rgb;
         vec3 b = texture2D(uArtB, uvB).rgb;
         vec3 base = mix(a, b, uMix);
+        /* ── 실사 CG 경로: 곡면 LED 위에서도 원본의 선명도·명암·색을 그대로 ──
+           sRGB 영상 → 선형 변환 후 컴포지터(ACES + sRGB)로 넘긴다. 변위·림라이트·블룸 없음. */
+        if (uVid > 0.5) {
+          vec3 vlin = pow(max(base, vec3(0.0)), vec3(2.2)) * 1.22;
+          float ev = smoothstep(0.0, 0.010, uv.x) * smoothstep(1.0, 0.990, uv.x)
+                   * smoothstep(0.0, 0.016, uv.y) * smoothstep(1.0, 0.984, uv.y);
+          float scan2 = 0.975 + 0.025 * sin(uv.y * 700.0 - uTime * 2.2);
+          gl_FragColor = vec4(vlin, ev * uOpacity * scan2);
+          return;
+        }
         vec2 uvc = mix(uvA, uvB, uMix);
 
         vec2 e = vec2(1.0/340.0, 1.0/190.0);
@@ -3142,7 +3152,12 @@ function buildFinale() {
 /* =========================================================================
    Veo 영상 — 곡면 LED 위 재생 (file:// · 미존재 시 실사 텍스처 폴백)
    ========================================================================= */
-const VEO = {};
+const VEO = {
+  v1: { src: 'cg_clips/cg_05_vault_seedance.mp4' },
+  v2: { src: 'cg_clips/cg_03_seowon_veo.mp4' },
+  v3: { src: 'cg_clips/cg_04_locomotive_veo.mp4' },
+  v4: { src: 'cg_clips/cg_01_seowon_1080.mp4' }
+};
 const VIDOK = (location.protocol === 'http:' || location.protocol === 'https:');
 
 function makeVidHeight() {
@@ -3406,6 +3421,7 @@ function setScene(i, instant) {
   S.hasVid = usedVideo;
   S.sceneGain = sc.vid ? (sc.vidGain || 0.62) : 1.12;
   screenU.uGlow.value = usedVideo ? S.sceneGain : 0.96;
+      screenU.uVid.value = usedVideo ? 1 : 0;
   if (instant) {
     screenU.uArtA.value = screenU.uArtB.value; screenU.uHA.value = screenU.uHB.value;
     screenU.uCA.value.copy(screenU.uCB.value);
@@ -3554,7 +3570,7 @@ function frame() {
 
   /* 화면 전환 */
   if (S.mixing) {
-    S.mix = Math.min(1, S.mix + dt / 1.25);
+    S.mix = Math.min(1, S.mix + Math.max(dt, 1 / 40) / 1.25);
     screenU.uMix.value = smooth(S.mix);
     screenU.uSweep.value = lerp(-0.35, 1.35, S.mix);
     screenU.uSweepAmt.value = Math.sin(S.mix * Math.PI) * 0.9;
