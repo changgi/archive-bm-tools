@@ -295,6 +295,16 @@ def load_registry(d):
             put(r["기관"], CH[r["기구도 구분"]], "정부기구도", r["상위"], "대통령·국무총리 소속")
     for r in rd("responsible_agencies.csv"):
         put(r["기관"], "소속기관", "책임운영기관 · " + r["유형(2026 시행령 별표1)"], r["소속 중앙행정기관"], "소속기관(책임운영기관)")
+    for r in rd("administrative_committees.csv"):
+        put(r["위원회"], "행정위원회" if r["성격(행정/자문)"] == "행정" else "자문위원회", "행정기관위원회 현황 · " + r["근거유형"], r["주관부처"], f"{r['소속']} 소속 위원회")
+    classes = []
+    for r in rd("subordinate_agencies.csv"):
+        typ = "합의제행정기관" if r["구분"] == "합의제·위원회" else "소속기관"
+        put(r["기관"], typ, "직제 · " + r["구분"], r["소속(설치 기관)"], f"소속기관({r['구분']})")
+        if len(REG_KEY(r["기관"])) >= 3:
+            classes.append((REG_KEY(r["기관"]), {"유형": typ, "명부": f"직제 · {r['구분']} — '{r['기관']}' 계열", "주무·시도": r["소속(설치 기관)"],
+                                                "관계": f"소속기관({r['구분']})", "명부 이름": r["기관"]}))
+    reg["__classes__"] = sorted(classes, key=lambda x: -len(x[0]))
     for r in rd("public_institutions.csv"):
         if r["구분"] == "공공기관":
             t = "공공기관(" + ("공기업" if r["유형"].startswith("공기업") else "준정부기관" if r["유형"].startswith("준정부") else "기타공공기관") + ")"
@@ -304,14 +314,16 @@ def load_registry(d):
             put(r["기관"], r["구분"], "행정안전부 현황 · " + r["유형"], up.strip(), r.get("소속·산하 관계", "지자체 산하기관"))
     for r in rd("government_funded_institutes.csv"):
         put(r["기관"], "공공기관(정부출연연구기관)", "출연연 설립법 별표 · " + r["소관 연구회"], r["소관 연구회"], "중앙부처 출연기관(정부출연연구기관)")
-    for r in rd("administrative_committees.csv"):
-        put(r["위원회"], "행정위원회" if r["성격(행정/자문)"] == "행정" else "자문위원회", "행정기관위원회 현황 · " + r["근거유형"], r["주관부처"], f"{r['소속']} 소속 위원회")
     for r in rd("gov24_sites.csv"):
         if r["소속·산하 판정"].startswith("소속기관"):
             put(r["기관명(정리)"], "소속기관", "정부24 누리집", r["소관 기관"], "소속기관")
     for r in rd("statutory_associations.csv"):
         if not r["단체"].startswith("("):
             put(r["단체"], "법정 단체", "법정 단체 · " + r["세부 유형"], "", "법정 단체(민간 — 법률로 설립, 정부 위탁·감독)")
+    for r in rd("local_subordinate_agencies.csv"):
+        short = r["지자체"].split()[-1]
+        for nm in (f"{r['지자체']} {r['기관']}", f"{short} {r['기관']}"):
+            put(nm, "지자체 소속기관", f"행정기구 설치 조례 · {r['구분']}", r["지자체"], f"지자체 소속기관({r['구분']})")
     for r in rd("local_governments.csv"):
         put(r["기관"], r["계층"], f"자치법규 지자체 · {r['종류']}", r["상위 광역"], "지방자치단체")
     return reg
@@ -322,8 +334,11 @@ def retype(name, typ, reg, inst_names=()):
     k = re.sub(r"^.{2,40}?법에따른(?=.{2,})", "", REG_KEY(name))  # '한국수자원공사법에 따른 한국수자원공사'
     if name in INDEP and INDEP[name].startswith("헌법"):
         return INDEP[name], "헌법"
-    if k in reg:
+    if k in reg and k != "__classes__":
         return reg[k]["유형"], reg[k]["명부"]
+    for cls, info in reg.get("__classes__", []):  # '서울지방국세청' ← 직제의 '지방국세청', '안양교도소' ← '교도소'
+        if k.endswith(cls) and 1 <= len(k) - len(cls) <= 8 and re.fullmatch(r"[가-힣]+", k[:len(k) - len(cls)]):
+            return info["유형"], info["명부"]
     if NOISE.search(k):
         return "잡음(주체 아님)", ""
     if name in INDEP:
@@ -560,8 +575,8 @@ def main():
                          "주요 업무 유형": " · ".join(f"{k}({v})" for k, v in g["업무"].most_common(6)),
                          "법정 보존 의무 행(소관 법령)": keep.get(ag, 0),
                          "가장 많이 겹치는 기관": " · ".join(f"{k}({v})" for k, v in ov_by[ag].most_common(5)),
-                         "명부 대조": g["명부"], "주무기관·시도(명부)": (reg.get(REG_KEY(ag)) or {}).get("주무·시도", ""),
-                         "소속·산하 관계(명부)": (reg.get(REG_KEY(ag)) or {}).get("관계", "")})
+                         "명부 대조": g["명부"], "주무기관·시도(명부)": reg[REG_KEY(ag)].get("주무·시도", "") if isinstance(reg.get(REG_KEY(ag)), dict) else "",
+                         "소속·산하 관계(명부)": reg[REG_KEY(ag)].get("관계", "") if isinstance(reg.get(REG_KEY(ag)), dict) else ""})
     agencies.sort(key=lambda r: -(r["의무 문장"] + r["권한 문장"] + r["규정 문장"]))
 
     def save(fn, rows):

@@ -44,6 +44,16 @@ def registry(name):
     for r in load(d, "central_org_chart.csv"):
         if KEY(r["기관"]) == k:
             out.append(f"- 정부기구도: {r['기구도 구분']}" + (f" · 상위 {r['상위']}" if r["상위"] else "") + f" — {r['출처']}")
+    sub = load(d, "subordinate_agencies.csv")
+    for r in sub:
+        if KEY(r["기관"]) == k:
+            out.append(f"- 소속기관 · {r['구분']} · 설치 기관 {r['소속(설치 기관)']} — 근거 {r['근거']}"); kinds.add("소속")
+    if not any(KEY(r["기관"]) == k for r in sub):
+        for r in sorted(sub, key=lambda r: -len(r["기관"])):
+            c = KEY(r["기관"])
+            if len(c) >= 3 and k.endswith(c) and 1 <= len(k) - len(c) <= 8:
+                out.append(f"- 소속기관 · {r['구분']} · '{r['기관']}' 계열 · 설치 기관 {r['소속(설치 기관)']} — 근거 {r['근거']}"); kinds.add("소속")
+                break
     for r in load(d, "responsible_agencies.csv"):
         if KEY(r["기관"]) == k:
             out.append(f"- 소속책임운영기관({r['유형(2026 시행령 별표1)']}) · 소속 {r['소속 중앙행정기관'] or '?'} · 2025 종합평가 {r['2025 종합평가 등급']} — {r['출처']}"); kinds.add("책임운영")
@@ -66,10 +76,28 @@ def registry(name):
     for r in load(d, "gov24_sites.csv"):
         if KEY(r["기관명(정리)"]) == k and r["소속·산하 판정"] != "본부":
             out.append(f"- 정부24 누리집: {r['소관 기관']}의 {r['소속·산하 판정']}")
+    for r in load(d, "local_subordinate_agencies.csv"):
+        if k in (KEY(r["지자체"] + r["기관"]), KEY(r["지자체"].split()[-1] + r["기관"])):
+            out.append(f"- 지자체 소속기관 · {r['구분']} · 설치 지자체 {r['지자체']} — 근거 {r['근거']}"); kinds.add("지자체소속")
     for r in load(d, "local_governments.csv"):
         if KEY(r["기관"]) == k:
             out.append(f"- {r['계층']} · {r['종류']}" + (f" · 상위 {r['상위 광역']}" if r["상위 광역"] else "") + f" — 근거: {r['근거']}"); kinds.add("지자체" if r["계층"] != "교육청" else "교육청")
     return out, kinds
+
+
+def children(name):
+    """이 기관 아래의 소속기관·산하기관(명부 기준)."""
+    d = os.path.join(ASSETS, "registry")
+    k = KEY(name)
+    sub = [f"{r['기관']}({r['구분']})" for r in load(d, "subordinate_agencies.csv") if KEY(r["소속(설치 기관)"]) == k]
+    sub += [f"{r['기관']}(책임운영기관 {r['유형(2026 시행령 별표1)']})" for r in load(d, "responsible_agencies.csv")
+            if KEY(r["소속 중앙행정기관"]) == k and not any(x.startswith(r["기관"] + "(") for x in sub)]
+    cm = [r["위원회"] + ("(행정)" if r["성격(행정/자문)"] == "행정" else "") for r in load(d, "administrative_committees.csv") if KEY(r["주관부처"]) == k]
+    pub = [f"{r['기관']}({r['유형']})" for r in load(d, "public_institutions.csv") if r["구분"] == "공공기관" and KEY(r["주무기관·시도"]) == k]
+    loc = [f"{r['기관']}({r['구분']})" for r in load(d, "local_subordinate_agencies.csv") if KEY(r["지자체"]) == k]
+    lpub = [f"{r['기관']}({r['구분']} · {r['유형']})" for r in load(d, "public_institutions.csv") if r["구분"] != "공공기관"
+            and KEY((r["주무기관·시도"] + " " + (r.get("시군구(설립)") or "")).replace(" 본청", "")) == k]
+    return sub, cm, pub, loc, lpub
 
 
 FW_OF = {"공공기관": "공공기관의 운영에 관한 법률", "지방공기업": "지방공기업법", "출자출연": "지방자치단체 출자ㆍ출연 기관의 운영에 관한 법률",
@@ -105,6 +133,20 @@ def main():
     items = [r for r in load("", a.items) if re.sub(r"\s*(?:시행령|시행규칙)$", "", r["법령"]) in lawset or r["법령"] in lawset] if os.path.exists(a.items) else []
     L = [f"# {name} — 법정 업무 프로필", ""]
     L += ["## 0. 어떤 기관인가 — 기관 명부", ""] + (reg or ["- 기관 명부(정부조직법·정부기구도·책임운영기관·ALIO·행안부 지방공공기관·행정기관위원회·정부24·지자체)에 없음 — 설치 근거(직제·특별법·조례)로 성격을 확인"]) + [""]
+    sub, cm, pub, loc, lpub = children(name)
+    if sub or cm or pub or loc or lpub:
+        L += ["## 0-1. 아래 기관 — 소속기관(정부 조직의 일부)과 산하기관(따로 세운 법인)", ""]
+        if sub:
+            L.append(f"- 소속기관 {len(sub)}(직제·책임운영기관): " + " · ".join(sub[:40]) + (" …" if len(sub) > 40 else ""))
+        if cm:
+            L.append(f"- 소속 위원회 {len(cm)}(행정기관위원회 현황, 주관): " + " · ".join(cm[:30]) + (" …" if len(cm) > 30 else ""))
+        if pub:
+            L.append(f"- 산하 공공기관 {len(pub)}(ALIO 주무기관): " + " · ".join(pub[:40]) + (" …" if len(pub) > 40 else ""))
+        if loc:
+            L.append(f"- 지자체 소속기관 {len(loc)}(행정기구 설치 조례 — 직속기관·사업소·출장소·합의제행정기관): " + " · ".join(loc[:40]) + (" …" if len(loc) > 40 else ""))
+        if lpub:
+            L.append(f"- 지자체 산하기관 {len(lpub)}(행정안전부 현황 — 지방공기업·출자출연기관): " + " · ".join(lpub[:40]) + (" …" if len(lpub) > 40 else ""))
+        L.append("")
     fws = sorted({FW_OF[x] for x in kinds if x in FW_OF})
     fd = [r for r in load(a.assets if not a.local else ASSETS, "framework_duties.csv") if any(r["법령"].startswith(f) for f in fws)]
     if name.startswith("서울특별시") or name in ("세종특별자치시", "제주특별자치도", "강원특별자치도", "전북특별자치도", "전남광주통합특별시") or re.match(r"(?:강원|전북)특별자치도 |전남광주통합특별시 ", name):
@@ -113,7 +155,7 @@ def main():
     if fws or fd:
         own = [r for r in fd if r["주체 구분"] == "그 유형 기관 자신"]
         sup = [r for r in fd if r["주체 구분"] != "그 유형 기관 자신"]
-        L += [f"## 0-1. 유형 공통 의무 — 기본법({' · '.join(fws) or '특별법'})이 이 유형 기관 모두에 지우는 것", "",
+        L += [f"## 0-2. 유형 공통 의무 — 기본법({' · '.join(fws) or '특별법'})이 이 유형 기관 모두에 지우는 것", "",
               f"- 기관 자신의 의무·권한 {len(own)}문장 · 지정·감독하는 쪽(주무기관·운영위원회·행정안전부·지자체장 등) {len(sup)}문장"]
         for r in [x for x in own if x["성격"] == "의무"][:top_n]:
             L.append(f"- 「{r['법령']}」 {r['조문']}{r['항']} [{r['업무 유형']}] {r['문장'][:110]}")
