@@ -158,6 +158,12 @@ def norm_agency(actor, law_owner):
         return m.group(1).replace(" ", ""), "위원회"
     if re.search(r"관계\s*(?:중앙)?행정기관의\s*장|중앙행정기관의\s*장", a):
         return "관계 중앙행정기관", "중앙행정기관"
+    if re.search(r"공기업\s*[ㆍ·]\s*준정부기관", a):
+        return "공기업·준정부기관", "공공기관"  # 공운법이 공기업·준정부기관에만 지우는 의무(경영평가·임원 임명 등)
+    if re.search(r"^(?:지방자치단체\s*)?출자\s*[ㆍ·]\s*출연\s*기관", a):
+        return "지방출자출연기관(일반)", "지방출자출연기관"
+    if re.fullmatch(r"(?:관계\s*|해당\s*)?지방의회(?:의\s*의장)?", a):
+        return "지방의회(일반)", "지방의회"
     if re.search(r"공공기관|기관의\s*장|행정기관의\s*장", a):
         return "공공기관(일반)", "공공기관"
     m = re.search(r"([가-힣ㆍ·]{2,30}?(?:공단|공사|진흥원|연구원|센터|협회|은행|원))(?:장|\s*이사장|\s*원장)?$", a.replace(" ", ""))
@@ -176,6 +182,9 @@ def aliases(arts):
     """'국민건강보험공단(이하 “공단”이라 한다)' → {'공단': '국민건강보험공단'} — 법 안에서 줄여 부르는 주체를 본디 이름으로."""
     out = {}
     for _, _, b in arts:
+        mk = re.search(r"([가-힣ㆍ·]{2,30}의\s*장)\s*\(\s*이하\s*[“\"']기관장[”\"']", b)  # '공기업ㆍ준정부기관의 장(이하 “기관장”이라 한다)'
+        if mk and "기관장" not in out:
+            out["기관장"] = mk.group(1)
         for m in ALIAS.finditer(b):
             full = (m.group(1) or m.group(2) or "").strip()
             short = m.group(3).strip()
@@ -266,29 +275,53 @@ SUB_INST = re.compile(r"(?:심판원|평가원|표준원|교육원|심사원|소
 
 
 def load_registry(d):
-    """기관 명부(정부조직법 중앙행정기관 · ALIO 공공기관 · 클린아이 지방공기업·출자출연기관)를 이름 열쇠로 읽는다."""
+    """기관 명부를 이름 열쇠로 읽는다 — 앞의 명부가 우선(중앙행정기관 > 정부기구도 > 책임운영기관 > 공공기관·지방공공기관 > 행정기관위원회 > 정부24 소속기관 > 지자체)."""
     reg = {}
     if not d or not os.path.isdir(d):
         return reg
-    fc = os.path.join(d, "central_agencies.csv")
-    if os.path.exists(fc):
-        for r in csv.DictReader(open(fc, encoding="utf-8-sig")):
-            reg[REG_KEY(r["기관"])] = {"유형": r["구분"], "명부": "정부조직법", "주무·시도": "", "명부 이름": r["기관"]}
-    fp = os.path.join(d, "public_institutions.csv")
-    if os.path.exists(fp):
-        for r in csv.DictReader(open(fp, encoding="utf-8-sig")):
-            if r["구분"] == "공공기관":
-                t = "공공기관(" + ("공기업" if r["유형"].startswith("공기업") else "준정부기관" if r["유형"].startswith("준정부") else "기타공공기관") + ")"
-                src = "ALIO"
-            else:
-                t, src = r["구분"], "클린아이"
-            reg.setdefault(REG_KEY(r["기관"]), {"유형": t, "명부": f"{src} · {r['유형']}", "주무·시도": r["주무기관·시도"], "명부 이름": r["기관"]})
+
+    def rd(fn):
+        f = os.path.join(d, fn)
+        return list(csv.DictReader(open(f, encoding="utf-8-sig"))) if os.path.exists(f) else []
+
+    def put(name, typ, src, up="", rel=""):
+        reg.setdefault(REG_KEY(name), {"유형": typ, "명부": src, "주무·시도": up, "관계": rel, "명부 이름": name})
+    for r in rd("central_agencies.csv"):
+        put(r["기관"], r["구분"], "정부조직법", "", "중앙행정기관")
+    CH = {"대통령 소속기관": "대통령 소속기관", "독립기관": "독립기관", "대통령·독립 소속기관": "대통령 소속기관", "대통령·국무총리 보좌기관": "대통령 소속기관",
+          "헌법상 대통령자문기구": "대통령 자문기구", "독립 직위": "독립기관"}
+    for r in rd("central_org_chart.csv"):
+        if r["기구도 구분"] in CH:
+            put(r["기관"], CH[r["기구도 구분"]], "정부기구도", r["상위"], "대통령·국무총리 소속")
+    for r in rd("responsible_agencies.csv"):
+        put(r["기관"], "소속기관", "책임운영기관 · " + r["유형(2026 시행령 별표1)"], r["소속 중앙행정기관"], "소속기관(책임운영기관)")
+    for r in rd("public_institutions.csv"):
+        if r["구분"] == "공공기관":
+            t = "공공기관(" + ("공기업" if r["유형"].startswith("공기업") else "준정부기관" if r["유형"].startswith("준정부") else "기타공공기관") + ")"
+            put(r["기관"], t, "ALIO · " + r["유형"], r["주무기관·시도"], r.get("소속·산하 관계", "중앙 산하기관"))
+        else:
+            up = r["주무기관·시도"] + (" " + r["시군구(설립)"] if r.get("시군구(설립)") and r["시군구(설립)"] not in ("본청", r["주무기관·시도"]) else "")
+            put(r["기관"], r["구분"], "행정안전부 현황 · " + r["유형"], up.strip(), r.get("소속·산하 관계", "지자체 산하기관"))
+    for r in rd("government_funded_institutes.csv"):
+        put(r["기관"], "공공기관(정부출연연구기관)", "출연연 설립법 별표 · " + r["소관 연구회"], r["소관 연구회"], "중앙부처 출연기관(정부출연연구기관)")
+    for r in rd("administrative_committees.csv"):
+        put(r["위원회"], "행정위원회" if r["성격(행정/자문)"] == "행정" else "자문위원회", "행정기관위원회 현황 · " + r["근거유형"], r["주관부처"], f"{r['소속']} 소속 위원회")
+    for r in rd("gov24_sites.csv"):
+        if r["소속·산하 판정"].startswith("소속기관"):
+            put(r["기관명(정리)"], "소속기관", "정부24 누리집", r["소관 기관"], "소속기관")
+    for r in rd("statutory_associations.csv"):
+        if not r["단체"].startswith("("):
+            put(r["단체"], "법정 단체", "법정 단체 · " + r["세부 유형"], "", "법정 단체(민간 — 법률로 설립, 정부 위탁·감독)")
+    for r in rd("local_governments.csv"):
+        put(r["기관"], r["계층"], f"자치법규 지자체 · {r['종류']}", r["상위 광역"], "지방자치단체")
     return reg
 
 
 def retype(name, typ, reg, inst_names=()):
     """법 문장에서 뽑은 기관 유형을 기관 명부로 바로잡는다 — (유형, 명부 대조)."""
     k = re.sub(r"^.{2,40}?법에따른(?=.{2,})", "", REG_KEY(name))  # '한국수자원공사법에 따른 한국수자원공사'
+    if name in INDEP and INDEP[name].startswith("헌법"):
+        return INDEP[name], "헌법"
     if k in reg:
         return reg[k]["유형"], reg[k]["명부"]
     if NOISE.search(k):
@@ -299,6 +332,8 @@ def retype(name, typ, reg, inst_names=()):
         return "사법부", ""
     if name in JUDICIAL_SUB:
         return "사법부 소속", ""
+    if k in ("지방공사", "지방공단", "지방직영기업", "지방공기업"):
+        return "지방공기업", "지방공기업법"
     if typ in ("공공기관", "기타", "소속기관"):
         if GENERIC_INST.search(k):
             return "공공기관(일반 명칭)", ""
@@ -306,8 +341,8 @@ def retype(name, typ, reg, inst_names=()):
             return "소속기관", "직제"
         if SUB_INST.search(k) and not k.startswith("한국"):
             return "소속기관", "이름(○○원·○○소)"
-        if re.search(r"(?:협회|은행|조합|중앙회|연합회)$", k) and typ == "공공기관":
-            return "민간·단체", ""
+        if re.search(r"(?:협회|은행|조합|중앙회|연합회|공제회)$", k) and typ == "공공기관":
+            return "민간·단체", "명부 밖(설립 근거 법률을 못 찾음 — 임의 단체 후보)"
     return typ, ""
 
 
@@ -441,7 +476,7 @@ def main():
     # 겹침: 같은 업무 유형·같은 대상 열쇠를 맡는 기관이 둘 이상
     grp = collections.defaultdict(lambda: {"기관": collections.Counter(), "법령": set()})
     for m in mands:
-        if m["대상 열쇠"] and m["업무 유형"] in SUBST and (m["기관 유형"] in ("부", "처", "청", "실", "위원회", "지자체", "교육청", "국가", "국가·지자체", "지방공기업", "지방출자출연기관") or m["기관 유형"].startswith("공공기관")) and m["기관"] not in ("공공기관(일반)",):
+        if m["대상 열쇠"] and m["업무 유형"] in SUBST and (m["기관 유형"] in ("부", "처", "청", "실", "위원회", "지자체", "교육청", "국가", "국가·지자체", "지방공기업", "지방출자출연기관", "행정위원회") or m["기관 유형"].startswith("공공기관")) and m["기관"] not in ("공공기관(일반)",):
             g = grp[(m["업무 유형"], m["대상 열쇠"])]
             g["기관"][m["기관"]] += 1
             g["법령"].add(m["법령"])
@@ -525,7 +560,8 @@ def main():
                          "주요 업무 유형": " · ".join(f"{k}({v})" for k, v in g["업무"].most_common(6)),
                          "법정 보존 의무 행(소관 법령)": keep.get(ag, 0),
                          "가장 많이 겹치는 기관": " · ".join(f"{k}({v})" for k, v in ov_by[ag].most_common(5)),
-                         "명부 대조": g["명부"], "주무기관·시도(명부)": (reg.get(REG_KEY(ag)) or {}).get("주무·시도", "")})
+                         "명부 대조": g["명부"], "주무기관·시도(명부)": (reg.get(REG_KEY(ag)) or {}).get("주무·시도", ""),
+                         "소속·산하 관계(명부)": (reg.get(REG_KEY(ag)) or {}).get("관계", "")})
     agencies.sort(key=lambda r: -(r["의무 문장"] + r["권한 문장"] + r["규정 문장"]))
 
     def save(fn, rows):
@@ -543,6 +579,13 @@ def main():
     save("overlaps.csv", overlaps)
     save("topic_overlaps.csv", topics)
     save("agencies.csv", agencies)
+    fw = os.path.join(a.registry or "", "framework_laws.csv")
+    if os.path.exists(fw):  # 기관 유형별 기본법(지방자치법·공운법·지방공기업법·출자출연법·특별법)의 문장 — 프로필의 '유형 공통 의무'
+        frows = {r["법령"]: r for r in csv.DictReader(open(fw, encoding="utf-8-sig"))}
+        fd = [{"법령": m["법령"], "적용 기관": frows[m["법령"]]["적용 기관"], "조문": m["조문"], "항": m["항"], "주체": m["주체"], "기관": m["기관"],
+               "주체 구분": "그 유형 기관 자신" if re.search(frows[m["법령"]]["기관 자신으로 보는 주체(정규식)"], m["주체"]) else "지정·감독하는 쪽",
+               "성격": m["성격"], "업무 유형": m["업무 유형"], "대상": m["대상"], "문장": m["문장"][:240]} for m in mands if m["법령"] in frows]
+        save("framework_duties.csv", fd)
     print(f"법령 {len(laws)} · 직제 기관 {len(insts)} · 과 단위 분장 {len(units)} · 업무 문장 {len(mands)} · 위임·위탁 {len(dels)} · 겹침 후보 {len(overlaps)} · 주제 겹침 {len(topics)} · 기관 {len(agencies)} → {a.out}")
     return 0
 

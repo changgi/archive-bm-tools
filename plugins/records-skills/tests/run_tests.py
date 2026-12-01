@@ -895,8 +895,19 @@ def main():
     os.makedirs(f"{t}/명부본문", exist_ok=True)
     os.makedirs(f"{t}/명부", exist_ok=True)
     open(f"{t}/명부본문/811.txt", "w", encoding="utf-8").write(_hd + "제1조(목적) 목적. 제3조(점검) ① 한국가상공사는 시설을 점검하여야 한다. ② 감사원은 시설 점검 결과를 감사할 수 있다. "
-        "③ 가상시설공단은 시설을 관리하여야 한다. ④ 가상협회는 회원을 교육하여야 한다. ⑤ 가정법원은 기록을 보존하여야 한다. ⑥ 위원회의위원은 회의에 출석하여야 한다.")
-    json.dump({"811": {"이름": "가상시설법", "종류": "법률"}}, open(f"{t}/명부이름.json", "w", encoding="utf-8"), ensure_ascii=False)
+        "③ 가상시설공단은 시설을 관리하여야 한다. ④ 가상협회는 회원을 교육하여야 한다. ⑤ 가정법원은 기록을 보존하여야 한다. ⑥ 위원회의위원은 회의에 출석하여야 한다. "
+        "⑦ 가상분쟁조정위원회는 분쟁을 조정하여야 한다. ⑧ 국립가상연구원은 시험을 실시하여야 한다. ⑨ 대한가상사협회는 회원을 교육하여야 한다.")
+    open(f"{t}/명부본문/812.txt", "w", encoding="utf-8").write(_hd + "제1조(목적) 목적. 제11조(경영공시) ① 공공기관은 경영목표를 공시하여야 한다. ② 주무기관의 장은 공공기관을 감독할 수 있다.")
+    json.dump({"811": {"이름": "가상시설법", "종류": "법률"}, "812": {"이름": "공공기관의 운영에 관한 법률", "종류": "법률"}}, open(f"{t}/명부이름.json", "w", encoding="utf-8"), ensure_ascii=False)
+    with open(f"{t}/명부/administrative_committees.csv", "w", encoding="utf-8-sig", newline="") as f_:
+        csv.writer(f_).writerows([["위원회", "소속", "주관부처", "성격(행정/자문)", "근거유형", "입법형식", "근거법령", "최초 설치일", "존속기한", "법령상 위원수", "출처"],
+                                  ["가상분쟁조정위원회", "가상부", "가상부", "행정", "법률", "정부", "가상시설법", "2020-01-01", "", "9", "정부조직관리정보시스템"]])
+    with open(f"{t}/명부/responsible_agencies.csv", "w", encoding="utf-8-sig", newline="") as f_:
+        csv.writer(f_).writerows([["기관", "구분", "유형(2026 시행령 별표1)", "소속 중앙행정기관", "2025 종합평가 등급", "출처"], ["국립가상연구원", "소속책임운영기관", "연구형", "가상부", "A", "별표1"]])
+    with open(f"{t}/명부/statutory_associations.csv", "w", encoding="utf-8-sig", newline="") as f_:
+        csv.writer(f_).writerows([["단체", "세부 유형", "설립 근거(법령 원문에서 찾음)", "출처"], ["대한가상사협회", "법정 자격 협회", "「가상사법」 제9조", "원문"]])
+    with open(f"{t}/명부/framework_laws.csv", "w", encoding="utf-8-sig", newline="") as f_:
+        csv.writer(f_).writerows([["법령", "적용 기관", "근거 조문(성격·구분)", "기관 자신으로 보는 주체(정규식)"], ["공공기관의 운영에 관한 법률", "공공기관", "제4조", "공공기관|기관장"]])
     with open(f"{t}/명부/public_institutions.csv", "w", encoding="utf-8-sig", newline="") as f_:
         csv.writer(f_).writerows([["기관", "구분", "유형", "주무기관·시도", "소재지", "설립근거(법령 원문에서 찾음)", "출처", "기준일"],
                                   ["한국가상공사", "공공기관", "공기업(준시장형)", "가상부", "세종특별자치시", "", "ALIO", "2026-12-02"],
@@ -904,9 +915,14 @@ def main():
     crg, org_ = run([S("agency-mandates", "scripts", "mandate_map.py"), "--bodies", f"{t}/명부본문", "--names", f"{t}/명부이름.json", "--registry", f"{t}/명부", "-o", f"{t}/산출/명부업무"])
     _rg = {m_["기관"]: (m_["기관 유형"], m_["명부 대조"]) for m_ in csv.DictReader(open(f"{t}/산출/명부업무/mandates.csv", encoding="utf-8-sig"))} if os.path.exists(f"{t}/산출/명부업무/mandates.csv") else {}
     _rga = {r_["기관"]: r_["주무기관·시도(명부)"] for r_ in csv.DictReader(open(f"{t}/산출/명부업무/agencies.csv", encoding="utf-8-sig"))} if os.path.exists(f"{t}/산출/명부업무/agencies.csv") else {}
-    check("기관 명부로 유형 바로잡기: 한국가상공사→공공기관(공기업)·주무기관 가상부, 가상시설공단→지방공기업, 감사원→헌법기관, 가정법원→사법부, 가상협회→민간·단체, '위원회의위원'은 주체에서 뺌",
+    check("기관 명부로 유형 바로잡기: 한국가상공사→공공기관(공기업)·주무기관 가상부, 가상시설공단→지방공기업, 감사원→헌법기관, 가정법원→사법부, 가상협회→민간·단체(명부 밖), 대한가상사협회→법정 단체, 위원회 명부→행정위원회, 책임운영기관→소속기관, '위원회의위원'은 주체에서 뺌",
           crg == 0 and _rg.get("한국가상공사", ("",))[0] == "공공기관(공기업)" and _rg.get("가상시설공단", ("",))[0] == "지방공기업" and _rg.get("감사원", ("",))[0] == "헌법기관"
-          and _rg.get("가정법원", ("",))[0] == "사법부" and _rg.get("가상협회", ("",))[0] == "민간·단체" and "위원회의위원" not in _rg and len(_rg) >= 5, org_ + str(_rg) + str(_rga))
+          and _rg.get("가정법원", ("",))[0] == "사법부" and _rg.get("가상협회", ("",))[0] == "민간·단체" and "위원회의위원" not in _rg and len(_rg) >= 5
+          and _rg.get("가상분쟁조정위원회", ("",))[0] == "행정위원회" and _rg.get("국립가상연구원", ("",))[0] == "소속기관"
+          and _rg.get("대한가상사협회", ("",))[0] == "법정 단체", org_ + str(_rg) + str(_rga))
+    _fd = list(csv.DictReader(open(f"{t}/산출/명부업무/framework_duties.csv", encoding="utf-8-sig"))) if os.path.exists(f"{t}/산출/명부업무/framework_duties.csv") else []
+    check("유형 공통 의무(기본법): 공운법 '공공기관은 …공시하여야'는 그 유형 기관 자신, '주무기관의 장은 …감독할 수'는 지정·감독하는 쪽",
+          any(r_["주체 구분"] == "그 유형 기관 자신" and "공시" in r_["문장"] for r_ in _fd) and any(r_["주체 구분"] == "지정·감독하는 쪽" and "감독" in r_["문장"] for r_ in _fd), str(_fd))
     # 자치법규·행정규칙 지도 — '군수는'→그 지자체, '의장은'→지방의회, 행정규칙 '기관의 장'→그 기관, '전문기관의 장'→역할 기관
     os.makedirs(f"{t}/지방본문", exist_ok=True)
     open(f"{t}/지방본문/71.txt", "w", encoding="utf-8").write("가상도 가상군 기록 조례 제1조(목적) 목적. 제3조(보존) 군수는 기록물을 보존하여야 한다. 제4조(보고) 의장은 회의록을 공개하여야 한다. 제5조(이관) 기록관장은 기록물을 이관받아야 한다.")
