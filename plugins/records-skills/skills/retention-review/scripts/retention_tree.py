@@ -213,7 +213,7 @@ def main_period(clause):
     bare = re.sub(r"^\s*(?:다만,?|단\s*,)\s*", "", bare)  # 따로 떨어진 단서 문장('… 10년간 보존한다. 다만, 서면 인계인수서는 5년간') — 그 문장 자체의 기간
     bare = re.split(r"다만,?|(?:^|\s)단\s*,", bare)[0]
     # '보존기간이 30년 이상인 기록물'처럼 보존기간 구분을 가리키는 말은 의무 기간이 아님
-    bare = re.sub(r"보존\s*기간(?:이|은)?\s*(?:영구|준영구|\d+\s*년)\s*(?:(?:이상|이하|미만|초과)\s*(?:인|의)?|인|으로\s*정하여진|으로\s*분류된|에\s*해당하는)", " ", bare)  # '보존기간 10년 이하 기록물의 폐기를 심의할 때' 
+    bare = re.sub(r"보존\s*기간(?:이|은)?\s*(?:영구|준영구|\d+\s*년)(?:\s*(?:\([^)]{0,20}\))?\s*[,ㆍ·]\s*(?:영구|준영구|\d+\s*년))*\s*(?:\([^)]{0,20}\)\s*)?(?:(?:이상|이하|미만|초과)\s*(?:인|의)?|인|으로\s*정하여진|으로\s*분류된|에\s*해당하는)", " ", bare)  # '보존기간 10년 이하 기록물의 폐기를 심의할 때' 
     lp = LAPSE.search(bare)
     if lp:  # 'N년이 지나면 파기' — 그보다 오래 두면 안 되는 상한
         return norm_period(lp.group(1)) + "(지나면 파기)"
@@ -230,6 +230,8 @@ def main_period(clause):
             continue  # '매 3개월마다 절연저항을 측정하고 그 기록을 유지'·'매 5년마다 주기적으로 점검' — 주기
         if re.match(r"\s*의\s*범위\s*에서\s*[^.]{0,40}?연장할\s*수", tail + bare[pm.end() + 25: pm.end() + 60]):
             continue  # '3개월의 범위에서 … 보존기간을 연장할 수 있다' — 연장 한도
+        if _not_keep(bare, pm):
+            continue
         if pm.group(0).rstrip().endswith("이내") and re.match(r"\s*에\s", tail):
             continue  # '대출한 날로부터 7일 이내에 회수'·'10일 이내에 게시' — 기한
         if re.search(r"(보유|유지)", tail) and not re.search(r"(보존|보관|비치|저장|관리하여야|관리해야)", tail) \
@@ -248,7 +250,9 @@ def main_period(clause):
     if not cands:
         for m in re.finditer(r"(?:보존|보관)\s*(?:\([^)]*\))?\s*기간\s*(?:은|을|는|이)?\s*(?:각각\s*)?", bare):
             pm = PERIOD.search(bare, m.end(), m.end() + 12)
-            if pm and re.match(r"\s*(?:으로|로)\s*재책정", bare[pm.end():pm.end() + 8]):
+            if pm and _not_keep(bare, pm):
+                continue
+            if pm and re.match(r"\s*(?:으로|로)\s*(?:재책정|다시\s*책정)", bare[pm.end():pm.end() + 10]):
                 continue  # '보존기간을 영구로 재책정하거나 보류 또는 폐기로 구분' — 평가 결과 중 하나
             if pm:
                 cands.append(pm)
@@ -262,6 +266,14 @@ def main_period(clause):
         tail = re.split(r"(?<![하되])(?:은|는)\s+", ev.group(1).strip())[-1]
         return tail if len(tail.split()) >= 2 else ev.group(1).strip()  # '…을 받는 날까지'는 그대로
     return ""
+
+
+def _not_keep(bare, pm):
+    """기간 뒤가 평가 시점·보존 조건이면 보존기간이 아님."""
+    after = bare[pm.end():pm.end() + 90]
+    return bool(re.match(r"\s*(?:\[[^\]]*\]\s*)?(?:이\s*)?(?:경과|지난)\s*(?:한\s*)?(?:후에?|시|때)\s*[^.]{0,40}?평가", after)  # '준영구인 기록물은 기산일부터 70년이 경과한 후에 평가'
+                or re.match(r"(?:\s*이상)?\s*보존하게\s*되는\s*경우", after)
+                or re.match(r"\s*(?:이|가)?\s*경과하기\s*전에\s*[^.]{0,60}?(?:변환|이관)", after))  # '11년이 경과하기 전에 장기보존패키지로 변환' — 기한  # '5년 이상 보존하게 되는 경우에는 6년이 경과하기 전에 … 변환'
 
 
 SUBJ = re.compile(r"(?:^|\s)(?:[가-힣ㆍ·]{0,30}?(?:사업주|자|자등|기관|소유주등|업자|지도사|사람|장|장관|군수|지사|처리자|개설자|의료인|사용자|공무원|위원회|법인|단체|사업자|학교|센터|본부|청|부|시설|대표|운영자|관리자|설치자|보험자|약사|공단|협회|조합|회사|은행))(?:은|는|이|가)\s")
