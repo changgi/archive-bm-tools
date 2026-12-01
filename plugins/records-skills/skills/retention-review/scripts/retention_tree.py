@@ -28,10 +28,10 @@ CIRC = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"
 NUM = r"\d+"
 PERIOD = re.compile(r"((?<!수)영구(?:히)?(?!\s*(?:기록|적|성|물관리|보존시설|보존기록물관리))|준영구|(?<!\d)(?:\d{1,3}\s*년\s*\d{1,2}\s*개월|\d{1,3}\s*(?:년|개월)|(?<!월\s)(?<!월)(?<!달\s)(?<!달)(?<!날\s)\d{1,4}\s*일(?!분))(?!\s*\d+\s*월)(?:\s*(?:간|동안|이상|이내))?)")  # '2019년'·'1월 1일' 같은 날짜는 뺌
 LAPSE = re.compile(r"(\d+\s*(?:년|개월|일))\s*(?:(?:이|가)\s*(?:지나면|지난|경과하면|경과한)[^.]{0,40}?(?:파기|삭제|폐기)|(?:을|를)\s*초과하여\s*(?:보유|보존|보관)할\s*수\s*없)")
-KEEPV = re.compile(r"(?:파기|삭제)하여야|(?:보존|보관)\s*관리(?:하여야|해야|한다|하고|하며|하되)|(?:보존|보관)하되|(보존|보관|비치|보유|유지|저장)(?:\s*[ㆍ·]\s*(?:관리|유지|보관|보존|활용))?(?:하여야|해야|하여야만|하고|한다|할 수|할 것|하도록|하여 두어야|해 두어야|하며|하게|기간)|보존기간|보존\s*연한|(?:보존|보관)\s*및\s*[가-힣]{2,4}\s*기간|보유\s*기간\s*(?:은|는)\s*[^.]{0,20}?(?:으로|로)\s*(?:하고|하며|한다|하되)")
+KEEPV = re.compile(r"(?:파기|삭제)하여야|(?:보존|보관)\s*관리(?:하여야|해야|한다|하고|하며|하되)|(?:보존|보관)하되|(보존|보관|비치|보유|유지|저장)(?:\s*[ㆍ·]\s*(?:관리|유지|보관|보존|활용))?(?:하여야|해야|하여야만|하고|한다|할 수|할 것|하도록|하여 두어야|해 두어야|하며|하게|기간)|보존기간|보존\s*연한|(?:보존|보관)\s*및\s*[가-힣]{2,4}\s*기간|보유\s*기간\s*(?:은|는)\s*[^.]{0,20}?(?:으로|로)\s*(?:하고|하며|한다|하되)|(?:보존|보관)\s*(?:및|또는)\s*[가-힣]{2,4}(?:하여야|해야|한다)")
 EVENT = re.compile(r"(?:을|를)\s*((?:그\s)?[^,.()을를]{2,50}?(?:때|날|시점)\s*까지)\s*(?:보존|보관)")
 DELEG = re.compile(r"(대통령령|총리령|[가-힣]{1,12}부령|[가-힣]{1,12}(?:부|처|청|위원회)\s*(?:장관|장|위원장)?(?:이|가)\s*정하여\s*고시하는|[가-힣]{1,12}(?:부|처|청|위원회)의?\s*고시|조례|규칙)\s*(?:으로|로)?\s*정하는")
-RECW = re.compile(r"기록|결과|답안지|시험지|부철|서류|도면|등록부|(?:(?<![가-힣])|(?<=계정)|(?<=토지))원장|통계표|조사표|증서|장부|자료|대장|문서|정보|명부|일지|영상|파일|사본|증빙|결과표|회의록|내역|데이터|원부|카드|전표|계약서|신청서|보고서|대장|부본|필름|녹음|녹화|로그|설계도")
+RECW = re.compile(r"기록|결과|답안지|시험지|부철|서류|도면|등록부|(?:(?<![가-힣])|(?<=계정)|(?<=토지))원장|통계표|조사표|증서|장부|자료|대장|문서|정보|명부|일지|영상|파일|사본|증빙|결과표|회의록|내역|데이터|원부|카드|전표|계약서|신청서|보고서|대장|부본|필름|녹음|녹화|로그|설계도|진료부|검안부|조제부|처방전|기록부|출납부|관리부|점검부|원본|영수증|명세서|증명서|확인서|목록|사진|검체|표본|시료")
 DELEG_GOSI = re.compile(r"([가-힣]{1,12}(?:부|처|청|위원회))\s*(?:장관|장|위원장)?(?:이|가)\s*(?:정하여\s*)?고시하는")
 EXTEND = re.compile(r"다만[^.]{0,40}?(대통령령|총리령|[가-힣]{1,12}부령)\s*(?:으로|로)\s*정하는\s*바에\s*따라[^.]{0,30}?(?:보존기간|기간)을?\s*(?:연장|늘릴|달리)")
 
@@ -231,6 +231,12 @@ def _clauses(text):
     return out
 
 
+def def_period(text):
+    """'“대통령령으로 정하는 기간”은 6개월로 한다'·'“…기간”이란 … 날부터 5년을 말한다' — 정의 조문의 기간."""
+    m = re.search(r"기간[”\"’']?\s*(?:이?란|은|는)\s*(?:[^.]{0,200}?(?:부터|로부터)\s*)?(" + PERIOD.pattern + r")\s*(?:간|동안)?\s*(?:을|를|으로|로)?\s*(?:말한다|한다|정한다)", text)
+    return norm_period(m.group(1)) if m else ""
+
+
 def main_period(clause):
     """괄호 속 예외를 뺀 마디의 대표 기간(보존 동사 바로 앞의 기간을 우선)."""
     bare = re.sub(r"\([^()]{0,80}\)", " ", clause)
@@ -244,6 +250,9 @@ def main_period(clause):
     dm0 = re.search(r"(?:보존|보관|보유)\s*기간\s*(?:은|는)\s*(?:각각\s*)?(" + PERIOD.pattern + r")\s*(?:으로|로)\s*(?:하고|하며|한다|하되|정한다)", bare)
     if dm0:  # '근무일지의 보존기간은 3년으로 하고, … 1년간 구조대에 보관 후 이관' — 보존기간을 바로 정한 말이 먼저
         return norm_period(dm0.group(1))
+    dm1 = re.search(r"(?:보존|보관|보유)\s*기간\s*(?:은|는)\s*[^.]{0,160}?(?:부터|로부터)\s*(" + PERIOD.pattern + r")\s*(?:으로|로)\s*(?:하고|하며|한다|하되|정한다)", bare)
+    if dm1:  # '…시료채취기록지의 보존기간은 「…」에 따른 … 측정한 날부터 6개월로 한다' — 기산점이 길게 끼어든 꼴
+        return norm_period(dm1.group(1))
     cands = []
     for pm in PERIOD.finditer(bare):
         tail = bare[pm.end(): pm.end() + 25]
@@ -617,6 +626,16 @@ def analyze(corpus, law, jo, title, body, depth=0, path=None, seen=None, hang=No
             and not re.search(r"(?:한다|하여야|해야|할\s*수|된다|없다|있다|말한다|경우|때에는|마다|기간이)", head)  # '⑥ 그 밖의 보안관리 관리부철 1. 인계인수 확인서: 2년' — 이 항엔 보존 동사가 없어도 조문이 보관 조문
         if not (KEEPV.search(htext) or EVENT.search(htext) or listed):
             continue
+        if items and not KEEPV.search(head) and re.search(r"다음\s*각\s*호의\s*(?:사항|의무|행위)?[^.]{0,20}?(?:지켜야|지키어야|준수하여야|준수해야)", head) and depth < 4:
+            # '…다음 각 호의 사항을 지켜야 한다. … 3. …자료를 ○○부령으로 정하는 기간 동안 보존할 것' — 준수사항의 한 호가 보존 의무
+            for n, it in items:
+                if KEEPV.search(it) or re.search(r"(?:보존|보관)할\s*것", it):
+                    sub = analyze(corpus, law, jo, title, re.sub(r"할\s*것\s*\.?", "하여야 한다.", it), depth, path + [f"{hn}{n}호"], seen, hang=hn)
+                    for r in sub:
+                        if r["법령"] == law and not r["호"]:
+                            r["호"] = n
+                    rows += sub
+            continue
         ov = overrides(head)
         cls = clauses(head if items else htext)
         for ci, cl in enumerate(cls):
@@ -652,6 +671,10 @@ def analyze(corpus, law, jo, title, body, depth=0, path=None, seen=None, hang=No
                         per, hidden = main_per(hid), True
                         rows += hid
                 if not per and not deleg_of(cl) and not any(item_period(it) or deleg_of(it) for _, it in items):
+                    pn = set(re.findall(r"제\s*(\d+)\s*호", pro_txt)) if pro_per else set()
+                    for n, it in items:  # '…다음 각 호의 문서를 비치ㆍ보존하여야 한다. 다만, 제2호 및 제3호의 문서는 … 3년간' — 단서가 고른 호만 기간
+                        if n in pn and not re.match(r"\s*삭제\b", it):
+                            rows.append(dict(row(law, jo, title, hn, n, it, pro_per, cl, path + [f"{hn}{n}호"], "", "확정"), 조건="단서: " + pro_txt[:160]))
                     continue  # 기간도 위임도 없는 '다음 각 호의 장부를 비치' 따위
                 in_pro = bool(pro_txt and re.search(r"다음\s*각\s*호", pro_txt) and pro_per)
                 if in_pro:  # '…1년 이상 보관. 다만, 다음 각 호의 경우에는 2년 이상' — 본문 1행 + 각 호는 단서 기간
@@ -664,12 +687,28 @@ def analyze(corpus, law, jo, title, body, depth=0, path=None, seen=None, hang=No
                     if sm and not re.search(r"각\s*호", sm.group(1)) and norm_period(sm.group(2)) != per:
                         rows.append(dict(row(law, jo, title, hn, "", sm.group(1).strip(), norm_period(sm.group(2)), cl, path + [f"{hn}"], "", "확정"), 조건=f"구분: {sm.group(1).strip()[:60]}"))
                 extra = paren_extras(cl)
+                hdh = None if per else re.search(DELEG.pattern + r"\s*기간", cl)
+                if hdh and depth < 4 and re.search(r"다음\s*각\s*호의\s*(?:사항|서류|기록|자료|장부|정보)", cl) and not any(item_period(it) for _, it in items):
+                    # '…대통령령으로 정하는 기간 동안 다음 각 호의 사항을 … 보존' — 아래 법령이 '각 호 외의 부분'에서 기간을 한꺼번에 정했는지 먼저(별표·한 기간)
+                    pr = row(law, jo, title, hn, "", subject_object(cl), "", cl, path + [f"{hn}"], deleg_of(hdh.group(0)), "")
+                    whole = [r for r in follow(corpus, law, jo, hn, "", deleg_of(hdh.group(0)), "", depth, path + [f"{hn}"], set(seen), pr) if r["보존기간"]]
+                    if whole and not any(re.search(r"제\s*\d+\s*호", r.get("기록(항목)", "")) for r in whole):
+                        rows.append(pr)
+                        rows += whole
+                        continue
+                hdx = None if (per or re.search(r"다음\s*각\s*호의\s*(?:사항|서류|기록|자료|장부|정보)", cl)) else re.search(DELEG.pattern + r"\s*기간", cl)
+                if hdx and depth < 4 and not any(item_period(it) for _, it in items):  # '…측정기관으로 하여금 측정하게 하고, 측정결과를 기록하여 ○○부령으로 정하는 기간 동안 보존' — 각 호는 기록이 아님
+                    pr = row(law, jo, title, hn, "", re.sub(r"^.*?(?:하고|하며|하여),\s*", "", cl)[:200], "", cl, path + [f"{hn}"], deleg_of(hdx.group(0)), "")
+                    rows.append(pr)
+                    rows += follow(corpus, law, jo, hn, "", deleg_of(hdx.group(0)), "", depth, path + [f"{hn}"], seen, pr)
+                    continue
                 for n, it in items:
                     if re.match(r"\s*삭제\s*(?:[<\[][^>\]]*[>\]]\s*)*$", it):
                         continue  # '3. 삭제 <2019. 11. 26.>' — 지워진 호
                     p = ov.get(n, pro_per if in_pro else per)
                     k0 = len(rows)
-                    rows += item_rows(corpus, law, jo, title, hn, n, it, p, cl, depth, path, seen)
+                    hdm = None if p or not re.search(r"다음\s*각\s*호의\s*(?:사항|서류|기록|자료|장부|정보)", cl) else re.search(DELEG.pattern + r"\s*기간", cl)
+                    rows += item_rows(corpus, law, jo, title, hn, n, it, p, cl, depth, path, seen, hd=deleg_of(hdm.group(0)) if hdm else "")
                     for en, what, ep in extra:
                         if en == n and len(rows) > k0 and ep != rows[-1]["보존기간"]:
                             rows.append(dict(rows[-1], **{"기록(항목)": f"{rows[-1]['기록(항목)']} — {what}", "보존기간": ep, "조건": f"괄호: 제{n}호의 {what}"}))
@@ -686,6 +725,15 @@ def analyze(corpus, law, jo, title, body, depth=0, path=None, seen=None, hang=No
                     pdm = re.search(DELEG.pattern + r"\s*기간", pro[0])
                     if pdm:
                         d = deleg_of(pdm.group(0))
+                if not per and not d and depth < 4:  # '…기후에너지환경부령으로 정하는 바에 따라 보존하여야 한다' — 방법을 맡긴 문장도 아래 법령이 기간을 정하는 일이 많음
+                    pdm = re.search(DELEG.pattern + r"\s*바에\s*따라[^.]{0,120}?(?:보존|보관|비치)", pro[0])
+                    if pdm and not EVENT.search(cl):
+                        d = deleg_of(pdm.group(0))
+                if not per and not d:
+                    tr = table_rows(law, jo, title, hn, cl, path + [f"{hn}"])
+                    if tr:  # '서류의 보존기간은 별표 3과 같다' — 이 조문이 바로 별표로 정함
+                        rows += tr
+                        continue
                 if not per and not d and pro_per:  # 본문엔 기간이 없고 단서에만('… 작성ㆍ관리한다. 다만, 서면 인계인수서는 5년간 보존')
                     rows.append(dict(row(law, jo, title, hn, "", subject_object(pro_txt) or obj, pro_per, cl, path + ["단서"], "", "확정"), 조건="단서: " + pro_txt[:160]))
                     continue
@@ -809,7 +857,46 @@ def duty_holder(sent):
     return h.strip()
 
 
+_TABLES = None
+BYL_REF = re.compile(r"(?:보존|보관)?\s*기간[”\"’']?\s*(?:은|는|이란|을|를)?\s*(?:[^.]{0,40}?)별표\s*(\d+(?:의\d+)?)\s*(?:에\s*따른|과\s*같|와\s*같|에서\s*정한|로\s*정한|으로\s*정한)|별표\s*(\d+(?:의\d+)?)\s*(?:에\s*따른|과\s*같은|와\s*같은|에서\s*정한)\s*(?:보존|보관)?\s*기간")
+
+
+def tables():
+    """별표 표 읽기 결과(assets/law/statutory_tables.csv: statutory_tables.py) — (법령, 별표 번호) → [(기록, 기간, 제목)]."""
+    global _TABLES
+    if _TABLES is None:
+        _TABLES = {}
+        f = os.environ.get("RT_TABLES") or os.path.join(HERE, "..", "assets", "law", "statutory_tables.csv")
+        if os.path.exists(f):
+            for r in csv.DictReader(open(f, encoding="utf-8-sig")):
+                v = (r["기록(항목)"], r["보존기간"], r.get("제목", ""))
+                if r.get("보존기간") and v not in _TABLES.setdefault((strip_name(r["법령"]), r["별표"]), []):
+                    _TABLES[(strip_name(r["법령"]), r["별표"])].append(v)
+    return _TABLES
+
+
+def table_rows(law, jo, title, hn, text, path, parent=None):
+    """'“대통령령으로 정하는 기간”이란 별표 5에 따른 기간을 말한다'·'보존기간은 별표 2와 같다' → 그 별표의 행마다 기록·기간."""
+    out = []
+    for m in BYL_REF.finditer(text):
+        no = m.group(1) or m.group(2)
+        own = re.search(r"「([^」]{2,60})」\s*별표\s*" + re.escape(no), text)
+        src = strip_name(own.group(1)) if own else law
+        for rec, per, ttl in tables().get((src, no), []):
+            r = row(src, jo, title, hn, "", rec, per, text, path + [f"{src} 별표 {no}"], "", "위임 추적")
+            r["별표"] = f"{ttl[:80]}"
+            r["조건"] = "별표 표 행"
+            if parent is not None:
+                r["의무자"] = parent.get("의무자", "")
+            out.append(r)
+    return out
+
+
 def row(law, jo, title, hn, ho, rec, per, sent, path, deleg, status):
+    if per and "때까지" in per:  # '…보존기간을 함께 정하여 보존기간이 만료될 때까지' — 사건 기한 앞에 붙은 다른 말
+        em = re.search(r"(?:보존\s*기간|보호\s*기간|시효|계약\s*기간|사업\s*기간|사용\s*기간)\s*(?:이|가)?\s*(?:만료|완성|종료|끝날|끝나는)(?:될|된|되는|할)?\s*때까지$", per)
+        if em and em.start() > 0 and per[em.start() - 1] == " " and not re.search(r"(?:의|에|에서)\s*$", per[:em.start()]):
+            per = em.group(0)
     return {"법령": law, "조문": f"{jo}({title})", "항": hn, "호": ho, "기록(항목)": rec[:200], "보존기간": per,
             "의무자": duty_holder(sent), "조건": "", "근거 경로": " → ".join(p for p in path if p), "위임": deleg,
             "상태": status or ("위임 추적" if deleg else "확인 필요"), "문장": sent[:300]}
@@ -877,7 +964,7 @@ def settle_unfound(rows):
     return rows
 
 
-def item_rows(corpus, law, jo, title, hn, n, it, per, head, depth, path, seen):
+def item_rows(corpus, law, jo, title, hn, n, it, per, head, depth, path, seen, hd=""):
     ttl, mk = moks(it)
     if mk and any(item_period(x) for _, x in mk):  # 목마다 기간 → 목별 행
         out = []
@@ -888,7 +975,7 @@ def item_rows(corpus, law, jo, title, hn, n, it, per, head, depth, path, seen):
     per = own or per
     if own:  # '환자 명부 : 5년' → 기록은 '환자 명부'
         it = re.sub(r"\s*[:：]\s*(?:" + PERIOD.pattern + r").*$", "", it).strip() or it
-    d = deleg_of(it)
+    d = deleg_of(it) or ("" if per else hd)  # 머리말이 '…대통령령으로 정하는 기간 동안 보존'이면 각 호의 기간도 아래 법령의 그 호에
     st = "사건 기한" if per and not PERIOD.search(per) else ("확정" if per and not d else "")
     r = row(law, jo, title, hn, n, it, per, head, path + [f"{hn}{n}호"], d, st)
     out = [r]
@@ -966,18 +1053,34 @@ def follow(corpus, law, jo, hn, ho, kind, per, depth, path, seen, parent, provis
                     if not re.search(ref_prefix(law) + r"\s*" + j + r"(?!의)\s*(?:제\s*\d+\s*항\s*)?(?:제\s*\d+\s*호|각\s*호\s*외의\s*부분)", x[3])
                     and re.search(r"기록|보존|보관|대장|장부|서식|별표|사항", x[3])]
             whole = bool(refs)
-        for ajo, title, ahn, atext in refs:
-            key = (sub, ajo, ahn)
+        sib = []
+        for ajo, title, ahn, atext in refs:  # 위임받은 항은 '무엇을'만 정하고 같은 조의 다음 항이 '제1항에 따른 … 1년 동안 보관'으로 기간을 정한 꼴
+            if not ahn:
+                continue
+            k = CIRC.index(ahn) + 1
+            body = next((bb for j, t, bb in corpus.arts(sub) if j == ajo), "")
+            for h2, t2 in hangs(body):
+                if h2 != ahn and PERIOD.search(t2) and KEEPV.search(t2) and re.search(r"(?<![조\d])제\s*" + str(k) + r"\s*항(?:\s*(?:및|ㆍ|부터|,)\s*제\s*\d+\s*항(?:\s*까지)?)*(?:\s*각\s*호)?(?:에\s*따(?:른|라)|의)", t2) \
+                        and not any(x[0] == ajo and x[2] == h2 for x in refs + sib):
+                    sib.append((ajo, title, h2, t2))
+        for ajo, title, ahn, atext in refs + sib:
+            key = (sub, ajo, ahn, ho)
             if key in seen:
                 found = found or proviso  # 단서(보존기간 연장)가 가리키는 조문을 다른 길(각 호·본문)로 이미 따라감
                 continue
             seen.add(key)
             found = True
             sub_rows = analyze(corpus, sub, ajo, title, atext, depth + 1, path + [f"{sub} {ajo}{ahn}"], seen, hang=ahn)
+            if not sub_rows:  # '…기간이란 별표 5에 따른 기간을 말한다' — 별표 표의 행으로
+                sub_rows = table_rows(sub, ajo, title, ahn, atext, path + [f"{sub} {ajo}{ahn}"], parent)
+                out += sub_rows
             if not sub_rows:  # 위임받은 조문이 기간 없이 '…란 다음 각 호의 서류를 말한다'만 정함 → 위 기간을 그대로
                 head, items = hos(atext)
+                if items and ho:  # '…기간이란 다음 각 호 … 1. 법 제20조 제1호에 따른 사항: 10년' — 가리킨 호만
+                    hit = [(n, it) for n, it in items if re.search(r"제\s*" + ho + r"\s*호", it)]
+                    items = hit or items
                 for n, it in (items or [("", re.sub(r"^.*?(?:란|이란)\s*", "", atext)[:200])]):
-                    ip = item_period(it) if items else (main_period(atext) if re.search(r"기간[”\"’']?\s*이?란", atext) else "")  # '"○○령으로 정하는 기간"이란 … 1. 원본: 발급일부터 5년'·'“대통령령으로 정하는 기간”이란 10년을 말한다'
+                    ip = (item_period(it) or def_period(head)) if items else (def_period(atext) or (main_period(atext) if re.search(r"기간[”\"’']?\s*이?란", atext) else ""))  # '"○○령으로 정하는 기간"이란 … 1. 원본: 발급일부터 5년'·'“대통령령으로 정하는 기간”이란 10년을 말한다'
                     ev = "" if (ip or per) else re.search(r"보관기간은\s*([^.]{4,80}?(?:때|날)까지)", atext)  # '보관기간은 법 제20조제1항 각 호의 구분에 따라 정해진 때까지로 한다'
                     if not items and parent and re.match(r"\s*\S{0,12}\s*(?:을|를)?\s*말한다", it):
                         it = parent.get("기록(항목)", it)  # '“대통령령으로 정하는 기간”이란 10년을 말한다' — 무엇의 기간인지는 위 조문에

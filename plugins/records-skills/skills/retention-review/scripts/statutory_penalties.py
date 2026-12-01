@@ -31,6 +31,27 @@ KEEPNEG = re.compile(r"(?:보존|보관|비치|기록|작성)(?:[ㆍ·\s]*(?:또
 REF = re.compile(r"제\s*(\d+)\s*조(?:의\s*(\d+))?(?:\s*제\s*(\d+)\s*항)?")
 
 
+def gap_kind(arts, refs):
+    """기간 행을 못 이은 제재 — 의무 조문을 읽어 까닭을 가름."""
+    if not refs:
+        return "의무 조문 못 읽음"
+    m = re.match(r"(제\d+조(?:의\d+)?)(?:제(\d+)항)?", refs[0])
+    body = next((b for j, t, b in arts if j == m.group(1)), "") if m else ""
+    if body and m.group(2):
+        body = dict(rt.hangs(body)).get(rt.CIRC[int(m.group(2)) - 1], body)
+    if not body:
+        return "의무 조문 못 읽음"
+    if rt.PERIOD.search(body) and re.search(r"보존|보관", body):
+        return "틈: 기간이 법 본문에 있음(추적 확인)"
+    if re.search(r"(?:대통령령|부령|총리령|규칙)\s*(?:으로|로)\s*정하는\s*기간", body):
+        return "틈: 기간을 하위 법령에 맡김(못 따라감)"
+    if re.search(r"(?:대통령령|부령|총리령|규칙)\s*(?:으로|로)\s*정하는\s*바", body):
+        return "방법만 맡김 — 하위 법령에도 기간 없음"
+    if re.search(r"보존|보관", body):
+        return "법에 기간 없음"
+    return "보존 아닌 의무"
+
+
 def kind_of(s):
     return "징역·벌금" if re.search(r"징역|금고", s) else "벌금" if "벌금" in s else "과태료" if "과태료" in s else ""
 
@@ -93,12 +114,14 @@ def main():
                     num = (re.match(r"(\d{1,2}(?:의\d)?)\.", t) or [None, ""])[1]
                     linked = sum(root.get((law, re.sub(r"제\d+항$", "", x)), 0) for x in refs)
                     vt = "보존·보관" if re.search(r"보존|보관", t) else "비치" if "비치" in t else "거짓 기록·작성" if re.search(r"거짓|허위", t) and not re.search(r"(?:기록|작성)[^.]{0,8}(?:하지\s*)?(?:아니|않)", t) else "기록·작성"
-                    rows.append({"법률": law, "벌칙 조": f"{jo}({title})", "항": hn, "호": num, "제재": sanction, "제재 종류": kind_of(sanction or hp), "위반 유형": vt,
+                    linked_tab = tabs.get(law, 0)
+                    src_kind = "위임 추적" if linked else ("별표 표" if linked_tab else gap_kind(arts, refs))
+                    rows.append({"기간 찾은 곳": src_kind, "법률": law, "벌칙 조": f"{jo}({title})", "항": hn, "호": num, "제재": sanction, "제재 종류": kind_of(sanction or hp), "위반 유형": vt,
                                  "의무 조문": " · ".join(dict.fromkeys(refs)), "위반 행위": re.sub(r"^\d{1,2}(?:의\d)?\.\s*", "", t)[:240],
                                  "위임 추적 행(같은 조)": linked, "하위 법령 행": root.get((law, "하위"), 0), "별표 표 행": tabs.get(law, 0)})
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w", encoding="utf-8-sig", newline="") as f:
-        cols = ["법률", "벌칙 조", "항", "호", "제재", "제재 종류", "위반 유형", "의무 조문", "위반 행위", "위임 추적 행(같은 조)", "하위 법령 행", "별표 표 행"]
+        cols = ["기간 찾은 곳", "법률", "벌칙 조", "항", "호", "제재", "제재 종류", "위반 유형", "의무 조문", "위반 행위", "위임 추적 행(같은 조)", "하위 법령 행", "별표 표 행"]
         w = csv.DictWriter(f, fieldnames=cols)
         w.writeheader()
         w.writerows(rows)

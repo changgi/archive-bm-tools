@@ -1,5 +1,5 @@
 // archive-bm-tools MCP — 데이터 로더와 결정론적 조회·계산.
-//   데이터: mcp/data/retention.json.gz (법정 보존기간 10,084 · 위임 추적 11,415 · 연혁 216 · 51종 기준)
+//   데이터: mcp/data/retention.json.gz (법정 보존기간 10,084 · 위임 추적 11,805 · 연혁 216 · 51종 기준)
 //           mcp/data/guide.json         (표준 대응표 · 스킬 45종 · 시나리오 8종)
 //   외부 API·네트워크 없음 — 같은 입력이면 같은 바이트가 나온다.
 import fs from 'node:fs';

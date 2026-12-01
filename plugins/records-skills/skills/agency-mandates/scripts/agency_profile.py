@@ -4,7 +4,7 @@
 
   python agency_profile.py 고용노동부 [-o 산출/고용노동부_법정업무.md] [--assets 폴더]
 
-읽는 것(모두 이 스킬의 assets, retention-review의 assets/law) — 네트워크 없음:
+읽는 것(모두 이 스킬의 assets — `--local`이면 assets/local의 행정규칙·자치법규 지도, retention-review의 assets/law) — 네트워크 없음:
   institutions.csv · units.csv · laws.csv · agencies.csv · overlaps.csv · topic_overlaps.csv · delegations.csv
   ../retention-review/assets/law/statutory_items.csv (위임 추적 목록 — 소관 법령의 보존 의무)
 결과는 '후보 지도'다. 겹침은 같은 낱말을 맡는 곳을 기계로 모은 것이라, 실제 중복인지는 조문을 읽고 사람이 판단한다.
@@ -34,11 +34,14 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("agency", help="기관 이름(예: 고용노동부, 산림청, 광역자치단체(시ㆍ도))")
     ap.add_argument("--assets", default=ASSETS)
+    ap.add_argument("--local", action="store_true", help="행정규칙·자치법규 지도(assets/local)로 — 지자체·교육청·지방의회·행정규칙의 '기관의 장'")
     ap.add_argument("--items", default=ITEMS)
     ap.add_argument("--top", type=int, default=15)
     ap.add_argument("-o", "--out")
     a = ap.parse_args()
     name, top = a.agency.strip(), a.top
+    if a.local and a.assets == ASSETS:
+        a.assets = os.path.join(ASSETS, "local")
     inst = [r for r in load(a.assets, "institutions.csv") if same(r["기관"], name)]
     units = [r for r in load(a.assets, "units.csv") if same(r["기관"], name)]
     laws = [r for r in load(a.assets, "laws.csv") if same(r["소관부처"], name)]
@@ -63,7 +66,8 @@ def main():
     if vals:
         L.append("- 목적이 지키려는 가치: " + " · ".join(f"{k}({v})" for k, v in vals.most_common(8)))
     for r in sorted(laws, key=lambda r: (r["종류"] != "법률", r["법령"]))[:top]:
-        L.append(f"- 「{r['법령']}」({r['종류']}, {r['담당과']}): {r['목적'][:140]}")
+        dept = r["담당과"].strip(" ,") if r["담당과"].strip(" ,") != r["소관부처"].strip() else ""
+        L.append(f"- 「{r['법령']}」({r['종류'] or '자치법규·행정규칙'}{', ' + dept if dept else ''}): {r['목적'][:140]}")
     if ag:
         L += ["", "## 3. 무엇을 해야 하나 — 조문 속 주체로서", "",
               f"- 주체로 나오는 법령 {ag['주체로 나오는 법령 수']}개 · 의무 문장 {ag['의무 문장']} · 권한 문장 {ag['권한 문장']} · 규정 문장 {ag['규정 문장']}",

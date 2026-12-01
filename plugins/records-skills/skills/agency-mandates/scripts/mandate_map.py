@@ -42,7 +42,7 @@ ACTOR = re.compile(
     r"((?:[가-힣ㆍ·「」\s]{0,40}?)(?:장관|처장|청장|원장|위원장|위원회|본부장|총장|이사장|소장|관장|"
     r"시ㆍ도지사|시·도지사|도지사|특별시장|광역시장|시장|군수|구청장|교육감|교육장|지방자치단체의\s*장|"
     r"지방자치단체|국가|공단|공사|진흥원|연구원|센터|협회|은행|위원회의\s*위원장|감사원|국회|법원|기관의\s*장|"
-    r"행정기관의\s*장|공공기관의\s*장|공공기관|중앙행정기관의\s*장))\s*(?:은|는|이|가)\s")
+    r"행정기관의\s*장|공공기관의\s*장|공공기관|중앙행정기관의\s*장|의장|지방의회|기록관장|기록관|과장|실장|국장|담당관|사업소장))\s*(?:은|는|이|가)\s")
 
 MODAL = [("의무", re.compile(r"(?:하여야|해야|하여야만)\s*(?:한다|하며|하고|할)|(?:아니\s*된다|못한다)")),
          ("권한", re.compile(r"할\s*수\s*있다|할\s*수\s*있으며|할\s*수\s*있고")),
@@ -107,6 +107,25 @@ def owners(head):
         if org and (org, m.group(2).strip()) not in out:
             out.append((org, m.group(2).strip()))
     return out
+
+
+def local_type(org):
+    if org.endswith("교육청"):
+        return "교육청"
+    return "광역자치단체" if re.search(r"(?:특별시|광역시|특별자치시|도|특별자치도)$", org) else "기초자치단체"
+
+
+def local_agency(who, org, agency, typ):
+    w = re.sub(r"\s+", "", who)
+    if re.search(r"의장|의회", w):
+        return f"{org}의회", "지방의회"
+    if typ in ("지자체", "교육청", "국가·지자체") or re.fullmatch(r"(?:시장|군수|구청장|도지사|지사|교육감|교육장|단체장|자치단체장)(?:등)?", w):
+        return org, local_type(org)
+    if re.fullmatch(r"기록관(?:장)?", w):
+        return f"{org} 기록관", "지자체 부서"
+    if re.fullmatch(r"(?:[가-힣]{1,12}(?:실|국|과|담당관|단|센터|사업소|소))(?:장)?", w):  # '기획조정실장은' — 그 지자체의 부서
+        return f"{org} {w}", "지자체 부서"
+    return agency, typ
 
 
 def norm_agency(actor, law_owner):
@@ -243,8 +262,12 @@ def main():
     ap.add_argument("--bodies", action="append", required=True)
     ap.add_argument("--names", action="append", required=True)
     ap.add_argument("--items", help="위임 추적 목록(statutory_items.csv) — 기관별 법정 보존 의무 수를 붙임")
+    ap.add_argument("--local-orgs", action="append", default=[], help="자치법규 일련번호 → 지자체 이름 JSON — '시장은'·'군수는'·'교육감은'을 그 지자체로")
     ap.add_argument("-o", "--out", required=True)
     a = ap.parse_args()
+    lorg = {}
+    for f in a.local_orgs:
+        lorg.update(json.load(open(f, encoding="utf-8")))
     if rt is None:
         print("retention_tree.py를 불러오지 못했습니다(retention-review 스킬이 같은 플러그인에 있어야 합니다).", file=sys.stderr)
         return 2
@@ -273,6 +296,11 @@ def main():
         head, arts = head_and_body(t)
         own = owners(head)
         owner = own[0][0] if own else ""
+        org = lorg.get(k, "")
+        if org and org in meta["이름"]:  # '중구' → '서울특별시 중구'(자치법규 이름 앞머리)
+            org = meta["이름"][:meta["이름"].find(org) + len(org)].strip()
+        if org and not own:
+            own, owner = [(org, "")], org
         alias = aliases(arts)
         purpose = next((b for j, ti, b in arts if j == "제1조" and "목적" in ti), "")
         purpose = re.sub(r"\s*[<\[](?:개정|전문개정|신설)[^>\]]*[>\]]", "", purpose).strip()
@@ -323,7 +351,17 @@ def main():
                     if re.fullmatch(r"(?:처장|청장|원장|본부장|소장|관장|총장|기관장|위원장)", who.strip()) and owner and owner[-1] in "처청원부회":
                         who = owner + ("장관" if owner.endswith("부") else "장" if owner[-1] in "처청" else "")
                     agency, typ = norm_agency(who, owner)
-                    if typ == "기타" and re.fullmatch(r"(?:위원장|원장|이사장|공단|공사|위원회|법원|센터|협회)", one.strip()):
+                    rm = re.fullmatch(r"(?:각\s*)?([가-힣]{2,12}기관)의\s*장", re.sub(r"\s+", " ", who.strip()))
+                    if rm and agency == "공공기관(일반)":
+                        if re.match(r"(?:각급|소속|하급|산하)\s*기관", rm.group(1)) and owner:
+                            agency, typ = owner + " " + re.sub(r"\s", "", rm.group(1)), "소속기관"  # '각급기관의 장'·'소속기관의 장' — 그 규정을 낸 기관의 아래 기관들
+                        elif not re.fullmatch(r"(?:공공|행정|관계)\s*기관", rm.group(1)):
+                            agency, typ = rm.group(1), "역할 기관"  # '전문기관의 장'·'연구개발기관의 장' — 지정받아 일을 맡는 기관(법이 역할로 부름)
+                    if not org and owner and re.fullmatch(r"(?:각\s*)?(?:기관의\s*장|기관장|기록관(?:장)?|처리과(?:의\s*장)?|부서의\s*장)", re.sub(r"\s+", " ", who.strip())):
+                        agency, typ = (owner + " " + re.sub(r"\s+", "", who) if "기록관" in who or "처리과" in who or "부서" in who else owner), "행정규칙 소관"  # 행정규칙의 '기관의 장'·'기록관장'은 그 규칙을 낸 기관
+                    if org:  # 자치법규: '시장은'·'군수는'·'구청장은'·'도지사는'·'교육감은'·'의장은' → 그 지자체(교육청·의회)
+                        agency, typ = local_agency(who, org, agency, typ)
+                    if typ == "기타" and re.fullmatch(r"(?:위원장|원장|이사장|공단|공사|위원회|법원|센터|협회|의장|국장|실장|과장|지방의회)", one.strip()):
                         agency, typ = (one.strip(), "사법") if one.strip() == "법원" else (f"{one.strip()}(법 안 약칭 — {name[:20]})", "기타")
                     mands.append({"법령": name, "조문": f"{j}({ti})", "항": hn, "주체": one.strip()[:40], "기관": agency, "기관 유형": typ,
                                   "소관부처": owner, "성격": modal, "업무 유형": act, "대상": obj, "대상 열쇠": key_of(obj), "문장": s[:300]})

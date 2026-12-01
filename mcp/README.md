@@ -23,7 +23,7 @@
 | `retention_row` | 행 하나의 원문 문장·기산·의무자·판정·law.go.kr 링크 | 〃 |
 | `retention_law` | 법령 하나의 보존기간을 조문 순서(번호순)로 | 〃 |
 | `retention_compare` | 기관 기준표(이름·보존기간)를 51종 법정 최소와 대조해 **'법정 최소 미달'** 표시 — `items` 배열·단건(`name`+`period`)·프리셋(`preset="sample"`) | 51종 기준 |
-| `retention_delegation` | 법률→시행령→시행규칙→고시 위임 사슬과 항·호·단서별 기간 | 위임 추적 **11,415행** |
+| `retention_delegation` | 법률→시행령→시행규칙→고시 위임 사슬과 항·호·단서별 기간 | 위임 추적 **11,805행** |
 | `retention_history` | 생산 당시 판본의 법정 기간(기간이 언제 바뀌었는지) | 연혁 **202판본** |
 | `transfer_schedule` | 처리과→기록관(현행 vs 2027 규정)·기록관→영구(종료연도+6/+11)·경과조치 계산 | 법령 규칙(계산) |
 | `standard_lookup` | 국가기록포털 표준·지침·매뉴얼·KS·해외표준 대응표 | 해외표준 134 · KS 12 · NAK 33 |
@@ -39,7 +39,7 @@
 
 | 출력 | 입력 |
 |---|---|
-| `data/retention.json.gz` (15.1MB → 1.7MB) | `plugins/records-skills/skills/retention-review/assets/law/statutory_catalog.csv`(10,084) · `statutory_items.csv`(11,415) · `statutory_history.csv`(216) · `statutory_minimum.csv`(51) |
+| `data/retention.json.gz` (15.1MB → 1.7MB) | `plugins/records-skills/skills/retention-review/assets/law/statutory_catalog.csv`(10,084) · `statutory_items.csv`(11,805) · `statutory_history.csv`(216) · `statutory_minimum.csv`(51) |
 | `data/guide.json` (86KB) | `records-qa-gate/references/*.md`(해외표준·KS·NAK·표준 메뉴) · `skills/*/SKILL.md` 45 · `docs/skills.md` · `examples/시나리오/README.md` |
 
 ```bash
