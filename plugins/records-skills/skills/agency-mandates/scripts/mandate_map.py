@@ -253,6 +253,64 @@ def actor_clean(a):
     return a
 
 
+REG_KEY = lambda n: re.sub(r"[\sㆍ·]|\(재\)|재단법인|\(주\)|주식회사|\(사\)|사단법인|㈜|농업회사법인", "", n or "")
+COURT = re.compile(r"(?:법원|헌법재판소|법원장지원)$")
+JUDICIAL_SUB = {"사법연수원", "법원공무원교육원", "사법정책연구원", "헌법재판연구원", "법원도서관"}
+INDEP = {"감사원": "헌법기관", "중앙선거관리위원회": "헌법기관", "선거관리위원회": "헌법기관", "선거연수원": "헌법기관 소속",
+         "감사교육원": "헌법기관 소속", "감사연구원": "헌법기관 소속", "국가정보원": "대통령 소속기관", "국가안보실": "대통령 소속기관",
+         "대통령비서실": "대통령 소속기관", "대통령경호처": "대통령 소속기관", "국가인권위원회": "독립기관", "고위공직자범죄수사처": "독립기관",
+         "한국은행": "특수법인(중앙은행)", "금융감독원": "공공기관(무자본 특수법인)"}
+NOISE = re.compile(r"(?:^|의|과|와|및|인|회)(?:부|공동)?위원$|^(?:경우|거쳐|이법에따른|위원장과)|^(?:공동|협의회의|심의회의|위원회의|위원회)위원$|.{2,}(?<!국회)(?<!지방의회)의원$")
+GENERIC_INST = re.compile(r"^(?:지방공사|항만공사|연구원|교육원|연수원|지원센터|개발센터|신고센터|대학병원|치과병원|평생교육진흥원|센터|공단|공사|진흥원|협회)$")
+SUB_INST = re.compile(r"(?:심판원|평가원|표준원|교육원|심사원|소년원|연수원|정보분석원|안전원|조사원|과학원|품질관리원|검역본부|관리소|사무소|출장소)$")
+
+
+def load_registry(d):
+    """기관 명부(정부조직법 중앙행정기관 · ALIO 공공기관 · 클린아이 지방공기업·출자출연기관)를 이름 열쇠로 읽는다."""
+    reg = {}
+    if not d or not os.path.isdir(d):
+        return reg
+    fc = os.path.join(d, "central_agencies.csv")
+    if os.path.exists(fc):
+        for r in csv.DictReader(open(fc, encoding="utf-8-sig")):
+            reg[REG_KEY(r["기관"])] = {"유형": r["구분"], "명부": "정부조직법", "주무·시도": "", "명부 이름": r["기관"]}
+    fp = os.path.join(d, "public_institutions.csv")
+    if os.path.exists(fp):
+        for r in csv.DictReader(open(fp, encoding="utf-8-sig")):
+            if r["구분"] == "공공기관":
+                t = "공공기관(" + ("공기업" if r["유형"].startswith("공기업") else "준정부기관" if r["유형"].startswith("준정부") else "기타공공기관") + ")"
+                src = "ALIO"
+            else:
+                t, src = r["구분"], "클린아이"
+            reg.setdefault(REG_KEY(r["기관"]), {"유형": t, "명부": f"{src} · {r['유형']}", "주무·시도": r["주무기관·시도"], "명부 이름": r["기관"]})
+    return reg
+
+
+def retype(name, typ, reg, inst_names=()):
+    """법 문장에서 뽑은 기관 유형을 기관 명부로 바로잡는다 — (유형, 명부 대조)."""
+    k = re.sub(r"^.{2,40}?법에따른(?=.{2,})", "", REG_KEY(name))  # '한국수자원공사법에 따른 한국수자원공사'
+    if k in reg:
+        return reg[k]["유형"], reg[k]["명부"]
+    if NOISE.search(k):
+        return "잡음(주체 아님)", ""
+    if name in INDEP:
+        return INDEP[name], "정부조직법·헌법"
+    if COURT.search(k):
+        return "사법부", ""
+    if name in JUDICIAL_SUB:
+        return "사법부 소속", ""
+    if typ in ("공공기관", "기타", "소속기관"):
+        if GENERIC_INST.search(k):
+            return "공공기관(일반 명칭)", ""
+        if name in inst_names or k.startswith("국립"):
+            return "소속기관", "직제"
+        if SUB_INST.search(k) and not k.startswith("한국"):
+            return "소속기관", "이름(○○원·○○소)"
+        if re.search(r"(?:협회|은행|조합|중앙회|연합회)$", k) and typ == "공공기관":
+            return "민간·단체", ""
+    return typ, ""
+
+
 SUBST = {"허가·인가·승인", "등록·신고 수리", "지정·인증", "점검·검사·조사", "지도·감독", "처분·제재", "지원·보조", "육성·진흥",
          "교육·홍보", "계획 수립", "통계·정보", "기록·보존", "설치·운영"}
 
@@ -263,6 +321,7 @@ def main():
     ap.add_argument("--names", action="append", required=True)
     ap.add_argument("--items", help="위임 추적 목록(statutory_items.csv) — 기관별 법정 보존 의무 수를 붙임")
     ap.add_argument("--local-orgs", action="append", default=[], help="자치법규 일련번호 → 지자체 이름 JSON — '시장은'·'군수는'·'교육감은'을 그 지자체로")
+    ap.add_argument("--registry", default=os.path.join(HERE, "..", "assets", "registry"), help="기관 명부 폴더(central_agencies.csv · public_institutions.csv) — 기관 유형을 명부로 바로잡음")
     ap.add_argument("-o", "--out", required=True)
     a = ap.parse_args()
     lorg = {}
@@ -370,10 +429,19 @@ def main():
                     for dm in re.finditer(r"([가-힣ㆍ·\s]{2,40}?)(?:에게|에)\s*(위임|위탁)(?:한다|할\s*수)", s):
                         dels.append({"법령": name, "조문": f"{j}({ti})", "위임자": agency, "수임자": rcv_clean(dm.group(1)),
                                      "종류": dm.group(2), "문장": s[:300]})
+    reg = load_registry(a.registry)
+    inst_names = {i["기관"] for i in insts}
+    seen_t = {}
+    for m in mands:
+        key = (m["기관"], m["기관 유형"])
+        if key not in seen_t:
+            seen_t[key] = retype(m["기관"], m["기관 유형"], reg, inst_names)
+        m["기관 유형"], m["명부 대조"] = seen_t[key]
+    mands = [m for m in mands if m["기관 유형"] != "잡음(주체 아님)"]
     # 겹침: 같은 업무 유형·같은 대상 열쇠를 맡는 기관이 둘 이상
     grp = collections.defaultdict(lambda: {"기관": collections.Counter(), "법령": set()})
     for m in mands:
-        if m["대상 열쇠"] and m["업무 유형"] in SUBST and m["기관 유형"] in ("부", "처", "청", "위원회", "지자체", "교육청", "국가", "국가·지자체", "공공기관") and m["기관"] not in ("공공기관(일반)",):
+        if m["대상 열쇠"] and m["업무 유형"] in SUBST and (m["기관 유형"] in ("부", "처", "청", "실", "위원회", "지자체", "교육청", "국가", "국가·지자체", "지방공기업", "지방출자출연기관") or m["기관 유형"].startswith("공공기관")) and m["기관"] not in ("공공기관(일반)",):
             g = grp[(m["업무 유형"], m["대상 열쇠"])]
             g["기관"][m["기관"]] += 1
             g["법령"].add(m["법령"])
@@ -427,10 +495,11 @@ def main():
         for r in csv.DictReader(open(a.items, encoding="utf-8-sig")):
             if lw2own.get(r["법령"]):
                 keep[lw2own[r["법령"]]] += 1
-    agg = collections.defaultdict(lambda: {"유형": "", "법령": set(), "의무": 0, "권한": 0, "규정": 0, "업무": collections.Counter()})
+    agg = collections.defaultdict(lambda: {"명부": "", "유형": "", "법령": set(), "의무": 0, "권한": 0, "규정": 0, "업무": collections.Counter()})
     for m in mands:
         g = agg[m["기관"]]
         g["유형"] = m["기관 유형"]
+        g["명부"] = m.get("명부 대조", "")
         g["법령"].add(m["법령"])
         g[m["성격"]] += 1
         g["업무"][m["업무 유형"]] += 1
@@ -455,7 +524,8 @@ def main():
                          "의무 문장": g["의무"], "권한 문장": g["권한"], "규정 문장": g["규정"],
                          "주요 업무 유형": " · ".join(f"{k}({v})" for k, v in g["업무"].most_common(6)),
                          "법정 보존 의무 행(소관 법령)": keep.get(ag, 0),
-                         "가장 많이 겹치는 기관": " · ".join(f"{k}({v})" for k, v in ov_by[ag].most_common(5))})
+                         "가장 많이 겹치는 기관": " · ".join(f"{k}({v})" for k, v in ov_by[ag].most_common(5)),
+                         "명부 대조": g["명부"], "주무기관·시도(명부)": (reg.get(REG_KEY(ag)) or {}).get("주무·시도", "")})
     agencies.sort(key=lambda r: -(r["의무 문장"] + r["권한 문장"] + r["규정 문장"]))
 
     def save(fn, rows):

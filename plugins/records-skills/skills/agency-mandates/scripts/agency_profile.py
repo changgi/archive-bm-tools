@@ -6,6 +6,7 @@
 
 읽는 것(모두 이 스킬의 assets — `--local`이면 assets/local의 행정규칙·자치법규 지도, retention-review의 assets/law) — 네트워크 없음:
   institutions.csv · units.csv · laws.csv · agencies.csv · overlaps.csv · topic_overlaps.csv · delegations.csv
+  registry/central_agencies.csv · registry/public_institutions.csv (기관 명부 — 정부조직법 · ALIO · 클린아이)
   ../retention-review/assets/law/statutory_items.csv (위임 추적 목록 — 소관 법령의 보존 의무)
 결과는 '후보 지도'다. 겹침은 같은 낱말을 맡는 곳을 기계로 모은 것이라, 실제 중복인지는 조문을 읽고 사람이 판단한다.
 """
@@ -30,6 +31,23 @@ def same(a, b):
     return re.sub(r"\s", "", a) == re.sub(r"\s", "", b)
 
 
+KEY = lambda n: re.sub(r"[\sㆍ·]|\(재\)|재단법인|\(주\)|주식회사|\(사\)|사단법인|㈜|농업회사법인", "", n or "")
+
+
+def registry(name):
+    """기관 명부(정부조직법 · ALIO · 클린아이)에서 이 기관을 찾는다."""
+    d = os.path.join(ASSETS, "registry")
+    out = []
+    for r in load(d, "central_agencies.csv"):
+        if KEY(r["기관"]) == KEY(name):
+            out.append(f"- 중앙행정기관({r['구분']}) — 근거: {r['근거']} (기준 {r['기준일']})")
+    for r in load(d, "public_institutions.csv"):
+        if KEY(r["기관"]) == KEY(name):
+            where = (f" · 주무기관 {r['주무기관·시도']}" if r["구분"] == "공공기관" else f" · 시도 {r['주무기관·시도']}") if r["주무기관·시도"] else ""
+            out.append(f"- {r['구분']} · {r['유형']}{where}{' · 소재지 ' + r['소재지'] if r['소재지'] else ''} — 출처: {r['출처']} (기준 {r['기준일']})")
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("agency", help="기관 이름(예: 고용노동부, 산림청, 광역자치단체(시ㆍ도))")
@@ -46,7 +64,8 @@ def main():
     units = [r for r in load(a.assets, "units.csv") if same(r["기관"], name)]
     laws = [r for r in load(a.assets, "laws.csv") if same(r["소관부처"], name)]
     ag = next((r for r in load(a.assets, "agencies.csv") if same(r["기관"], name)), None)
-    if not (inst or units or laws or ag):
+    reg = registry(name)
+    if not (inst or units or laws or ag or reg):
         cands = sorted({r["기관"] for r in load(a.assets, "agencies.csv") if name[:2] in r["기관"]})[:20]
         print(f"'{name}'을(를) 찾지 못했습니다." + (f" 비슷한 이름: {', '.join(cands)}" if cands else ""), file=sys.stderr)
         return 2
@@ -56,6 +75,7 @@ def main():
     lawset = {r["법령"] for r in laws}
     items = [r for r in load("", a.items) if re.sub(r"\s*(?:시행령|시행규칙)$", "", r["법령"]) in lawset or r["법령"] in lawset] if os.path.exists(a.items) else []
     L = [f"# {name} — 법정 업무 프로필", ""]
+    L += ["## 0. 어떤 기관인가 — 기관 명부", ""] + (reg or ["- 정부조직법 중앙행정기관·ALIO 공공기관·클린아이 지방공공기관 명부에 없음 — 설치 근거(직제·특별법·조례)로 성격을 확인"]) + [""]
     L += ["## 1. 왜 있는가 — 직제가 정한 직무", ""]
     for r in inst:
         L.append(f"- {r['직무']} ({r['근거']})" + (f" · 소속기관: {r['소속기관']}" if r.get("소속기관") else ""))
