@@ -7,13 +7,13 @@
   plugins/records-skills/skills/retention-review/assets/law/statutory_history.csv   법정 기간 연혁(판본별)
   plugins/records-skills/skills/retention-review/assets/law/statutory_minimum.csv   51종 법정 최소 기준(기준표 대조용)
   plugins/records-skills/skills/records-qa-gate/references/*.md                     해외표준·KS·NAK·표준 메뉴 대응표
-  plugins/records-skills/skills/*/SKILL.md                                          44종 스킬 안내
+  plugins/records-skills/skills/*/SKILL.md                                          45종 스킬 안내
   docs/skills.md                                                                    스킬별 사용법
   examples/시나리오/*                                                               시나리오 8종
 
 출력
   mcp/data/retention.json.gz   법정 보존기간·위임 추적·연혁·51종 기준(압축)
-  mcp/data/guide.json          표준 대응표·스킬 44종·시나리오 8종
+  mcp/data/guide.json          표준 대응표·스킬 45종·시나리오 8종
 
 같은 저장소 상태면 같은 바이트가 나온다(정렬 고정 · 시각 값 없음 · gzip mtime 0).
   python3 mcp/scripts/build_dataset.py [--repo <저장소 루트>]

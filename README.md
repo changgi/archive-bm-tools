@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src=".github/assets/banner.svg" alt="archive-bm-tools — 기록관리 담당자를 위한 Claude 스킬 44종" width="100%">
+<img src=".github/assets/banner.svg" alt="archive-bm-tools — 기록관리 담당자를 위한 Claude 스킬 45종" width="100%">
 
 **공공기관 기록관리 담당자를 위한 Claude 플러그인 마켓플레이스**
 
@@ -154,9 +154,9 @@ flowchart LR
 
 ---
 
-## 🧰 스킬 44종
+## 🧰 스킬 45종
 
-> 스킬마다 준비할 파일·말하는 법·받는 결과·주의할 점은 **[스킬 44종 사용법](docs/skills.md)**, 언제 무엇을 쓰는지는 **[연간 업무 달력](docs/calendar.md)** 에 있습니다.
+> 스킬마다 준비할 파일·말하는 법·받는 결과·주의할 점은 **[스킬 45종 사용법](docs/skills.md)**, 언제 무엇을 쓰는지는 **[연간 업무 달력](docs/calendar.md)** 에 있습니다.
 
 <details open>
 <summary><b>📝 생산·등록 (15)</b></summary>
@@ -226,13 +226,14 @@ flowchart LR
 </details>
 
 <details>
-<summary><b>⚖️ 평가·폐기 (3)</b></summary>
+<summary><b>⚖️ 평가·폐기 (4)</b></summary>
 
 | 스킬 | 하는 일 |
 |---|---|
 | [retention-review](plugins/records-skills/skills/retention-review) | 보존기간 대조 — 기관 기준표·공통업무 준칙·NAK 39 제정(안), 🆕 중앙행정기관 고유업무 준칙(2021·2012), 옛 공문서분류표(1964~1997), 기관별 분류기준표 색인(2,416건), 대학(201과제)·의료기관(135과제) 가이드 |
 | [disposal-dossier](plugins/records-skills/skills/disposal-dossier) | 기록물평가심의서·의견조회표(별지 제10호), 🆕 처분결과 등록·폐기 집행 대조·위탁 폐기 점검 — NAK 5-1 |
 | [email-appraisal](plugins/records-skills/skills/email-appraisal) | MBOX·EML 이메일 기록 평가 |
+| 🆕 [agency-mandates](plugins/records-skills/skills/agency-mandates) | 기관별 법정 업무 지도 — 현행 법령 5,689개에서 기관(부·처·청·위원회·특행·지자체·교육청·공공기관)이 법적으로 해야 하는 일(의무·권한), 직제 직무·과 단위 분장 사무, 법의 목적이 지키려는 가치, 위임·위탁, 부처 간·중앙-지방 겹침 업무, 소관 법령의 법정 보존 기록까지 한 장(`agency_profile.py 기관명`) |
 
 </details>
 
@@ -306,7 +307,7 @@ flowchart LR
 python plugins/records-skills/tests/run_tests.py
 ```
 
-165개(veraPDF·ffmpeg 유무에 따라 1~2개 달라짐) — 스킬 44종의 주요 계산과, 보호 훅이 Windows처럼 `python3`가 없거나 가짜일 때도 꺼지지 않는지까지 확인합니다. 필요 패키지: `openpyxl` `pypdf` `pikepdf` `pillow` `numpy` (선택: `python-docx` `python-hwpx` `holidays`, LibreOffice). Python 3.11·3.12·3.13에서 확인했고, [GitHub Actions](.github/workflows/test.yml)로 3.10~3.13을 돌립니다.
+171개(veraPDF·ffmpeg 유무에 따라 1~2개 달라짐) — 스킬 45종의 주요 계산과, 보호 훅이 Windows처럼 `python3`가 없거나 가짜일 때도 꺼지지 않는지까지 확인합니다. 필요 패키지: `openpyxl` `pypdf` `pikepdf` `pillow` `numpy` (선택: `python-docx` `python-hwpx` `holidays`, LibreOffice). Python 3.11·3.12·3.13에서 확인했고, [GitHub Actions](.github/workflows/test.yml)로 3.10~3.13을 돌립니다.
 
 ---
 

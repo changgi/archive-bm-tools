@@ -1,6 +1,6 @@
 export const metadata = {
   title: 'archive-bm-tools MCP — 법정 보존기간·이관 일정 기록관리 커넥터',
-  description: '공공기관 기록관리 담당자를 위한 원격 MCP 서버 — 법정 보존기간 10,084건 · 위임 추적 10,829행 · 2027 개정 이관 일정 계산 · 기록관리 스킬 44종',
+  description: '공공기관 기록관리 담당자를 위한 원격 MCP 서버 — 법정 보존기간 10,084건 · 위임 추적 11,415행 · 2027 개정 이관 일정 계산 · 기록관리 스킬 45종',
 };
 
 export default function RootLayout({ children }) {
