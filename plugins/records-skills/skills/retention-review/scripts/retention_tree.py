@@ -271,8 +271,9 @@ def main_period(clause):
 def _not_keep(bare, pm):
     """기간 뒤가 평가 시점·보존 조건이면 보존기간이 아님."""
     after = bare[pm.end():pm.end() + 90]
-    return bool(re.match(r"\s*(?:\[[^\]]*\]\s*)?(?:이\s*)?(?:경과|지난)\s*(?:한\s*)?(?:후에?|시|때)\s*[^.]{0,40}?평가", after)  # '준영구인 기록물은 기산일부터 70년이 경과한 후에 평가'
+    return bool(re.match(r"\s*(?:\[[^\]]*\]\s*)?(?:이\s*)?(?:경과|지난|지났을)\s*(?:한\s*)?(?:후에?|시|때에?)\s*[^.]{0,40}?평가", after)  # '준영구인 기록물은 기산일부터 70년이 경과한 후에 평가'
                 or re.match(r"(?:\s*이상)?\s*보존하게\s*되는\s*경우", after)
+                or re.match(r"\s*(?:보존\s*)?기록물\s*중|\s*(?:보존\s*)?의\s*필요성", after)  # '준영구 기록물 중 보존가치가 낮은'·'영구보존의 필요성이 상실' — 구분
                 or re.match(r"\s*(?:이|가)?\s*경과하기\s*전에\s*[^.]{0,60}?(?:변환|이관)", after))  # '11년이 경과하기 전에 장기보존패키지로 변환' — 기한  # '5년 이상 보존하게 되는 경우에는 6년이 경과하기 전에 … 변환'
 
 
@@ -785,7 +786,7 @@ def item_period(it):
         return ""  # '연장기간 : 3일 이내'·'처리기간: 7일'은 보존기간 아님
     if m:
         return norm_period(m.group(2)) + (f"({m.group(1).strip()})" if m.group(1) else "")
-    m = re.search(r"(" + PERIOD.pattern + r")\s*(?:간|동안)?\s*(?:보존|보관)(?!할\s*(?:필요|가치))", it) \
+    m = re.search(r"(" + PERIOD.pattern + r")\s*(?:간|동안)?\s*(?:보존|보관)(?!할\s*(?:필요|가치)|\s*의\s*(?:필요|가치))", it) \
         or re.search(r"(?:서류|기록|자료|대장|장부)(?:은|는)\s*(?:[^,.]{0,20}?(?:부터|이후|후)\s*)?(" + PERIOD.pattern + r")\s*(?:간|동안)?\s*(?:\.|$)", it)  # '…서류는 환급신청일부터 5년. 다만 …'
     if m:
         return norm_period(m.group(1))
