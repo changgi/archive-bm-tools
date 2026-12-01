@@ -56,6 +56,9 @@ def compare(cat_rows, item_rows, law=""):
         p = pn(r["보존기간"])
         if p:
             item[(r["법령"], jo(r["조문"]))].add(p)
+            m = re.match(r"\d+년(\d+개월)", re.sub(r"\s", "", r["보존기간"]))
+            if m:  # '2년6개월' — 목록은 '2년'·'6개월' 둘로 적음
+                item[(r["법령"], jo(r["조문"]))].add(m.group(1))
     both = set(cat) & set(item)
     out = []
     for k in sorted(both):
