@@ -14,7 +14,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-KEY = lambda n: re.sub(r"[\sㆍ·]|\(재\)|재단법인|\(주\)|주식회사|\(사\)|사단법인|㈜|농업회사법인", "", n or "")
+KEY = lambda n: re.sub(r"[\sㆍ·ᆞ]|\(재\)|재단법인|\(주\)|주식회사|\(사\)|사단법인|㈜|농업회사법인", "", n or "")
 
 
 def load(d, fn):
@@ -37,7 +37,7 @@ def main():
     miss_ra = [r["기관"] for r in ra if KEY(r["기관"]) not in subk and "없음" not in r["유형(2026 시행령 별표1)"]]
     L += [f"## 1. 책임운영기관 {len(ra)} — 직제 소속기관에 없는 곳 {len(miss_ra)}", "", "- " + (" · ".join(miss_ra) or "없음"), ""]
     cmk = {KEY(r["위원회"]) for r in cm}
-    pubk = {KEY(r["기관"]) for r in pub}
+    pubk = {KEY(r["기관"]) for r in pub} | {KEY(r["단체"]) for r in load(d, "statutory_associations.csv")} | {KEY(r["별칭"]) for r in load(d, "aliases.csv")} | {KEY(r["기관"]) for r in load(d, "constitutional_bodies.csv")}
     cand = [r for r in gov if r["소속·산하 판정"].startswith("소속")]
     def covered(k):
         return k in subk or k in cmk or k in pubk or any(k.endswith(c) and 1 <= len(k) - len(c) <= 8 for c in cls)

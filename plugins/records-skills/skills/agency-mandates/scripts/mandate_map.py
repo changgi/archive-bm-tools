@@ -262,7 +262,7 @@ def actor_clean(a):
     return a
 
 
-REG_KEY = lambda n: re.sub(r"[\sㆍ·]|\(재\)|재단법인|\(주\)|주식회사|\(사\)|사단법인|㈜|농업회사법인", "", n or "")
+REG_KEY = lambda n: re.sub(r"[\sㆍ·ᆞ]|\(재\)|재단법인|\(주\)|주식회사|\(사\)|사단법인|㈜|농업회사법인", "", n or "")
 COURT = re.compile(r"(?:법원|헌법재판소|법원장지원)$")
 JUDICIAL_SUB = {"사법연수원", "법원공무원교육원", "사법정책연구원", "헌법재판연구원", "법원도서관"}
 INDEP = {"감사원": "헌법기관", "중앙선거관리위원회": "헌법기관", "선거관리위원회": "헌법기관", "선거연수원": "헌법기관 소속",
@@ -328,6 +328,10 @@ def load_registry(d):
             put(nm, "지자체 소속기관", f"행정기구 설치 조례 · {r['구분']}", r["지자체"], f"지자체 소속기관({r['구분']})")
     for r in rd("local_governments.csv"):
         put(r["기관"], r["계층"], f"자치법규 지자체 · {r['종류']}", r["상위 광역"], "지방자치단체")
+    for r in rd("aliases.csv"):  # 옛 이름·누리집 이름 → 정식 이름의 명부 정보
+        info = reg.get(REG_KEY(r["정식 이름"]))
+        if isinstance(info, dict) and REG_KEY(r["별칭"]) not in reg:
+            reg[REG_KEY(r["별칭"])] = dict(info, 명부=info["명부"] + f" (별칭 → {r['정식 이름']})")
     return reg
 
 

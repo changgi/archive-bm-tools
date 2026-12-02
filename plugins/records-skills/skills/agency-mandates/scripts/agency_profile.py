@@ -31,10 +31,18 @@ def same(a, b):
     return re.sub(r"\s", "", a) == re.sub(r"\s", "", b)
 
 
-KEY = lambda n: re.sub(r"[\sㆍ·]|\(재\)|재단법인|\(주\)|주식회사|\(사\)|사단법인|㈜|농업회사법인", "", n or "")
+KEY = lambda n: re.sub(r"[\sㆍ·ᆞ]|\(재\)|재단법인|\(주\)|주식회사|\(사\)|사단법인|㈜|농업회사법인", "", n or "")
 
 
 def registry(name):
+    al = {KEY(r["별칭"]): r for r in load(os.path.join(ASSETS, "registry"), "aliases.csv")}
+    if KEY(name) in al:
+        out, kinds = registry(al[KEY(name)]["정식 이름"])
+        return [f"- 별칭: '{name}' → 정식 이름 '{al[KEY(name)]['정식 이름']}' ({al[KEY(name)]['근거']})"] + out, kinds
+    return _registry(name)
+
+
+def _registry(name):
     """기관 명부(정부조직법·정부기구도·책임운영기관·ALIO·행안부 지방공공기관·행정기관위원회·정부24·지자체)에서 이 기관을 찾는다."""
     d = os.path.join(ASSETS, "registry")
     k, out, kinds = KEY(name), [], set()
@@ -64,7 +72,7 @@ def registry(name):
         if KEY(r["기관"]) == k:
             up = r["주무기관·시도"] + (" " + r["시군구(설립)"] if r.get("시군구(설립)") and r["시군구(설립)"] not in ("본청", r["주무기관·시도"]) else "")
             out.append(f"- {r['구분']} · {r['유형']} · {'주무기관' if r['구분'] == '공공기관' else '설립'} {up}" + (f" · 소재지 {r['소재지']}" if r["구분"] == "공공기관" and r["소재지"] else "")
-                       + (f" · 설립근거 {r['설립근거']}" if r.get("설립근거") else "") + f" · {r.get('소속·산하 관계', '')} — 출처: {r['출처']} ({r['기준일']})")
+                       + (f" · {r['부설기관의 모기관(ALIO)']}의 부설기관" if r.get("부설기관의 모기관(ALIO)") else "") + (f" · 설립근거 {r['설립근거']}" if r.get("설립근거") else "") + f" · {r.get('소속·산하 관계', '')} — 출처: {r['출처']} ({r['기준일']})")
             kinds.add({"공공기관": "공공기관", "지방공기업": "지방공기업", "지방출자출연기관": "출자출연"}.get(r["구분"], ""))
     for r in load(d, "government_funded_institutes.csv"):
         if KEY(r["기관"]) == k:
@@ -103,6 +111,7 @@ def children(name):
             if KEY(r["소속 중앙행정기관"]) == k and not any(x.startswith(r["기관"] + "(") for x in sub)]
     cm = [r["위원회"] + ("(행정)" if r["성격(행정/자문)"] == "행정" else "") for r in load(d, "administrative_committees.csv") if KEY(r["주관부처"]) == k]
     pub = [f"{r['기관']}({r['유형']})" for r in load(d, "public_institutions.csv") if r["구분"] == "공공기관" and KEY(r["주무기관·시도"]) == k]
+    pub += [f"{r['기관']}(부설기관)" for r in load(d, "public_institutions.csv") if KEY(r.get("부설기관의 모기관(ALIO)", "")) == k]
     loc = [f"{r['기관']}({r['구분']})" for r in load(d, "local_subordinate_agencies.csv") if KEY(r["지자체"]) == k]
     lpub = [f"{r['기관']}({r['구분']} · {r['유형']})" for r in load(d, "public_institutions.csv") if r["구분"] != "공공기관"
             and (KEY((r["주무기관·시도"] + " " + (r.get("시군구(설립)") or "")).replace(" 본청", "")) == k
