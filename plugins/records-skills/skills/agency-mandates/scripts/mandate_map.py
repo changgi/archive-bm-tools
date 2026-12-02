@@ -286,6 +286,8 @@ def load_registry(d):
 
     def put(name, typ, src, up="", rel=""):
         reg.setdefault(REG_KEY(name), {"유형": typ, "명부": src, "주무·시도": up, "관계": rel, "명부 이름": name})
+    for r in rd("constitutional_bodies.csv"):
+        put(r["기관"], "헌법기관" if "사법" not in r["구분"] else "사법부", "헌법 · " + r["근거"], "", "헌법기관")
     for r in rd("central_agencies.csv"):
         put(r["기관"], r["구분"], "정부조직법", "", "중앙행정기관")
     CH = {"대통령 소속기관": "대통령 소속기관", "독립기관": "독립기관", "대통령·독립 소속기관": "대통령 소속기관", "대통령·국무총리 보좌기관": "대통령 소속기관",

@@ -38,6 +38,9 @@ def registry(name):
     """기관 명부(정부조직법·정부기구도·책임운영기관·ALIO·행안부 지방공공기관·행정기관위원회·정부24·지자체)에서 이 기관을 찾는다."""
     d = os.path.join(ASSETS, "registry")
     k, out, kinds = KEY(name), [], set()
+    for r in load(d, "constitutional_bodies.csv"):
+        if KEY(r["기관"]) == k:
+            out.append(f"- {r['구분']} — 근거: {r['근거']}")
     for r in load(d, "central_agencies.csv"):
         if KEY(r["기관"]) == k:
             out.append(f"- 중앙행정기관({r['구분']}) — 근거: {r['근거']}"); kinds.add("중앙")
@@ -85,6 +88,12 @@ def registry(name):
     return out, kinds
 
 
+def cur_names(cur):
+    """'인천광역시 제물포구·영종구(옛 중구)' → {'인천광역시 제물포구', '인천광역시 영종구'}."""
+    m = re.match(r"(\S+)\s+(.+?)(?:\(|$)", cur or "")
+    return {cur} | ({m.group(1) + " " + x.strip() for x in m.group(2).split("·")} if m else set())
+
+
 def children(name):
     """이 기관 아래의 소속기관·산하기관(명부 기준)."""
     d = os.path.join(ASSETS, "registry")
@@ -96,7 +105,8 @@ def children(name):
     pub = [f"{r['기관']}({r['유형']})" for r in load(d, "public_institutions.csv") if r["구분"] == "공공기관" and KEY(r["주무기관·시도"]) == k]
     loc = [f"{r['기관']}({r['구분']})" for r in load(d, "local_subordinate_agencies.csv") if KEY(r["지자체"]) == k]
     lpub = [f"{r['기관']}({r['구분']} · {r['유형']})" for r in load(d, "public_institutions.csv") if r["구분"] != "공공기관"
-            and KEY((r["주무기관·시도"] + " " + (r.get("시군구(설립)") or "")).replace(" 본청", "")) == k]
+            and (KEY((r["주무기관·시도"] + " " + (r.get("시군구(설립)") or "")).replace(" 본청", "")) == k
+                 or k in {KEY(x) for x in cur_names(r.get("현 지자체(2026 개편 반영)", ""))})]
     return sub, cm, pub, loc, lpub
 
 

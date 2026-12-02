@@ -1,0 +1,79 @@
+#!/usr/bin/env python3
+"""기관 명부 누락 점검 — 명부끼리, 그리고 원자료 총계와 맞대어 빠진 곳을 찾는다(네트워크 없음).
+
+  python registry_audit.py [--registry assets/registry] [-o 산출/명부점검.md]
+
+점검: ① 책임운영기관(시행령 별표1)이 직제 소속기관에서 다시 나오는가 ② 정부24 소속 후보가 직제·위원회·계열 이름으로 덮이는가
+③ 지자체마다 행정기구 설치 조례의 소속기관과 행정안전부 현황의 산하기관이 있는가 ④ 유형별 개수(원자료 총계와 비교할 값).
+"""
+import argparse
+import collections
+import csv
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+KEY = lambda n: re.sub(r"[\sㆍ·]|\(재\)|재단법인|\(주\)|주식회사|\(사\)|사단법인|㈜|농업회사법인", "", n or "")
+
+
+def load(d, fn):
+    p = os.path.join(d, fn)
+    return list(csv.DictReader(open(p, encoding="utf-8-sig"))) if os.path.exists(p) else []
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--registry", default=os.path.join(HERE, "..", "assets", "registry"))
+    ap.add_argument("-o", "--out")
+    a = ap.parse_args()
+    d = a.registry
+    sub, ra = load(d, "subordinate_agencies.csv"), load(d, "responsible_agencies.csv")
+    cm, gov = load(d, "administrative_committees.csv"), load(d, "gov24_sites.csv")
+    pub, lg, ls = load(d, "public_institutions.csv"), load(d, "local_governments.csv"), load(d, "local_subordinate_agencies.csv")
+    L = ["# 기관 명부 누락 점검", ""]
+    subk = {KEY(r["기관"]) for r in sub}
+    cls = sorted((KEY(r["기관"]) for r in sub if len(KEY(r["기관"])) >= 3), key=len, reverse=True)
+    miss_ra = [r["기관"] for r in ra if KEY(r["기관"]) not in subk and "없음" not in r["유형(2026 시행령 별표1)"]]
+    L += [f"## 1. 책임운영기관 {len(ra)} — 직제 소속기관에 없는 곳 {len(miss_ra)}", "", "- " + (" · ".join(miss_ra) or "없음"), ""]
+    cmk = {KEY(r["위원회"]) for r in cm}
+    pubk = {KEY(r["기관"]) for r in pub}
+    cand = [r for r in gov if r["소속·산하 판정"].startswith("소속")]
+    def covered(k):
+        return k in subk or k in cmk or k in pubk or any(k.endswith(c) and 1 <= len(k) - len(c) <= 8 for c in cls)
+    left = [r["기관명(정리)"] + f"({r['소관 기관']})" for r in cand if not covered(KEY(r["기관명(정리)"]))]
+    L += [f"## 2. 정부24 소속기관 후보 {len(cand)} — 직제·계열 이름·위원회·공공기관 명부로 덮이지 않는 곳 {len(left)}", "", "- " + (" · ".join(left) or "없음"), ""]
+    have_sub = {r["지자체"] for r in ls}
+    have_pub = set()
+    for r in pub:
+        if r["구분"] != "공공기관":
+            cur = r.get("현 지자체(2026 개편 반영)", "")
+            have_pub.add(cur)
+            m = re.match(r"(\S+)\s+(.+?)(?:\(|$)", cur)
+            if m:
+                have_pub |= {m.group(1) + " " + x.strip() for x in m.group(2).split("·")}
+    no_sub = [r["기관"] for r in lg if r["계층"] in ("광역자치단체", "기초자치단체") and r["기관"] not in have_sub]
+    no_pub = [r["기관"] for r in lg if r["계층"] in ("광역자치단체", "기초자치단체") and r["기관"] not in have_pub]
+    L += [f"## 3. 지자체 {sum(1 for r in lg if r['계층'] in ('광역자치단체', '기초자치단체'))} — 소속기관을 못 찾은 곳 {len(no_sub)}, 산하기관이 없는 곳 {len(no_pub)}", "",
+          "- 소속기관 없음: " + (" · ".join(no_sub) or "없음"), f"- 산하기관 없음(행정안전부 현황에 지방공기업·출자출연기관이 없는 지자체 — 실제로 없을 수 있음): {len(no_pub)}곳", ""]
+    cnt = collections.Counter()
+    for r in pub:
+        cnt[(r["구분"], r["유형"].split(" · ")[0].split("(")[0])] += 1
+    L += ["## 4. 유형별 개수 — 원자료 총계와 맞대기", "", "| 명부 | 구분 | 수 |", "| --- | --- | --- |"]
+    for (g, t), n in sorted(cnt.items()):
+        L.append(f"| public_institutions | {g} · {t} | {n} |")
+    for fn, col in [("subordinate_agencies.csv", "구분"), ("local_subordinate_agencies.csv", "구분"), ("administrative_committees.csv", "성격(행정/자문)"), ("local_governments.csv", "계층")]:
+        for t, n in sorted(collections.Counter(r[col] for r in load(d, fn)).items()):
+            L.append(f"| {fn[:-4]} | {t} | {n} |")
+    txt = "\n".join(L) + "\n"
+    if a.out:
+        os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
+        open(a.out, "w", encoding="utf-8").write(txt)
+        print(f"책임운영 누락 {len(miss_ra)} · 정부24 후보 미대조 {len(left)} · 소속기관 없는 지자체 {len(no_sub)} → {a.out}")
+    else:
+        sys.stdout.write(txt)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
