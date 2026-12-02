@@ -109,23 +109,96 @@ def target(r, al):
     return out
 
 
+def _cells_to_box(rows):
+    """[[칸, …], …] → '│칸│칸│' 줄과 '├' 구분선 — statutory_tables의 테두리 표 읽기와 같은 꼴."""
+    out = ["┌"]
+    for r in rows:
+        out.append("│" + "│".join(re.sub(r"\s+", " ", c).strip() for c in r) + "│")
+        out.append("├")
+    out[-1] = "└"
+    return "\n".join(out)
+
+
+def _hwpx_text(xml):
+    """HWPX 본문 XML → 글자. 표(hp:tbl)는 행·칸을 살려 테두리 표 꼴로."""
+    parts, pos = [], 0
+    for m in re.finditer(r"<hp:tbl\b.*?</hp:tbl>", xml, re.S):
+        parts.append(" ".join(re.findall(r"<hp:t[^>]*>([^<]*)</hp:t>", xml[pos:m.start()])))
+        rows = [[" ".join(re.findall(r"<hp:t[^>]*>([^<]*)</hp:t>", tc)) for tc in re.findall(r"<hp:tc\b.*?</hp:tc>", tr, re.S)]
+                for tr in re.findall(r"<hp:tr\b.*?</hp:tr>", m.group(0), re.S)]
+        parts.append(_cells_to_box(rows))
+        pos = m.end()
+    parts.append(" ".join(re.findall(r"<hp:t[^>]*>([^<]*)</hp:t>", xml[pos:])))
+    return "\n".join(parts)
+
+
+def _html_text(h):
+    """hwp5html이 만든 XHTML → 글자. <table>은 테두리 표 꼴로(rowspan 칸은 아래 행에 같은 글자를 채움)."""
+    import html as _h
+    tx = lambda x: _h.unescape(re.sub(r"<[^>]+>", " ", x))
+    parts, pos = [], 0
+    for m in re.finditer(r"<table\b.*?</table>", h, re.S):
+        parts.append(tx(re.sub(r"</p>", "\n", h[pos:m.start()])))
+        rows, carry = [], {}
+        for tr in re.findall(r"<tr\b.*?</tr>", m.group(0), re.S):
+            row, ci = [], 0
+            for td in re.finditer(r"<t[dh]\b([^>]*)>(.*?)</t[dh]>", tr, re.S):
+                while ci in carry:
+                    row.append(carry[ci][0])
+                    carry[ci][1] -= 1
+                    if carry[ci][1] <= 0:
+                        del carry[ci]
+                    ci += 1
+                v = tx(td.group(2))
+                rs = re.search(r'rowspan="(\d+)"', td.group(1))
+                cs = re.search(r'colspan="(\d+)"', td.group(1))
+                for k in range(int(cs.group(1)) if cs else 1):
+                    row.append(v)
+                    if rs and int(rs.group(1)) > 1:
+                        carry[ci] = [v, int(rs.group(1)) - 1]
+                    ci += 1
+            while ci in carry:
+                row.append(carry[ci][0])
+                carry[ci][1] -= 1
+                if carry[ci][1] <= 0:
+                    del carry[ci]
+                ci += 1
+            rows.append(row)
+        parts.append(_cells_to_box(rows))
+        pos = m.end()
+    parts.append(tx(re.sub(r"</p>", "\n", h[pos:])))
+    return "\n".join(parts)
+
+
 def hwp_text(d, stem):
-    """받은 한글 파일 바이트 → 글자(실행하지 않고 글자만). HWP 5는 hwp5txt가 있을 때만."""
+    """받은 한글 파일 바이트 → 글자(실행하지 않고 글자만). 표는 행·칸을 살린다. HWP 5는 hwp5html(없으면 hwp5txt)이 있을 때만."""
     import zipfile
     import io
     if d[:2] == b"PK":
         try:
             with zipfile.ZipFile(io.BytesIO(d)) as z:
-                return "\n".join(" ".join(re.findall(r"<hp:t[^>]*>([^<]*)</hp:t>", z.read(n).decode("utf-8", "ignore")))
+                return "\n".join(_hwpx_text(z.read(n).decode("utf-8", "ignore"))
                                  for n in sorted(z.namelist()) if re.match(r"Contents/section\d+\.xml", n))
         except Exception:  # noqa: BLE001
             return ""
-    if d[:4] == b"\xd0\xcf\x11\xe0" and shutil.which("hwp5txt"):
+    if d[:4] == b"\xd0\xcf\x11\xe0" and (shutil.which("hwp5html") or shutil.which("hwp5txt")):
         p = stem + ".hwp"
         open(p, "wb").write(d)
         try:
-            r = subprocess.run(["hwp5txt", p], timeout=180, capture_output=True)
-            return r.stdout.decode("utf-8", "ignore")
+            if shutil.which("hwp5html"):
+                od = stem + "_html"
+                r = subprocess.run(["hwp5html", "--output", od, p], timeout=180, capture_output=True)
+                x = os.path.join(od, "index.xhtml")
+                if os.path.exists(x):
+                    t = _html_text(open(x, encoding="utf-8", errors="ignore").read())
+                    shutil.rmtree(od, ignore_errors=True)
+                    if t.strip():
+                        return t
+                shutil.rmtree(od, ignore_errors=True)
+            if shutil.which("hwp5txt"):
+                r = subprocess.run(["hwp5txt", p], timeout=180, capture_output=True)
+                return r.stdout.decode("utf-8", "ignore")
+            return ""
         except Exception:  # noqa: BLE001
             return ""
         finally:

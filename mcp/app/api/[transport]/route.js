@@ -353,10 +353,10 @@ const handler = createMcpHandler(
 
     // ── 9. 스킬 카탈로그 ───────────────────────────────────────────────
     server.tool('skill_catalog',
-      `기록관리 스킬 44종과 시나리오 8종의 안내 — 무슨 일을 하는지, 어떤 스크립트가 있는지, 어떻게 시켜 보는지. "기록관리 자동화 뭐가 있나", "청사 이전", "폐교 인계" 같은 요청에 맞는 스킬을 찾아 준다.`,
+      `기록관리 스킬 45종과 시나리오 8종의 안내 — 무슨 일을 하는지, 어떤 스크립트가 있는지, 어떻게 시켜 보는지. "기록관리 자동화 뭐가 있나", "청사 이전", "폐교 인계" 같은 요청에 맞는 스킬을 찾아 준다.`,
       {
         query: z.string().default('').describe('낱말. 예: "이관", "보존기간", "청사 이전", "PDF/A", "개인정보"'),
-        limit: z.number().int().min(1).max(44).default(8),
+        limit: z.number().int().min(1).max(45).default(8),
       },
       async ({ query, limit }) => {
         const r = skillSearch({ query, limit });
@@ -373,7 +373,7 @@ const handler = createMcpHandler(
 
     // ── 10. 데이터 통계 ────────────────────────────────────────────────
     server.tool('bm_stats',
-      `이 서버의 데이터 규모와 지문 — 법정 보존기간 목록·위임 추적·연혁·${C.minimum}종 기준·표준 대응표·스킬 44종의 건수와 분포, 파일 sha256. 심사·점검용이며 언제나 같은 값이 나온다.`,
+      `이 서버의 데이터 규모와 지문 — 법정 보존기간 목록·위임 추적·연혁·${C.minimum}종 기준·표준 대응표·스킬 45종의 건수와 분포, 파일 sha256. 심사·점검용이며 언제나 같은 값이 나온다.`,
       {},
       async () => {
         const d = load();
@@ -415,7 +415,7 @@ const handler = createMcpHandler(
       });
   },
   {
-    instructions: '공공기관 기록관리 담당자를 돕는 읽기 전용 커넥터입니다. (1) 법정 보존기간을 찾을 때는 retention_search → retention_row, 법령 하나를 통째로 볼 때는 retention_law를 씁니다. (2) 기관 기준표가 법보다 짧은지 볼 때는 retention_compare에 기록 이름과 기준표 기간을 넘깁니다 — 배열(items) 없이 name+period 한 건으로도 되고, preset="sample"은 예시 4행을 바로 대조합니다. (3) 항·호·단서와 아래 법령(시행령·시행규칙·고시)으로 넘어간 기간은 retention_delegation으로 근거 경로를 확인합니다. (4) 옛 기록의 생산 당시 기간은 retention_history를 씁니다. (5) 이관 기한은 transfer_schedule로 계산하고, 여러 철을 한 번에 다룰 때는 저장소의 transfer-schedule 스킬을 안내합니다. (6) 표준·지침·해외표준·KS는 standard_lookup, 스킬 44종은 skill_catalog로 찾습니다. (7) 답할 때는 데이터에 있는 법령명·조문·기간만 인용하고 새로 지어내지 마세요. 이 서버의 기준에 없는 법령은 "이 서버의 기준에 없다"고 밝히고 retention_search로 확인하라고 안내하세요. (8) 이 서버는 데이터만 읽고 기관 시스템에 쓰지 않습니다 — 실제 이관·폐기·공개 결정은 사람이 합니다.',
+    instructions: '공공기관 기록관리 담당자를 돕는 읽기 전용 커넥터입니다. (1) 법정 보존기간을 찾을 때는 retention_search → retention_row, 법령 하나를 통째로 볼 때는 retention_law를 씁니다. (2) 기관 기준표가 법보다 짧은지 볼 때는 retention_compare에 기록 이름과 기준표 기간을 넘깁니다 — 배열(items) 없이 name+period 한 건으로도 되고, preset="sample"은 예시 4행을 바로 대조합니다. (3) 항·호·단서와 아래 법령(시행령·시행규칙·고시)으로 넘어간 기간은 retention_delegation으로 근거 경로를 확인합니다. (4) 옛 기록의 생산 당시 기간은 retention_history를 씁니다. (5) 이관 기한은 transfer_schedule로 계산하고, 여러 철을 한 번에 다룰 때는 저장소의 transfer-schedule 스킬을 안내합니다. (6) 표준·지침·해외표준·KS는 standard_lookup, 스킬 45종은 skill_catalog로 찾습니다. (7) 답할 때는 데이터에 있는 법령명·조문·기간만 인용하고 새로 지어내지 마세요. 이 서버의 기준에 없는 법령은 "이 서버의 기준에 없다"고 밝히고 retention_search로 확인하라고 안내하세요. (8) 이 서버는 데이터만 읽고 기관 시스템에 쓰지 않습니다 — 실제 이관·폐기·공개 결정은 사람이 합니다.',
   },
   { basePath: '/api' },
 );

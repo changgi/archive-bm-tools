@@ -2,7 +2,7 @@
   "name": "archive-bm-tools-mcp",
   "version": "1.0.0",
   "private": true,
-  "description": "archive-bm-tools 원격 MCP 서버 — 법정 보존기간 10,084건 · 위임 추적 10,829행 · 2027 개정 이관 일정 계산 · 기록관리 스킬 44종",
+  "description": "archive-bm-tools 원격 MCP 서버 — 법정 보존기간 10,084건 · 위임 추적 11,805행 · 2027 개정 이관 일정 계산 · 기록관리 스킬 45종",
   "license": "MIT",
   "scripts": {
     "dev": "next dev",

@@ -7,11 +7,11 @@ const TOOLS = [
   ['retention_row', '행 하나의 원문 문장·기산·의무자 전문'],
   ['retention_law', '법령 하나의 보존기간을 조문 순서로'],
   ['retention_compare', '기관 기준표 ↔ 44종 법정 최소 대조(미달 찾기)'],
-  ['retention_delegation', '법률→시행령→시행규칙→고시 위임 사슬 추적 10,829행'],
+  ['retention_delegation', '법률→시행령→시행규칙→고시 위임 사슬 추적 11,805행'],
   ['retention_history', '생산 당시 판본의 법정 기간(연혁)'],
   ['transfer_schedule', '현행 vs 2027. 1. 1. 시행 이관 기한·경과조치 계산'],
   ['standard_lookup', '표준·지침·해외표준 134·KS 12 대응표'],
-  ['skill_catalog', '기록관리 스킬 44종 + 시나리오 8종 안내'],
+  ['skill_catalog', '기록관리 스킬 45종 + 시나리오 8종 안내'],
   ['bm_stats', '데이터 규모·분포·지문(sha256)'],
   ['health', '프로토콜·도구·외부 의존 여부'],
 ];

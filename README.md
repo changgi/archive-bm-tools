@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src=".github/assets/banner.svg" alt="archive-bm-tools — 기록관리 담당자를 위한 Claude 스킬 44종" width="100%">
+<img src=".github/assets/banner.svg" alt="archive-bm-tools — 기록관리 담당자를 위한 Claude 스킬 45종" width="100%">
 
 **공공기관 기록관리 담당자를 위한 Claude 플러그인 마켓플레이스**
 
@@ -51,7 +51,7 @@
 - 📗 **간행물 2026 송부지침**(2026. 10.): 기관 기호표·발간주기 기호·생략대상 유형과 기관·비공개 사유 점검
 - 🏺 **행정박물 관리대상 선별**(행정박물 관리지침 2021 표 4): 7개 기준 처리과·기록관 점수 → 70점 중 36점 이상 관리대상, 공직자 선물·관인 폐기공고 안내
 - 🔄 **법정 보존기간 목록 자동 갱신**(`statutory_watch.py`): 3주 감시 때 '최신법령'·'최신행정규칙'에서 목록에 있는 법령이 개정되면 그 원문만 다시 읽어 보존기간 조문 변화(🆕·➖)를 보고하고 목록을 고친 PR을 엶(시행 전 개정은 알리기만). 외부 API·비용 없이 빨라짐: 이미 읽은 판본은 건너뛰고 원문은 3개씩 동시에 받아 359초 → 22초(다시 돌릴 때)
-- 🧭 **보존 조문 위임 추적기**(`retention_tree.py`): 한 조문 안의 항·호·단서별 보존기간을 나누고 '○○령으로 정하는 서류'·'보존기간 연장 단서'·'장관이 고시하는 물질'을 법률 → 시행령·시행규칙 → 고시까지 끝까지 따라감(예: 산업안전보건법 제164조 → 시행규칙 제241조 → 작업환경측정 고시·근로자 건강진단 실시기준의 30년 물질). 현행 법령 5,632개 전부와 행정규칙·자치법규까지 10,783행(위임 못 찾음 120→0, 목별 기간까지), 별표 64행 붙임(특별관리물질 44종 등). 두 추출기 맞대기(`statutory_crosscheck.py`)로 추출 오류를 찾아 겹치는 조문 일치율 98.0%, 외부 API 없음
+- 🧭 **보존 조문 위임 추적기**(`retention_tree.py`): 한 조문 안의 항·호·단서별 보존기간을 나누고 '○○령으로 정하는 서류'·'보존기간 연장 단서'·'장관이 고시하는 물질'을 법률 → 시행령·시행규칙 → 고시까지 끝까지 따라감(예: 산업안전보건법 제164조 → 시행규칙 제241조 → 작업환경측정 고시·근로자 건강진단 실시기준의 30년 물질). 현행 법령 5,632개 전부와 행정규칙·자치법규까지 10,751행(위임 못 찾음 120→0, 목별 기간까지), 별표 64행 붙임(특별관리물질 44종 등). 두 추출기 맞대기(`statutory_crosscheck.py`)로 추출 오류를 찾아 겹치는 조문 일치율 98.2%, 외부 API 없음
 - 📜 **법정 보존기간 연혁**(`statutory_history.py`): 옛 기록을 평가할 때 생산 당시 법정 기간을 확인 — 점검 표 법령·고시 24개의 연혁 판본 1,414개에서 기록 종류별 기간 변화를 표로 정리(예: 재난상황의 기록 3년 → 2014년부터 5년). 위임 사슬의 고시도 판본마다 따라가 30년 보존 물질의 범위가 언제 바뀌었는지까지(건강진단 실시기준 2009년 판본부터), 의료 기록은 1962년 판본부터. `--find 재난상황 --year 2010`
 - 🧠 **보존 의무 판정기**(`retention_judge.py`): 문장이 기록 보존 의무인지 확률로 답하는 작은 모형(255KB, 컴퓨터 안에서 계산·API 없음). 목록 10,084건에 '판정' 칸(의무 9,189·확인 필요 653·의무 아님 가능성 242)을 매겨 '24시간 운영체제 유지'·'3년간 고용 유지' 같은 잡음을 점검 후보에서 뺌. 처음 보는 문장 40개 시험에서 의무 문장을 하나도 놓치지 않음
 - 🧾 **생산 시점에 보존기간 법적근거 남기기**: record-by-design이 기록 패키지를 만들 때 단위과제의 법정 보존기간·근거(예: 처방전 → 「의료법 시행규칙」 제15조①3호 2년)를 `metadata.json`·RiC-O `rico:isOrWasRegulatedBy`·사건 기록에 남기고, 정한 기간이 법정 최소보다 짧거나 파기 상한보다 길면 바로 알림. 평가 작업지의 '법규상 요구' 칸도 미리 채움
@@ -154,9 +154,9 @@ flowchart LR
 
 ---
 
-## 🧰 스킬 44종
+## 🧰 스킬 45종
 
-> 스킬마다 준비할 파일·말하는 법·받는 결과·주의할 점은 **[스킬 44종 사용법](docs/skills.md)**, 언제 무엇을 쓰는지는 **[연간 업무 달력](docs/calendar.md)** 에 있습니다.
+> 스킬마다 준비할 파일·말하는 법·받는 결과·주의할 점은 **[스킬 45종 사용법](docs/skills.md)**, 언제 무엇을 쓰는지는 **[연간 업무 달력](docs/calendar.md)** 에 있습니다.
 
 <details open>
 <summary><b>📝 생산·등록 (15)</b></summary>
@@ -226,13 +226,14 @@ flowchart LR
 </details>
 
 <details>
-<summary><b>⚖️ 평가·폐기 (3)</b></summary>
+<summary><b>⚖️ 평가·폐기 (4)</b></summary>
 
 | 스킬 | 하는 일 |
 |---|---|
 | [retention-review](plugins/records-skills/skills/retention-review) | 보존기간 대조 — 기관 기준표·공통업무 준칙·NAK 39 제정(안), 🆕 중앙행정기관 고유업무 준칙(2021·2012), 옛 공문서분류표(1964~1997), 기관별 분류기준표 색인(2,416건), 대학(201과제)·의료기관(135과제) 가이드 |
 | [disposal-dossier](plugins/records-skills/skills/disposal-dossier) | 기록물평가심의서·의견조회표(별지 제10호), 🆕 처분결과 등록·폐기 집행 대조·위탁 폐기 점검 — NAK 5-1 |
 | [email-appraisal](plugins/records-skills/skills/email-appraisal) | MBOX·EML 이메일 기록 평가 |
+| 🆕 [agency-mandates](plugins/records-skills/skills/agency-mandates) | 기관별 법정 업무 지도 — 현행 법령 5,689개에서 기관(부·처·청·위원회·특행·지자체·교육청·공공기관)이 법적으로 해야 하는 일(의무·권한), 직제 직무·과 단위 분장 사무, 법의 목적이 지키려는 가치, 위임·위탁, 부처 간·중앙-지방 겹침 업무, 소관 법령의 법정 보존 기록까지 한 장(`agency_profile.py 기관명`) |
 
 </details>
 
@@ -306,7 +307,7 @@ flowchart LR
 python plugins/records-skills/tests/run_tests.py
 ```
 
-165개(veraPDF·ffmpeg 유무에 따라 1~2개 달라짐) — 스킬 44종의 주요 계산과, 보호 훅이 Windows처럼 `python3`가 없거나 가짜일 때도 꺼지지 않는지까지 확인합니다. 필요 패키지: `openpyxl` `pypdf` `pikepdf` `pillow` `numpy` (선택: `python-docx` `python-hwpx` `holidays`, LibreOffice). Python 3.11·3.12·3.13에서 확인했고, [GitHub Actions](.github/workflows/test.yml)로 3.10~3.13을 돌립니다.
+178개(veraPDF·ffmpeg 유무에 따라 1~2개 달라짐) — 스킬 45종의 주요 계산과, 보호 훅이 Windows처럼 `python3`가 없거나 가짜일 때도 꺼지지 않는지까지 확인합니다. 필요 패키지: `openpyxl` `pypdf` `pikepdf` `pillow` `numpy` (선택: `python-docx` `python-hwpx` `holidays`, LibreOffice). Python 3.11·3.12·3.13에서 확인했고, [GitHub Actions](.github/workflows/test.yml)로 3.10~3.13을 돌립니다.
 
 ---
 

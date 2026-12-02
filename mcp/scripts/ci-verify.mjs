@@ -57,7 +57,7 @@ check('counts.catalog = 실제 행', C.catalog === ret.catalog.length);
 check('counts.items = 실제 행', C.items === ret.items.length);
 check('counts.history = 실제 행', C.history === ret.history.length);
 check('counts.minimum = 실제 행', C.minimum === ret.minimum.length);
-check('counts.skills = 44', C.skills === 44 && guide.skills.length === 44);
+check('counts.skills = 45', C.skills === 45 && guide.skills.length === 45);
 check('counts.scenarios = 8', C.scenarios === 8 && guide.scenarios.length === 8);
 check('counts.foreign = 실제 행', C.foreign === guide.standards.foreign.length);
 check('행정규칙·자치법규가 목록에 실제로 있음', (C.catalog_sources['자치법규'] || 0) > 1000 && (C.catalog_sources['행정규칙'] || 0) > 1000);
