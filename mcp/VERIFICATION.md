@@ -1,37 +1,54 @@
 # 실측 기록 — archive-bm-tools MCP
 
-측정 시각 2026-11-29 07:44~07:50 KST · 엔드포인트 `https://archive-bm-tools-mcp.vercel.app/api/mcp` · 커밋 `main` (PR #32 머지 `16a80b0`)
+측정 시각 2026-12-04 23:40~23:45 KST · 엔드포인트 `https://archive-bm-tools-mcp.vercel.app/api/mcp` · 커밋 `main` (`028409b`, 12번째 도구 배포)
 
-> 이번 회차 보완(PR #32): ① `retention_compare` 단건(`name`+`period`)·프리셋(`preset="sample"`) 입력 ② 법정 최소 기준 44종 → **51종**(28개 법령, law.go.kr 현행 원문 확인 7종 추가).
+> 이번 회차(2026-12-04, `028409b`): **12번째 도구 `bm_batch_judge`** — 기록물 최대 50건을 한 번에 이관·평가심의·보류로 판정(건별 처리과 이관 기한·영구 이관·평가심의 연도·51종 법정 최소 대조·보존기간별 요약). `mcp/lib/batch.js`의 `judgeBatch`를 그대로 연결했고, 소개 페이지 #demo 4번 탭과 같은 코드입니다.
+>
+> 이전 회차(PR #32): ① `retention_compare` 단건(`name`+`period`)·프리셋(`preset="sample"`) 입력 ② 법정 최소 기준 44종 → **51종**(28개 법령, law.go.kr 현행 원문 확인 7종 추가).
 
 ## 1. 운영 엔드포인트 — verify_endpoint.py --repeat 5
 
 ```
-initialize: protocol=2025-06-18 · server=mcp-typescript server on vercel/0.1.0 · instructions=706자 · session_header=none(stateless)
-tools/list: 11종
+initialize: protocol=2025-06-18 · server=mcp-typescript server on vercel/0.1.0 · instructions=836자 · session_header=none(stateless)
+tools/list: 12종
 
 점검                                                 결과         최대B      초   해시
-tools/list (11종 · readOnly/idempotent/openWorld)     PASS         0   0.31    1
-retention_search("진료기록부")                          PASS      1622   0.21    1
-retention_search("없는낱말xyz") — 없는 것은 없다고            PASS       372   0.20    1
+tools/list (12종 · readOnly/idempotent/openWorld)     PASS         0   0.33    1
+retention_search("진료기록부")                          PASS      1622   0.30    1
+retention_search("없는낱말xyz") — 없는 것은 없다고            PASS       372   0.21    1
 retention_search(source="자치법규", period="영구")       PASS      1505   0.19    1
 retention_row(id=1)                                PASS       876   0.19    1
 retention_law("의료법 시행규칙")                          PASS      3116   0.18    1
-retention_law("의료법") — 여러 법령 후보 안내                 PASS       401   0.18    1
-retention_compare(진료기록부 3년 → 미달)                   PASS      1016   0.18    1
-retention_delegation("작업환경측정")                     PASS      2947   0.21    1
+retention_law("의료법") — 여러 법령 후보 안내                 PASS       401   0.19    1
+retention_compare(진료기록부 3년 → 미달)                   PASS      1016   0.19    1
+retention_delegation("작업환경측정")                     PASS      2935   0.20    1
 retention_history("재난상황")                          PASS       408   0.18    1
 transfer_schedule(2025 비전자 5년)                     PASS      1913   0.19    1
 transfer_schedule(2018 30년 · 2027 규정 · 경과조치)       PASS      2102   0.18    1
-standard_lookup("PDF/A")                           PASS       344   0.19    1
-skill_catalog("이관")                                PASS      2036   0.19    1
-bm_stats()                                         PASS      1488   0.18    1
-health()                                           PASS       916   0.18    1
+bm_batch_judge(5건 — 이관·평가심의·보류·법정 미달)              PASS      3196   0.18    1
+bm_batch_judge(1건 — 평가심의 연도)                       PASS      1524   0.18    1
+standard_lookup("PDF/A")                           PASS       344   0.18    1
+skill_catalog("이관")                                PASS      2036   0.18    1
+bm_stats()                                         PASS      1489   0.19    1
+health()                                           PASS       932   0.19    1
 
-RESULT: PASS — 16/16건 · 같은 질의 5회 실행 바이트 일치(해시 1개)
+RESULT: PASS — 18/18건 · 같은 질의 5회 실행 바이트 일치(해시 1개)
 ```
 
-### 1-1. 새 입력 방식 (PR #32) — 같은 판정, 다른 호출
+### 1-2. 새 도구 `bm_batch_judge` — 다건 호출 실측
+
+입력 `rows=[{title, retention, year, format?, agency?}]`, 최대 50건(51건째는 스키마에서 거절).
+
+| 호출 | 결과 | 크기·시간 |
+|---|---|---|
+| 6건(영구·5년·3년·준영구·비밀·기간 미확인) | 이관 2 · 평가심의 1 · 보류 3 · 법정 최소 미달 1 · 기한 지남 4 | 3,483B · 0.26s |
+| 5건(고정 기대값) `basis_date=2026-12-04` | 이관 2 · 평가심의 1 · 보류 2 — 진료기록부 3년은 **보류(법정 최소 미달, 의료법 시행규칙 10년)** | 3,196B · 0.18s |
+| 1건(근로자 명부 5년 2025) | **평가심의 (2030년)** · 법정 최소보다 김(근로기준법 3년) | 1,524B · 0.18s |
+| 50건(상한) | 이관 14 · 평가심의 30 · 보류 6, 보존기간 8줄 요약 | 20,950B · 0.30s — 24KB 한도 안(잘림 없음) |
+
+판정 규칙(2026-12-04 실측 확인): 영구 2021 → **이관 (2027년)** · 준영구 2010 → 이관 (2021년, 부칙 제17조①) · 10년 2015 → 평가심의 (2025년) · 진료기록부 3년 → **보류(법정 최소 미달)** · 비밀 영구 → **보류(부칙 제19조)** · 기간 '확인 중' → 보류(기간을 읽지 못함). 같은 5건을 5회 호출해 바이트 해시 1개(재현성).
+
+### 1-3. 새 입력 방식 (PR #32) — 같은 판정, 다른 호출
 
 | 호출 | 결과 | 크기·시간 |
 |---|---|---|
@@ -46,28 +63,29 @@ RESULT: PASS — 16/16건 · 같은 질의 5회 실행 바이트 일치(해시 1
 
 ```
 initialize — mcp-typescript server on vercel/0.1.0
-tools/list 11종
-retention_search — 870B · 192ms      retention_row — 876B · 176ms
-retention_law — 1580B · 176ms        retention_compare — 718B · 157ms
-retention_delegation — 855B · 200ms  retention_history — 408B · 166ms
-transfer_schedule — 1913B · 161ms    standard_lookup — 340B · 160ms
-skill_catalog — 2048B · 157ms        bm_stats — 1488B · 225ms
-health — 916B · 153ms
-RESULT: PASS — 실제 MCP 클라이언트 점검 통과 (11/11)
+tools/list 12종
+retention_search — 870B · 208ms      retention_row — 876B · 185ms
+retention_law — 1580B · 168ms        retention_compare — 718B · 161ms
+retention_delegation — 855B · 195ms  retention_history — 408B · 163ms
+transfer_schedule — 1913B · 166ms    bm_batch_judge — 2435B · 176ms
+standard_lookup — 340B · 165ms       skill_catalog — 2048B · 167ms
+bm_stats — 1489B · 154ms             health — 932B · 167ms
+RESULT: PASS — 실제 MCP 클라이언트 점검 통과 (12/12)
 ```
 
 ## 3. 정적 검증 — ci-verify.mjs
 
-**36/36 PASS** — 데이터 무결성(10,084행 id 연속·법령 `3행` 예외만)·수치 일치·51종 정규식 JS 컴파일·`retention_compare` 단건/프리셋 입력·도구 11종 정의·24KB 가드·stateless·icn1·정직성 문구·**규칙 모듈의 브라우저 실행 가능성·소개 페이지 엔진 해시 일치·일괄 판정 프리셋/법정 최소 51행 내장**. 별도로 `node mcp/scripts/test-batch.mjs` **41/41** — 기간 읽기·만료 연도·이관 일정·판정 12건·요약·CSV·공문서·붙여넣기·페이지 엔진 동일성.
+**38/38 PASS** — 데이터 무결성(10,084행 id 연속·법령 `3행` 예외만)·수치 일치·51종 정규식 JS 컴파일·`retention_compare` 단건/프리셋 입력·도구 **12종** 정의·**`bm_batch_judge`가 `judgeBatch`·51종 법정 최소를 그대로 쓰는지, 입력 이름(title·retention·year·format·agency)·50건 상한**·24KB 가드·stateless·icn1·정직성 문구·**규칙 모듈의 브라우저 실행 가능성·소개 페이지 엔진 해시 일치·일괄 판정 프리셋/법정 최소 51행 내장**. 별도로 `node mcp/scripts/test-batch.mjs` **41/41** — 기간 읽기·만료 연도·이관 일정·판정 12건·요약·CSV·공문서·붙여넣기·페이지 엔진 동일성. Python `plugins/records-skills/tests/run_tests.py` **175/175**(LibreOffice 없는 환경 — 3.12 실행기는 176/176).
 
 ## 4. CI
 
 | 실행 | 결과 | 비고 |
 |---|---|---|
-| PR #32 `verify` [46196691680](https://github.com/changgi/archive-bm-tools/actions/runs/46196691680) | success | 데이터 재생성 바이트 대조 · 정적 31/31 · 빌드 · 로컬 16/16 · SDK |
-| PR #32 `records-skills 시험` [46196691692](https://github.com/changgi/archive-bm-tools/actions/runs/46196691692) | success | Python 3.10 · 3.11 · 3.12 · 3.13 (161/162, 1건은 LibreOffice 환경 skip) |
-| main `deploy-prebuilt` [46196897027](https://github.com/changgi/archive-bm-tools/actions/runs/46196897027) | success | `vercel build` → `deploy --prebuilt` → 배포 직후 실측 PASS |
-| PR #31 (이전) [46194165894](https://github.com/changgi/archive-bm-tools/actions/runs/46194165894) | success | 30/30 · 44종 기준 시점 |
+| `028409b` mcp [47356491810](https://github.com/changgi/archive-bm-tools/actions/runs/47356491810) | success | 데이터 재생성 바이트 대조 · 정적 38/38 · 빌드 · 로컬 18/18 · SDK 12종 |
+| `028409b` records-skills 시험 [47356491659](https://github.com/changgi/archive-bm-tools/actions/runs/47356491659) | success | Python 3.10 · 3.11 · 3.12 · 3.13 |
+| `028409b` deploy-prebuilt [47356491674](https://github.com/changgi/archive-bm-tools/actions/runs/47356491674) | success | `vercel build` → `deploy --prebuilt` → 배포 직후 실측 PASS |
+| `028409b` pages [47356489807](https://github.com/changgi/archive-bm-tools/actions/runs/47356489807) | success | 소개 페이지 12종 표기 반영 |
+| PR #32 (이전) [46196691680](https://github.com/changgi/archive-bm-tools/actions/runs/46196691680) | success | 31/31 · 11종 시점 |
 
 ## 5. 배포 설정 (Vercel 대시보드에서 직접 적용·확인)
 
