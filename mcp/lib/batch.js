@@ -275,7 +275,7 @@ h2{font-size:11.5pt;margin:14pt 0 6pt;padding-bottom:3pt;border-bottom:1pt solid
 p{margin:0 0 4pt}
 table{border-collapse:collapse;width:100%;margin:4pt 0 8pt}
 th,td{border:.5pt solid #666;padding:4pt 5pt;font-size:9.5pt;vertical-align:top}
-th{background:#eee;font-weight:700;text-align:center}
+th{background:#eee;font-weight:700;text-align:center;white-space:nowrap}
 td.c{text-align:center;white-space:nowrap}
 .tag{font-size:8pt;color:#b8321c}
 .small{font-size:8.5pt;color:#555}
