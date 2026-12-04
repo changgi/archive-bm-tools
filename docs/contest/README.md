@@ -3,8 +3,8 @@
 2026 비 마이 에이전트(Be My Agent) 공모전 출품작 「기록관리 법정 기준 커넥터」(archive-bm-tools MCP)의
 발표자료 허브입니다. GitHub Pages(`main` 브랜치 `/docs`)가 그대로 서빙합니다.
 
-- 허브: https://changgi.github.io/archive-bm-tools/contest/
-- 3D 발표: https://changgi.github.io/archive-bm-tools/contest/archive_bm_tools_3d_presentation.html
+- 허브: https://archive-bm-tools-web.archives.ai.kr/contest/
+- 3D 발표: https://archive-bm-tools-web.archives.ai.kr/contest/archive_bm_tools_3d_presentation.html
 
 ## 파일
 
