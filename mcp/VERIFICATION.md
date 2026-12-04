@@ -75,7 +75,7 @@ RESULT: PASS — 실제 MCP 클라이언트 점검 통과 (12/12)
 
 ## 3. 정적 검증 — ci-verify.mjs
 
-**38/38 PASS** — 데이터 무결성(10,084행 id 연속·법령 `3행` 예외만)·수치 일치·51종 정규식 JS 컴파일·`retention_compare` 단건/프리셋 입력·도구 **12종** 정의·**`bm_batch_judge`가 `judgeBatch`·51종 법정 최소를 그대로 쓰는지, 입력 이름(title·retention·year·format·agency)·50건 상한**·24KB 가드·stateless·icn1·정직성 문구·**규칙 모듈의 브라우저 실행 가능성·소개 페이지 엔진 해시 일치·일괄 판정 프리셋/법정 최소 51행 내장**. 별도로 `node mcp/scripts/test-batch.mjs` **41/41** — 기간 읽기·만료 연도·이관 일정·판정 12건·요약·CSV·공문서·붙여넣기·페이지 엔진 동일성. Python `plugins/records-skills/tests/run_tests.py` **175/175**(LibreOffice 없는 환경 — 3.12 실행기는 176/176).
+**39/39 PASS** — 데이터 무결성(10,084행 id 연속·법령 `3행` 예외만)·수치 일치·51종 정규식 JS 컴파일·`retention_compare` 단건/프리셋 입력·도구 **12종** 정의·**`bm_batch_judge`가 `judgeBatch`·51종 법정 최소를 그대로 쓰는지, 입력 이름(title·retention·year·format·agency)·50건 상한**·24KB 가드·stateless·icn1·정직성 문구·**규칙 모듈의 브라우저 실행 가능성·소개 페이지 엔진 해시 일치·소개 페이지 도구 수 = 라우트 도구 수(make.py가 route.js에서 셈)·일괄 판정 프리셋/법정 최소 51행 내장**. 별도로 `node mcp/scripts/test-batch.mjs` **41/41** — 기간 읽기·만료 연도·이관 일정·판정 12건·요약·CSV·공문서·붙여넣기·페이지 엔진 동일성. Python `plugins/records-skills/tests/run_tests.py` **175/175**(LibreOffice 없는 환경 — 3.12 실행기는 176/176).
 
 ## 4. CI
 

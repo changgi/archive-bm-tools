@@ -102,6 +102,7 @@ const staleEngine = [['lib/rules.js', 'rules.js'], ['lib/transfer.js', 'transfer
   .filter(([rel, name]) => !promoHtml.includes(`${name} sha256:${sha16(path.join(ROOT, rel))}`));
 check('소개 페이지 엔진 = 모듈 파일(해시 3종)', staleEngine.length === 0, staleEngine.map((x) => x[0]).join(','));
 check('일괄 판정 탭·내려받기 버튼이 페이지에 있음', promoHtml.includes('id="panel-d"') && promoHtml.includes('id="b-doc"') && promoHtml.includes('id="b-csv"') && promoHtml.includes('id="b-paste"'));
+check('소개 페이지 도구 수 = route.js 도구 수', promoHtml.includes(`도구 <b>${found.length}</b>종`), `페이지 ${(promoHtml.match(/도구 <b>(\d+)<\/b>종/) || [])[1] || '없음'}종 vs 라우트 ${found.length}종`);
 check(`일괄 프리셋 ${demoJson.batch ? demoJson.batch.length : 0}종 · 법정 최소 ${demoJson.minima ? demoJson.minima.length : 0}행`, Array.isArray(demoJson.batch) && demoJson.batch.length === 3 && demoJson.batch.every((p) => p.rows.length >= 5 && p.rows.length <= 10 && p.expect && p.expect.totals) && demoJson.minima.length === ret.minimum.length);
 
 

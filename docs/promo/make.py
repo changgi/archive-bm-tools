@@ -6,6 +6,7 @@ template.html에 다음을 넣어 index.html을 쓴다.
   2) docs/promo/demo.json(1클릭 체험 답) → __DEMO__
   3) 규칙 엔진 본문(mcp/lib/rules.js · transfer.js · batch.js) → __ENGINE__
      — 브라우저에서 도는 코드가 곧 MCP 서버(bm.js)가 쓰는 코드다. import만 걷어 내고 그대로 넣는다.
+  4) MCP 도구 수(route.js의 server.tool 수) → __TOOLS__ — 도구를 더하면 배지가 따라온다.
 
 사용(저장소 최상위 폴더에서):
     node docs/promo/build_demo.mjs     # mcp/lib/bm.js로 1클릭 체험 답 계산 → docs/promo/demo.json
@@ -66,12 +67,17 @@ demo = json.load(open(demo_path, encoding="utf-8"))
 html = tpl.replace("__SKILLS__", json.dumps(out, ensure_ascii=False)).replace(
     "__DEMO__", json.dumps(demo, ensure_ascii=False, separators=(",", ":")))
 html = html.replace("__ENGINE__", engine())
+# 도구 수는 MCP 라우트가 진실 — 배지가 서버와 어긋나지 않게 파일에서 센다.
+route = open(os.path.join(ROOT, "mcp/app/api/[transport]/route.js"), encoding="utf-8").read()
+n_tools = len(re.findall(r"server\.tool\('", route))
+html = html.replace("__TOOLS__", str(n_tools))
 for rel, token in ENGINE_FILES:
     digest = hashlib.sha256(open(os.path.join(ROOT, rel), "rb").read()).hexdigest()[:16]
     html = html.replace(token, digest)
-for left in ("__SKILLS__", "__DEMO__", "__ENGINE__", "__RULES_SHA__", "__TRANSFER_SHA__", "__BATCH_SHA__"):
+for left in ("__SKILLS__", "__DEMO__", "__ENGINE__", "__TOOLS__", "__RULES_SHA__", "__TRANSFER_SHA__", "__BATCH_SHA__"):
     if left in html:
         raise SystemExit(f"{left} 자리가 남아 있습니다 — template.html을 확인하세요.")
 open(os.path.join(HERE, "index.html"), "w", encoding="utf-8").write(html)
 print(f"스킬 {len(out)}종 · 체험 {len(demo['search'])}+{len(demo['transfer'])}+{len(demo['compare'])}"
-      f"+{len(demo.get('batch', []))} · 법정 최소 {len(demo.get('minima', []))}행 → docs/promo/index.html")
+      f"+{len(demo.get('batch', []))} · 법정 최소 {len(demo.get('minima', []))}행 · MCP 도구 {n_tools}종"
+      f" → docs/promo/index.html")
