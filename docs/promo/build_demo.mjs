@@ -1,0 +1,101 @@
+// 1클릭 체험 데이터 만들기 — MCP 서버와 같은 코드(mcp/lib/bm.js)로 답을 계산해 demo.json에 넣는다.
+//   손으로 쓴 답이 아니라, 배포된 MCP가 같은 입력에 돌려주는 값 그대로다.
+//   사용(저장소 최상위 폴더에서):  node docs/promo/build_demo.mjs
+//   Node 22+ · mcp/data/retention.json.gz · guide.json 이 있어야 한다.
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '..', '..');
+const MCP = path.join(ROOT, 'mcp');
+process.chdir(MCP); // lib/bm.js는 현재 폴더의 data/를 읽는다
+
+const bm = await import(path.join(MCP, 'lib', 'bm.js'));
+const d = bm.load();
+
+const sha = (b) => crypto.createHash('sha256').update(b).digest('hex');
+const raw = fs.readFileSync(path.join(MCP, 'data', 'retention.json.gz'));
+const unzipped = (await import('node:zlib')).gunzipSync(raw);
+const guideRaw = fs.readFileSync(path.join(MCP, 'data', 'guide.json'));
+
+const cut = (s, n) => {
+  const t = String(s || '').replace(/\s+/g, ' ').trim();
+  return t.length > n ? `${t.slice(0, n - 1)}…` : t;
+};
+
+// ── 1. 보존기간 조회 ────────────────────────────────────────────────
+const SEARCH_PRESETS = [
+  { key: 'access', label: '개인정보 접속기록', query: '개인정보 접속기록', law: '개인정보의 안전성 확보조치 기준' },
+  { key: 'disaster', label: '재난상황 기록', query: '재난상황', law: '재난 및 안전관리 기본법 시행령' },
+  { key: 'worker', label: '근로자 명부', query: '근로자 명부', law: '근로기준법' },
+];
+const search = SEARCH_PRESETS.map((p) => {
+  const r = bm.searchCatalog({ query: p.query, law: p.law, limit: 3 });
+  return {
+    ...p,
+    total: r.total,
+    fullCount: r.fullCount,
+    rows: r.rows.map((x) => ({
+      i: x.i, law: x.law, art: x.art || '', per: x.per || '', nat: x.nat || '', vd: x.vd || '',
+      what: cut(x.what, 130), txt: cut(x.txt, 150), org: x.org || '', url: x.url || '',
+    })),
+  };
+});
+
+// ── 2. 폐기·이관 판정 ──────────────────────────────────────────────
+const TRANSFER_PRESETS = [
+  { key: 'e5', label: '2025년 · 전자 · 5년', end_year: 2025, form: '전자', retention: '5년' },
+  { key: 'p_perm', label: '2025년 · 비전자 · 영구', end_year: 2025, form: '비전자', retention: '영구' },
+  { key: 'e30', label: '2025년 · 전자 · 30년', end_year: 2025, form: '전자', retention: '30년' },
+];
+const transfer = TRANSFER_PRESETS.map((p) => {
+  const r = bm.transferSchedule(p);
+  return {
+    ...p,
+    base: r.base,
+    office: { ...r.office },
+    permanent: { ...r.permanent },
+    notes: r.notes,
+    today: r.input.today,
+  };
+});
+
+// ── 3. 법령 근거 대조 (retention_compare preset=sample 과 같은 4행) ──
+const SAMPLE_ROWS = [
+  { name: '진료기록부', period: '3년' },
+  { name: '근로자 명부', period: '3년' },
+  { name: '개인정보 처리시스템 접속기록', period: '1년' },
+  { name: '소방훈련·교육 기록', period: '1년' },
+];
+const compare = bm.compareMinimum(SAMPLE_ROWS).map((r) => ({
+  name: r.name, period: r.period, judge: r.judge, via: r.via, matches: r.matches,
+  best: r.best && {
+    law: r.best.law, art: r.best.art, per: r.best.per, eff: r.best.eff,
+    bas: r.best.bas, who: r.best.who, note: r.best.note, what: r.best.what,
+  },
+  others: (r.others || []).map((o) => ({ law: o.law, art: o.art, per: o.per, eff: o.eff })),
+}));
+
+const demo = {
+  built: new Date().toISOString().slice(0, 10),
+  release: '2026-11-21',
+  counts: {
+    catalog: d.counts.catalog,
+    catalog_laws: d.counts.catalog_laws,
+    minimum: d.counts.minimum,
+    minimum_laws: d.counts.minimum_laws,
+    items: d.counts.items,
+    skills: d.counts.skills,
+    scenarios: d.counts.scenarios,
+  },
+  sha: { retention: sha(unzipped), guide: sha(guideRaw), bytes: unzipped.length },
+  search,
+  transfer,
+  compare,
+};
+
+const out = path.join(HERE, 'demo.json');
+fs.writeFileSync(out, JSON.stringify(demo, null, 1));
+console.log(`demo.json — 조회 ${search.length} · 이관 ${transfer.length} · 대조 ${compare.length} · 지문 ${demo.sha.retention.slice(0, 16)}…`);

@@ -15,7 +15,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#efe7da,#16130f);--board:light-dark(#c9a46a,#6f5532);--board2:light-dark(#b68f55,#5a4428);
 --panel:light-dark(#fffdf8,#221d17);--ink:light-dark(#1d1a16,#efe7da);--mute:light-dark(#5b5248,#b3a795);
---line:light-dark(#d8cdbb,#3a3128);--red:light-dark(#b8321c,#e0583f);--shelf:light-dark(#3b2f22,#0b0907)}
+--line:light-dark(#d8cdbb,#3a3128);--red:light-dark(#b8321c,#e0583f);--ok:light-dark(#2f6b3a,#7bd08a);--shelf:light-dark(#3b2f22,#0b0907)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;word-break:keep-all;overflow-wrap:break-word;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
@@ -73,6 +73,38 @@ footer{border-top:1px solid var(--line)}
 @media(max-width:700px){.scen .label{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){#pull{transition:transform .6s ease}}
+/* ── 1클릭 체험 ── */
+.badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 22px}
+.badge{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:13.5px;color:var(--mute)}
+.badge b{color:var(--ink)}
+.badge .tick{color:var(--ok);font-weight:700}
+.badge code{font-size:12.5px;color:var(--ink)}
+.badge button{min-height:28px;padding:0 9px;font-size:12px;border-width:1px;border-radius:999px}
+.demo-box{border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);background:var(--panel)}
+.tabs button{border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;color:var(--mute);min-height:52px;padding:0 18px;font-size:15px;box-shadow:none}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:inset 0 -3px 0 var(--red)}
+@media(max-width:640px){.tabs button{flex:1 1 100%;border-right:0;border-bottom:1px solid var(--line);min-height:46px;padding:0 12px;font-size:14px}.tabs button[aria-selected=true]{box-shadow:inset 3px 0 0 var(--red)}}
+.tabpanel{padding:18px}
+.tabpanel[hidden]{display:none}
+.ask{font-size:17px;font-weight:600;margin:0 0 12px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.presets button{background:var(--panel);border:1px solid var(--line);color:var(--ink);min-height:40px;padding:0 14px;font-weight:600;font-size:14px}
+.presets button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.call{font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 11px;margin:0 0 14px;overflow-x:auto;white-space:nowrap}
+.res{display:grid;gap:8px}
+.hit{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:12px 14px}
+.hit .top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.hit .law{font-weight:700;font-size:15px}
+.hit .per{font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--red);white-space:nowrap}
+.hit p{margin:6px 0 0;font-size:14px;color:var(--mute);max-width:76ch}
+.hit p:first-child{margin-top:0}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.tag.bad{color:var(--red);border-color:var(--red)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}
+.empty{color:var(--mute);font-size:14px;margin:0}
+.srcs{font-size:12.5px;color:var(--mute);margin:10px 0 0}
+.srcs a{overflow-wrap:anywhere}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -92,7 +124,7 @@ footer{border-top:1px solid var(--line)}
 <div class="shelfband"><div class="wrap fig" id="shelf" role="img" aria-label="서가에 꽂힌 보존상자 7개: 생산·등록 15, 이관·인수 6, 보존 10, 공개·활용 3, 평가·폐기 3, 새 유형 기록 3, 기관평가·보고 3"><svg id="shelfsvg"></svg></div><p class="legend wrap">왼쪽부터 생산·등록 15 · 이관·인수 6 · 보존 10 · 공개·활용 3 · 평가·폐기 3 · 새 유형 기록 3 · 기관평가·보고 3</p></div>
 
 <nav class="scroll" aria-label="쪽 안 이동">
-  <a href="#why">무엇이 바뀌나</a><a href="#skills">스킬 45종</a><a href="#examples">예제</a><a href="#safety">안전장치</a><a href="#start">시작하기</a><a href="#sources">근거</a>
+  <a href="#why">무엇이 바뀌나</a><a href="#demo">1클릭 체험</a><a href="#skills">스킬 45종</a><a href="#examples">예제</a><a href="#safety">안전장치</a><a href="#start">시작하기</a><a href="#sources">근거</a>
 </nav>
 
 <section class="band" id="why"><div class="wrap">
@@ -100,6 +132,48 @@ footer{border-top:1px solid var(--line)}
   <p class="lead">병원 검사실이 검사 결과를 내고 의사가 진단하듯, 스크립트는 점검 결과·후보·초안을 만들고 결정은 담당자가 합니다.</p>
   <table class="stack"><thead><tr><th>업무</th><th>지금까지</th><th>플러그인으로</th></tr></thead><tbody id="beforeafter"></tbody></table>
 </div></section>
+
+<section class="band" id="demo">
+  <div class="wrap">
+  <h2>기준표를 펴기 전에, 세 번 눌러 봅니다</h2>
+  <p class="lead">법정 보존기간 조회 → 폐기·이관 판정 → 법령 근거 대조. 아래 버튼을 누르면 MCP 서버가 같은 입력에 돌려주는 답을 그대로 펼칩니다. 설치 없이, 서버 호출 없이 이 페이지 안에서 돕니다.</p>
+  <div class="badges">
+    <span class="badge"><span class="tick" aria-hidden="true">✓</span><b>시험 176/176 통과</b> · Python 3.12(LibreOffice 포함)</span>
+    <span class="badge">법정 보존기간 <b>10,084</b>행 · 법정 최소 <b>51</b>행(28개 법령) · 도구 <b>11</b>종</span>
+    <span class="badge">데이터 지문 <code id="shashort">sha256 …</code><button id="copysha" type="button">복사</button></span>
+  </div>
+  <div class="demo-box">
+    <div class="tabs" role="tablist" aria-label="1클릭 체험 고르기">
+      <button type="button" role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true">1. 보존기간 조회</button>
+      <button type="button" role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false" tabindex="-1">2. 폐기·이관 판정</button>
+      <button type="button" role="tab" id="tab-c" aria-controls="panel-c" aria-selected="false" tabindex="-1">3. 법령 근거 대조</button>
+    </div>
+    <div class="tabpanel" id="panel-a" role="tabpanel" aria-labelledby="tab-a">
+      <p class="ask">“이 기록, 법으로 몇 년 보관해야 하나요?”</p>
+      <div class="presets" id="presets-a" role="group" aria-label="조회 예시 고르기"></div>
+      <p class="call" id="call-a"></p>
+      <div class="res" id="out-a" aria-live="polite"><p class="empty">예시를 고르면 답이 나옵니다.</p></div>
+      <p class="srcs" id="src-a"></p>
+    </div>
+    <div class="tabpanel" id="panel-b" role="tabpanel" aria-labelledby="tab-b" hidden>
+      <p class="ask">“이 철, 언제 어디로 보내나요?”</p>
+      <div class="presets" id="presets-b" role="group" aria-label="판정 예시 고르기"></div>
+      <p class="call" id="call-b"></p>
+      <div class="res" id="out-b" aria-live="polite"><p class="empty">예시를 고르면 답이 나옵니다.</p></div>
+      <p class="srcs" id="src-b"></p>
+    </div>
+    <div class="tabpanel" id="panel-c" role="tabpanel" aria-labelledby="tab-c" hidden>
+      <p class="ask">“우리 기준표에 법보다 짧게 잡힌 과제가 있나요?”</p>
+      <div class="presets" id="presets-c" role="group" aria-label="대조 예시 고르기"></div>
+      <p class="call" id="call-c"></p>
+      <div class="res" id="out-c" aria-live="polite"><p class="empty">버튼을 누르면 4행을 대조합니다.</p></div>
+      <p class="srcs" id="src-c"></p>
+    </div>
+  </div>
+  <p class="small">답은 저장소에 커밋된 법령 자산으로 계산합니다. MCP 정적 검증 31/31 · 라이브 엔드포인트 16/16(2026-12-04)도 통과했습니다. 법정 기간은 <b>최소선</b>이라 기관 기준표가 더 길면 그대로 두고, 짧을 때만 늘립니다. 폐기·이관 집행은 언제나 담당자가 합니다.</p>
+  <p class="small">2026-12-18 공공AX 언컨퍼런스 <b>#t/56</b> 「고문서부터 기록물관리기준표까지 — 공무원이 만든 기록관리 MCP 3종 실전 운영기」에서 이 세 장면으로 설명합니다. <a href="../contest/">발표자료·3D</a> · <a href="https://changgi.archives.ai.kr">포트폴리오</a></p>
+  </div>
+</section>
 
 <section class="band" id="skills" style="background:var(--panel)"><div class="wrap">
   <h2>기록물 생애주기 7개 영역, 스킬 45종</h2>
@@ -144,7 +218,7 @@ footer{border-top:1px solid var(--line)}
 <section class="band" id="sources" style="background:var(--panel)"><div class="wrap">
   <h2>근거는 법령 원문과 국가기록원 공개 자료</h2>
   <table class="stack"><thead><tr><th>자료</th><th>쓰는 곳</th></tr></thead><tbody id="src"></tbody></table>
-  <p class="small">시험 164개가 주요 계산과 보호 훅을 확인합니다. 법령·지침이 바뀌면 판을 올려 다시 맞춥니다.</p>
+  <p class="small">시험 176개(Python 3.12 기준 176/176, 3.10·3.11·3.13은 175/175)가 주요 계산과 보호 훅을 확인합니다. 법령·지침이 바뀌면 판을 올려 다시 맞춥니다.</p>
 </div></section>
 
 <footer class="band"><div class="wrap">
@@ -155,6 +229,7 @@ footer{border-top:1px solid var(--line)}
 <script>
 {
 const SKILLS=[{"cat": "생산·등록", "id": "production-status-report", "desc": "생산현황 통보서식 서식 1~11 채우기, 입력 폴더 일괄 실행(`run_all.py`)", "new": false}, {"cat": "생산·등록", "id": "records-register-audit", "desc": "정리 기간 등록정보와 실물 점검표 대조(시행규칙 제14조)", "new": false}, {"cat": "생산·등록", "id": "records-qa-gate", "desc": "내보내기 전 목록·메타데이터·이관 패키지 품질 관문, 열 이름 맞춤(`header_check`)", "new": false}, {"cat": "생산·등록", "id": "metadata-autofill", "desc": "본문에서 제목·생산기관·생산일자·문서번호 후보를 근거 위치와 함께", "new": false}, {"cat": "생산·등록", "id": "docno-extract", "desc": "문서번호 추출, 물결표(~) 범위를 낱개로 펼치기", "new": false}, {"cat": "생산·등록", "id": "task-suggest", "desc": "제목으로 공통업무 단위과제·보존기간 후보", "new": false}, {"cat": "생산·등록", "id": "records-schedule-check", "desc": "기록관리기준표 관리항목 점검(NAK 4:2025)", "new": false}, {"cat": "생산·등록", "id": "listing-qa", "desc": "목록 작성·디지털화 사업 검수 — 면표시·편철 순서·쪽수↔이미지·작업자별 표본 3%·99.9% — NAK 23, RAMP 일괄등록 파일(2024 규격)·행정정보DB구축 일괄등록 점검(2023 규격, 이미지 폴더 포함)", "new": true}, {"cat": "생산·등록", "id": "official-doc-check", "desc": "공문서 표기 점검 — 날짜·시간·금액(한글 대조)·항목 기호·붙임·끝 표시 — 행정업무규정 제7조·시행규칙 제2·4조", "new": true}, {"cat": "생산·등록", "id": "archival-description", "desc": "기록물 기술 점검 — 필수요소 6개, 일자 표기·연호 환산, 계층별 일자 — NAK 13", "new": true}, {"cat": "생산·등록", "id": "typed-records-check", "desc": "회의록 구성 요소 8가지, 시청각 생산정보, 사진 등록대상 선정(연사 대표·노출·흑백 변환·저해상도) — 시청각기록물 관리지침 2024", "new": true}, {"cat": "생산·등록", "id": "publications-check", "desc": "발간등록번호·발간주기·송부 책자 3부", "new": false}, {"cat": "생산·등록", "id": "admin-artifacts-check", "desc": "행정박물 기본정보 11항목·유형 7·재질 13종·이관 기한(별표 4·5)", "new": false}, {"cat": "생산·등록", "id": "record-by-design", "desc": "생산 시점 기록화 — 맥락(단위과제·생산자·업무활동·관계)과 증거성(SHA-256·사건 이력)을 붙인 BagIt 패키지, 메타데이터 하나에서 등록대장·공개데이터·요약 HTML·카드·RiC-O 연결 데이터, 고정성 재확인 — NAK 8·RiC-O·PREMIS", "new": true}, {"cat": "생산·등록", "id": "school-records", "desc": "학교기록물 — 졸업대장·시험기록물·학교폭력·보건·급식·동의서 사안별 관리, 이관 시기(기산일부터 2년·전자 1년·연장 10년), 건명 개인정보, 문서고 대장, 폐교 인계 계획 — 2025년 학교기록물 관리 지침", "new": true}, {"cat": "생산·등록", "id": "records-forms", "desc": "시행규칙 별지 서식 작성 — 색인목록(쪽표시 자동), 반출·반입서, 보존·복원처리서, 전자매체 수록계획서, 발간등록 신청, 폐기 금지 요청·해제·연장, 부기·정정 요청", "new": true}, {"cat": "이관·인수", "id": "transfer-schedule", "desc": "이관 기한 계산 — 현행·2027. 1. 1. 시행 규정(기산일부터 1년), 비치기록물 연장 신청 기한, 영구 이관 연도, 별지 제1호의2 연장 목록, 암호화 기록물 목록", "new": true}, {"cat": "이관·인수", "id": "transfer-reconcile", "desc": "이관 목록과 파일·상자 대조, 통합(전자+비전자) 이관 붙임 후보", "new": false}, {"cat": "이관·인수", "id": "transfer-triage", "desc": "인수·기증 폴더 첫 진단 — 포맷 분포·중복·위험 파일", "new": false}, {"cat": "이관·인수", "id": "format-identify", "desc": "내용으로 실제 포맷 식별, 확장자 불일치", "new": false}, {"cat": "이관·인수", "id": "agency-closure", "desc": "한시·폐지·통합·전환 기관 인계인수 — 관리 주체, 유형별 이관목록, 인계인수서, 체크리스트, 3개월 통보 기한 — NAK 15, 통폐합 기관 기록관리표 통합 초안(단위과제비교표·문제유형)", "new": true}, {"cat": "이관·인수", "id": "office-relocation", "desc": "청사 이전·문서고 이전 — 보유현황 통계, 보존기간 확인, 평가·폐기 후보, 관리번호·레이블, 이송 박스·배가표, 추진상황 점검표 — 국가기록원 청사 이전 매뉴얼", "new": true}, {"cat": "보존", "id": "preservation-convert", "desc": "PDF/A-1b 변환, veraPDF 검증, 날짜 맞춤", "new": false}, {"cat": "보존", "id": "preservation-inspection", "desc": "정수점검·상태검사 주기, 별지 제7호서식 작업지, 복원처리 계획(심화·예방·응급, 탈산 대상) — NAK 25, 첫 상태검사 우선순위·해충 트랩 판정·취약 종이기록물 예방조치(간지·보호 폴더·편철 개선)", "new": true}, {"cat": "보존", "id": "fixity-check", "desc": "SHA-256 기준선과 정기 대조", "new": false}, {"cat": "보존", "id": "scan-qc", "desc": "스캔 이미지 DPI·기울기·빈 면·밝기, NAK 26 매체별 해상도·비트심도·포맷·JPEG 품질, 시청각 디지털화 점검", "new": true}, {"cat": "보존", "id": "media-check", "desc": "기록매체 대장 점검(-R/+R, 4/5, 반도체 1년, 테이프 3년, 마이그레이션)과 간이 검사(복사 전·후·해시) — NAK 12", "new": true}, {"cat": "보존", "id": "stack-environment", "desc": "서고 온습도 기록을 시행령 별표 6 기준(매체별)에 견줌, 이탈 시간, 서고 면적, 장비 점검표, NAK 11 서고 점검표·권 수 환산·검·교정 주기", "new": true}, {"cat": "보존", "id": "box-labels", "desc": "보존상자 편성(생산연도·보존기간·단위과제별), 별표 6 상자 표지 PDF·HTML, 철당 100매 분권 후보", "new": false}, {"cat": "보존", "id": "vital-records", "desc": "필수기록물 필수성 평가표(기능성·고유성·증거성), 보호기간 점검, 관리목록표, 복본·분산(10km) 점검, 10월 31일 검토 기한, 재난 뒤 피해 평가·업무복구 순서 — NAK 2-2", "new": true}, {"cat": "보존", "id": "disaster-recovery", "desc": "수해·화재 피해 종이기록물 응급복구 순서, 48시간 기한·즉시 냉동동결·곰팡이 분리, 포장 라벨, 재질별 건조 방법, 부속서 A·C·D·E, 대피 우선순위 — NAK 38, 필름·사진·테이프 등 종이 외 매체 — NAK 2-1, 행정박물 응급조치(재질 군·직물 48시간·구조 우선순위 1~6등급)", "new": true}, {"cat": "보존", "id": "security-disaster-plan", "desc": "보안·재난관리 체크리스트, 위험평가표(발생가능성×위험도), 업무별 안전규칙, 임무카드·비상용품 점검, 재난 보고서, 영구기관 RTO·RPO — NAK 2-1", "new": true}, {"cat": "공개·활용", "id": "access-request", "desc": "정보공개 결정·연장·이의신청 기한(공휴일 반영), 처리대장·이의신청대장·운영실태(별지 4·11·12)·별표 수수료 계산", "new": true}, {"cat": "공개·활용", "id": "disclosure-reclass", "desc": "공개 재분류 심의 대상, 비공개 사유 결함, 이관 전 재분류, 검토서(16칸)·기준서·체크리스트 — NAK 16-1", "new": true}, {"cat": "공개·활용", "id": "pii-redact", "desc": "주민등록번호·전화번호 등 개인정보 후보와 부분공개용 가림 목록", "new": false}, {"cat": "평가·폐기", "id": "retention-review", "desc": "보존기간 대조 — 기관 기준표·공통업무 준칙·NAK 39 제정(안), 중앙행정기관 고유업무 준칙(2021·2012), 옛 공문서분류표(1964~1997), 기관별 분류기준표 색인(2,416건), 대학(201과제)·의료기관(135과제) 가이드", "new": true}, {"cat": "평가·폐기", "id": "disposal-dossier", "desc": "기록물평가심의서·의견조회표(별지 제10호), 처분결과 등록·폐기 집행 대조·위탁 폐기 점검 — NAK 5-1", "new": true}, {"cat": "평가·폐기", "id": "email-appraisal", "desc": "MBOX·EML 이메일 기록 평가", "new": false}, {"cat": "평가·폐기", "id": "agency-mandates", "desc": "기관별 법정 업무 지도 — 현행 법령 5,689개에서 기관(부·처·청·위원회·특행·지자체·교육청·공공기관)이 법적으로 해야 하는 일(의무·권한), 직제 직무·과 단위 분장 사무, 법의 목적이 지키려는 가치, 위임·위탁, 부처 간·중앙-지방 겹침 업무, 소관 법령의 법정 보존 기록까지 한 장(`agency_profile.py 기관명`)", "new": true}, {"cat": "새 유형 기록", "id": "web-records-check", "desc": "누리집 수집 준비도(robots·사이트맵·리다이렉션), WARC 대조", "new": false}, {"cat": "새 유형 기록", "id": "dataset-schedule", "desc": "행정정보 데이터세트 A·B①~④·C 유형 후보, 선정 협의 서식", "new": false}, {"cat": "새 유형 기록", "id": "classified-records-check", "desc": "비밀기록물 서식 10·11 — 담당자가 비밀 전용 장비에서만 실행", "new": false}, {"cat": "기관평가·보고", "id": "system-requirements", "desc": "기록관리·영구·정부산하·생산시스템 기능요건 점검표(원문 762개), 필수 충족률·미충족 — NAK 6·7·20·19", "new": true}, {"cat": "기관평가·보고", "id": "evaluation-readiness", "desc": "기록관리 기관평가 지표별 증빙 점검, 연간 업무 일정·캘린더(.ics)·기관장 보고 점검표 — NAK 18, 2026 평가 지표별 전국 평균, 일반·공공기관·대학 지침 수행업무 점검표", "new": true}, {"cat": "기관평가·보고", "id": "hwpx-report", "desc": "마크다운 → 한글(HWPX) 보고서, 기관 서식 채움", "new": false}];
+const DEMO={"built":"2026-12-04","release":"2026-11-21","counts":{"catalog":10084,"catalog_laws":6338,"minimum":51,"minimum_laws":28,"items":11805,"skills":45,"scenarios":8},"sha":{"retention":"716396963c9b8def55cbcd6ca6444f39e12feb9f35ab5b58a7976fed16721924","guide":"9d0deb0024bfc9169eb2cc46f3ab502c67191124c382fe59d8f257754bd2d1ad","bytes":15837385},"search":[{"key":"access","label":"개인정보 접속기록","query":"개인정보 접속기록","law":"개인정보의 안전성 확보조치 기준","total":3,"fullCount":2,"rows":[{"i":1788,"law":"개인정보의 안전성 확보조치 기준","art":"제8조(접속기록의 보관 및 점검)","per":"1년이상","nat":"최소 보존","vd":"의무","what":"개인정보처리자는 개인정보처리시스템에 접속한 자(다만, 정보주체는 제외한다)의 접속기록을","txt":"① 개인정보처리자는 개인정보처리시스템에 접속한 자(다만, 정보주체는 제외한다)의 접속기록을 1년 이상 보관ㆍ관리하여야 한다.","org":"","url":"https://www.law.go.kr/행정규칙/개인정보의안전성확보조치기준/제8조"},{"i":1789,"law":"개인정보의 안전성 확보조치 기준","art":"제8조(접속기록의 보관 및 점검)","per":"2년이상","nat":"최소 보존","vd":"의무","what":"다만, 다음 각 호의 어느 하나에 해당하는 경우에는","txt":"다만, 다음 각 호의 어느 하나에 해당하는 경우에는 2년 이상 보관ㆍ관리하여야 한다.","org":"","url":"https://www.law.go.kr/행정규칙/개인정보의안전성확보조치기준/제8조"}]},{"key":"disaster","label":"재난상황 기록","query":"재난상황","law":"재난 및 안전관리 기본법 시행령","total":1,"fullCount":1,"rows":[{"i":990,"law":"재난 및 안전관리 기본법 시행령","art":"제76조(재난상황의 기록 관리)","per":"5년","nat":"최소 보존","vd":"의무","what":"시ㆍ도지사 및 시장ㆍ군수ㆍ구청장은 제1항에 따라 작성된 재난상황의 기록을 재난복구가 끝난 해의 다음 해부터","txt":"② 시ㆍ도지사 및 시장ㆍ군수ㆍ구청장은 제1항에 따라 작성된 재난상황의 기록을 재난복구가 끝난 해의 다음 해부터 5년간 보관하여야 한다.","org":"","url":"https://www.law.go.kr/법령/재난및안전관리기본법시행령/제76조"}]},{"key":"worker","label":"근로자 명부","query":"근로자 명부","law":"근로기준법","total":1,"fullCount":1,"rows":[{"i":262,"law":"근로기준법","art":"제42조(계약 서류의 보존)","per":"3년","nat":"최소 보존","vd":"의무","what":"사용자는 근로자 명부와 대통령령 으로 정하는 근로계약에 관한 중요한 서류를","txt":"사용자는 근로자 명부와 대통령령 으로 정하는 근로계약에 관한 중요한 서류를 3년간 보존하여야 한다.","org":"","url":"https://www.law.go.kr/법령/근로기준법/제42조"}]}],"transfer":[{"key":"e5","label":"2025년 · 전자 · 5년","end_year":2025,"form":"전자","retention":"5년","base":"2026-01-01","office":{"current":"2026-12-31","next":"2026-12-31","currentMax":"2035-12-31","nextMax":"2027-12-31","applied":"2026-12-31","limit":"2035-12-31","state":"2026년 이관 대상"},"permanent":{"target":false,"year":null},"notes":["30년 미만 보존기간 — 영구 이관 대상이 아닙니다. 기록관 보존기간이 끝나면 평가심의를 거쳐 폐기 또는 보존 재책정(공공기록물법 제27조·시행령 제41조)"],"today":"2026-12-04"},{"key":"p_perm","label":"2025년 · 비전자 · 영구","end_year":2025,"form":"비전자","retention":"영구","base":"2026-01-01","office":{"current":"2027-12-31","next":"2026-12-31","currentMax":"2035-12-31","nextMax":"2027-12-31","applied":"2027-12-31","limit":"2035-12-31","state":"2027년 이관 예정"},"permanent":{"target":true,"year":2031},"notes":["2027. 1. 1.부터는 개정 시행령이 적용되지만, 이 철은 2027. 1. 1. 당시 기산일부터 2년 범위로 보관 중인 비전자기록물이어 종전 규정(기산일부터 2년, 2027-12-31까지)을 쓸 수 있습니다 — 부칙 제16조①"],"today":"2026-12-04"},{"key":"e30","label":"2025년 · 전자 · 30년","end_year":2025,"form":"전자","retention":"30년","base":"2026-01-01","office":{"current":"2026-12-31","next":"2026-12-31","currentMax":"2035-12-31","nextMax":"2027-12-31","applied":"2026-12-31","limit":"2035-12-31","state":"2026년 이관 대상"},"permanent":{"target":true,"year":2031},"notes":["법 제19조③ 개정(2026. 10. 13. 공포 · 2027-04-14 시행): 영구기록물관리기관 이관 대상이 '보존기간 30년 이상'에서 '영구 분류 기록물 + 대통령령으로 정하는 기록물'로 바뀝니다. 30년·준영구는 개정 시행령(아직 미확인)에 따라 이관 여부가 정해지므로 그때 확인하세요"],"today":"2026-12-04"}],"compare":[{"name":"진료기록부","period":"3년","judge":"법정 최소 미달 — 기준표를 늘려야 함","via":"기록 이름","matches":1,"best":{"law":"의료법 시행규칙","art":"제15조①2호","per":"10년","eff":"2026. 6. 12.","bas":"","who":"의료인·의료기관 개설자","note":"계속 진료에 필요하면 1회 연장 가능(①단서)","what":"진료기록부"},"others":[]},{"name":"근로자 명부","period":"3년","judge":"법정 최소와 같음","via":"기록 이름","matches":1,"best":{"law":"근로기준법","art":"제42조·시행령 제22조②1호","per":"3년","eff":"2026. 10. 8.","bas":"근로자가 해고·퇴직·사망한 날","who":"근로자를 쓰는 사용자(공무원 외 근로자)","note":"","what":"근로자 명부"},"others":[]},{"name":"개인정보 처리시스템 접속기록","period":"1년","judge":"법정 최소와 같음","via":"기록 이름","matches":1,"best":{"law":"개인정보의 안전성 확보조치 기준(개인정보보호위원회고시)","art":"제8조①","per":"1년","eff":"2026. 7. 1.","bas":"","who":"개인정보처리자","note":"5만명 이상 정보주체·고유식별정보·민감정보를 처리하는 시스템은 2년 이상","what":"개인정보처리시스템 접속기록"},"others":[]},{"name":"소방훈련·교육 기록","period":"1년","judge":"법정 최소 미달 — 기준표를 늘려야 함","via":"기록 이름","matches":2,"best":{"law":"공공기관의 소방안전관리에 관한 규정","art":"제14조③","per":"2년","eff":"2022. 12. 1.","bas":"","who":"공공기관의 장","note":"화재예방법 시행규칙 제36조④도 소방안전관리대상물 관계인에게 같은 2년","what":"소방훈련·교육 기록"},"others":[{"law":"화재의 예방 및 안전관리에 관한 법률 시행규칙","art":"제36조④","per":"2년","eff":"2026. 7. 1."}]}]};
 const CATS=[["생산·등록","생산·등록"],["이관·인수","이관·인수"],["보존","보존"],["공개·활용","공개·활용"],["평가·폐기","평가·폐기"],["새 유형 기록","새 유형"],["기관평가·보고","기관평가"]];
 const BA=[["생산현황 통보","부서×보존기간 피벗을 만들고 서식 1~11에 손으로 옮김","입력 폴더 하나로 서식 1~11을 채우고 통보 전 확인 목록까지"],
 ["이관","이관 목록과 상자·파일을 눈으로 대조","빠진 것·남는 것·이름 다른 것을 시트로, 2027년 바뀌는 기한도 계산"],
@@ -214,6 +289,65 @@ function draw(){
   const p=document.getElementById('pull');if(p)requestAnimationFrame(()=>p.style.transform='translateY(-10px)');
 }
 const ro=new ResizeObserver(draw);ro.observe(fig);
+// ── 1클릭 체험 ─────────────────────────────────────────────────────
+const fmt=n=>Number(n).toLocaleString('en-US');
+const tag=(t,cls)=>`<span class="tag ${cls||''}">${esc(t)}</span>`;
+const todayKST=()=>new Date(Date.now()+9*3600*1000).toISOString().slice(0,10);
+const stateOf=(due)=>{const t=todayKST();if(!due)return '';if(due<t)return '기한 지남 — 이관하거나 연장 협의';if(due.slice(0,4)===t.slice(0,4))return `${due.slice(0,4)}년 이관 대상`;return `${due.slice(0,4)}년 이관 예정`};
+const out=a=>document.getElementById('out-'+a), call=a=>document.getElementById('call-'+a), src=a=>document.getElementById('src-'+a);
+function press(a,key){for(const b of document.getElementById('presets-'+a).querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.k===key))}
+function note(s){return s?`<p>${esc(s)}</p>`:''}
+
+// 1. 보존기간 조회
+function drawA(key){
+  const p=DEMO.search.find(x=>x.key===key)||DEMO.search[0]; press('a',p.key);
+  call('a').textContent=`POST /api/mcp · tools/call retention_search { query: "${p.query}", law: "${p.law}" } → ${fmt(p.total)}행 찾음`;
+  out('a').innerHTML=p.rows.map(r=>`<div class="hit"><div class="top"><span class="law">${esc(r.law)}</span><span class="per">${esc(r.per||'기간 없음')}</span>${r.vd?tag(r.vd,r.vd==='의무'?'ok':''):''}${r.nat&&r.nat!=='최소 보존'?tag(r.nat):''}</div><p><b>${esc(r.art)}</b></p>${note(r.txt||r.what)}${r.org?`<p>기관: ${esc(r.org)}</p>`:''}</div>`).join('');
+  src('a').innerHTML=`낱말 '${esc(p.query)}' — ${fmt(p.total)}행을 찾았습니다${p.fullCount<p.total?` · 낱말이 모두 든 ${fmt(p.fullCount)}행을 먼저`:''} · 원문은 행마다 law.go.kr로 연결 · 기간이 정해지지 않은 행은 기관 기준표에서 정합니다`;
+}
+// 2. 폐기·이관 판정
+function drawB(key){
+  const p=DEMO.transfer.find(x=>x.key===key)||DEMO.transfer[0]; press('b',p.key);
+  const st=stateOf(p.office.applied);
+  call('b').textContent=`POST /api/mcp · tools/call transfer_schedule { end_year: ${p.end_year}, form: "${p.form}", retention: "${p.retention}" } → 기준일 ${todayKST()}`;
+  const perm=p.permanent.target?`<span class="per">${p.permanent.year}년</span>`:tag('대상 아님');
+  const notes=p.notes.filter(n=>!(p.permanent.target===false&&n.startsWith('30년 미만 보존기간')));
+  out('b').innerHTML=`<div class="hit"><div class="top"><span class="law">처리과 → 기록관</span><span class="per">${esc(p.office.applied)}까지</span>${st?tag(st,st.includes('지남')?'bad':'ok'):''}</div><p>기산일 ${esc(p.base)} (종료된 다음 해 1월 1일) · 연장 한도 ${esc(p.office.limit)}</p><p>2027. 1. 1. 시행 규정으로 계산하면 ${esc(p.office.next)}까지(연장 ${esc(p.office.nextMax)}) — 지금은 현행 규정을 적용합니다.</p></div>`+
+  `<div class="hit"><div class="top"><span class="law">기록관 → 영구기록물관리기관</span>${perm}</div><p>${p.permanent.target?`보존기간 ${esc(p.retention)} — 영구 이관 대상입니다.`:'30년 미만은 영구 이관 대상이 아닙니다. 기록관 보존기간이 끝나면 평가심의를 거쳐 폐기 또는 보존 재책정합니다(공공기록물법 제27조·시행령 제41조).'}</p></div>`+
+  (notes.length?`<div class="hit"><div class="top"><span class="law">확인할 것</span></div>${notes.map(n=>`<p>· ${esc(n)}</p>`).join('')}</div>`:'')+
+  `<div class="hit"><p>근거: 공공기록물법 시행령 제26조③·제31조·제32조·제40조(대통령령 제36607호, 2026. 8. 25. 시행) · 시행규칙 별지 제1호의2 · 부칙 제16조①·제17조①</p></div>`;
+  src('b').innerHTML='여러 철을 한 번에 계산하고 별지 제1호의2 목록까지 만들려면 저장소의 <code>transfer-schedule</code> 스킬을 씁니다';
+}
+// 3. 법령 근거 대조
+function drawC(){
+  press('c','sample');
+  call('c').textContent='POST /api/mcp · tools/call retention_compare { preset: "sample" } → 51종 법정 최소(28개 법령)와 4행 대조';
+  out('c').innerHTML=DEMO.compare.map(r=>{
+    const bad=r.judge.includes('미달'), ok=r.judge.includes('같음')||r.judge.includes('김');
+    const b=r.best||{};
+    return `<div class="hit"><div class="top"><span class="law">${esc(r.name)}</span><span class="per">기준표 ${esc(r.period)}</span>${tag(r.judge,bad?'bad':ok?'ok':'')}</div>`+
+      (r.best?`<p>법정 최소 <b>${esc(b.per)}</b> · ${esc(b.law)} ${esc(b.art||'')}${b.eff?` [시행 ${esc(b.eff)}]`:''}</p>`:'')+
+      (b.bas?`<p>기산: ${esc(b.bas)}</p>`:'')+(b.who?`<p>대상: ${esc(b.who)}</p>`:'')+(b.note?`<p>비고: ${esc(b.note)}</p>`:'')+
+      (r.others.length?`<p>다른 후보: ${r.others.map(o=>`${esc(o.law)} ${esc(o.art)} ${esc(o.per)}`).join(' · ')}</p>`:'')+`</div>`;
+  }).join('')+`<div class="hit"><p>미달 2 · 같음 2 — 법정 최소는 하한입니다. 기준표가 더 길면 그대로 두고, 짧으면 법정 기간 이상으로 고칩니다(가이드보다 법령 우선).</p></div>`;
+  src('c').innerHTML='51종에 없는 법령은 <code>retention_search(law=…)</code>로 조문을 확인합니다. 심사·자체 점검에서 기준표가 법보다 짧게 잡힌 과제를 찾을 때 씁니다';
+}
+function initDemo(){
+  if(!DEMO||!DEMO.search||!DEMO.transfer||!DEMO.compare)return;
+  document.getElementById('shashort').textContent='sha256 '+DEMO.sha.retention.slice(0,16)+'…';
+  document.getElementById('copysha').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(DEMO.sha.retention);e.target.textContent='복사됨'}catch(_){e.target.textContent='직접 선택해 복사'}});
+  document.getElementById('presets-a').innerHTML=DEMO.search.map(p=>`<button type="button" data-k="${p.key}" aria-pressed="false">${esc(p.label)}</button>`).join('');
+  document.getElementById('presets-b').innerHTML=DEMO.transfer.map(p=>`<button type="button" data-k="${p.key}" aria-pressed="false">${esc(p.label)}</button>`).join('');
+  document.getElementById('presets-c').innerHTML='<button type="button" data-k="sample" aria-pressed="false">예시 4행 대조</button>';
+  document.getElementById('presets-a').addEventListener('click',e=>{const b=e.target.closest('button');if(b)drawA(b.dataset.k)});
+  document.getElementById('presets-b').addEventListener('click',e=>{const b=e.target.closest('button');if(b)drawB(b.dataset.k)});
+  document.getElementById('presets-c').addEventListener('click',()=>drawC());
+  drawA(DEMO.search[0].key); drawB(DEMO.transfer[0].key); drawC();
+  const tabs=[...document.querySelectorAll('[role=tab]')];
+  function open(t){for(const x of tabs){const on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on}if(t.id==='tab-c')drawC()}
+  for(const t of tabs){t.addEventListener('click',()=>open(t));t.addEventListener('keydown',e=>{const i=tabs.indexOf(t);if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();open(n)}})}
+}
+initDemo();
 }
 </script>
 </body>

@@ -15,7 +15,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#efe7da,#16130f);--board:light-dark(#c9a46a,#6f5532);--board2:light-dark(#b68f55,#5a4428);
 --panel:light-dark(#fffdf8,#221d17);--ink:light-dark(#1d1a16,#efe7da);--mute:light-dark(#5b5248,#b3a795);
---line:light-dark(#d8cdbb,#3a3128);--red:light-dark(#b8321c,#e0583f);--shelf:light-dark(#3b2f22,#0b0907)}
+--line:light-dark(#d8cdbb,#3a3128);--red:light-dark(#b8321c,#e0583f);--ok:light-dark(#2f6b3a,#7bd08a);--shelf:light-dark(#3b2f22,#0b0907)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;word-break:keep-all;overflow-wrap:break-word;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
@@ -73,6 +73,38 @@ footer{border-top:1px solid var(--line)}
 @media(max-width:700px){.scen .label{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){#pull{transition:transform .6s ease}}
+/* ── 1클릭 체험 ── */
+.badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 22px}
+.badge{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:13.5px;color:var(--mute)}
+.badge b{color:var(--ink)}
+.badge .tick{color:var(--ok);font-weight:700}
+.badge code{font-size:12.5px;color:var(--ink)}
+.badge button{min-height:28px;padding:0 9px;font-size:12px;border-width:1px;border-radius:999px}
+.demo-box{border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden}
+.tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);background:var(--panel)}
+.tabs button{border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;color:var(--mute);min-height:52px;padding:0 18px;font-size:15px;box-shadow:none}
+.tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:inset 0 -3px 0 var(--red)}
+@media(max-width:640px){.tabs button{flex:1 1 100%;border-right:0;border-bottom:1px solid var(--line);min-height:46px;padding:0 12px;font-size:14px}.tabs button[aria-selected=true]{box-shadow:inset 3px 0 0 var(--red)}}
+.tabpanel{padding:18px}
+.tabpanel[hidden]{display:none}
+.ask{font-size:17px;font-weight:600;margin:0 0 12px}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.presets button{background:var(--panel);border:1px solid var(--line);color:var(--ink);min-height:40px;padding:0 14px;font-weight:600;font-size:14px}
+.presets button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.call{font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 11px;margin:0 0 14px;overflow-x:auto;white-space:nowrap}
+.res{display:grid;gap:8px}
+.hit{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:12px 14px}
+.hit .top{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.hit .law{font-weight:700;font-size:15px}
+.hit .per{font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--red);white-space:nowrap}
+.hit p{margin:6px 0 0;font-size:14px;color:var(--mute);max-width:76ch}
+.hit p:first-child{margin-top:0}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.tag.bad{color:var(--red);border-color:var(--red)}
+.tag.ok{color:var(--ok);border-color:var(--ok)}
+.empty{color:var(--mute);font-size:14px;margin:0}
+.srcs{font-size:12.5px;color:var(--mute);margin:10px 0 0}
+.srcs a{overflow-wrap:anywhere}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -92,7 +124,7 @@ footer{border-top:1px solid var(--line)}
 <div class="shelfband"><div class="wrap fig" id="shelf" role="img" aria-label="서가에 꽂힌 보존상자 7개: 생산·등록 15, 이관·인수 6, 보존 10, 공개·활용 3, 평가·폐기 3, 새 유형 기록 3, 기관평가·보고 3"><svg id="shelfsvg"></svg></div><p class="legend wrap">왼쪽부터 생산·등록 15 · 이관·인수 6 · 보존 10 · 공개·활용 3 · 평가·폐기 3 · 새 유형 기록 3 · 기관평가·보고 3</p></div>
 
 <nav class="scroll" aria-label="쪽 안 이동">
-  <a href="#why">무엇이 바뀌나</a><a href="#skills">스킬 45종</a><a href="#examples">예제</a><a href="#safety">안전장치</a><a href="#start">시작하기</a><a href="#sources">근거</a>
+  <a href="#why">무엇이 바뀌나</a><a href="#demo">1클릭 체험</a><a href="#skills">스킬 45종</a><a href="#examples">예제</a><a href="#safety">안전장치</a><a href="#start">시작하기</a><a href="#sources">근거</a>
 </nav>
 
 <section class="band" id="why"><div class="wrap">
@@ -100,6 +132,48 @@ footer{border-top:1px solid var(--line)}
   <p class="lead">병원 검사실이 검사 결과를 내고 의사가 진단하듯, 스크립트는 점검 결과·후보·초안을 만들고 결정은 담당자가 합니다.</p>
   <table class="stack"><thead><tr><th>업무</th><th>지금까지</th><th>플러그인으로</th></tr></thead><tbody id="beforeafter"></tbody></table>
 </div></section>
+
+<section class="band" id="demo">
+  <div class="wrap">
+  <h2>기준표를 펴기 전에, 세 번 눌러 봅니다</h2>
+  <p class="lead">법정 보존기간 조회 → 폐기·이관 판정 → 법령 근거 대조. 아래 버튼을 누르면 MCP 서버가 같은 입력에 돌려주는 답을 그대로 펼칩니다. 설치 없이, 서버 호출 없이 이 페이지 안에서 돕니다.</p>
+  <div class="badges">
+    <span class="badge"><span class="tick" aria-hidden="true">✓</span><b>시험 176/176 통과</b> · Python 3.12(LibreOffice 포함)</span>
+    <span class="badge">법정 보존기간 <b>10,084</b>행 · 법정 최소 <b>51</b>행(28개 법령) · 도구 <b>11</b>종</span>
+    <span class="badge">데이터 지문 <code id="shashort">sha256 …</code><button id="copysha" type="button">복사</button></span>
+  </div>
+  <div class="demo-box">
+    <div class="tabs" role="tablist" aria-label="1클릭 체험 고르기">
+      <button type="button" role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true">1. 보존기간 조회</button>
+      <button type="button" role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false" tabindex="-1">2. 폐기·이관 판정</button>
+      <button type="button" role="tab" id="tab-c" aria-controls="panel-c" aria-selected="false" tabindex="-1">3. 법령 근거 대조</button>
+    </div>
+    <div class="tabpanel" id="panel-a" role="tabpanel" aria-labelledby="tab-a">
+      <p class="ask">“이 기록, 법으로 몇 년 보관해야 하나요?”</p>
+      <div class="presets" id="presets-a" role="group" aria-label="조회 예시 고르기"></div>
+      <p class="call" id="call-a"></p>
+      <div class="res" id="out-a" aria-live="polite"><p class="empty">예시를 고르면 답이 나옵니다.</p></div>
+      <p class="srcs" id="src-a"></p>
+    </div>
+    <div class="tabpanel" id="panel-b" role="tabpanel" aria-labelledby="tab-b" hidden>
+      <p class="ask">“이 철, 언제 어디로 보내나요?”</p>
+      <div class="presets" id="presets-b" role="group" aria-label="판정 예시 고르기"></div>
+      <p class="call" id="call-b"></p>
+      <div class="res" id="out-b" aria-live="polite"><p class="empty">예시를 고르면 답이 나옵니다.</p></div>
+      <p class="srcs" id="src-b"></p>
+    </div>
+    <div class="tabpanel" id="panel-c" role="tabpanel" aria-labelledby="tab-c" hidden>
+      <p class="ask">“우리 기준표에 법보다 짧게 잡힌 과제가 있나요?”</p>
+      <div class="presets" id="presets-c" role="group" aria-label="대조 예시 고르기"></div>
+      <p class="call" id="call-c"></p>
+      <div class="res" id="out-c" aria-live="polite"><p class="empty">버튼을 누르면 4행을 대조합니다.</p></div>
+      <p class="srcs" id="src-c"></p>
+    </div>
+  </div>
+  <p class="small">답은 저장소에 커밋된 법령 자산으로 계산합니다. MCP 정적 검증 31/31 · 라이브 엔드포인트 16/16(2026-12-04)도 통과했습니다. 법정 기간은 <b>최소선</b>이라 기관 기준표가 더 길면 그대로 두고, 짧을 때만 늘립니다. 폐기·이관 집행은 언제나 담당자가 합니다.</p>
+  <p class="small">2026-12-18 공공AX 언컨퍼런스 <b>#t/56</b> 「고문서부터 기록물관리기준표까지 — 공무원이 만든 기록관리 MCP 3종 실전 운영기」에서 이 세 장면으로 설명합니다. <a href="../contest/">발표자료·3D</a> · <a href="https://changgi.archives.ai.kr">포트폴리오</a></p>
+  </div>
+</section>
 
 <section class="band" id="skills" style="background:var(--panel)"><div class="wrap">
   <h2>기록물 생애주기 7개 영역, 스킬 45종</h2>
@@ -144,7 +218,7 @@ footer{border-top:1px solid var(--line)}
 <section class="band" id="sources" style="background:var(--panel)"><div class="wrap">
   <h2>근거는 법령 원문과 국가기록원 공개 자료</h2>
   <table class="stack"><thead><tr><th>자료</th><th>쓰는 곳</th></tr></thead><tbody id="src"></tbody></table>
-  <p class="small">시험 164개가 주요 계산과 보호 훅을 확인합니다. 법령·지침이 바뀌면 판을 올려 다시 맞춥니다.</p>
+  <p class="small">시험 176개(Python 3.12 기준 176/176, 3.10·3.11·3.13은 175/175)가 주요 계산과 보호 훅을 확인합니다. 법령·지침이 바뀌면 판을 올려 다시 맞춥니다.</p>
 </div></section>
 
 <footer class="band"><div class="wrap">
@@ -155,6 +229,7 @@ footer{border-top:1px solid var(--line)}
 <script>
 {
 const SKILLS=__SKILLS__;
+const DEMO=__DEMO__;
 const CATS=[["생산·등록","생산·등록"],["이관·인수","이관·인수"],["보존","보존"],["공개·활용","공개·활용"],["평가·폐기","평가·폐기"],["새 유형 기록","새 유형"],["기관평가·보고","기관평가"]];
 const BA=[["생산현황 통보","부서×보존기간 피벗을 만들고 서식 1~11에 손으로 옮김","입력 폴더 하나로 서식 1~11을 채우고 통보 전 확인 목록까지"],
 ["이관","이관 목록과 상자·파일을 눈으로 대조","빠진 것·남는 것·이름 다른 것을 시트로, 2027년 바뀌는 기한도 계산"],
@@ -214,6 +289,65 @@ function draw(){
   const p=document.getElementById('pull');if(p)requestAnimationFrame(()=>p.style.transform='translateY(-10px)');
 }
 const ro=new ResizeObserver(draw);ro.observe(fig);
+// ── 1클릭 체험 ─────────────────────────────────────────────────────
+const fmt=n=>Number(n).toLocaleString('en-US');
+const tag=(t,cls)=>`<span class="tag ${cls||''}">${esc(t)}</span>`;
+const todayKST=()=>new Date(Date.now()+9*3600*1000).toISOString().slice(0,10);
+const stateOf=(due)=>{const t=todayKST();if(!due)return '';if(due<t)return '기한 지남 — 이관하거나 연장 협의';if(due.slice(0,4)===t.slice(0,4))return `${due.slice(0,4)}년 이관 대상`;return `${due.slice(0,4)}년 이관 예정`};
+const out=a=>document.getElementById('out-'+a), call=a=>document.getElementById('call-'+a), src=a=>document.getElementById('src-'+a);
+function press(a,key){for(const b of document.getElementById('presets-'+a).querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.k===key))}
+function note(s){return s?`<p>${esc(s)}</p>`:''}
+
+// 1. 보존기간 조회
+function drawA(key){
+  const p=DEMO.search.find(x=>x.key===key)||DEMO.search[0]; press('a',p.key);
+  call('a').textContent=`POST /api/mcp · tools/call retention_search { query: "${p.query}", law: "${p.law}" } → ${fmt(p.total)}행 찾음`;
+  out('a').innerHTML=p.rows.map(r=>`<div class="hit"><div class="top"><span class="law">${esc(r.law)}</span><span class="per">${esc(r.per||'기간 없음')}</span>${r.vd?tag(r.vd,r.vd==='의무'?'ok':''):''}${r.nat&&r.nat!=='최소 보존'?tag(r.nat):''}</div><p><b>${esc(r.art)}</b></p>${note(r.txt||r.what)}${r.org?`<p>기관: ${esc(r.org)}</p>`:''}</div>`).join('');
+  src('a').innerHTML=`낱말 '${esc(p.query)}' — ${fmt(p.total)}행을 찾았습니다${p.fullCount<p.total?` · 낱말이 모두 든 ${fmt(p.fullCount)}행을 먼저`:''} · 원문은 행마다 law.go.kr로 연결 · 기간이 정해지지 않은 행은 기관 기준표에서 정합니다`;
+}
+// 2. 폐기·이관 판정
+function drawB(key){
+  const p=DEMO.transfer.find(x=>x.key===key)||DEMO.transfer[0]; press('b',p.key);
+  const st=stateOf(p.office.applied);
+  call('b').textContent=`POST /api/mcp · tools/call transfer_schedule { end_year: ${p.end_year}, form: "${p.form}", retention: "${p.retention}" } → 기준일 ${todayKST()}`;
+  const perm=p.permanent.target?`<span class="per">${p.permanent.year}년</span>`:tag('대상 아님');
+  const notes=p.notes.filter(n=>!(p.permanent.target===false&&n.startsWith('30년 미만 보존기간')));
+  out('b').innerHTML=`<div class="hit"><div class="top"><span class="law">처리과 → 기록관</span><span class="per">${esc(p.office.applied)}까지</span>${st?tag(st,st.includes('지남')?'bad':'ok'):''}</div><p>기산일 ${esc(p.base)} (종료된 다음 해 1월 1일) · 연장 한도 ${esc(p.office.limit)}</p><p>2027. 1. 1. 시행 규정으로 계산하면 ${esc(p.office.next)}까지(연장 ${esc(p.office.nextMax)}) — 지금은 현행 규정을 적용합니다.</p></div>`+
+  `<div class="hit"><div class="top"><span class="law">기록관 → 영구기록물관리기관</span>${perm}</div><p>${p.permanent.target?`보존기간 ${esc(p.retention)} — 영구 이관 대상입니다.`:'30년 미만은 영구 이관 대상이 아닙니다. 기록관 보존기간이 끝나면 평가심의를 거쳐 폐기 또는 보존 재책정합니다(공공기록물법 제27조·시행령 제41조).'}</p></div>`+
+  (notes.length?`<div class="hit"><div class="top"><span class="law">확인할 것</span></div>${notes.map(n=>`<p>· ${esc(n)}</p>`).join('')}</div>`:'')+
+  `<div class="hit"><p>근거: 공공기록물법 시행령 제26조③·제31조·제32조·제40조(대통령령 제36607호, 2026. 8. 25. 시행) · 시행규칙 별지 제1호의2 · 부칙 제16조①·제17조①</p></div>`;
+  src('b').innerHTML='여러 철을 한 번에 계산하고 별지 제1호의2 목록까지 만들려면 저장소의 <code>transfer-schedule</code> 스킬을 씁니다';
+}
+// 3. 법령 근거 대조
+function drawC(){
+  press('c','sample');
+  call('c').textContent='POST /api/mcp · tools/call retention_compare { preset: "sample" } → 51종 법정 최소(28개 법령)와 4행 대조';
+  out('c').innerHTML=DEMO.compare.map(r=>{
+    const bad=r.judge.includes('미달'), ok=r.judge.includes('같음')||r.judge.includes('김');
+    const b=r.best||{};
+    return `<div class="hit"><div class="top"><span class="law">${esc(r.name)}</span><span class="per">기준표 ${esc(r.period)}</span>${tag(r.judge,bad?'bad':ok?'ok':'')}</div>`+
+      (r.best?`<p>법정 최소 <b>${esc(b.per)}</b> · ${esc(b.law)} ${esc(b.art||'')}${b.eff?` [시행 ${esc(b.eff)}]`:''}</p>`:'')+
+      (b.bas?`<p>기산: ${esc(b.bas)}</p>`:'')+(b.who?`<p>대상: ${esc(b.who)}</p>`:'')+(b.note?`<p>비고: ${esc(b.note)}</p>`:'')+
+      (r.others.length?`<p>다른 후보: ${r.others.map(o=>`${esc(o.law)} ${esc(o.art)} ${esc(o.per)}`).join(' · ')}</p>`:'')+`</div>`;
+  }).join('')+`<div class="hit"><p>미달 2 · 같음 2 — 법정 최소는 하한입니다. 기준표가 더 길면 그대로 두고, 짧으면 법정 기간 이상으로 고칩니다(가이드보다 법령 우선).</p></div>`;
+  src('c').innerHTML='51종에 없는 법령은 <code>retention_search(law=…)</code>로 조문을 확인합니다. 심사·자체 점검에서 기준표가 법보다 짧게 잡힌 과제를 찾을 때 씁니다';
+}
+function initDemo(){
+  if(!DEMO||!DEMO.search||!DEMO.transfer||!DEMO.compare)return;
+  document.getElementById('shashort').textContent='sha256 '+DEMO.sha.retention.slice(0,16)+'…';
+  document.getElementById('copysha').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(DEMO.sha.retention);e.target.textContent='복사됨'}catch(_){e.target.textContent='직접 선택해 복사'}});
+  document.getElementById('presets-a').innerHTML=DEMO.search.map(p=>`<button type="button" data-k="${p.key}" aria-pressed="false">${esc(p.label)}</button>`).join('');
+  document.getElementById('presets-b').innerHTML=DEMO.transfer.map(p=>`<button type="button" data-k="${p.key}" aria-pressed="false">${esc(p.label)}</button>`).join('');
+  document.getElementById('presets-c').innerHTML='<button type="button" data-k="sample" aria-pressed="false">예시 4행 대조</button>';
+  document.getElementById('presets-a').addEventListener('click',e=>{const b=e.target.closest('button');if(b)drawA(b.dataset.k)});
+  document.getElementById('presets-b').addEventListener('click',e=>{const b=e.target.closest('button');if(b)drawB(b.dataset.k)});
+  document.getElementById('presets-c').addEventListener('click',()=>drawC());
+  drawA(DEMO.search[0].key); drawB(DEMO.transfer[0].key); drawC();
+  const tabs=[...document.querySelectorAll('[role=tab]')];
+  function open(t){for(const x of tabs){const on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on}if(t.id==='tab-c')drawC()}
+  for(const t of tabs){t.addEventListener('click',()=>open(t));t.addEventListener('keydown',e=>{const i=tabs.indexOf(t);if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();open(n)}})}
+}
+initDemo();
 }
 </script>
 </body>

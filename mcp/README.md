@@ -24,7 +24,7 @@
 | `retention_law` | 법령 하나의 보존기간을 조문 순서(번호순)로 | 〃 |
 | `retention_compare` | 기관 기준표(이름·보존기간)를 51종 법정 최소와 대조해 **'법정 최소 미달'** 표시 — `items` 배열·단건(`name`+`period`)·프리셋(`preset="sample"`) | 51종 기준 |
 | `retention_delegation` | 법률→시행령→시행규칙→고시 위임 사슬과 항·호·단서별 기간 | 위임 추적 **11,805행** |
-| `retention_history` | 생산 당시 판본의 법정 기간(기간이 언제 바뀌었는지) | 연혁 **202판본** |
+| `retention_history` | 생산 당시 판본의 법정 기간(기간이 언제 바뀌었는지) | 연혁 **216행** |
 | `transfer_schedule` | 처리과→기록관(현행 vs 2027 규정)·기록관→영구(종료연도+6/+11)·경과조치 계산 | 법령 규칙(계산) |
 | `standard_lookup` | 국가기록포털 표준·지침·매뉴얼·KS·해외표준 대응표 | 해외표준 134 · KS 12 · NAK 33 |
 | `skill_catalog` | 기록관리 스킬 45종 · 업무 시나리오 8종 안내 | 스킬 45 · 시나리오 8 |
@@ -46,7 +46,7 @@
 python3 mcp/scripts/build_dataset.py --repo .    # 다시 만들기(같은 저장소 상태면 같은 바이트)
 ```
 
-연혁은 저장소에 커밋된 **202판본**입니다. 전체 1,414판본은 `statutory_history.py`가 law.go.kr에서
+연혁은 저장소에 커밋된 **216행**입니다. 전체 1,414판본은 `statutory_history.py`가 law.go.kr에서
 다시 만듭니다(이 서버는 네트워크를 쓰지 않으므로 커밋된 몫만 답합니다 — `retention_history`가 그 사실을 밝힙니다).
 
 ## 로컬에서
@@ -63,7 +63,7 @@ npx next build && npx next start -p 3121
 ```bash
 python3 scripts/verify_endpoint.py --url http://127.0.0.1:3121/api/mcp --repeat 3   # 16/16 PASS
 node    scripts/client-check.mjs  http://127.0.0.1:3121/api/mcp                      # 실제 MCP SDK 클라이언트
-node    scripts/ci-verify.mjs                                                          # 정적 30/30
+node    scripts/ci-verify.mjs                                                          # 정적 31/31
 ```
 
 ## 클라이언트에 붙이기

@@ -8,14 +8,14 @@
 반복되는 점검과 서식 작성은 스크립트가, 판단과 제출은 사람이.
 
 ![version](https://img.shields.io/badge/records--skills-v2.22.0-1f6feb)
-![skills](https://img.shields.io/badge/스킬-44종-2da44e)
-![tests](https://img.shields.io/badge/시험-165%2F165%20통과-2da44e)
+![skills](https://img.shields.io/badge/스킬-45종-2da44e)
+![tests](https://img.shields.io/badge/시험-176%2F176%20통과-2da44e)
 ![python](https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&logoColor=white)
 ![law](https://img.shields.io/badge/근거-시행령%202026.8.25.-8250df)
 ![license](https://img.shields.io/badge/코드-MIT-lightgrey)
 ![docs](https://img.shields.io/badge/문서-CC%20BY%204.0-lightgrey)
 
-**[🌐 소개 페이지](https://changgi.github.io/archive-bm-tools/)** · **[🎤 공모전 발표자료](https://changgi.github.io/archive-bm-tools/contest/)** · **[📖 사용 안내](docs/README.md)** · [🚀 처음 시작하기](docs/getting-started.md) · [🧰 스킬 사용법](docs/skills.md) · [🧪 예제](examples/시나리오) · [📅 업무 달력](docs/calendar.md) · [❓ FAQ](docs/faq.md)
+**[🌐 소개 페이지](https://changgi.github.io/archive-bm-tools/)** · **[🧪 1클릭 체험](https://changgi.github.io/archive-bm-tools/promo/#demo)** · **[🎤 공모전 발표자료](https://changgi.github.io/archive-bm-tools/contest/)** · **[📖 사용 안내](docs/README.md)** · [🚀 처음 시작하기](docs/getting-started.md) · [🧰 스킬 사용법](docs/skills.md) · [🧪 예제](examples/시나리오) · [📅 업무 달력](docs/calendar.md) · [❓ FAQ](docs/faq.md)
 
 </div>
 
@@ -55,7 +55,7 @@
 - 📜 **법정 보존기간 연혁**(`statutory_history.py`): 옛 기록을 평가할 때 생산 당시 법정 기간을 확인 — 점검 표 법령·고시 24개의 연혁 판본 1,414개에서 기록 종류별 기간 변화를 표로 정리(예: 재난상황의 기록 3년 → 2014년부터 5년). 위임 사슬의 고시도 판본마다 따라가 30년 보존 물질의 범위가 언제 바뀌었는지까지(건강진단 실시기준 2009년 판본부터), 의료 기록은 1962년 판본부터. `--find 재난상황 --year 2010`
 - 🧠 **보존 의무 판정기**(`retention_judge.py`): 문장이 기록 보존 의무인지 확률로 답하는 작은 모형(255KB, 컴퓨터 안에서 계산·API 없음). 목록 10,084건에 '판정' 칸(의무 9,189·확인 필요 653·의무 아님 가능성 242)을 매겨 '24시간 운영체제 유지'·'3년간 고용 유지' 같은 잡음을 점검 후보에서 뺌. 처음 보는 문장 40개 시험에서 의무 문장을 하나도 놓치지 않음
 - 🧾 **생산 시점에 보존기간 법적근거 남기기**: record-by-design이 기록 패키지를 만들 때 단위과제의 법정 보존기간·근거(예: 처방전 → 「의료법 시행규칙」 제15조①3호 2년)를 `metadata.json`·RiC-O `rico:isOrWasRegulatedBy`·사건 기록에 남기고, 정한 기간이 법정 최소보다 짧거나 파기 상한보다 길면 바로 알림. 평가 작업지의 '법규상 요구' 칸도 미리 채움
-- ⚖️ **개별 법령 법정 보존기간 전수 조사·점검**(`statutory_check.py`): 국가법령정보센터 조문 검색으로 '년'·숫자 표현 28가지와 별표·서식 본문 검색으로 찾은 현행 법령 583개·별표·서식 PDF 9,730개·한글 파일 815개·행정규칙 1,703개·자치법규 3,970개(246개 지자체)의 원문에서 보존·보관 기간 10,084건을 모아(‘최소 보존’과 ‘지나면 파기(상한)’ 구분) [전체 목록](plugins/records-skills/skills/retention-review/assets/law/statutory_catalog.csv)으로 만들고(`--find`로 검색, 지자체는 `--org`로 자기 조례까지, `statutory_catalog_build.py`로 다시 만들기), 그중 기관 기준표와 맞출 44종(근로기준법·산업안전보건법·국세기본법·소방·의료법·장애인 인식개선교육·개인정보 접속기록·재난상황 기록·재산등록 자료·보조사업 자료 등)으로 '법정 최소 미달'과 맞출 보존기간을 표시
+- ⚖️ **개별 법령 법정 보존기간 전수 조사·점검**(`statutory_check.py`): 국가법령정보센터 조문 검색으로 '년'·숫자 표현 28가지와 별표·서식 본문 검색으로 찾은 현행 법령 583개·별표·서식 PDF 9,730개·한글 파일 815개·행정규칙 1,703개·자치법규 3,970개(246개 지자체)의 원문에서 보존·보관 기간 10,084건을 모아(‘최소 보존’과 ‘지나면 파기(상한)’ 구분) [전체 목록](plugins/records-skills/skills/retention-review/assets/law/statutory_catalog.csv)으로 만들고(`--find`로 검색, 지자체는 `--org`로 자기 조례까지, `statutory_catalog_build.py`로 다시 만들기), 그중 기관 기준표와 맞출 51종(근로기준법·산업안전보건법·국세기본법·소방·의료법·장애인 인식개선교육·개인정보 접속기록·재난상황 기록·재산등록 자료·보조사업 자료 등)으로 '법정 최소 미달'과 맞출 보존기간을 표시
 - 🏥 **의료법 법정 보존기간 점검**: 의료기관 기준표 대조에 「의료법 시행규칙」 제15조① 9종(진료기록부·수술기록 10년, 환자 명부·검사소견·방사선 사진·간호·조산 5년, 진단서 부본 3년, 처방전 2년)을 넣어 더 짧은 과제를 '법정 최소 미달'로 표시. 스킬이 근거로 쓰는 법령 4개(의료법 시행규칙·정보공개법 시행규칙·재난안전법·개인정보 보호법)를 감시 목록에 추가
 - python-hwpx 7.0 호환, GitHub Actions에서 LibreOffice까지 설치해 시험
 
@@ -307,7 +307,7 @@ flowchart LR
 python plugins/records-skills/tests/run_tests.py
 ```
 
-178개(veraPDF·ffmpeg 유무에 따라 1~2개 달라짐) — 스킬 45종의 주요 계산과, 보호 훅이 Windows처럼 `python3`가 없거나 가짜일 때도 꺼지지 않는지까지 확인합니다. 필요 패키지: `openpyxl` `pypdf` `pikepdf` `pillow` `numpy` (선택: `python-docx` `python-hwpx` `holidays`, LibreOffice). Python 3.11·3.12·3.13에서 확인했고, [GitHub Actions](.github/workflows/test.yml)로 3.10~3.13을 돌립니다.
+176개(Python 3.12에서 LibreOffice까지 설치한 기준 — 3.10·3.11·3.13은 175개, veraPDF·ffmpeg 유무에 따라 1~2개 달라짐) — 스킬 45종의 주요 계산과, 보호 훅이 Windows처럼 `python3`가 없거나 가짜일 때도 꺼지지 않는지까지 확인합니다. 필요 패키지: `openpyxl` `pypdf` `pikepdf` `pillow` `numpy` (선택: `python-docx` `python-hwpx` `holidays`, LibreOffice). Python 3.11·3.12·3.13에서 확인했고, [GitHub Actions](.github/workflows/test.yml)로 3.10~3.13을 돌립니다.
 
 ---
 
