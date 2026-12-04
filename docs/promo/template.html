@@ -119,6 +119,15 @@ textarea#b-paste{font:inherit;font-size:15px;width:100%;min-height:82px;padding:
 .pill.hold{color:var(--red);border-color:var(--red)}
 .memo{display:block;font-size:12px;color:var(--red);margin-top:3px;font-weight:600}
 #b-summary{max-width:640px}
+@media(min-width:601px){
+#b-detail th:nth-child(1),#b-detail td:nth-child(1){width:56px}
+#b-detail th:nth-child(3),#b-detail td:nth-child(3){width:96px}
+#b-detail th:nth-child(4),#b-detail td:nth-child(4){width:92px}
+#b-detail th:nth-child(5),#b-detail td:nth-child(5){width:124px}
+#b-detail th:nth-child(6),#b-detail td:nth-child(6){width:84px}
+#b-detail th:nth-child(8),#b-detail td:nth-child(8){width:76px}
+}
+@media(max-width:600px){#b-summary th,#b-summary td{padding:8px 6px;font-size:13px}}
 #b-summary td,#b-summary th{text-align:right;font-variant-numeric:tabular-nums}
 #b-summary td:first-child,#b-summary th:first-child{text-align:left}
 #b-summary tr.total th,#b-summary tr.total td{border-top:2px solid var(--ink);font-weight:700;background:var(--bg)}
@@ -214,13 +223,12 @@ h3.sub{font-size:15px;margin:18px 0 6px;color:var(--mute)}
       </div>
       <p class="small" id="b-msg" aria-live="polite"></p>
       <h3 class="sub">보존기간별 판정 요약</h3>
-      <table class="stack" id="b-summary">
+      <table id="b-summary">
         <thead><tr><th>보존기간</th><th>이관</th><th>평가심의</th><th>보류</th><th>계</th></tr></thead>
         <tbody id="b-sum"></tbody>
       </table>
       <h3 class="sub">기록물별 판정</h3>
       <table class="stack" id="b-detail">
-        <colgroup><col style="width:56px"><col><col style="width:96px"><col style="width:92px"><col style="width:124px"><col style="width:84px"><col><col style="width:76px"></colgroup>
         <thead><tr><th>연번</th><th>기록물명</th><th>보존기간</th><th>생산연도</th><th>판정</th><th>연도</th><th>사유</th><th>지우기</th></tr></thead>
         <tbody id="b-body"></tbody>
       </table>
