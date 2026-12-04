@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """archive-bm-tools MCP 운영 엔드포인트 실측 점검.
 
-  initialize · tools/list · 도구 11종 실호출 · 같은 질의 여러 번 실행해 바이트 일치 확인
+  initialize · tools/list · 도구 12종 실호출 · 같은 질의 여러 번 실행해 바이트 일치 확인
   24KB 한도 · stateless(세션 헤더 없이 매 요청) · 데이터 지문 표시 확인
 
   python3 mcp/scripts/verify_endpoint.py --url http://127.0.0.1:3121/api/mcp
@@ -16,7 +16,7 @@ import urllib.error
 import urllib.request
 
 LIMIT = 23800
-TOOLS_EXPECTED = 11
+TOOLS_EXPECTED = 12
 
 
 def post(url, payload, timeout=120):
@@ -84,7 +84,7 @@ class Probe:
             if iserr:
                 err = 'isError=true: ' + t[:200]
         size = max((len(t.encode()) for t in texts), default=0)
-        ok = not err and size <= LIMIT and (expect is None or expect in texts[0]) and len(set(hashes)) == 1
+        ok = not err and size <= LIMIT and (expect is None or all(e in texts[0] for e in ([expect] if isinstance(expect, str) else expect))) and len(set(hashes)) == 1
         self.results.append((label, ok, size, min(times) if times else 0, len(set(hashes)), err or ''))
         return texts, hashes
 
@@ -139,6 +139,17 @@ def main():
     p.check('transfer_schedule(2025 비전자 5년)', lambda: p.tool('transfer_schedule', {'end_year': 2025, 'form': '비전자', 'retention': '5년', 'basis_date': '2026-11-29'}), N, expect='처리과 → 기록관')
     p.check('transfer_schedule(2018 30년 · 2027 규정 · 경과조치)',
             lambda: p.tool('transfer_schedule', {'end_year': 2018, 'retention': '30년', 'rule': '2027', 'basis_date': '2027-03-02'}), N, expect='부칙 제17조①')
+    p.check('bm_batch_judge(5건 — 이관·평가심의·보류·법정 미달)',
+            lambda: p.tool('bm_batch_judge', {'basis_date': '2026-12-04', 'rows': [
+                {'title': '인사 발령 대장', 'retention': '영구', 'year': 2021},
+                {'title': '근로자 명부', 'retention': '5년', 'year': 2025},
+                {'title': '진료기록부', 'retention': '3년', 'year': 2024},
+                {'title': '2010년 준공 도면', 'retention': '준영구', 'year': 2010, 'format': '비전자'},
+                {'title': '비밀 회의록', 'retention': '영구', 'year': 2021, 'classified': True},
+            ]}), N, expect=['■ 다건 일괄 판정 — 5건', '이관 2 · 평가심의 1 · 보류 2', '법정 최소 미달', '처리과 이관 기한'])
+    p.check('bm_batch_judge(1건 — 평가심의 연도)',
+            lambda: p.tool('bm_batch_judge', {'basis_date': '2026-12-04', 'rows': [{'title': '근로자 명부', 'retention': '5년', 'year': 2025}]}), N,
+            expect=['→ 평가심의 (2030년)', '법정 최소보다 김'])
     p.check('standard_lookup("PDF/A")', lambda: p.tool('standard_lookup', {'query': 'PDF/A'}), N, expect='해외표준')
     p.check('skill_catalog("이관")', lambda: p.tool('skill_catalog', {'query': '이관', 'limit': 3}), N, expect='스킬')
     p.check('bm_stats()', lambda: p.tool('bm_stats'), N, expect='sha256')

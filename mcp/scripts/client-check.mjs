@@ -19,7 +19,7 @@ const caps = client.getServerCapabilities();
 ok(`capabilities — tools=${!!caps?.tools}`);
 
 const { tools } = await client.listTools();
-tools.length === 11 ? ok(`tools/list ${tools.length}종`) : bad(`tools/list ${tools.length}종`);
+tools.length === 12 ? ok(`tools/list ${tools.length}종`) : bad(`tools/list ${tools.length}종`);
 
 const calls = [
   ['retention_search', { query: '진료기록부', limit: 3 }, '법정 보존기간 목록'],
@@ -29,6 +29,11 @@ const calls = [
   ['retention_delegation', { query: '작업환경측정', limit: 2 }, '위임 추적'],
   ['retention_history', { what: '재난상황' }, '연혁'],
   ['transfer_schedule', { end_year: 2025, form: '비전자', retention: '5년', basis_date: '2026-11-29' }, '처리과 → 기록관'],
+  ['bm_batch_judge', { basis_date: '2026-12-04', rows: [
+    { title: '인사 발령 대장', retention: '영구', year: 2021 },
+    { title: '근로자 명부', retention: '5년', year: 2025 },
+    { title: '진료기록부', retention: '3년', year: 2024 },
+  ] }, '■ 다건 일괄 판정'],
   ['standard_lookup', { query: 'OAIS', limit: 2 }, '해외표준'],
   ['skill_catalog', { query: '보존기간', limit: 2 }, '스킬'],
   ['bm_stats', {}, 'sha256'],

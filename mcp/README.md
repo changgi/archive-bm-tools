@@ -10,7 +10,7 @@
 | 엔드포인트 | `POST https://archive-bm-tools-mcp.vercel.app/api/mcp` (인증 없이 공개) |
 | 전송 | Streamable HTTP · **stateless**(세션 헤더 없음) · 프로토콜 `2025-06-18` |
 | 실행 리전 | 서울 `icn1` |
-| 도구 | **11종** — 모두 `readOnlyHint`·`idempotentHint`·`openWorldHint: true` |
+| 도구 | **12종** — 모두 `readOnlyHint`·`idempotentHint`·`openWorldHint: true` |
 | 응답 한도 | 24KB(UTF-8 경계에서 자르고 자른 사실을 알림) |
 | 외부 의존 | **없음** — 법령 사이트·API를 호출하지 않고 저장소에 커밋된 데이터만 읽는다 |
 | 재현성 | 같은 입력 → 같은 바이트 (데이터 생성물은 `build_dataset.py` 재실행 시 바이트 일치) |
@@ -26,6 +26,7 @@
 | `retention_delegation` | 법률→시행령→시행규칙→고시 위임 사슬과 항·호·단서별 기간 | 위임 추적 **11,805행** |
 | `retention_history` | 생산 당시 판본의 법정 기간(기간이 언제 바뀌었는지) | 연혁 **216행** |
 | `transfer_schedule` | 처리과→기록관(현행 vs 2027 규정)·기록관→영구(종료연도+6/+11)·경과조치 계산 | 법령 규칙(계산) |
+| `bm_batch_judge` | 기록물 **최대 50건**을 한 번에 **이관·평가심의·보류**로 판정 — 건별 처리과 이관 기한·영구 이관·평가심의 연도, 51종 법정 최소 대조(미달이면 보류), 보존기간별 요약 통계 | 51종 기준 + 이관 규칙(계산) |
 | `standard_lookup` | 국가기록포털 표준·지침·매뉴얼·KS·해외표준 대응표 | 해외표준 134 · KS 12 · NAK 33 |
 | `skill_catalog` | 기록관리 스킬 45종 · 업무 시나리오 8종 안내 | 스킬 45 · 시나리오 8 |
 | `bm_stats` | 데이터 규모·분포·sha256 지문 | — |
@@ -61,9 +62,9 @@ npx next build && npx next start -p 3121
 점검:
 
 ```bash
-python3 scripts/verify_endpoint.py --url http://127.0.0.1:3121/api/mcp --repeat 3   # 16/16 PASS
+python3 scripts/verify_endpoint.py --url http://127.0.0.1:3121/api/mcp --repeat 3   # 18/18 PASS
 node    scripts/client-check.mjs  http://127.0.0.1:3121/api/mcp                      # 실제 MCP SDK 클라이언트
-node    scripts/ci-verify.mjs                                                          # 정적 36/36
+node    scripts/ci-verify.mjs                                                          # 정적 38/38
 ```
 
 ## 클라이언트에 붙이기

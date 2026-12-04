@@ -1,11 +1,12 @@
 // archive-bm-tools 원격 MCP 서버 — Streamable HTTP(stateless), 프로토콜 2025-06-18.
 //   공공기관 기록관리 담당자의 판단을 돕는 읽기 전용 서버. 외부 API·네트워크 없이 저장소에 커밋된 자산만 읽는다.
-//   도구 11종 · 전 도구 readOnly / idempotent / openWorld · 응답 24KB 한도 · 같은 입력 → 같은 바이트
+//   도구 12종 · 전 도구 readOnly / idempotent / openWorld · 응답 24KB 한도 · 같은 입력 → 같은 바이트
 import { z } from 'zod';
 import { createMcpHandler } from 'mcp-handler';
 import {
   load, searchCatalog, catalogRow, lawProfile, compareMinimum, searchItems, history,
   transferSchedule, standardSearch, skillSearch, rankOf, artKey, cmp, REPO,
+  judgeBatch, MAX_ROWS,
 } from '../../../lib/bm.js';
 import { text, clamp, cut, oneLine, excerpt } from '../../../lib/text.js';
 
@@ -15,10 +16,12 @@ export const dynamic = 'force-dynamic';
 
 const VERSION = '1.0.0';
 const C = load().counts;
+// 법정 최소 51종 기준 — 다건 판정이 건마다 대조한다(compareMinimum과 같은 행)
+const MINIMA = load().MIN;
 
 const TOOLS = [
   'retention_search', 'retention_row', 'retention_law', 'retention_compare', 'retention_delegation',
-  'retention_history', 'transfer_schedule', 'standard_lookup', 'skill_catalog', 'bm_stats', 'health',
+  'retention_history', 'transfer_schedule', 'bm_batch_judge', 'standard_lookup', 'skill_catalog', 'bm_stats', 'health',
 ];
 
 const nfmt = (n) => Number(n).toLocaleString('en-US');
@@ -317,7 +320,53 @@ const handler = createMcpHandler(
         return text(lines.join('\n'));
       });
 
-    // ── 8. 표준 대응표 ─────────────────────────────────────────────────
+    // ── 8. 다건 일괄 판정 ───────────────────────────────────────────────
+    server.tool('bm_batch_judge',
+      `기록물 여러 건(최대 ${MAX_ROWS}건)을 한 번에 '이관·평가심의·보류'로 나눈다 — 건마다 보존기간을 읽어 처리과→기록관 이관 기한(현행 vs 2027 규정)과 영구 이관·평가심의 연도를 계산하고, 기록 이름을 ${C.minimum}종 법정 최소와 대조해 미달이면 '보류'로 세운다. 돌려주는 것: 판정 합계·보존기간별 요약·확인할 것, 그리고 건별 판정과 사유·법령 근거·이관 기한. "이관 대상만 골라 줘", "올해 평가심의·폐기 목록", "기준표 50건 일괄 점검" 같은 요청에 쓴다. 폐기·이관 집행과 최종 판단은 담당자가 한다.`,
+      {
+        rows: z.array(z.object({
+          title: z.string().describe('기록물명·단위과제명. 예: "근로자 명부", "2025년 준공 도면"'),
+          retention: z.string().describe('보존기간. 예: "영구", "준영구", "30년", "10년", "5년"'),
+          year: z.number().int().min(1900).max(2100).describe('생산(종료)연도 4자리. 예: 2025'),
+          format: z.enum(['전자', '비전자']).default('전자').describe('형태 — 비전자(종이·서면)면 현행 규정의 처리과 이관 기한이 1년 깁니다'),
+          agency: z.enum(['기록관', '미설치']).default('기록관').describe('기록관·특수기록관 설치 여부 — 미설치면 2027 규정의 준기록관 확인 항목이 붙습니다'),
+          classified: z.boolean().default(false).describe('비밀기록물이면 true — 판정을 보류하고 부칙 제19조 확인을 안내합니다'),
+        })).min(1).max(MAX_ROWS).describe(`판정할 기록물 배열 — 한 번에 ${MAX_ROWS}건까지`),
+        basis_date: z.string().default('').describe('판정일 YYYY-MM-DD. 비우면 오늘(한국 시간)'),
+      },
+      async ({ rows, basis_date }) => {
+        // 입력 이름은 title·year·format·agency — 규칙 모듈(batch.js)은 name·end_year·form·org를 읽는다.
+        const input = rows.map((x) => ({
+          name: x.title, retention: x.retention, end_year: x.year,
+          form: x.format, org: x.agency, classified: x.classified,
+        }));
+        const r = judgeBatch(input, { today: basis_date || undefined, minima: MINIMA });
+        const yn = (y) => (y ? `${y}년` : '연도 없음');
+        const summary = r.buckets.map((b) => `${b.bucket} — 이관 ${b.이관} · 평가심의 ${b.평가심의} · 보류 ${b.보류} · 계 ${b.계}`);
+        const detail = r.rows.map((x) => {
+          const lines = [
+            `${x.no}) ${x.name || '(이름 없음)'} — ${x.retention || '(기간 없음)'} · ${yn(x.end_year)} · ${x.form} → ${x.disposition}${x.actionYear ? ` (${x.actionYear}년)` : ''}`,
+            `   사유: ${x.basis}`,
+          ];
+          if (x.due) lines.push(`   처리과 이관 기한: ${x.due}${x.dueState ? ` · ${x.dueState}` : ''}`);
+          if (x.check) lines.push(`   확인: ${x.check}`);
+          if (x.legal && x.legal.per) {
+            lines.push(`   법정 최소: ${x.legal.judge} · 법정 ${x.legal.per}(${x.legal.law} ${x.legal.art})${x.legal.via === '업무 설명' ? ' · 업무 설명으로 찾음' : ''}`);
+          }
+          return lines.join('\n');
+        });
+        return text(`■ 다건 일괄 판정 — ${nfmt(r.totals.계)}건 · 기준일 ${r.today}\n`
+          + `판정: 이관 ${r.totals.이관} · 평가심의 ${r.totals.평가심의} · 보류 ${r.totals.보류}\n`
+          + `확인할 것: 법정 최소 미달 ${r.flags.legalMiss} · 처리과 기한 지남 ${r.flags.overdue} · 확인 필요 ${r.flags.needsCheck} · 기간 미확인 ${r.flags.unreadable}\n\n`
+          + `■ 보존기간별 요약\n${summary.join('\n')}\n\n`
+          + `■ 건별 판정\n${detail.join('\n\n')}\n\n`
+          + '※ 이관 = 영구·준영구·30년 이상(영구기록물관리기관으로) · 평가심의 = 30년 미만(법 제27조·시행령 제41조) · 보류 = 기간·연도를 읽지 못했거나 법정 최소 미달·개정 시행령 미확인·비밀기록물\n'
+          + '※ 근거: 시행령 제36607호(2026. 8. 25. 시행) 제26조③·제31조·제32조 · 부칙 제16조①·제17조①·제19조 · 법 제19조③(2027. 4. 14. 시행)\n'
+          + '※ 폐기·이관 집행은 담당자가 합니다. 조문 전문은 retention_row, 기준표 대조는 retention_compare, 철 하나의 상세 일정은 transfer_schedule로 확인하세요.\n'
+          + '※ CSV·공문서(.doc) 내보내기는 같은 코드(batch.js)를 쓰는 소개 페이지 https://archive-bm-tools-web.archives.ai.kr/promo/ 일괄 판정 탭에서 합니다.');
+      });
+
+    // ── 9. 표준 대응표 ─────────────────────────────────────────────────
     server.tool('standard_lookup',
       `기록관리 표준·지침·해외표준·KS 전수 대응표에서 찾는다 — 국가기록포털 표준 33·지침 18·매뉴얼 12·규격·서식 5·KS 12종·해외표준 ${C.foreign}건이 어느 스킬에 어떻게 반영됐는지. "OAIS는 어디에 쓰나", "PDF/A 기준", "해외표준 중 반영한 것" 같은 질문에 쓴다.`,
       {
@@ -351,7 +400,7 @@ const handler = createMcpHandler(
         return text(`${blocks.join('\n\n')}\n※ 대응표 원본: ${REPO}/tree/main/plugins/records-skills/skills/records-qa-gate/references`);
       });
 
-    // ── 9. 스킬 카탈로그 ───────────────────────────────────────────────
+    // ── 10. 스킬 카탈로그 ──────────────────────────────────────────────
     server.tool('skill_catalog',
       `기록관리 스킬 45종과 시나리오 8종의 안내 — 무슨 일을 하는지, 어떤 스크립트가 있는지, 어떻게 시켜 보는지. "기록관리 자동화 뭐가 있나", "청사 이전", "폐교 인계" 같은 요청에 맞는 스킬을 찾아 준다.`,
       {
@@ -371,7 +420,7 @@ const handler = createMcpHandler(
           + `\n\n※ 스킬은 Claude 플러그인(records-skills)으로 설치해 씁니다: ${REPO}`);
       });
 
-    // ── 10. 데이터 통계 ────────────────────────────────────────────────
+    // ── 11. 데이터 통계 ────────────────────────────────────────────────
     server.tool('bm_stats',
       `이 서버의 데이터 규모와 지문 — 법정 보존기간 목록·위임 추적·연혁·${C.minimum}종 기준·표준 대응표·스킬 45종의 건수와 분포, 파일 sha256. 심사·점검용이며 언제나 같은 값이 나온다.`,
       {},
@@ -397,7 +446,7 @@ const handler = createMcpHandler(
           + `※ 연혁은 저장소에 커밋된 ${nfmt(C.history)}판본입니다. 전체 1,414판본은 statutory_history.py로 law.go.kr에서 다시 만듭니다.`);
       });
 
-    // ── 11. 헬스체크 ───────────────────────────────────────────────────
+    // ── 12. 헬스체크 ───────────────────────────────────────────────────
     server.tool('health',
       '이 서버의 상태 — 프로토콜 · 도구 목록 · 데이터 지문 · 외부 의존 여부. 심사위원·모니터링용이며 언제나 같은 값이 나온다(외부 접속을 하지 않음).',
       {},
@@ -415,7 +464,7 @@ const handler = createMcpHandler(
       });
   },
   {
-    instructions: '공공기관 기록관리 담당자를 돕는 읽기 전용 커넥터입니다. (1) 법정 보존기간을 찾을 때는 retention_search → retention_row, 법령 하나를 통째로 볼 때는 retention_law를 씁니다. (2) 기관 기준표가 법보다 짧은지 볼 때는 retention_compare에 기록 이름과 기준표 기간을 넘깁니다 — 배열(items) 없이 name+period 한 건으로도 되고, preset="sample"은 예시 4행을 바로 대조합니다. (3) 항·호·단서와 아래 법령(시행령·시행규칙·고시)으로 넘어간 기간은 retention_delegation으로 근거 경로를 확인합니다. (4) 옛 기록의 생산 당시 기간은 retention_history를 씁니다. (5) 이관 기한은 transfer_schedule로 계산하고, 여러 철을 한 번에 다룰 때는 저장소의 transfer-schedule 스킬을 안내합니다. (6) 표준·지침·해외표준·KS는 standard_lookup, 스킬 45종은 skill_catalog로 찾습니다. (7) 답할 때는 데이터에 있는 법령명·조문·기간만 인용하고 새로 지어내지 마세요. 이 서버의 기준에 없는 법령은 "이 서버의 기준에 없다"고 밝히고 retention_search로 확인하라고 안내하세요. (8) 이 서버는 데이터만 읽고 기관 시스템에 쓰지 않습니다 — 실제 이관·폐기·공개 결정은 사람이 합니다.',
+    instructions: '공공기관 기록관리 담당자를 돕는 읽기 전용 커넥터입니다. (1) 법정 보존기간을 찾을 때는 retention_search → retention_row, 법령 하나를 통째로 볼 때는 retention_law를 씁니다. (2) 기관 기준표가 법보다 짧은지 볼 때는 retention_compare에 기록 이름과 기준표 기간을 넘깁니다 — 배열(items) 없이 name+period 한 건으로도 되고, preset="sample"은 예시 4행을 바로 대조합니다. (3) 항·호·단서와 아래 법령(시행령·시행규칙·고시)으로 넘어간 기간은 retention_delegation으로 근거 경로를 확인합니다. (4) 옛 기록의 생산 당시 기간은 retention_history를 씁니다. (5) 이관 기한은 transfer_schedule로 계산하고, 여러 철을 한 번에 다룰 때는 저장소의 transfer-schedule 스킬을 안내합니다. (6) 여러 건을 한 번에 판정할 때는 bm_batch_judge에 rows=[{title, retention, year, format?, agency?}]를 넘깁니다(최대 50건 — 요약 통계와 건별 판정·법령 근거·이관 기한). (7) 표준·지침·해외표준·KS는 standard_lookup, 스킬 45종은 skill_catalog로 찾습니다. (8) 답할 때는 데이터에 있는 법령명·조문·기간만 인용하고 새로 지어내지 마세요. 이 서버의 기준에 없는 법령은 "이 서버의 기준에 없다"고 밝히고 retention_search로 확인하라고 안내하세요. (9) 이 서버는 데이터만 읽고 기관 시스템에 쓰지 않습니다 — 실제 이관·폐기·공개 결정은 사람이 합니다.',
   },
   { basePath: '/api' },
 );

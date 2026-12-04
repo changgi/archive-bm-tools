@@ -3,7 +3,7 @@
 //   node mcp/scripts/ci-verify.mjs
 //   1) 데이터 무결성: id 연속·중복 없음, 법령/기간 빈 값 없음, 기준(51종) 정규식이 JS에서 컴파일됨
 //   2) 수치 일치: counts 가 실제 행 수와 같은지
-//   3) 도구 정의: route.js 의 server.tool 11종이 예상 목록과 같은지 · 전부 readOnly/idempotent 래퍼를 쓰는지
+//   3) 도구 정의: route.js 의 server.tool 12종이 예상 목록과 같은지 · 전부 readOnly/idempotent 래퍼를 쓰는지
 //   4) 정직성 문구: 외부 의존 없음·기준일·연혁 202판본 고지가 들어 있는지
 import fs from 'node:fs';
 import path from 'node:path';
@@ -73,14 +73,17 @@ check('최소 보존/파기 상한 구분 존재', (C.catalog_natures['최소 �
 
 // 3) 도구 정의
 const EXPECTED = ['retention_search', 'retention_row', 'retention_law', 'retention_compare', 'retention_delegation',
-  'retention_history', 'transfer_schedule', 'standard_lookup', 'skill_catalog', 'bm_stats', 'health'];
+  'retention_history', 'transfer_schedule', 'bm_batch_judge', 'standard_lookup', 'skill_catalog', 'bm_stats', 'health'];
 const found = [...route.matchAll(/server\.tool\('([a-z_]+)'/g)].map((m) => m[1]);
-check('도구 11종 이름 일치', found.length === 11 && EXPECTED.every((n) => found.includes(n)), found.join(','));
+check('도구 12종 이름 일치', found.length === 12 && EXPECTED.every((n) => found.includes(n)) && new Set(found).size === 12, found.join(','));
 check('전 도구 readOnly · idempotent · openWorld 래퍼', route.includes('readOnlyHint: true') && route.includes('idempotentHint: true') && route.includes('openWorldHint: true'));
 check('24KB 가드(clamp) 적용', route.includes("from '../../../lib/text.js'") && route.includes('clamp('));
 check('stateless(세션 헤더 없음) — 응답 경로에 세션 생성 없음', !route.includes('sessionIdGenerator'));
 check('계산 리전 icn1', route.includes("preferredRegion = 'icn1'"));
 check('retention_compare 단건(name+period)·프리셋(sample) 입력', route.includes("preset: z.enum(['none', 'sample'])") && route.includes('SAMPLE_ROWS') && route.includes(".max(20).optional()"))
+check('bm_batch_judge — batch.js judgeBatch 그대로 연결 · 51종 법정 최소', route.includes('judgeBatch(input,') && route.includes('minima: MINIMA') && bmlib.includes('judgeBatch') && batchlib.includes('export function judgeBatch') && route.includes('MINIMA = load().MIN'))
+check('bm_batch_judge 입력 title·retention·year·format·agency · 50건 상한',
+  route.includes('title: z.string()') && route.includes('year: z.number().int().min(1900).max(2100)') && route.includes("format: z.enum(['전자', '비전자'])") && route.includes("agency: z.enum(['기록관', '미설치'])") && route.includes('.max(MAX_ROWS)'))
 check('도구 설명 1024자 이하', [...route.matchAll(/server\.tool\('([a-z_]+)',\s*'([^']*)'/gs)].every((m) => m[2].length <= 1024));
 
 // 4) 정직성 문구
