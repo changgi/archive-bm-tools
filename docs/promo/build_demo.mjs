@@ -144,6 +144,69 @@ const batch = BATCH_PRESETS.map((p) => {
   };
 });
 
+// ── 5. 처분 일정 타임라인 — 단위과제 표본 묶음과 기대값 ────────────────
+//   묶음은 저장소에 커밋된 「기관공통 단위과제 준칙」 1,329행에서 기관유형별로 고른다(이름·보존기간이 실데이터).
+//   생산연도 범위는 화면이 정한다 — 과제 하나가 해마다 한 철씩 생기는 것으로 본다.
+const sched = await import(path.join(MCP, 'lib', 'schedule.js'));
+
+// 머리글 있는 쉼표 CSV — 따옴표 안의 쉼표·줄바꿈·BOM까지 읽는다.
+function parseCSV(text) {
+  const t = String(text).replace(/^\uFEFF/, '');
+  const rows = [];
+  let row = [];
+  let cell = '';
+  let q = false;
+  for (let i = 0; i < t.length; i += 1) {
+    const ch = t[i];
+    if (q) {
+      if (ch === '"') {
+        if (t[i + 1] === '"') { cell += '"'; i += 1; } else q = false;
+      } else cell += ch;
+    } else if (ch === '"') q = true;
+    else if (ch === ',') { row.push(cell); cell = ''; } else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; } else if (ch !== '\r') cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  const head = (rows.shift() || []).map((h) => h.trim());
+  return rows.filter((r) => r.length > 1).map((r) => Object.fromEntries(head.map((h, i) => [h, r[i] ?? ''])));
+}
+
+const CRITERIA = parseCSV(fs.readFileSync(path.join(ROOT, 'plugins/records-skills/skills/retention-review/assets/common/common_task_criteria.csv'), 'utf8'));
+const evenly = (list, n) => (list.length <= n ? list.slice() : Array.from({ length: n }, (_, i) => list[Math.floor((i * list.length) / n)]));
+const tasksOf = (type, n) => evenly(
+  [...new Map(CRITERIA.filter((r) => r['기관유형'] === type && /^(영구|준영구|\d{1,2}년)$/.test(String(r['보존기간']).trim()))
+    .map((r) => [String(r['단위과제명']).trim(), r])).values()],
+  n,
+).map((r) => ({ name: String(r['단위과제명']).trim(), retention: String(r['보존기간']).trim() }));
+
+const BUNDLES = [
+  { key: 'a', type: '중앙행정기관', note: '기관공통 준칙의 중앙행정기관 과제 — 감사·인사·재무·기록물관리 등' },
+  { key: 'b', type: '지방자치단체', note: '기관공통 준칙의 지방자치단체 과제 — 인사·계약·민원·기록물관리 등' },
+  { key: 'c', type: '교육(행정)기관', note: '기관공통 준칙의 교육행정기관 과제 — 학교·교육청 단위 업무' },
+].map((b) => {
+  const rows = tasksOf(b.type, 120);
+  return { ...b, rows, label: `표본 ${b.key.toUpperCase()} · ${b.type} ${rows.length}과제` };
+});
+
+const TL_DEFAULT = { bundle: 'a', base_year: 2026, from_year: 2017, to_year: 2026, form: '전자', org: '기록관' };
+const timeline = {
+  default: TL_DEFAULT,
+  source: {
+    file: 'plugins/records-skills/skills/retention-review/assets/common/common_task_criteria.csv',
+    rows: CRITERIA.length,
+    note: '「기관공통 단위과제 준칙」의 단위과제명·보존기간을 그대로 쓴 표본 — 생산연도만 범위에 맞춰 배치합니다',
+  },
+  bundles: BUNDLES.map((b) => {
+    const res = sched.disposeTimeline({ rows: b.rows, ...TL_DEFAULT, minima: MINIMA });
+    return {
+      key: b.key, label: b.label, note: b.note, type: b.type, rows: b.rows,
+      expect: {
+        unit_tasks: res.unit_tasks, records: res.records, totals: res.due.totals,
+        years: res.years, past: res.past, beyond: res.beyond, undated: res.undated.rows, summary: res.summary,
+      },
+    };
+  }),
+};
+
 const demo = {
   built: new Date().toISOString().slice(0, 10),
   release: '2026-11-21',
@@ -162,8 +225,9 @@ const demo = {
   compare,
   minima: MINIMA,
   batch,
+  timeline,
 };
 
 const out = path.join(HERE, 'demo.json');
 fs.writeFileSync(out, JSON.stringify(demo, null, 1));
-console.log(`demo.json — 조회 ${search.length} · 이관 ${transfer.length} · 대조 ${compare.length} · 일괄 ${batch.length}(최소 기준 ${MINIMA.length}) · 지문 ${demo.sha.retention.slice(0, 16)}…`);
+console.log(`demo.json — 조회 ${search.length} · 이관 ${transfer.length} · 대조 ${compare.length} · 일괄 ${batch.length}(최소 기준 ${MINIMA.length}) · 표본 ${timeline.bundles.map((b) => `${b.key} ${b.rows.length}건`).join('/')} · 지문 ${demo.sha.retention.slice(0, 16)}…`);

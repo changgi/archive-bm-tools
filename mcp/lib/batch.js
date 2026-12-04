@@ -148,13 +148,10 @@ export function judgeRow(raw, opts = {}) {
   };
 }
 
-// ── 여러 건 판정 + 요약 ──────────────────────────────────────────────────
-export function judgeBatch(rowsIn, opts = {}) {
-  const today = opts.today || todayKST();
-  const minima = Array.isArray(opts.minima) ? opts.minima : [];
-  const rows = (Array.isArray(rowsIn) ? rowsIn : []).slice(0, MAX_ROWS)
-    .map((r, k) => ({ no: k + 1, ...judgeRow(r || {}, { today, minima }) }));
-
+// ── 요약(보존기간별 표 + 합계 + 확인할 것) ────────────────────────────────
+//   판정이 끝난 행들만 받는다. 일괄 판정(judgeBatch)과 처분 일정 시뮬레이터(schedule.js)가 같이 쓴다.
+export function summarize(rowsIn) {
+  const rows = Array.isArray(rowsIn) ? rowsIn : [];
   const buckets = [];
   const seen = new Map();
   for (const b of PERIOD_BUCKETS) seen.set(b, { bucket: b, 이관: 0, 평가심의: 0, 보류: 0, 계: 0 });
@@ -177,8 +174,6 @@ export function judgeBatch(rowsIn, opts = {}) {
   for (const r of rows) totals[r.disposition] += 1;
 
   return {
-    today,
-    rows,
     buckets,
     totals,
     flags: {
@@ -188,6 +183,16 @@ export function judgeBatch(rowsIn, opts = {}) {
       unreadable: rows.filter((r) => r.bucket === '기간 미확인').length,
     },
   };
+}
+
+// ── 여러 건 판정 + 요약 ──────────────────────────────────────────────────
+export function judgeBatch(rowsIn, opts = {}) {
+  const today = opts.today || todayKST();
+  const minima = Array.isArray(opts.minima) ? opts.minima : [];
+  const rows = (Array.isArray(rowsIn) ? rowsIn : []).slice(0, MAX_ROWS)
+    .map((r, k) => ({ no: k + 1, ...judgeRow(r || {}, { today, minima }) }));
+  const sum = summarize(rows);
+  return { today, rows, buckets: sum.buckets, totals: sum.totals, flags: sum.flags };
 }
 
 // ── 내보내기: CSV ────────────────────────────────────────────────────────
@@ -225,6 +230,21 @@ export function toDocHTML(result, opts = {}) {
     `처리과 이관기한 지남 ${result.flags.overdue}건`,
     `확인 필요 ${result.flags.needsCheck}건`,
   ].join(' · ');
+
+  // 처분 일정 시뮬레이터 내려받기면 연도별 도래 표를 앞에 둔다(일괄 판정 문서는 그대로).
+  const plan = opts.plan && Array.isArray(opts.plan.rows) && opts.plan.rows.length ? opts.plan : null;
+  const noSummary = plan ? '3' : '2';
+  const noDetail = plan ? '4' : '3';
+  const noNotes = plan ? '5' : '4';
+  const planHTML = plan
+    ? `<h2>2. 연도별 처분 도래</h2>
+<p>○ 기준: ${esc(String(plan.base_year))}년 1월 1일 · 단위과제 ${esc(String(plan.unit_tasks || 0))}개 × 생산연도 ${esc(String(plan.from_year))}~${esc(String(plan.to_year))}년 = ${plan.sample}철</p>
+<table>
+<thead><tr><th>연도</th><th>처리과 → 기록관</th><th>보존기간 만료</th><th>영구 이관</th><th>확인 필요</th><th>계</th></tr></thead>
+<tbody>${plan.rows.map((y) => `<tr><td class="c">${esc(String(y.year))}</td><td class="c">${y.transfer}</td><td class="c">${y.expire}</td><td class="c">${y.perm}</td><td class="c">${y.hold}</td><td class="c">${y.total}</td></tr>`).join('')}
+</tbody></table>
+<p class="small">기준 연도 이전 도래 ${plan.past}건 · 표시 기간 이후 ${plan.beyond}건 · 연도 미정 ${plan.undated}건 — 한 건이 이관·만료 두 기한을 함께 가질 수 있어 줄 합은 건수보다 큽니다.</p>`
+    : '';
 
   const summary = result.buckets.map((b) => `<tr><td class="c">${esc(b.bucket)}</td><td class="c">${b.이관}</td><td class="c">${b.평가심의}</td><td class="c">${b.보류}</td><td class="c">${b.계}</td></tr>`).join('');
   const detail = result.rows.map((r) => [
@@ -268,25 +288,26 @@ td.c{text-align:center;white-space:nowrap}
 <p class="meta">${esc(org)} · ${esc(date)}</p>
 
 <h2>1. 판정 개요</h2>
-<p>○ 대상: ${result.totals.계}건 (브라우저에서 입력한 표)</p>
+<p>○ 대상: ${result.totals.계}건 (${plan ? '처분 일정 시뮬레이터가 추린 표' : '브라우저에서 입력한 표'})</p>
 <p>○ 판정: 이관 ${result.totals.이관}건 · 평가심의 ${result.totals.평가심의}건 · 보류 ${result.totals.보류}건</p>
 <p>○ 확인할 것: ${esc(memo)}</p>
 <p>○ 근거: 공공기록물 관리에 관한 법률 시행령(대통령령 제36607호, 2026. 8. 25. 시행) 제26조③·제31조·제32조, 부칙 제16조①·제17조①, 같은 법 제19조③(2027. 4. 14. 시행)</p>
+${planHTML}
 
-<h2>2. 보존기간별 판정 요약</h2>
+<h2>${noSummary}. 보존기간별 판정 요약</h2>
 <table>
 <thead><tr><th>보존기간</th><th>이관</th><th>평가심의</th><th>보류</th><th>계</th></tr></thead>
 <tbody>${summary}
 <tr><th>계</th><th>${result.totals.이관}</th><th>${result.totals.평가심의}</th><th>${result.totals.보류}</th><th>${result.totals.계}</th></tr></tbody>
 </table>
 
-<h2>3. 기록물별 판정</h2>
+<h2>${noDetail}. 기록물별 판정</h2>
 <table>
 <thead><tr><th>연번</th><th>기록물명</th><th>보존기간</th><th>생산연도</th><th>형태</th><th>판정</th><th>판정 연도</th><th>판정 사유</th></tr></thead>
 <tbody>${detail}</tbody>
 </table>
 
-<h2>4. 확인할 사항</h2>
+<h2>${noNotes}. 확인할 사항</h2>
 ${notes.map((n) => `<p>○ ${esc(n)}</p>`).join('\n')}
 
 <table class="sign"><tr><th>작성</th><th>검토</th><th>결재</th></tr><tr><td>${esc(writer)}</td><td></td><td></td></tr></table>

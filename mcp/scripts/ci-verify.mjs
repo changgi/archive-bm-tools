@@ -98,12 +98,41 @@ const pure = [ruleslib, transferlib, batchlib];
 const modImports = [...batchlib.matchAll(/from '([^']+)'/g)].map((m) => m[1]).concat([...bmlib.matchAll(/from '\.\/([^']+)'/g)].map((m) => `./${m[1]}`));
 check('규칙 모듈은 node: 를 쓰지 않음(브라우저에서 돔)', pure.every((s) => !s.includes("from 'node:") && !s.includes('require(')) && modImports.every((p) => p.startsWith('./')), modImports.join(','));
 check('bm.js가 규칙 모듈을 그대로 내보냄', bmlib.includes("from './rules.js'") && bmlib.includes("from './transfer.js'") && bmlib.includes("from './batch.js'") && bmlib.includes('judgeBatch'));
-const staleEngine = [['lib/rules.js', 'rules.js'], ['lib/transfer.js', 'transfer.js'], ['lib/batch.js', 'batch.js']]
+const staleEngine = [['lib/rules.js', 'rules.js'], ['lib/transfer.js', 'transfer.js'], ['lib/batch.js', 'batch.js'], ['lib/schedule.js', 'schedule.js']]
   .filter(([rel, name]) => !promoHtml.includes(`${name} sha256:${sha16(path.join(ROOT, rel))}`));
-check('소개 페이지 엔진 = 모듈 파일(해시 3종)', staleEngine.length === 0, staleEngine.map((x) => x[0]).join(','));
+check('소개 페이지 엔진 = 모듈 파일(해시 4종)', staleEngine.length === 0, staleEngine.map((x) => x[0]).join(','));
 check('일괄 판정 탭·내려받기 버튼이 페이지에 있음', promoHtml.includes('id="panel-d"') && promoHtml.includes('id="b-doc"') && promoHtml.includes('id="b-csv"') && promoHtml.includes('id="b-paste"'));
 check('소개 페이지 도구 수 = route.js 도구 수', promoHtml.includes(`도구 <b>${found.length}</b>종`), `페이지 ${(promoHtml.match(/도구 <b>(\d+)<\/b>종/) || [])[1] || '없음'}종 vs 라우트 ${found.length}종`);
 check(`일괄 프리셋 ${demoJson.batch ? demoJson.batch.length : 0}종 · 법정 최소 ${demoJson.minima ? demoJson.minima.length : 0}행`, Array.isArray(demoJson.batch) && demoJson.batch.length === 3 && demoJson.batch.every((p) => p.rows.length >= 5 && p.rows.length <= 10 && p.expect && p.expect.totals) && demoJson.minima.length === ret.minimum.length);
+
+// 6) 처분 일정 시뮬레이터 — 표본은 준칙 CSV의 실데이터, 기대값은 engine 그대로
+check('처분 일정 탭·타임라인·내려받기가 페이지에 있음',
+  promoHtml.includes('id="panel-e"') && promoHtml.includes('id="e-tl"') && promoHtml.includes('id="e-csv"') && promoHtml.includes('id="e-doc"'));
+const TL = demoJson.timeline || {};
+const tlBundles = Array.isArray(TL.bundles) ? TL.bundles : [];
+check('타임라인 표본 묶음 3종 · 각 120단위과제', tlBundles.length === 3 && tlBundles.every((b) => Array.isArray(b.rows) && b.rows.length === 120 && b.expect && b.expect.records === 1200));
+const criteria = fs.readFileSync(path.join(ROOT, '..', 'plugins/records-skills/skills/retention-review/assets/common/common_task_criteria.csv'), 'utf8');
+const criteriaSet = new Set(criteria.split(/\r?\n/).slice(1).map((line) => {
+  const cells = []; let cur = ''; let q = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (q) { if (ch === '"') { if (line[i + 1] === '"') { cur += '"'; i += 1; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true; else if (ch === ',') { cells.push(cur); cur = ''; } else cur += ch;
+  }
+  cells.push(cur);
+  return `${cells[4]?.trim()}|${cells[5]?.trim()}`;
+}));
+const offData = tlBundles.flatMap((b) => b.rows).filter((r) => !criteriaSet.has(`${r.name}|${r.retention}`));
+check('표본 단위과제·보존기간이 준칙 CSV에 그대로 있음', offData.length === 0, `${offData.length}행 — ${offData.slice(0, 2).map((r) => r.name).join(',')}`);
+const tlOk = tlBundles.every((b) => {
+  const e = b.expect;
+  const sum = e.years.reduce((a, y) => ({ transfer: a.transfer + y.transfer, expire: a.expire + y.expire, perm: a.perm + y.perm, hold: a.hold + y.hold, total: a.total + y.total }), { transfer: 0, expire: 0, perm: 0, hold: 0, total: 0 });
+  return JSON.stringify(sum) === JSON.stringify({ transfer: e.summary.whole.transfer, expire: e.summary.whole.expire, perm: e.summary.whole.perm, hold: e.summary.whole.hold, total: e.summary.whole.total })
+    && e.years.length === 10 && e.records === 1200 && e.totals.계 > 0;
+});
+check('타임라인 기대값 — 연도별 합 = 10년 내 합계', tlOk, tlBundles.map((b) => `${b.key}:${b.expect.totals.계}`).join(' '));
+check('타임라인은 같은 규칙 모듈로 계산(schedule.js → batch.js judgeRow)',
+  fs.readFileSync(path.join(ROOT, 'lib/schedule.js'), 'utf8').includes("from './batch.js'") && fs.readFileSync(path.join(ROOT, 'lib/schedule.js'), 'utf8').includes('judgeRow('));
 
 
 let all = true;

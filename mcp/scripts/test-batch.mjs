@@ -144,6 +144,42 @@ const viaLib = batch.judgeBatch(demo.batch[2].rows, { today: TODAY, minima: demo
 check('bm.js 경유 = batch.js 직접', eq(viaBm, viaLib));
 check('bm.js가 규칙 함수를 그대로 내보냄', bm.rankOf('준영구') === rules.rankOf('준영구') && typeof bm.transferSchedule === 'function' && typeof bm.compareMinimum === 'function');
 
+// ── 11. 처분 일정 시뮬레이터 — 같은 판정 엔진으로 연도별 도래를 센다 ──────
+const sched = await import(path.join(ROOT, 'mcp/lib/schedule.js'));
+const TL = demo.timeline;
+check('표본 묶음 3종 · 각 120단위과제', Array.isArray(TL.bundles) && TL.bundles.length === 3 && TL.bundles.every((b) => b.rows.length === 120));
+const tl = sched.disposeTimeline({ rows: TL.bundles[0].rows, ...TL.default, minima: demo.minima });
+check('단위과제 120개 × 생산연도 10년 = 1,200철', tl.unit_tasks === 120 && tl.records === 1200, `${tl.unit_tasks}/${tl.records}`);
+const ySum = tl.years.reduce((a, y) => ({ transfer: a.transfer + y.transfer, expire: a.expire + y.expire, perm: a.perm + y.perm, hold: a.hold + y.hold, total: a.total + y.total }), { transfer: 0, expire: 0, perm: 0, hold: 0, total: 0 });
+check('연도별 합 = 10년 내 합계', eq(ySum, { transfer: tl.summary.whole.transfer, expire: tl.summary.whole.expire, perm: tl.summary.whole.perm, hold: tl.summary.whole.hold, total: tl.summary.whole.total }));
+check('기한별 합 = 연도 안 + 이전 + 이후 + 미정', ['transfer', 'expire', 'perm', 'hold'].every((k) => tl.summary.whole[k] + tl.past[k] + tl.beyond[k] + (k === 'transfer' ? tl.undated.rows : 0) === tl.rows.filter((r) => r.arrivals[k] != null).length), `${tl.past.total}/${tl.beyond.total}`);
+const jb = batch.judgeBatch(sched.accrue(TL.bundles[0].rows, TL.default.from_year, TL.default.to_year).slice(0, 50), { today: tl.today, minima: demo.minima });
+check('일괄 판정(bm_batch_judge)과 같은 판정 — 50철', jb.rows.every((r, i) => r.disposition === tl.rows[i].disposition && r.actionYear === tl.rows[i].actionYear && r.due === tl.rows[i].due && r.check === tl.rows[i].check));
+const permRow = tl.rows.find((r) => r.retention === '영구');
+check('영구 이관 연도 = transfer_schedule 그대로', !!permRow && permRow.arrivals.perm === bm.transferSchedule({ end_year: permRow.end_year, retention: permRow.retention, form: permRow.form, org: permRow.org, basis_date: tl.today }).permanent.year);
+check('프리셋 기대값과 일치(3묶음)', TL.bundles.every((b) => {
+  const r = sched.disposeTimeline({ rows: b.rows, ...TL.default, minima: demo.minima });
+  return eq(r.years, b.expect.years) && eq(r.summary, b.expect.summary) && eq(r.due.totals, b.expect.totals) && r.records === b.expect.records && eq(r.past, b.expect.past) && eq(r.beyond, b.expect.beyond);
+}));
+const one = [{ name: '2026년 전자 5년 철', retention: '5년', form: '전자', org: '미설치' }];
+const t26 = sched.disposeTimeline({ rows: one, base_year: 2026, from_year: 2026, to_year: 2026 });
+const t27 = sched.disposeTimeline({ rows: one, base_year: 2027, from_year: 2026, to_year: 2026 });
+check('기준 연도를 2027로 두면 개정 시행령이 적용되어 연장 한도가 바뀜(기록관 미설치 2036→2032)',
+  t26.rows[0].dueState.includes('예정') && t27.rows[0].dueState.includes('대상') && t27.today === '2027-01-01'
+  && bm.transferSchedule({ end_year: 2026, retention: '5년', org: '미설치', basis_date: t26.today }).office.limit === '2036-12-31'
+  && bm.transferSchedule({ end_year: 2026, retention: '5년', org: '미설치', basis_date: t27.today }).office.limit === '2032-12-31');
+check('단위과제 1개 해 1년 = 철 1건', tl.rows[0].no === 1 && tl.rows.filter((r) => r.end_year === TL.default.to_year).length === 120);
+const tlCsv = sched.timelineCSV(tl);
+check('만료 목록 CSV — 머리글 12열 · 줄 수', tlCsv.split('\r\n')[0].split(',').length === 12 && tlCsv.split('\r\n').length === tl.due.rows.length + 3, `${tlCsv.split('\r\n').length}`);
+check('만료 목록 CSV — 도래 연도가 기간 안', tl.due.rows.every((r) => r.upcoming >= tl.base_year && r.upcoming <= tl.base_year + tl.horizon - 1));
+const tlDoc = sched.timelineDocHTML(tl);
+check('공문서(.doc) — 연도별 도래 표가 앞에 붙음', tlDoc.includes('2. 연도별 처분 도래') && tlDoc.includes('3. 보존기간별 판정 요약') && tlDoc.includes('단위과제 120개') && tlDoc.includes('Word'));
+check('공문서(.doc) — 일괄 판정 문서는 절 번호 그대로', batch.toDocHTML(jb).includes('2. 보존기간별 판정 요약') && !batch.toDocHTML(jb).includes('연도별 처분 도래'));
+check('페이지 엔진에 schedule.js 해시', html.includes(`sha256:${sha16(path.join(ROOT, 'mcp/lib/schedule.js'))}`));
+check('페이지 엔진이 타임라인도 돌린다', !!page && typeof page.disposeTimeline === 'function'
+  && eq(page.disposeTimeline({ rows: TL.bundles[1].rows, ...TL.default, minima: demo.minima }).years, TL.bundles[1].expect.years)
+  && page.timelineCSV(page.disposeTimeline({ rows: TL.bundles[1].rows, ...TL.default, minima: demo.minima })).split('\r\n').length === TL.bundles[1].expect.totals.계 + 3);
+
 let all = true;
 for (const [label, ok, detail] of results) {
   all = all && ok;

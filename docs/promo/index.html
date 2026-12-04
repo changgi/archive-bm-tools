@@ -76,11 +76,11 @@ footer{border-top:1px solid var(--line)}
 @media(prefers-reduced-motion:no-preference){#pull{transition:transform .6s ease}}
 /* ── 1클릭 체험 ── */
 .badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 22px}
-.badge{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0 13px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:13.5px;color:var(--mute)}
-.badge b{color:var(--ink)}
-.badge .tick{color:var(--ok);font-weight:700}
+.badge{display:inline-block;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:13.5px;color:var(--mute);line-height:1.5}
+.badge b{color:var(--ink);white-space:nowrap}
+.badge .tick{color:var(--ok);font-weight:700;margin-right:5px}
 .badge code{font-size:12.5px;color:var(--ink)}
-.badge button{min-height:28px;padding:0 9px;font-size:12px;border-width:1px;border-radius:999px}
+.badge button{min-height:28px;padding:0 9px;font-size:12px;border-width:1px;border-radius:999px;margin-left:6px;vertical-align:middle}
 .demo-box{border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden}
 .tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);background:var(--panel)}
 .tabs button{border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;color:var(--mute);min-height:52px;padding:0 18px;font-size:15px;box-shadow:none}
@@ -133,6 +133,39 @@ textarea#b-paste{font:inherit;font-size:15px;width:100%;min-height:82px;padding:
 #b-summary tr.total th,#b-summary tr.total td{border-top:2px solid var(--ink);font-weight:700;background:var(--bg)}
 button.del{min-height:44px;padding:0 10px;font-size:13px;border-width:1px;background:transparent;color:var(--mute)}
 h3.sub{font-size:15px;margin:18px 0 6px;color:var(--mute)}
+/* ── 처분 일정 타임라인 ── */
+.tlform{grid-template-columns:repeat(auto-fit,minmax(min(100%,128px),1fr));margin-bottom:10px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin:0 0 8px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:11px 14px}
+.tile.now{border-color:var(--red);border-width:2px;padding:10px 13px}
+.tile h4{font-size:13px;color:var(--mute);margin:0 0 2px;font-weight:600}
+.tile .n{font-size:27px;font-weight:700;line-height:1.1;margin:0;font-variant-numeric:tabular-nums}
+.tile .k{font-size:12.5px;color:var(--mute);margin:4px 0 0}
+.tl{display:grid;gap:2px;margin:2px 0 4px}
+.tl-row{display:grid;grid-template-columns:64px minmax(0,1fr);gap:2px 10px;align-items:center;padding:4px 0;border-bottom:1px dashed var(--line)}
+.tl-row.head{border-bottom:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--mute);padding-bottom:2px}
+.tl-row.now{background:var(--panel);box-shadow:inset 3px 0 0 var(--red);padding-left:8px}
+.tl-row.past .tl-yr{color:var(--mute);font-weight:400}
+.tl-yr{font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.bar{display:flex;height:15px;border-radius:3px;overflow:hidden;background:var(--bg);border:1px solid var(--line)}
+.bar i{display:block;height:100%}
+.bar .s1{background:var(--ok)}
+.bar .s2{background:var(--red)}
+.bar .s3{background:var(--board)}
+.bar .s4{background:var(--mute)}
+.tl-num{grid-column:2;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.tl-num b{color:var(--ink);font-weight:700}
+.tl-legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12.5px;color:var(--mute);margin:0 0 6px;max-width:none}
+.tl-legend span{display:inline-flex;align-items:center;gap:5px}
+.tl-legend i{width:11px;height:11px;border-radius:2px;display:inline-block}
+.tl-legend .s1{background:var(--ok)}
+.tl-legend .s2{background:var(--red)}
+.tl-legend .s3{background:var(--board)}
+.tl-legend .s4{background:var(--mute)}
+@media(max-width:640px){.tl-row{grid-template-columns:46px minmax(0,1fr)}.tl-yr{font-size:13px}}
+#e-list{max-width:none}
+#e-list td,#e-list th{font-size:13px}
+@media(min-width:601px){#e-list th:nth-child(1),#e-list td:nth-child(1){width:64px}#e-list th:nth-child(3),#e-list td:nth-child(3){width:74px}#e-list th:nth-child(4),#e-list td:nth-child(4){width:78px}}
 @media(max-width:600px){#b-summary td,#b-summary th{text-align:start}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -164,12 +197,13 @@ h3.sub{font-size:15px;margin:18px 0 6px;color:var(--mute)}
 
 <section class="band" id="demo">
   <div class="wrap">
-  <h2>기준표를 펴기 전에, 네 번 눌러 봅니다</h2>
-  <p class="lead">법정 보존기간 조회 → 폐기·이관 판정 → 법령 근거 대조, 그리고 여러 건을 한 번에 판정해 공문서로 내보내는 일괄 판정기. 아래 버튼을 누르면 MCP 서버와 같은 코드가 돌려주는 답을 그대로 펼칩니다. 설치 없이, 서버 호출 없이 이 페이지 안에서 돕니다.</p>
+  <h2>기준표를 펴기 전에, 다섯 번 눌러 봅니다</h2>
+  <p class="lead">법정 보존기간 조회 → 폐기·이관 판정 → 법령 근거 대조, 여러 건을 한 번에 판정해 공문서로 내보내는 일괄 판정기, 그리고 생산연도 창을 바꾸면 <b>올해·내년·5년 내 도래하는 이관·폐기·보존 만료</b>를 연도별로 다시 세는 처분 일정 타임라인. 아래 버튼을 누르면 MCP 서버와 같은 코드가 돌려주는 답을 그대로 펼칩니다. 설치 없이, 서버 호출 없이 이 페이지 안에서 돕니다.</p>
   <div class="badges">
     <span class="badge"><span class="tick" aria-hidden="true">✓</span><b>시험 176/176 통과</b> · Python 3.12(LibreOffice 포함)</span>
     <span class="badge">법정 보존기간 <b>10,084</b>행 · 법정 최소 <b>51</b>행(28개 법령) · 도구 <b>12</b>종</span>
     <span class="badge">일괄 판정 <b>50건</b>까지 · 공문서(.doc)·CSV 내려받기 · MCP <code>bm_batch_judge</code> · 서버 전송 0바이트</span>
+    <span class="badge">📅 처분 일정 <b>10년</b> 타임라인 · 단위과제 <b>120</b>과제 × 생산연도 = <b>1,200</b>철 · 만료 목록 .doc·CSV</span>
     <span class="badge">데이터 지문 <code id="shashort">sha256 …</code><button id="copysha" type="button">복사</button></span>
   </div>
   <div class="demo-box">
@@ -178,6 +212,7 @@ h3.sub{font-size:15px;margin:18px 0 6px;color:var(--mute)}
       <button type="button" role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false" tabindex="-1">2. 폐기·이관 판정</button>
       <button type="button" role="tab" id="tab-c" aria-controls="panel-c" aria-selected="false" tabindex="-1">3. 법령 근거 대조</button>
       <button type="button" role="tab" id="tab-d" aria-controls="panel-d" aria-selected="false" tabindex="-1">4. 다건 일괄 판정</button>
+      <button type="button" role="tab" id="tab-e" aria-controls="panel-e" aria-selected="false" tabindex="-1">5. 📅 처분 일정</button>
     </div>
     <div class="tabpanel" id="panel-a" role="tabpanel" aria-labelledby="tab-a">
       <p class="ask">“이 기록, 법으로 몇 년 보관해야 하나요?”</p>
@@ -240,9 +275,38 @@ h3.sub{font-size:15px;margin:18px 0 6px;color:var(--mute)}
       <p class="small" id="b-flag" aria-live="polite"></p>
       <p class="srcs" id="src-d"></p>
     </div>
+    <div class="tabpanel" id="panel-e" role="tabpanel" aria-labelledby="tab-e" hidden>
+      <p class="ask">“올해·내년, 우리 기록관에는 무엇이 먼저 도래하나요?”</p>
+      <div class="presets" id="presets-e" role="group" aria-label="표본 묶음 고르기"></div>
+      <div class="bform tlform">
+        <label for="e-base">기준 연도<select id="e-base"></select></label>
+        <label for="e-from">생산 시작<select id="e-from"></select></label>
+        <label for="e-to">생산 끝<select id="e-to"></select></label>
+        <label for="e-form">형태<select id="e-form"><option>전자</option><option>비전자</option></select></label>
+        <label for="e-org">기관<select id="e-org"><option>기록관</option><option>미설치</option></select></label>
+        <button type="button" class="ghost" id="e-reset">기본값으로</button>
+      </div>
+      <p class="call" id="call-e"></p>
+      <div class="tiles" id="e-tiles"></div>
+      <h3 class="sub">📅 연도별 처분 도래 — 막대 하나가 한 해입니다</h3>
+      <p class="tl-legend" id="e-legend"></p>
+      <div class="tl" id="e-tl" role="table" aria-label="연도별 처분 도래 건수"></div>
+      <p class="small" id="e-note" aria-live="polite"></p>
+      <h3 class="sub">도래 목록 — 내려받기와 같은 자료</h3>
+      <div class="scroll"><table class="stack" id="e-list">
+        <thead><tr><th>도래</th><th>단위과제(철)</th><th>보존기간</th><th>생산연도</th><th>처리과 이관</th><th>보존 만료</th><th>영구 이관</th><th>판정</th></tr></thead>
+        <tbody id="e-body"></tbody>
+      </table></div>
+      <div class="brow">
+        <button type="button" id="e-doc" disabled>공문서(.doc) 내려받기</button>
+        <button type="button" class="ghost" id="e-csv" disabled>CSV 내려받기</button>
+        <span class="small">브라우저 안에서 만듭니다 — 서버로 보내는 바이트 0</span>
+      </div>
+      <p class="srcs" id="src-e"></p>
+    </div>
   </div>
-  <p class="small">답은 저장소에 커밋된 법령 자산으로 계산합니다. MCP 정적 검증 39/39 · 일괄 판정 시험 41/41 · 라이브 엔드포인트 18/18(2026-12-04)도 통과했습니다. 법정 기간은 <b>최소선</b>이라 기관 기준표가 더 길면 그대로 두고, 짧을 때만 늘립니다. 폐기·이관 집행은 언제나 담당자가 합니다.</p>
-  <p class="small">2026-12-18 공공AX 언컨퍼런스 <b>#t/56</b> 「고문서부터 기록물관리기준표까지 — 공무원이 만든 기록관리 MCP 3종 실전 운영기」에서 이 네 장면으로 설명합니다. <a href="../contest/">발표자료·3D</a> · <a href="https://changgi.archives.ai.kr">포트폴리오</a></p>
+  <p class="small">답은 저장소에 커밋된 법령 자산으로 계산합니다. MCP 정적 검증 44/44 · 일괄 판정 시험 56/56 · 라이브 엔드포인트 18/18(2026-12-04)도 통과했습니다. 법정 기간은 <b>최소선</b>이라 기관 기준표가 더 길면 그대로 두고, 짧을 때만 늘립니다. 폐기·이관 집행은 언제나 담당자가 합니다.</p>
+  <p class="small">2026-12-18 공공AX 언컨퍼런스 <b>#t/56</b> 「고문서부터 기록물관리기준표까지 — 공무원이 만든 기록관리 MCP 3종 실전 운영기」에서 이 다섯 장면으로 설명합니다. <a href="../contest/">발표자료·3D</a> · <a href="https://changgi.archives.ai.kr">포트폴리오</a></p>
   </div>
 </section>
 
@@ -298,8 +362,8 @@ h3.sub{font-size:15px;margin:18px 0 6px;color:var(--mute)}
 </div></footer>
 
 <script>
-/* 일괄 판정 엔진 — mcp/lib/{rules,transfer,batch}.js 본문 그대로(빌드 때 make.py가 넣는다).
-   rules.js sha256:f37e96cd864d99e5 · transfer.js sha256:70dbd5b1b157dae9 · batch.js sha256:a93d65fe5e93a3f8 */
+/* 일괄 판정·처분 일정 엔진 — mcp/lib/{rules,transfer,batch,schedule}.js 본문 그대로(빌드 때 make.py가 넣는다).
+   rules.js sha256:f37e96cd864d99e5 · transfer.js sha256:70dbd5b1b157dae9 · batch.js sha256:bcf496f8ebb1c726 · schedule.js sha256:6e64bf0e0c22ace6 */
 window.BM_BATCH=(function(){
 'use strict';
 // ── mcp/lib/rules.js ──
@@ -624,13 +688,10 @@ function judgeRow(raw, opts = {}) {
   };
 }
 
-// ── 여러 건 판정 + 요약 ──────────────────────────────────────────────────
-function judgeBatch(rowsIn, opts = {}) {
-  const today = opts.today || todayKST();
-  const minima = Array.isArray(opts.minima) ? opts.minima : [];
-  const rows = (Array.isArray(rowsIn) ? rowsIn : []).slice(0, MAX_ROWS)
-    .map((r, k) => ({ no: k + 1, ...judgeRow(r || {}, { today, minima }) }));
-
+// ── 요약(보존기간별 표 + 합계 + 확인할 것) ────────────────────────────────
+//   판정이 끝난 행들만 받는다. 일괄 판정(judgeBatch)과 처분 일정 시뮬레이터(schedule.js)가 같이 쓴다.
+function summarize(rowsIn) {
+  const rows = Array.isArray(rowsIn) ? rowsIn : [];
   const buckets = [];
   const seen = new Map();
   for (const b of PERIOD_BUCKETS) seen.set(b, { bucket: b, 이관: 0, 평가심의: 0, 보류: 0, 계: 0 });
@@ -653,8 +714,6 @@ function judgeBatch(rowsIn, opts = {}) {
   for (const r of rows) totals[r.disposition] += 1;
 
   return {
-    today,
-    rows,
     buckets,
     totals,
     flags: {
@@ -664,6 +723,16 @@ function judgeBatch(rowsIn, opts = {}) {
       unreadable: rows.filter((r) => r.bucket === '기간 미확인').length,
     },
   };
+}
+
+// ── 여러 건 판정 + 요약 ──────────────────────────────────────────────────
+function judgeBatch(rowsIn, opts = {}) {
+  const today = opts.today || todayKST();
+  const minima = Array.isArray(opts.minima) ? opts.minima : [];
+  const rows = (Array.isArray(rowsIn) ? rowsIn : []).slice(0, MAX_ROWS)
+    .map((r, k) => ({ no: k + 1, ...judgeRow(r || {}, { today, minima }) }));
+  const sum = summarize(rows);
+  return { today, rows, buckets: sum.buckets, totals: sum.totals, flags: sum.flags };
 }
 
 // ── 내보내기: CSV ────────────────────────────────────────────────────────
@@ -701,6 +770,21 @@ function toDocHTML(result, opts = {}) {
     `처리과 이관기한 지남 ${result.flags.overdue}건`,
     `확인 필요 ${result.flags.needsCheck}건`,
   ].join(' · ');
+
+  // 처분 일정 시뮬레이터 내려받기면 연도별 도래 표를 앞에 둔다(일괄 판정 문서는 그대로).
+  const plan = opts.plan && Array.isArray(opts.plan.rows) && opts.plan.rows.length ? opts.plan : null;
+  const noSummary = plan ? '3' : '2';
+  const noDetail = plan ? '4' : '3';
+  const noNotes = plan ? '5' : '4';
+  const planHTML = plan
+    ? `<h2>2. 연도별 처분 도래</h2>
+<p>○ 기준: ${esc(String(plan.base_year))}년 1월 1일 · 단위과제 ${esc(String(plan.unit_tasks || 0))}개 × 생산연도 ${esc(String(plan.from_year))}~${esc(String(plan.to_year))}년 = ${plan.sample}철</p>
+<table>
+<thead><tr><th>연도</th><th>처리과 → 기록관</th><th>보존기간 만료</th><th>영구 이관</th><th>확인 필요</th><th>계</th></tr></thead>
+<tbody>${plan.rows.map((y) => `<tr><td class="c">${esc(String(y.year))}</td><td class="c">${y.transfer}</td><td class="c">${y.expire}</td><td class="c">${y.perm}</td><td class="c">${y.hold}</td><td class="c">${y.total}</td></tr>`).join('')}
+</tbody></table>
+<p class="small">기준 연도 이전 도래 ${plan.past}건 · 표시 기간 이후 ${plan.beyond}건 · 연도 미정 ${plan.undated}건 — 한 건이 이관·만료 두 기한을 함께 가질 수 있어 줄 합은 건수보다 큽니다.</p>`
+    : '';
 
   const summary = result.buckets.map((b) => `<tr><td class="c">${esc(b.bucket)}</td><td class="c">${b.이관}</td><td class="c">${b.평가심의}</td><td class="c">${b.보류}</td><td class="c">${b.계}</td></tr>`).join('');
   const detail = result.rows.map((r) => [
@@ -744,25 +828,26 @@ td.c{text-align:center;white-space:nowrap}
 <p class="meta">${esc(org)} · ${esc(date)}</p>
 
 <h2>1. 판정 개요</h2>
-<p>○ 대상: ${result.totals.계}건 (브라우저에서 입력한 표)</p>
+<p>○ 대상: ${result.totals.계}건 (${plan ? '처분 일정 시뮬레이터가 추린 표' : '브라우저에서 입력한 표'})</p>
 <p>○ 판정: 이관 ${result.totals.이관}건 · 평가심의 ${result.totals.평가심의}건 · 보류 ${result.totals.보류}건</p>
 <p>○ 확인할 것: ${esc(memo)}</p>
 <p>○ 근거: 공공기록물 관리에 관한 법률 시행령(대통령령 제36607호, 2026. 8. 25. 시행) 제26조③·제31조·제32조, 부칙 제16조①·제17조①, 같은 법 제19조③(2027. 4. 14. 시행)</p>
+${planHTML}
 
-<h2>2. 보존기간별 판정 요약</h2>
+<h2>${noSummary}. 보존기간별 판정 요약</h2>
 <table>
 <thead><tr><th>보존기간</th><th>이관</th><th>평가심의</th><th>보류</th><th>계</th></tr></thead>
 <tbody>${summary}
 <tr><th>계</th><th>${result.totals.이관}</th><th>${result.totals.평가심의}</th><th>${result.totals.보류}</th><th>${result.totals.계}</th></tr></tbody>
 </table>
 
-<h2>3. 기록물별 판정</h2>
+<h2>${noDetail}. 기록물별 판정</h2>
 <table>
 <thead><tr><th>연번</th><th>기록물명</th><th>보존기간</th><th>생산연도</th><th>형태</th><th>판정</th><th>판정 연도</th><th>판정 사유</th></tr></thead>
 <tbody>${detail}</tbody>
 </table>
 
-<h2>4. 확인할 사항</h2>
+<h2>${noNotes}. 확인할 사항</h2>
 ${notes.map((n) => `<p>○ ${esc(n)}</p>`).join('\n')}
 
 <table class="sign"><tr><th>작성</th><th>검토</th><th>결재</th></tr><tr><td>${esc(writer)}</td><td></td><td></td></tr></table>
@@ -789,13 +874,184 @@ function parseRows(text) {
   }
   return out.slice(0, MAX_ROWS);
 }
-return {judgeBatch, judgeRow, parsePeriod, bucketOf, expiryOf, toCSV, toDocHTML, parseRows, rankOf, PERIOD_BUCKETS, DISPOSITIONS, MAX_ROWS};
+
+// ── mcp/lib/schedule.js ──
+// 처분 일정 타임라인 — 생산연도 창과 기준 연도를 주면 해마다 무엇이 도래하는지 센다.
+//   판정은 batch.js judgeRow 하나만 쓴다(그 안에서 transfer.js의 transferSchedule과 rules.js가 돈다).
+//   그래서 이 페이지의 막대와 MCP의 다건 판정이 같은 입력에 같은 연도를 내놓는다 — 숫자를 따로 세지 않는다.
+//   import 문은 빌드 때 걷어 내고 페이지에 그대로 넣는다(make.py) — 페이지에서 도는 코드가 곧 이 파일이다.
+//
+//   네 가지 기한(한 철이 두 기한을 함께 가질 수 있다)
+//     transfer — 처리과 → 기록관 이관 기한 (transferSchedule.office.applied, 시행령 제26조③)
+//     expire   — 30년 미만 보존기간 만료 → 평가심의 (batch.js expiryOf, 법 제27조·시행령 제41조)
+//     perm     — 30년 이상 영구기록물관리기관 이관 (transferSchedule.permanent.year, 부칙 제16조①·제17조①)
+//     hold     — 2027 개정 시행령을 확인해야 확정되는 연도(준영구·30년의 예정 연도)
+
+const TIMELINE_YEARS = 10;
+
+// 화면·문서에서 쓰는 기한 순서와 이름
+const SERIES = [
+  ['transfer', '처리과 → 기록관 이관'],
+  ['expire', '보존기간 만료'],
+  ['perm', '영구 이관'],
+  ['hold', '확인 필요'],
+];
+
+const zero = () => ({ transfer: 0, expire: 0, perm: 0, hold: 0, total: 0 });
+
+function addTo(line, key) {
+  line[key] += 1;
+  line.total += 1;
+}
+
+const yearOf = (d) => {
+  const m = String(d == null ? '' : d).match(/^(\d{4})/);
+  return m ? Number(m[1]) : null;
+};
+
+const sumOf = (lines) => lines.reduce((a, l) => ({
+  transfer: a.transfer + l.transfer, expire: a.expire + l.expire,
+  perm: a.perm + l.perm, hold: a.hold + l.hold, total: a.total + l.total,
+}), zero());
+
+// 생산연도 범위와 단위과제 묶음 → 철 목록. 묶음의 과제 하나가 범위의 해마다 한 철씩 생긴다.
+function accrue(rowsIn, from, to) {
+  const list = Array.isArray(rowsIn) ? rowsIn : [];
+  const a = Math.trunc(Number(from));
+  const b = Math.trunc(Number(to));
+  if (!list.length || !Number.isFinite(a) || !Number.isFinite(b)) return list.map((r) => ({ ...r }));
+  const lo = Math.min(a, b);
+  const hi = Math.max(a, b);
+  const out = [];
+  for (let y = lo; y <= hi; y += 1) for (const r of list) out.push({ ...r, end_year: y });
+  return out;
+}
+
+// 판정이 끝난 한 행에서 네 기한의 연도를 뽑는다 — 판정 자체는 다시 하지 않는다.
+function arrivalsOf(row) {
+  const r = row || {};
+  const transfer = yearOf(r.due);
+  const expire = r.disposition === '평가심의' && r.actionYear ? r.actionYear : null;
+  const perm = r.disposition === '이관' && r.actionYear ? r.actionYear : null;
+  const hold = r.disposition === '보류' && r.check === '개정 시행령 확인' && r.actionYear ? r.actionYear : null;
+  return { transfer, expire, perm, hold };
+}
+
+function disposeTimeline(opts = {}) {
+  const rowsIn = Array.isArray(opts.rows) ? opts.rows : [];
+  const horizon = Math.min(30, Math.max(1, Math.trunc(Number(opts.horizon)) || TIMELINE_YEARS));
+  const base = Math.trunc(Number(opts.base_year)) || yearOf(opts.today) || 2026;
+  const today = String(opts.today || `${base}-01-01`).slice(0, 10);
+  const minima = Array.isArray(opts.minima) ? opts.minima : [];
+  const form = /비전자|종이|서면/.test(String(opts.form || '')) ? '비전자' : '전자';
+  const org = String(opts.org || '').includes('미설치') ? '미설치' : '기록관';
+  const from = Math.trunc(Number(opts.from_year)) || base;
+  const to = Math.trunc(Number(opts.to_year)) || from;
+
+  // 한 건씩 judgeRow — 일괄 판정(MCP)과 같은 함수다. 50건 상한은 붙이지 않는다(표본 전체를 세야 한다).
+  const records = accrue(rowsIn, from, to).map((raw, k) => {
+    const rec = { ...raw };
+    if (!rec.form) rec.form = form; // 묶음이 형태를 정하지 않았으면 화면 선택을 따른다
+    if (!rec.org) rec.org = org;
+    const judged = judgeRow(rec, { today, minima });
+    const arrivals = arrivalsOf(judged);
+    const known = [arrivals.transfer, arrivals.expire, arrivals.perm, arrivals.hold].filter((y) => y != null);
+    return { no: k + 1, ...judged, arrivals, first: known.length ? Math.min(...known) : null };
+  });
+  const rows = records;
+
+  const past = zero();
+  const beyond = zero();
+  const undated = { ...zero(), rows: 0 };
+  const years = [];
+  for (let y = base; y < base + horizon; y += 1) years.push({ year: y, ...zero() });
+  const byYear = new Map(years.map((line) => [line.year, line]));
+  const last = base + horizon - 1;
+
+  for (const r of rows) {
+    let any = false;
+    for (const [key] of SERIES) {
+      const y = r.arrivals[key];
+      if (y == null) continue;
+      any = true;
+      if (y < base) addTo(past, key);
+      else if (y > last) addTo(beyond, key);
+      else addTo(byYear.get(y), key);
+    }
+    if (!any) {
+      undated.rows += 1;
+      undated.total += 1;
+    }
+  }
+
+  const at = (y) => byYear.get(y) || { year: y, ...zero() };
+  const span = (n) => {
+    const list = years.slice(0, Math.min(n, horizon));
+    return { from: base, to: base + list.length - 1, ...sumOf(list) };
+  };
+  const summary = { this_year: at(base), next_year: at(base + 1), five_year: span(5), whole: span(horizon), past, beyond, undated };
+
+  // 내려받을 목록 — 표시 기간 안에 기한이 오는 철(이전 기한이 지난 철도 앞으로의 기한이 있으면 넣는다).
+  const upcoming = (r) => {
+    const list = SERIES.map(([key]) => r.arrivals[key]).filter((y) => y != null && y >= base && y <= last);
+    return list.length ? Math.min(...list) : null;
+  };
+  const dueRows = rows
+    .map((r) => ({ ...r, upcoming: upcoming(r) }))
+    .filter((r) => r.upcoming != null)
+    .sort((a, b) => a.upcoming - b.upcoming || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0) || a.no - b.no)
+    .map((r, k) => ({ ...r, no: k + 1 }));
+  const sum = summarize(dueRows);
+  const due = { today, rows: dueRows, buckets: sum.buckets, totals: sum.totals, flags: sum.flags };
+
+  return {
+    today, base_year: base, from_year: Math.min(from, to), to_year: Math.max(from, to),
+    horizon, form, org, unit_tasks: rowsIn.length, records: records.length,
+    rows, years, past, beyond, undated, summary, due,
+    plan: {
+      base_year: base, from_year: Math.min(from, to), to_year: Math.max(from, to),
+      sample: records.length, unit_tasks: rowsIn.length, rows: years, past: past.total, beyond: beyond.total, undated: undated.rows,
+    },
+  };
+}
+
+// ── 내보내기: 만료·이관 도래 목록 CSV (UTF-8 BOM은 페이지가 붙인다) ──────────
+const TL_HEAD = ['연번', '가장 이른 도래', '기록물명', '보존기간', '생산연도', '형태', '처리과→기록관', '보존기간 만료', '영구 이관', '확인 필요', '판정', '판정 사유'];
+
+const tlCell = (v) => {
+  const s = String(v == null ? '' : v);
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+
+function timelineCSV(res) {
+  const lines = [TL_HEAD.map(tlCell).join(',')];
+  const y = (v) => (v == null ? '' : `${v}년`);
+  for (const r of res.due.rows) {
+    lines.push([
+      r.no, y(r.upcoming), r.name, r.retention, r.end_year || '', r.form,
+      r.due || '', y(r.arrivals.expire), y(r.arrivals.perm), y(r.arrivals.hold),
+      r.disposition, r.basis,
+    ].map(tlCell).join(','));
+  }
+  const s = res.summary;
+  lines.push('');
+  lines.push(['합계', '', `${res.base_year}~${res.base_year + res.horizon - 1}년 도래 ${res.due.rows.length}건`, '', '', '', '', '', '', '',
+    `올해 ${s.this_year.total} · 내년 ${s.next_year.total} · 5년 ${s.five_year.total}`, ''].map(tlCell).join(','));
+  return lines.join('\r\n');
+}
+
+function timelineDocHTML(res, opts = {}) {
+  const title = opts.title || `기록물 처분 일정 — ${res.base_year}년 기준 ${res.horizon}년 내 도래 목록`;
+  return toDocHTML(res.due, { ...opts, title, plan: res.plan });
+}
+return {judgeBatch, judgeRow, parsePeriod, bucketOf, expiryOf, toCSV, toDocHTML, parseRows, rankOf, PERIOD_BUCKETS, DISPOSITIONS, MAX_ROWS,
+  disposeTimeline, arrivalsOf, accrue, timelineCSV, timelineDocHTML};
 })();
 </script>
 <script>
 {
 const SKILLS=[{"cat": "생산·등록", "id": "production-status-report", "desc": "생산현황 통보서식 서식 1~11 채우기, 입력 폴더 일괄 실행(`run_all.py`)", "new": false}, {"cat": "생산·등록", "id": "records-register-audit", "desc": "정리 기간 등록정보와 실물 점검표 대조(시행규칙 제14조)", "new": false}, {"cat": "생산·등록", "id": "records-qa-gate", "desc": "내보내기 전 목록·메타데이터·이관 패키지 품질 관문, 열 이름 맞춤(`header_check`)", "new": false}, {"cat": "생산·등록", "id": "metadata-autofill", "desc": "본문에서 제목·생산기관·생산일자·문서번호 후보를 근거 위치와 함께", "new": false}, {"cat": "생산·등록", "id": "docno-extract", "desc": "문서번호 추출, 물결표(~) 범위를 낱개로 펼치기", "new": false}, {"cat": "생산·등록", "id": "task-suggest", "desc": "제목으로 공통업무 단위과제·보존기간 후보", "new": false}, {"cat": "생산·등록", "id": "records-schedule-check", "desc": "기록관리기준표 관리항목 점검(NAK 4:2025)", "new": false}, {"cat": "생산·등록", "id": "listing-qa", "desc": "목록 작성·디지털화 사업 검수 — 면표시·편철 순서·쪽수↔이미지·작업자별 표본 3%·99.9% — NAK 23, RAMP 일괄등록 파일(2024 규격)·행정정보DB구축 일괄등록 점검(2023 규격, 이미지 폴더 포함)", "new": true}, {"cat": "생산·등록", "id": "official-doc-check", "desc": "공문서 표기 점검 — 날짜·시간·금액(한글 대조)·항목 기호·붙임·끝 표시 — 행정업무규정 제7조·시행규칙 제2·4조", "new": true}, {"cat": "생산·등록", "id": "archival-description", "desc": "기록물 기술 점검 — 필수요소 6개, 일자 표기·연호 환산, 계층별 일자 — NAK 13", "new": true}, {"cat": "생산·등록", "id": "typed-records-check", "desc": "회의록 구성 요소 8가지, 시청각 생산정보, 사진 등록대상 선정(연사 대표·노출·흑백 변환·저해상도) — 시청각기록물 관리지침 2024", "new": true}, {"cat": "생산·등록", "id": "publications-check", "desc": "발간등록번호·발간주기·송부 책자 3부", "new": false}, {"cat": "생산·등록", "id": "admin-artifacts-check", "desc": "행정박물 기본정보 11항목·유형 7·재질 13종·이관 기한(별표 4·5)", "new": false}, {"cat": "생산·등록", "id": "record-by-design", "desc": "생산 시점 기록화 — 맥락(단위과제·생산자·업무활동·관계)과 증거성(SHA-256·사건 이력)을 붙인 BagIt 패키지, 메타데이터 하나에서 등록대장·공개데이터·요약 HTML·카드·RiC-O 연결 데이터, 고정성 재확인 — NAK 8·RiC-O·PREMIS", "new": true}, {"cat": "생산·등록", "id": "school-records", "desc": "학교기록물 — 졸업대장·시험기록물·학교폭력·보건·급식·동의서 사안별 관리, 이관 시기(기산일부터 2년·전자 1년·연장 10년), 건명 개인정보, 문서고 대장, 폐교 인계 계획 — 2025년 학교기록물 관리 지침", "new": true}, {"cat": "생산·등록", "id": "records-forms", "desc": "시행규칙 별지 서식 작성 — 색인목록(쪽표시 자동), 반출·반입서, 보존·복원처리서, 전자매체 수록계획서, 발간등록 신청, 폐기 금지 요청·해제·연장, 부기·정정 요청", "new": true}, {"cat": "이관·인수", "id": "transfer-schedule", "desc": "이관 기한 계산 — 현행·2027. 1. 1. 시행 규정(기산일부터 1년), 비치기록물 연장 신청 기한, 영구 이관 연도, 별지 제1호의2 연장 목록, 암호화 기록물 목록", "new": true}, {"cat": "이관·인수", "id": "transfer-reconcile", "desc": "이관 목록과 파일·상자 대조, 통합(전자+비전자) 이관 붙임 후보", "new": false}, {"cat": "이관·인수", "id": "transfer-triage", "desc": "인수·기증 폴더 첫 진단 — 포맷 분포·중복·위험 파일", "new": false}, {"cat": "이관·인수", "id": "format-identify", "desc": "내용으로 실제 포맷 식별, 확장자 불일치", "new": false}, {"cat": "이관·인수", "id": "agency-closure", "desc": "한시·폐지·통합·전환 기관 인계인수 — 관리 주체, 유형별 이관목록, 인계인수서, 체크리스트, 3개월 통보 기한 — NAK 15, 통폐합 기관 기록관리표 통합 초안(단위과제비교표·문제유형)", "new": true}, {"cat": "이관·인수", "id": "office-relocation", "desc": "청사 이전·문서고 이전 — 보유현황 통계, 보존기간 확인, 평가·폐기 후보, 관리번호·레이블, 이송 박스·배가표, 추진상황 점검표 — 국가기록원 청사 이전 매뉴얼", "new": true}, {"cat": "보존", "id": "preservation-convert", "desc": "PDF/A-1b 변환, veraPDF 검증, 날짜 맞춤", "new": false}, {"cat": "보존", "id": "preservation-inspection", "desc": "정수점검·상태검사 주기, 별지 제7호서식 작업지, 복원처리 계획(심화·예방·응급, 탈산 대상) — NAK 25, 첫 상태검사 우선순위·해충 트랩 판정·취약 종이기록물 예방조치(간지·보호 폴더·편철 개선)", "new": true}, {"cat": "보존", "id": "fixity-check", "desc": "SHA-256 기준선과 정기 대조", "new": false}, {"cat": "보존", "id": "scan-qc", "desc": "스캔 이미지 DPI·기울기·빈 면·밝기, NAK 26 매체별 해상도·비트심도·포맷·JPEG 품질, 시청각 디지털화 점검", "new": true}, {"cat": "보존", "id": "media-check", "desc": "기록매체 대장 점검(-R/+R, 4/5, 반도체 1년, 테이프 3년, 마이그레이션)과 간이 검사(복사 전·후·해시) — NAK 12", "new": true}, {"cat": "보존", "id": "stack-environment", "desc": "서고 온습도 기록을 시행령 별표 6 기준(매체별)에 견줌, 이탈 시간, 서고 면적, 장비 점검표, NAK 11 서고 점검표·권 수 환산·검·교정 주기", "new": true}, {"cat": "보존", "id": "box-labels", "desc": "보존상자 편성(생산연도·보존기간·단위과제별), 별표 6 상자 표지 PDF·HTML, 철당 100매 분권 후보", "new": false}, {"cat": "보존", "id": "vital-records", "desc": "필수기록물 필수성 평가표(기능성·고유성·증거성), 보호기간 점검, 관리목록표, 복본·분산(10km) 점검, 10월 31일 검토 기한, 재난 뒤 피해 평가·업무복구 순서 — NAK 2-2", "new": true}, {"cat": "보존", "id": "disaster-recovery", "desc": "수해·화재 피해 종이기록물 응급복구 순서, 48시간 기한·즉시 냉동동결·곰팡이 분리, 포장 라벨, 재질별 건조 방법, 부속서 A·C·D·E, 대피 우선순위 — NAK 38, 필름·사진·테이프 등 종이 외 매체 — NAK 2-1, 행정박물 응급조치(재질 군·직물 48시간·구조 우선순위 1~6등급)", "new": true}, {"cat": "보존", "id": "security-disaster-plan", "desc": "보안·재난관리 체크리스트, 위험평가표(발생가능성×위험도), 업무별 안전규칙, 임무카드·비상용품 점검, 재난 보고서, 영구기관 RTO·RPO — NAK 2-1", "new": true}, {"cat": "공개·활용", "id": "access-request", "desc": "정보공개 결정·연장·이의신청 기한(공휴일 반영), 처리대장·이의신청대장·운영실태(별지 4·11·12)·별표 수수료 계산", "new": true}, {"cat": "공개·활용", "id": "disclosure-reclass", "desc": "공개 재분류 심의 대상, 비공개 사유 결함, 이관 전 재분류, 검토서(16칸)·기준서·체크리스트 — NAK 16-1", "new": true}, {"cat": "공개·활용", "id": "pii-redact", "desc": "주민등록번호·전화번호 등 개인정보 후보와 부분공개용 가림 목록", "new": false}, {"cat": "평가·폐기", "id": "retention-review", "desc": "보존기간 대조 — 기관 기준표·공통업무 준칙·NAK 39 제정(안), 중앙행정기관 고유업무 준칙(2021·2012), 옛 공문서분류표(1964~1997), 기관별 분류기준표 색인(2,416건), 대학(201과제)·의료기관(135과제) 가이드", "new": true}, {"cat": "평가·폐기", "id": "disposal-dossier", "desc": "기록물평가심의서·의견조회표(별지 제10호), 처분결과 등록·폐기 집행 대조·위탁 폐기 점검 — NAK 5-1", "new": true}, {"cat": "평가·폐기", "id": "email-appraisal", "desc": "MBOX·EML 이메일 기록 평가", "new": false}, {"cat": "평가·폐기", "id": "agency-mandates", "desc": "기관별 법정 업무 지도 — 현행 법령 5,689개에서 기관(부·처·청·위원회·특행·지자체·교육청·공공기관)이 법적으로 해야 하는 일(의무·권한), 직제 직무·과 단위 분장 사무, 법의 목적이 지키려는 가치, 위임·위탁, 부처 간·중앙-지방 겹침 업무, 소관 법령의 법정 보존 기록까지 한 장(`agency_profile.py 기관명`)", "new": true}, {"cat": "새 유형 기록", "id": "web-records-check", "desc": "누리집 수집 준비도(robots·사이트맵·리다이렉션), WARC 대조", "new": false}, {"cat": "새 유형 기록", "id": "dataset-schedule", "desc": "행정정보 데이터세트 A·B①~④·C 유형 후보, 선정 협의 서식", "new": false}, {"cat": "새 유형 기록", "id": "classified-records-check", "desc": "비밀기록물 서식 10·11 — 담당자가 비밀 전용 장비에서만 실행", "new": false}, {"cat": "기관평가·보고", "id": "system-requirements", "desc": "기록관리·영구·정부산하·생산시스템 기능요건 점검표(원문 762개), 필수 충족률·미충족 — NAK 6·7·20·19", "new": true}, {"cat": "기관평가·보고", "id": "evaluation-readiness", "desc": "기록관리 기관평가 지표별 증빙 점검, 연간 업무 일정·캘린더(.ics)·기관장 보고 점검표 — NAK 18, 2026 평가 지표별 전국 평균, 일반·공공기관·대학 지침 수행업무 점검표", "new": true}, {"cat": "기관평가·보고", "id": "hwpx-report", "desc": "마크다운 → 한글(HWPX) 보고서, 기관 서식 채움", "new": false}];
-const DEMO={"built":"2026-12-04","release":"2026-11-21","counts":{"catalog":10084,"catalog_laws":6338,"minimum":51,"minimum_laws":28,"items":11805,"skills":45,"scenarios":8},"sha":{"retention":"716396963c9b8def55cbcd6ca6444f39e12feb9f35ab5b58a7976fed16721924","guide":"9d0deb0024bfc9169eb2cc46f3ab502c67191124c382fe59d8f257754bd2d1ad","bytes":15837385},"search":[{"key":"access","label":"개인정보 접속기록","query":"개인정보 접속기록","law":"개인정보의 안전성 확보조치 기준","total":3,"fullCount":2,"rows":[{"i":1788,"law":"개인정보의 안전성 확보조치 기준","art":"제8조(접속기록의 보관 및 점검)","per":"1년이상","nat":"최소 보존","vd":"의무","what":"개인정보처리자는 개인정보처리시스템에 접속한 자(다만, 정보주체는 제외한다)의 접속기록을","txt":"① 개인정보처리자는 개인정보처리시스템에 접속한 자(다만, 정보주체는 제외한다)의 접속기록을 1년 이상 보관ㆍ관리하여야 한다.","org":"","url":"https://www.law.go.kr/행정규칙/개인정보의안전성확보조치기준/제8조"},{"i":1789,"law":"개인정보의 안전성 확보조치 기준","art":"제8조(접속기록의 보관 및 점검)","per":"2년이상","nat":"최소 보존","vd":"의무","what":"다만, 다음 각 호의 어느 하나에 해당하는 경우에는","txt":"다만, 다음 각 호의 어느 하나에 해당하는 경우에는 2년 이상 보관ㆍ관리하여야 한다.","org":"","url":"https://www.law.go.kr/행정규칙/개인정보의안전성확보조치기준/제8조"}]},{"key":"disaster","label":"재난상황 기록","query":"재난상황","law":"재난 및 안전관리 기본법 시행령","total":1,"fullCount":1,"rows":[{"i":990,"law":"재난 및 안전관리 기본법 시행령","art":"제76조(재난상황의 기록 관리)","per":"5년","nat":"최소 보존","vd":"의무","what":"시ㆍ도지사 및 시장ㆍ군수ㆍ구청장은 제1항에 따라 작성된 재난상황의 기록을 재난복구가 끝난 해의 다음 해부터","txt":"② 시ㆍ도지사 및 시장ㆍ군수ㆍ구청장은 제1항에 따라 작성된 재난상황의 기록을 재난복구가 끝난 해의 다음 해부터 5년간 보관하여야 한다.","org":"","url":"https://www.law.go.kr/법령/재난및안전관리기본법시행령/제76조"}]},{"key":"worker","label":"근로자 명부","query":"근로자 명부","law":"근로기준법","total":1,"fullCount":1,"rows":[{"i":262,"law":"근로기준법","art":"제42조(계약 서류의 보존)","per":"3년","nat":"최소 보존","vd":"의무","what":"사용자는 근로자 명부와 대통령령 으로 정하는 근로계약에 관한 중요한 서류를","txt":"사용자는 근로자 명부와 대통령령 으로 정하는 근로계약에 관한 중요한 서류를 3년간 보존하여야 한다.","org":"","url":"https://www.law.go.kr/법령/근로기준법/제42조"}]}],"transfer":[{"key":"e5","label":"2025년 · 전자 · 5년","end_year":2025,"form":"전자","retention":"5년","base":"2026-01-01","office":{"current":"2026-12-31","next":"2026-12-31","currentMax":"2035-12-31","nextMax":"2027-12-31","applied":"2026-12-31","limit":"2035-12-31","state":"2026년 이관 대상"},"permanent":{"target":false,"year":null},"notes":["30년 미만 보존기간 — 영구 이관 대상이 아닙니다. 기록관 보존기간이 끝나면 평가심의를 거쳐 폐기 또는 보존 재책정(공공기록물법 제27조·시행령 제41조)"],"today":"2026-12-04"},{"key":"p_perm","label":"2025년 · 비전자 · 영구","end_year":2025,"form":"비전자","retention":"영구","base":"2026-01-01","office":{"current":"2027-12-31","next":"2026-12-31","currentMax":"2035-12-31","nextMax":"2027-12-31","applied":"2027-12-31","limit":"2035-12-31","state":"2027년 이관 예정"},"permanent":{"target":true,"year":2031},"notes":["2027. 1. 1.부터는 개정 시행령이 적용되지만, 이 철은 2027. 1. 1. 당시 기산일부터 2년 범위로 보관 중인 비전자기록물이어 종전 규정(기산일부터 2년, 2027-12-31까지)을 쓸 수 있습니다 — 부칙 제16조①"],"today":"2026-12-04"},{"key":"e30","label":"2025년 · 전자 · 30년","end_year":2025,"form":"전자","retention":"30년","base":"2026-01-01","office":{"current":"2026-12-31","next":"2026-12-31","currentMax":"2035-12-31","nextMax":"2027-12-31","applied":"2026-12-31","limit":"2035-12-31","state":"2026년 이관 대상"},"permanent":{"target":true,"year":2031},"notes":["법 제19조③ 개정(2026. 10. 13. 공포 · 2027-04-14 시행): 영구기록물관리기관 이관 대상이 '보존기간 30년 이상'에서 '영구 분류 기록물 + 대통령령으로 정하는 기록물'로 바뀝니다. 30년·준영구는 개정 시행령(아직 미확인)에 따라 이관 여부가 정해지므로 그때 확인하세요"],"today":"2026-12-04"}],"compare":[{"name":"진료기록부","period":"3년","judge":"법정 최소 미달 — 기준표를 늘려야 함","via":"기록 이름","matches":1,"best":{"law":"의료법 시행규칙","art":"제15조①2호","per":"10년","eff":"2026. 6. 12.","bas":"","who":"의료인·의료기관 개설자","note":"계속 진료에 필요하면 1회 연장 가능(①단서)","what":"진료기록부"},"others":[]},{"name":"근로자 명부","period":"3년","judge":"법정 최소와 같음","via":"기록 이름","matches":1,"best":{"law":"근로기준법","art":"제42조·시행령 제22조②1호","per":"3년","eff":"2026. 10. 8.","bas":"근로자가 해고·퇴직·사망한 날","who":"근로자를 쓰는 사용자(공무원 외 근로자)","note":"","what":"근로자 명부"},"others":[]},{"name":"개인정보 처리시스템 접속기록","period":"1년","judge":"법정 최소와 같음","via":"기록 이름","matches":1,"best":{"law":"개인정보의 안전성 확보조치 기준(개인정보보호위원회고시)","art":"제8조①","per":"1년","eff":"2026. 7. 1.","bas":"","who":"개인정보처리자","note":"5만명 이상 정보주체·고유식별정보·민감정보를 처리하는 시스템은 2년 이상","what":"개인정보처리시스템 접속기록"},"others":[]},{"name":"소방훈련·교육 기록","period":"1년","judge":"법정 최소 미달 — 기준표를 늘려야 함","via":"기록 이름","matches":2,"best":{"law":"공공기관의 소방안전관리에 관한 규정","art":"제14조③","per":"2년","eff":"2022. 12. 1.","bas":"","who":"공공기관의 장","note":"화재예방법 시행규칙 제36조④도 소방안전관리대상물 관계인에게 같은 2년","what":"소방훈련·교육 기록"},"others":[{"law":"화재의 예방 및 안전관리에 관한 법률 시행규칙","art":"제36조④","per":"2년","eff":"2026. 7. 1."}]}],"minima":[{"word":"근로자\\s*명부|직원\\s*명부","skip":"","law":"근로기준법","art":"제42조·시행령 제22조②1호","per":"3년","what":"근로자 명부","bas":"근로자가 해고·퇴직·사망한 날","who":"근로자를 쓰는 사용자(공무원 외 근로자)","note":"","eff":"2026. 10. 8.","nat":"최소 보존"},{"word":"근로\\s*계약","skip":"","law":"근로기준법","art":"제42조·시행령 제22조①1호","per":"3년","what":"근로계약서","bas":"근로관계가 끝난 날","who":"근로자를 쓰는 사용자(공무원 외 근로자)","note":"","eff":"2026. 10. 8.","nat":"최소 보존"},{"word":"임금\\s*대장|급여\\s*대장|임금\\s*지급|급여\\s*지급","skip":"","law":"근로기준법","art":"제42조·시행령 제22조①2호","per":"3년","what":"임금대장","bas":"마지막으로 써 넣은 날","who":"근로자를 쓰는 사용자(공무원 외 근로자)","note":"","eff":"2026. 10. 8.","nat":"최소 보존"},{"word":"임금\\s*(결정|산정|계산|체계)","skip":"","law":"근로기준법","art":"제42조·시행령 제22조①3호","per":"3년","what":"임금의 결정·지급방법과 임금계산 기초 서류","bas":"완결한 날","who":"근로자를 쓰는 사용자(공무원 외 근로자)","note":"","eff":"2026. 10. 8.","nat":"최소 보존"},{"word":"해고|퇴직\\s*(처리|관리)|근로자\\s*채용|고용\\s*관리","skip":"","law":"근로기준법","art":"제42조·시행령 제22조①4호","per":"3년","what":"고용·해고·퇴직 서류","bas":"근로자가 해고·퇴직한 날","who":"근로자를 쓰는 사용자(공무원 외 근로자)","note":"","eff":"2026. 10. 8.","nat":"최소 보존"},{"word":"승급|감급","skip":"","law":"근로기준법","art":"제42조·시행령 제22조①5호","per":"3년","what":"승급·감급 서류","bas":"완결한 날","who":"근로자를 쓰는 사용자(공무원 외 근로자)","note":"","eff":"2026. 10. 8.","nat":"최소 보존"},{"word":"휴가","skip":"","law":"근로기준법","art":"제42조·시행령 제22조①6호","per":"3년","what":"휴가 서류","bas":"완결한 날","who":"근로자를 쓰는 사용자(공무원 외 근로자)","note":"","eff":"2026. 10. 8.","nat":"최소 보존"},{"word":"서면\\s*합의|탄력적\\s*근로|선택적\\s*근로|보상\\s*휴가","skip":"","law":"근로기준법","art":"제42조·시행령 제22조①8호","per":"3년","what":"근로시간·휴일 등 서면 합의 서류","bas":"서면 합의한 날","who":"근로자를 쓰는 사용자(공무원 외 근로자)","note":"","eff":"2026. 10. 8.","nat":"최소 보존"},{"word":"안전보건관리책임자|안전관리자|보건관리자|산업보건의|안전보건관리담당자","skip":"","law":"산업안전보건법","art":"제164조①1호","per":"3년","what":"안전보건관리책임자·안전관리자·보건관리자·산업보건의 선임 서류","bas":"","who":"사업주","note":"","eff":"2026. 10. 27.","nat":"최소 보존"},{"word":"산업안전보건위원회|노사협의체","skip":"","law":"산업안전보건법","art":"제164조①2호","per":"2년","what":"산업안전보건위원회·노사협의체 회의록","bas":"","who":"사업주","note":"","eff":"2026. 10. 27.","nat":"최소 보존"},{"word":"산업\\s*재해|산재\\s*(발생|조사|보고)|중대\\s*재해","skip":"","law":"산업안전보건법","art":"제164조①4호","per":"3년","what":"산업재해 발생 원인 등 기록","bas":"","who":"사업주","note":"","eff":"2026. 10. 27.","nat":"최소 보존"},{"word":"유해성|위험성\\s*(조사|평가)","skip":"위험성\\s*평가의\\s*실시|평가의\\s*결과와\\s*조치|위험성\\s*평가를\\s*실시한|위험성\\s*평가의\\s*결과를","law":"산업안전보건법","art":"제164조①5호","per":"3년","what":"화학물질 유해성·위험성 조사 서류","bas":"","who":"사업주","note":"","eff":"2026. 10. 27.","nat":"최소 보존"},{"word":"작업\\s*환경\\s*측정","skip":"신뢰성\\s*평가","law":"산업안전보건법","art":"제164조①6호·시행규칙 제241조①","per":"5년","what":"작업환경측정 결과","bas":"","who":"사업주","note":"고용노동부장관 고시 물질 기록이 있으면 30년","eff":"2026. 8. 1.","nat":"최소 보존"},{"word":"건강\\s*진단|특수\\s*건강|일반\\s*건강|건강\\s*검진","skip":"","law":"산업안전보건법","art":"제164조①7호·시행규칙 제241조②","per":"5년","what":"건강진단 결과표","bas":"","who":"사업주","note":"고용노동부장관 고시 물질 취급 근로자는 30년","eff":"2026. 8. 1.","nat":"최소 보존"},{"word":"석면","skip":"","law":"산업안전보건법","art":"제164조③","per":"3년","what":"기관석면조사 결과","bas":"","who":"건축물·설비소유주","note":"일반석면조사 결과는 해체·제거작업이 끝날 때까지","eff":"2026. 10. 27.","nat":"최소 보존"},{"word":"세무|세금\\s*계산서|부가\\s*가치세|원천\\s*징수|법인세|회계\\s*장부|증빙\\s*서류|장부\\s*및\\s*증거\\s*서류|장부와\\s*증거\\s*서류","skip":"","law":"국세기본법","art":"제85조의3②","per":"5년","what":"거래 장부와 증거서류","bas":"해당 국세의 법정신고기한이 지난 날","who":"납세자(법인 등)","note":"역외거래는 7년","eff":"2026. 10. 2.","nat":"최소 보존"},{"word":"소방\\s*(시설)?\\s*(등)?\\s*(자체)?\\s*점검|소방\\s*안전\\s*점검","skip":"","law":"소방시설 설치 및 관리에 관한 법률 시행규칙","art":"제23조④","per":"2년","what":"소방시설등 자체점검 실시결과 보고서(점검표 포함)","bas":"점검이 끝난 날","who":"특정소방대상물 관계인","note":"","eff":"2026. 10. 19.","nat":"최소 보존"},{"word":"환자\\s*명부|환자\\s*등록","skip":"","law":"의료법 시행규칙","art":"제15조①1호","per":"5년","what":"환자 명부","bas":"","who":"의료인·의료기관 개설자","note":"계속 진료에 필요하면 1회 연장 가능(①단서)","eff":"2026. 6. 12.","nat":"최소 보존"},{"word":"진료\\s*기록|의무\\s*기록|환자\\s*진료\\s*및\\s*관리","skip":"","law":"의료법 시행규칙","art":"제15조①2호","per":"10년","what":"진료기록부","bas":"","who":"의료인·의료기관 개설자","note":"계속 진료에 필요하면 1회 연장 가능(①단서)","eff":"2026. 6. 12.","nat":"최소 보존"},{"word":"처방","skip":"대리\\s*수령","law":"의료법 시행규칙","art":"제15조①3호","per":"2년","what":"처방전","bas":"","who":"의료인·의료기관 개설자","note":"","eff":"2026. 6. 12.","nat":"최소 보존"},{"word":"수술\\s*기록|수술\\s*관리|수술실\\s*운영","skip":"","law":"의료법 시행규칙","art":"제15조①4호","per":"10년","what":"수술기록","bas":"","who":"의료인·의료기관 개설자","note":"","eff":"2026. 6. 12.","nat":"최소 보존"},{"word":"검사\\s*(소견|결과|내용)|검체|채혈|채뇨","skip":"","law":"의료법 시행규칙","art":"제15조①5호","per":"5년","what":"검사내용 및 검사소견기록","bas":"","who":"의료인·의료기관 개설자","note":"","eff":"2026. 6. 12.","nat":"최소 보존"},{"word":"방사선\\s*(사진|영상|판독)|영상\\s*판독|영상의학\\s*검사","skip":"","law":"의료법 시행규칙","art":"제15조①6호","per":"5년","what":"방사선 사진(영상물 포함) 및 그 소견서","bas":"","who":"의료인·의료기관 개설자","note":"","eff":"2026. 6. 12.","nat":"최소 보존"},{"word":"간호\\s*기록","skip":"","law":"의료법 시행규칙","art":"제15조①7호","per":"5년","what":"간호기록부","bas":"","who":"의료인·의료기관 개설자","note":"","eff":"2026. 6. 12.","nat":"최소 보존"},{"word":"조산","skip":"","law":"의료법 시행규칙","art":"제15조①8호","per":"5년","what":"조산기록부","bas":"","who":"의료인·의료기관 개설자","note":"","eff":"2026. 6. 12.","nat":"최소 보존"},{"word":"진단서|사망진단|시체검안|제증명","skip":"","law":"의료법 시행규칙","art":"제15조①9호","per":"3년","what":"진단서 등의 부본(진단서·사망진단서·시체검안서)","bas":"","who":"의료인·의료기관 개설자","note":"","eff":"2026. 6. 12.","nat":"최소 보존"},{"word":"장애인\\s*인식\\s*개선|인식\\s*개선\\s*교육","skip":"","law":"장애인복지법","art":"제25조의2②","per":"3년","what":"장애인 인식개선교육 실시 관련 자료","bas":"","who":"국가기관등의 장(국가·지자체·공공기관·학교 등)","note":"","eff":"2026. 10. 2.","nat":"최소 보존"},{"word":"직장\\s*내\\s*장애인|장애인\\s*인식\\s*개선|인식\\s*개선\\s*교육","skip":"","law":"장애인고용촉진 및 직업재활법","art":"제5조의2③","per":"3년","what":"직장 내 장애인 인식개선 교육 실시 관련 자료","bas":"","who":"사업주","note":"","eff":"2026. 5. 12.","nat":"최소 보존"},{"word":"접속\\s*기록|개인정보\\s*처리\\s*시스템","skip":"","law":"개인정보의 안전성 확보조치 기준(개인정보보호위원회고시)","art":"제8조①","per":"1년","what":"개인정보처리시스템 접속기록","bas":"","who":"개인정보처리자","note":"5만명 이상 정보주체·고유식별정보·민감정보를 처리하는 시스템은 2년 이상","eff":"2026. 7. 1.","nat":"최소 보존"},{"word":"접근\\s*권한|권한\\s*(부여|변경|말소)|계정\\s*관리","skip":"","law":"개인정보의 안전성 확보조치 기준(개인정보보호위원회고시)","art":"제5조③","per":"3년","what":"접근 권한 부여·변경·말소 내역","bas":"","who":"개인정보처리자","note":"","eff":"2026. 7. 1.","nat":"최소 보존"},{"word":"재난\\s*상황|재난\\s*대응|재난\\s*복구","skip":"","law":"재난 및 안전관리 기본법 시행령","art":"제76조②","per":"5년","what":"재난상황의 기록","bas":"재난복구가 끝난 해의 다음 해","who":"시·도지사·시장·군수·구청장","note":"","eff":"2026. 11. 12.","nat":"최소 보존"},{"word":"재해\\s*대장|자연\\s*재해|재해\\s*복구","skip":"","law":"자연재해대책법 시행령","art":"제33조의3②","per":"5년","what":"재해대장","bas":"재해복구가 끝난 해의 다음 해","who":"관계 중앙행정기관의 장·지방자치단체의 장","note":"","eff":"2026. 2. 1.","nat":"최소 보존"},{"word":"재산\\s*등록|재산\\s*(변동)?\\s*신고|공직자\\s*재산","skip":"","law":"공직자윤리법 시행령","art":"제36조의3","per":"10년","what":"재산등록·변동신고·심사 관련 제출 자료","bas":"등록의무자가 퇴직한 날","who":"공직자윤리위원회·등록기관의 장","note":"'퇴직한 날부터 10년까지' — 재직 중에는 계속 보존","eff":"2026. 10. 2.","nat":"최소 보존"},{"word":"공무원\\s*제안|제안\\s*(제도|심사|관리)","skip":"","law":"공무원 제안 규정","art":"제23조","per":"2년","what":"채택되지 않은 공무원제안","bas":"채택하지 않기로 결정한 날","who":"중앙행정기관의 장","note":"채택제안은 채택 결정일부터 3년간 실시 여부 확인 등 관리","eff":"2025. 10. 1.","nat":"최소 보존"},{"word":"실내\\s*공기질|공기질\\s*측정","skip":"교사|학교|우수\\s*시설|적용례","law":"실내공기질 관리법","art":"제12조①·시행규칙 제11조⑥","per":"10년","what":"다중이용시설 실내공기질 측정결과","bas":"","who":"다중이용시설의 소유자등(청사·도서관·어린이집 등 포함)","note":"학교 교사(校舍)는 「학교보건법」 시행규칙 제3조④(점검 결과 기록·비치, 기간 없음)를 따름 — 적용 대상 아님","eff":"2026. 3. 26.","nat":"최소 보존"},{"word":"폐쇄회로|CCTV|씨씨티브이|영상\\s*정보","skip":"","law":"영유아보육법","art":"제15조의4③","per":"60일","what":"어린이집 폐쇄회로 텔레비전 영상정보","bas":"","who":"어린이집을 설치·운영하는 자","note":"60일 이상 보관 뒤 내부 관리계획 주기에 따라 삭제(시행규칙 제9조의3)","eff":"2026. 11. 20.","nat":"최소 보존"},{"word":"영상\\s*정보\\s*열람|열람\\s*대장","skip":"","law":"영유아보육법 시행규칙","art":"제9조의7②","per":"3년","what":"영상정보 열람대장","bas":"","who":"어린이집 폐쇄회로 텔레비전 설치·관리자","note":"","eff":"2026. 11. 20.","nat":"최소 보존"},{"word":"회계\\s*장부|증빙\\s*서류|재무\\s*회계|결산|예산\\s*집행","skip":"","law":"사학기관 재무ㆍ회계 규칙","art":"제53조의2①","per":"5년","what":"학교법인·사립학교 장부와 증빙서류","bas":"","who":"학교법인 이사장·사립학교의 장","note":"","eff":"2025. 7. 19.","nat":"최소 보존"},{"word":"보조\\s*사업|보조금\\s*(정산|집행|교부|관리)|국고\\s*보조","skip":"","law":"보조금 관리에 관한 법률 시행령","art":"제10조의2(법 제25조③)","per":"5년","what":"국고보조사업 수행 관련 자료(계산서·증거서류·설명 서류)","bas":"","who":"보조사업자·간접보조사업자(국고보조금을 받는 지자체·공공기관 포함)","note":"보관 자료 범위: 「감사원법」 제25조의 계산서·증거서류와 그 설명 서류(시행령 제10조의2②)","eff":"2026. 8. 25.","nat":"최소 보존"},{"word":"지방\\s*보조|보조\\s*사업|보조금\\s*(정산|집행|교부|관리)","skip":"","law":"지방자치단체 보조금 관리에 관한 법률","art":"제16조③","per":"5년","what":"지방보조사업 수행 관련 자료","bas":"","who":"지방보조사업자","note":"","eff":"2026. 10. 20.","nat":"최소 보존"},{"word":"사회\\s*보장\\s*(정보|급여)|복지\\s*(급여|대상자|서비스)\\s*(신청|조사|관리)|수급자\\s*관리","skip":"","law":"사회보장급여의 이용ㆍ제공 및 수급권자 발굴에 관한 법률","art":"제34조","per":"5년","what":"사회보장정보(보장기관이 처리한 정보)","bas":"","who":"보장기관의 장(지자체 복지부서 등)·한국사회보장정보원","note":"5년이 지나면 파기. 지원대상자 보호에 필요한 정보는 5년을 넘겨 보유할 수 있음(시행규칙 서식 1의2 안내). 공공기록물로 등록된 기록은 공공기록물법 절차","eff":"2026. 10. 8.","nat":"지나면 파기(상한)"},{"word":"보조금\\s*관리\\s*정보|보조금\\s*통합\\s*관리","skip":"","law":"보조금 관리에 관한 법률","art":"제26조의5①","per":"5년","what":"보조금관리정보","bas":"보유한 날","who":"보조금관리정보를 보유한 자","note":"보유한 날부터 5년이 지나면 즉시 파기","eff":"2026. 6. 2.","nat":"지나면 파기(상한)"},{"word":"지방\\s*보조금\\s*관리\\s*정보|보조금\\s*관리\\s*시스템","skip":"","law":"지방자치단체 보조금 관리에 관한 법률","art":"제28조의5①","per":"5년","what":"지방보조금관리정보","bas":"보유한 날","who":"행정안전부장관·지방자치단체의 장","note":"보유한 날부터 5년이 지나면 즉시 파기","eff":"2026. 10. 20.","nat":"지나면 파기(상한)"},{"word":"지역\\s*보건|보건소\\s*(정보|자료)|보건의료\\s*정보|제5조\\s*제5항|제공받은\\s*자료","skip":"","law":"지역보건법","art":"제22조③","per":"5년","what":"지역보건의료 업무로 제공받은 자료·정보","bas":"","who":"시·도지사·시장·군수·구청장·보건의료 관련 기관","note":"제5조⑤⑥에 따라 제공받은 자료·정보는 5년이 지나면 파기","eff":"2025. 6. 21.","nat":"지나면 파기(상한)"},{"word":"소방\\s*훈련|소방\\s*교육","skip":"","law":"공공기관의 소방안전관리에 관한 규정","art":"제14조③","per":"2년","what":"소방훈련·교육 기록","bas":"","who":"공공기관의 장","note":"화재예방법 시행규칙 제36조④도 소방안전관리대상물 관계인에게 같은 2년","eff":"2022. 12. 1.","nat":"최소 보존"},{"word":"소방\\s*훈련\\s*[·ㆍ]?\\s*교육\\s*(실시)?\\s*(결과)?|소방\\s*교육\\s*결과","skip":"","law":"화재의 예방 및 안전관리에 관한 법률 시행규칙","art":"제36조④","per":"2년","what":"소방훈련·교육 실시 결과 기록부","bas":"소방훈련 및 교육을 실시한 날","who":"소방안전관리대상물의 관계인","note":"별지 제28호서식 기록부(법 제37조에 따라 제출하는 대상물은 제출 확인서로 갈음)","eff":"2026. 7. 1.","nat":"최소 보존"},{"word":"학교\\s*급식\\s*(일지|관련\\s*서류)|급식\\s*일지|검수\\s*일지|식재료\\s*검수","skip":"","law":"학교급식법 시행규칙","art":"제7조①2호","per":"3년","what":"학교급식일지·식재료 검수일지·거래명세표","bas":"","who":"학교의 장","note":"제7조①2호 '학교급식관련 서류의 비치 및 보관(보존연한은 3년)'","eff":"2021. 6. 30.","nat":"최소 보존"},{"word":"전기\\s*안전\\s*점검|전기\\s*설비\\s*(정기)?\\s*점검|전기안전\\s*관리","skip":"전기\\s*안전\\s*관리자|안전관리\\s*규정|안전\\s*교육","law":"전기안전관리법 시행규칙","art":"제19조","per":"3년","what":"전기안전점검 결과 기록","bas":"","who":"안전공사가 점검한 시설의 소유자 등","note":"법 제13조③에 따른 점검 결과 서류·자료","eff":"2026. 9. 18.","nat":"최소 보존"},{"word":"저수조\\s*(의\\s*)?(청소|위생\\s*점검|점검)|수질\\s*검사\\s*(결과|기록)|급수\\s*시설\\s*점검","skip":"","law":"수도법 시행규칙","art":"제22조의6","per":"2년","what":"저수조 청소·위생점검·수질검사 결과 기록","bas":"","who":"대형건축물등의 소유자등·저수조청소업자","note":"제22조의4·제22조의5에 따른 청소·위생점검·수질검사 및 조치 결과","eff":"2026. 7. 1.","nat":"최소 보존"},{"word":"폐기물\\s*장부|폐기물\\s*(발생|배출|처리)\\s*(대장|기록|상황)|지정\\s*폐기물\\s*관리|장부\\s*등의\\s*기록과\\s*보존","skip":"","law":"폐기물관리법","art":"제36조①","per":"3년","what":"폐기물 장부(발생·배출·처리상황)","bas":"마지막으로 기록한 날","who":"폐기물 배출자·처리업자","note":"제1호(음식물류 폐기물 신고자)는 2년 — 전자정보처리프로그램 입력 시 예외(단서)","eff":"2026. 11. 12.","nat":"최소 보존"},{"word":"화학물질\\s*(취급)?\\s*(시설)?\\s*점검|유해화학물질\\s*(시설|점검)|취급시설\\s*(등의\\s*)?자체\\s*점검|취급시설\\s*및\\s*장비|화학물질\\s*관리","skip":"관리자|영업\\s*허가|판매업|허가물질","law":"화학물질관리법","art":"제26조①","per":"5년","what":"유해화학물질 취급시설 자체점검 결과","bas":"","who":"유해화학물질 취급시설 설치·운영자","note":"제26조③에 따라 연구실 등은 따로 정함 — 연구실은 「연구실 안전환경 조성에 관한 법률」 적용","eff":"2026. 10. 8.","nat":"최소 보존"}],"batch":[{"key":"basic","label":"8건 · 기록관 기본 세트","rows":[{"name":"근로자 명부","retention":"3년","end_year":2025,"form":"전자","org":"기록관"},{"name":"개인정보 처리시스템 접속기록","retention":"1년","end_year":2025,"form":"전자","org":"기록관"},{"name":"진료기록부","retention":"3년","end_year":2024,"form":"전자","org":"기록관"},{"name":"소방훈련·교육 기록","retention":"1년","end_year":2025,"form":"전자","org":"기록관"},{"name":"2025년 준공 도면","retention":"준영구","end_year":2025,"form":"비전자","org":"기록관"},{"name":"인사 발령 대장","retention":"영구","end_year":2021,"form":"전자","org":"기록관"},{"name":"2010년 퇴직자 급여 대장","retention":"5년","end_year":2010,"form":"전자","org":"기록관"},{"name":"2015년 감사 결과 보고서","retention":"10년","end_year":2015,"form":"전자","org":"기록관"}],"expect":{"totals":{"이관":1,"평가심의":4,"보류":3,"계":8},"buckets":[{"bucket":"영구","이관":1,"평가심의":0,"보류":0,"계":1},{"bucket":"준영구","이관":0,"평가심의":0,"보류":1,"계":1},{"bucket":"10년","이관":0,"평가심의":1,"보류":0,"계":1},{"bucket":"5년","이관":0,"평가심의":1,"보류":0,"계":1},{"bucket":"3년","이관":0,"평가심의":1,"보류":1,"계":2},{"bucket":"1년","이관":0,"평가심의":1,"보류":1,"계":2}],"rows":[{"bucket":"3년","disposition":"평가심의","actionYear":2028,"check":"","legalKind":"같음"},{"bucket":"1년","disposition":"평가심의","actionYear":2026,"check":"","legalKind":"같음"},{"bucket":"3년","disposition":"보류","actionYear":null,"check":"법정 최소 미달","legalKind":"미달"},{"bucket":"1년","disposition":"보류","actionYear":null,"check":"법정 최소 미달","legalKind":"미달"},{"bucket":"준영구","disposition":"보류","actionYear":2031,"check":"개정 시행령 확인","legalKind":"기준 없음"},{"bucket":"영구","disposition":"이관","actionYear":2027,"check":"처리과 기한 지남","legalKind":"기준 없음"},{"bucket":"5년","disposition":"평가심의","actionYear":2015,"check":"처리과 기한 지남","legalKind":"이상"},{"bucket":"10년","disposition":"평가심의","actionYear":2025,"check":"처리과 기한 지남","legalKind":"기준 없음"}],"flags":{"overdue":4,"legalMiss":2,"needsCheck":1,"unreadable":0}}},{"key":"boundary","label":"6건 · 2027 개정 경계","rows":[{"name":"2019년 인사 발령 대장","retention":"영구","end_year":2019,"form":"전자","org":"기록관"},{"name":"2020년 준공 도면","retention":"준영구","end_year":2020,"form":"비전자","org":"기록관"},{"name":"2015년 시설 관리 대장","retention":"30년","end_year":2015,"form":"전자","org":"기록관"},{"name":"2021년 계약 서류","retention":"5년","end_year":2021,"form":"전자","org":"기록관"},{"name":"2026년 회의록","retention":"3년","end_year":2026,"form":"전자","org":"기록관"},{"name":"2024년 회계 철","retention":"10년","end_year":2024,"form":"비전자","org":"기록관"}],"expect":{"totals":{"이관":2,"평가심의":3,"보류":1,"계":6},"buckets":[{"bucket":"영구","이관":1,"평가심의":0,"보류":0,"계":1},{"bucket":"준영구","이관":0,"평가심의":0,"보류":1,"계":1},{"bucket":"30년","이관":1,"평가심의":0,"보류":0,"계":1},{"bucket":"10년","이관":0,"평가심의":1,"보류":0,"계":1},{"bucket":"5년","이관":0,"평가심의":1,"보류":0,"계":1},{"bucket":"3년","이관":0,"평가심의":1,"보류":0,"계":1}],"rows":[{"bucket":"영구","disposition":"이관","actionYear":2030,"check":"처리과 기한 지남","legalKind":"기준 없음"},{"bucket":"준영구","disposition":"보류","actionYear":2031,"check":"개정 시행령 확인","legalKind":"기준 없음"},{"bucket":"30년","disposition":"이관","actionYear":2026,"check":"처리과 기한 지남","legalKind":"기준 없음"},{"bucket":"5년","disposition":"평가심의","actionYear":2026,"check":"처리과 기한 지남","legalKind":"기준 없음"},{"bucket":"3년","disposition":"평가심의","actionYear":2029,"check":"","legalKind":"기준 없음"},{"bucket":"10년","disposition":"평가심의","actionYear":2034,"check":"","legalKind":"기준 없음"}],"flags":{"overdue":4,"legalMiss":0,"needsCheck":1,"unreadable":0}}},{"key":"audit","label":"10건 · 법정 최소 미달 점검","rows":[{"name":"진료기록부","retention":"3년","end_year":2025,"form":"전자","org":"기록관"},{"name":"재난상황의 기록","retention":"3년","end_year":2024,"form":"전자","org":"기록관"},{"name":"소방훈련·교육 기록","retention":"1년","end_year":2024,"form":"전자","org":"기록관"},{"name":"환자 명부","retention":"3년","end_year":2023,"form":"전자","org":"기록관"},{"name":"근로자 명부","retention":"2년","end_year":2025,"form":"전자","org":"기록관"},{"name":"처방전","retention":"3년","end_year":2024,"form":"전자","org":"기록관"},{"name":"작업환경측정 결과","retention":"5년","end_year":2022,"form":"비전자","org":"기록관"},{"name":"건강진단 결과표","retention":"5년","end_year":2023,"form":"전자","org":"기록관"},{"name":"개인정보처리시스템 접속기록","retention":"1년","end_year":2025,"form":"전자","org":"기록관"},{"name":"보조금 교부 결정 서류","retention":"5년","end_year":2021,"form":"전자","org":"기록관"}],"expect":{"totals":{"이관":0,"평가심의":5,"보류":5,"계":10},"buckets":[{"bucket":"5년","이관":0,"평가심의":3,"보류":0,"계":3},{"bucket":"3년","이관":0,"평가심의":1,"보류":3,"계":4},{"bucket":"2년","이관":0,"평가심의":0,"보류":1,"계":1},{"bucket":"1년","이관":0,"평가심의":1,"보류":1,"계":2}],"rows":[{"bucket":"3년","disposition":"보류","actionYear":null,"check":"법정 최소 미달","legalKind":"미달"},{"bucket":"3년","disposition":"보류","actionYear":null,"check":"법정 최소 미달","legalKind":"미달"},{"bucket":"1년","disposition":"보류","actionYear":null,"check":"법정 최소 미달","legalKind":"미달"},{"bucket":"3년","disposition":"보류","actionYear":null,"check":"법정 최소 미달","legalKind":"미달"},{"bucket":"2년","disposition":"보류","actionYear":null,"check":"법정 최소 미달","legalKind":"미달"},{"bucket":"3년","disposition":"평가심의","actionYear":2027,"check":"처리과 기한 지남","legalKind":"이상"},{"bucket":"5년","disposition":"평가심의","actionYear":2027,"check":"처리과 기한 지남","legalKind":"같음"},{"bucket":"5년","disposition":"평가심의","actionYear":2028,"check":"처리과 기한 지남","legalKind":"같음"},{"bucket":"1년","disposition":"평가심의","actionYear":2026,"check":"","legalKind":"같음"},{"bucket":"5년","disposition":"평가심의","actionYear":2026,"check":"처리과 기한 지남","legalKind":"같음"}],"flags":{"overdue":7,"legalMiss":5,"needsCheck":0,"unreadable":0}}}]};
+const DEMO={"built":"2026-12-04","release":"2026-11-21","counts":{"catalog":10084,"catalog_laws":6338,"minimum":51,"minimum_laws":28,"items":11805,"skills":45,"scenarios":8},"sha":{"retention":"716396963c9b8def55cbcd6ca6444f39e12feb9f35ab5b58a7976fed16721924","guide":"9d0deb0024bfc9169eb2cc46f3ab502c67191124c382fe59d8f257754bd2d1ad","bytes":15837385},"search":[{"key":"access","label":"개인정보 접속기록","query":"개인정보 접속기록","law":"개인정보의 안전성 확보조치 기준","total":3,"fullCount":2,"rows":[{"i":1788,"law":"개인정보의 안전성 확보조치 기준","art":"제8조(접속기록의 보관 및 점검)","per":"1년이상","nat":"최소 보존","vd":"의무","what":"개인정보처리자는 개인정보처리시스템에 접속한 자(다만, 정보주체는 제외한다)의 접속기록을","txt":"① 개인정보처리자는 개인정보처리시스템에 접속한 자(다만, 정보주체는 제외한다)의 접속기록을 1년 이상 보관ㆍ관리하여야 한다.","org":"","url":"https://www.law.go.kr/행정규칙/개인정보의안전성확보조치기준/제8조"},{"i":1789,"law":"개인정보의 안전성 확보조치 기준","art":"제8조(접속기록의 보관 및 점검)","per":"2년이상","nat":"최소 보존","vd":"의무","what":"다만, 다음 각 호의 어느 하나에 해당하는 경우에는","txt":"다만, 다음 각 호의 어느 하나에 해당하는 경우에는 2년 이상 보관ㆍ관리하여야 한다.","org":"","url":"https://www.law.go.kr/행정규칙/개인정보의안전성확보조치기준/제8조"}]},{"key":"disaster","label":"재난상황 기록","query":"재난상황","law":"재난 및 안전관리 기본법 시행령","total":1,"fullCount":1,"rows":[{"i":990,"law":"재난 및 안전관리 기본법 시행령","art":"제76조(재난상황의 기록 관리)","per":"5년","nat":"최소 보존","vd":"의무","what":"시ㆍ도지사 및 시장ㆍ군수ㆍ구청장은 제1항에 따라 작성된 재난상황의 기록을 재난복구가 끝난 해의 다음 해부터","txt":"② 시ㆍ도지사 및 시장ㆍ군수ㆍ구청장은 제1항에 따라 작성된 재난상황의 기록을 재난복구가 끝난 해의 다음 해부터 5년간 보관하여야 한다.","org":"","url":"https://www.law.go.kr/법령/재난및안전관리기본법시행령/제76조"}]},{"key":"worker","label":"근로자 명부","query":"근로자 명부","law":"근로기준법","total":1,"fullCount":1,"rows":[{"i":262,"law":"근로기준법","art":"제42조(계약 서류의 보존)","per":"3년","nat":"최소 보존","vd":"의무","what":"사용자는 근로자 명부와 대통령령 으로 정하는 근로계약에 관한 중요한 서류를","txt":"사용자는 근로자 명부와 대통령령 으로 정하는 근로계약에 관한 중요한 서류를 3년간 보존하여야 한다.","org":"","url":"https://www.law.go.kr/법령/근로기준법/제42조"}]}],"transfer":[{"key":"e5","label":"2025년 · 전자 · 5년","end_year":2025,"form":"전자","retention":"5년","base":"2026-01-01","office":{"current":"2026-12-31","next":"2026-12-31","currentMax":"2035-12-31","nextMax":"2027-12-31","applied":"2026-12-31","limit":"2035-12-31","state":"2026년 이관 대상"},"permanent":{"target":false,"year":null},"notes":["30년 미만 보존기간 — 영구 이관 대상이 아닙니다. 기록관 보존기간이 끝나면 평가심의를 거쳐 폐기 또는 보존 재책정(공공기록물법 제27조·시행령 제41조)"],"today":"2026-12-05"},{"key":"p_perm","label":"2025년 · 비전자 · 영구","end_year":2025,"form":"비전자","retention":"영구","base":"2026-01-01","office":{"current":"2027-12-31","next":"2026-12-31","currentMax":"2035-12-31","nextMax":"2027-12-31","applied":"2027-12-31","limit":"2035-12-31","state":"2027년 이관 예정"},"permanent":{"target":true,"year":2031},"notes":["2027. 1. 1.부터는 개정 시행령이 적용되지만, 이 철은 2027. 1. 1. 당시 기산일부터 2년 범위로 보관 중인 비전자기록물이어 종전 규정(기산일부터 2년, 2027-12-31까지)을 쓸 수 있습니다 — 부칙 제16조①"],"today":"2026-12-05"},{"key":"e30","label":"2025년 · 전자 · 30년","end_year":2025,"form":"전자","retention":"30년","base":"2026-01-01","office":{"current":"2026-12-31","next":"2026-12-31","currentMax":"2035-12-31","nextMax":"2027-12-31","applied":"2026-12-31","limit":"2035-12-31","state":"2026년 이관 대상"},"permanent":{"target":true,"year":2031},"notes":["법 제19조③ 개정(2026. 10. 13. 공포 · 2027-04-14 시행): 영구기록물관리기관 이관 대상이 '보존기간 30년 이상'에서 '영구 분류 기록물 + 대통령령으로 정하는 기록물'로 바뀝니다. 30년·준영구는 개정 시행령(아직 미확인)에 따라 이관 여부가 정해지므로 그때 확인하세요"],"today":"2026-12-05"}],"compare":[{"name":"진료기록부","period":"3년","judge":"법정 최소 미달 — 기준표를 늘려야 함","via":"기록 이름","matches":1,"best":{"law":"의료법 시행규칙","art":"제15조①2호","per":"10년","eff":"2026. 6. 12.","bas":"","who":"의료인·의료기관 개설자","note":"계속 진료에 필요하면 1회 연장 가능(①단서)","what":"진료기록부"},"others":[]},{"name":"근로자 명부","period":"3년","judge":"법정 최소와 같음","via":"기록 이름","matches":1,"best":{"law":"근로기준법","art":"제42조·시행령 제22조②1호","per":"3년","eff":"2026. 10. 8.","bas":"근로자가 해고·퇴직·사망한 날","who":"근로자를 쓰는 사용자(공무원 외 근로자)","note":"","what":"근로자 명부"},"others":[]},{"name":"개인정보 처리시스템 접속기록","period":"1년","judge":"법정 최소와 같음","via":"기록 이름","matches":1,"best":{"law":"개인정보의 안전성 확보조치 기준(개인정보보호위원회고시)","art":"제8조①","per":"1년","eff":"2026. 7. 1.","bas":"","who":"개인정보처리자","note":"5만명 이상 정보주체·고유식별정보·민감정보를 처리하는 시스템은 2년 이상","what":"개인정보처리시스템 접속기록"},"others":[]},{"name":"소방훈련·교육 기록","period":"1년","judge":"법정 최소 미달 — 기준표를 늘려야 함","via":"기록 이름","matches":2,"best":{"law":"공공기관의 소방안전관리에 관한 규정","art":"제14조③","per":"2년","eff":"2022. 12. 1.","bas":"","who":"공공기관의 장","note":"화재예방법 시행규칙 제36조④도 소방안전관리대상물 관계인에게 같은 2년","what":"소방훈련·교육 기록"},"others":[{"law":"화재의 예방 및 안전관리에 관한 법률 시행규칙","art":"제36조④","per":"2년","eff":"2026. 7. 1."}]}],"minima":[{"word":"근로자\\s*명부|직원\\s*명부","skip":"","law":"근로기준법","art":"제42조·시행령 제22조②1호","per":"3년","what":"근로자 명부","bas":"근로자가 해고·퇴직·사망한 날","who":"근로자를 쓰는 사용자(공무원 외 근로자)","note":"","eff":"2026. 10. 8.","nat":"최소 보존"},{"word":"근로\\s*계약","skip":"","law":"근로기준법","art":"제42조·시행령 제22조①1호","per":"3년","what":"근로계약서","bas":"근로관계가 끝난 날","who":"근로자를 쓰는 사용자(공무원 외 근로자)","note":"","eff":"2026. 10. 8.","nat":"최소 보존"},{"word":"임금\\s*대장|급여\\s*대장|임금\\s*지급|급여\\s*지급","skip":"","law":"근로기준법","art":"제42조·시행령 제22조①2호","per":"3년","what":"임금대장","bas":"마지막으로 써 넣은 날","who":"근로자를 쓰는 사용자(공무원 외 근로자)","note":"","eff":"2026. 10. 8.","nat":"최소 보존"},{"word":"임금\\s*(결정|산정|계산|체계)","skip":"","law":"근로기준법","art":"제42조·시행령 제22조①3호","per":"3년","what":"임금의 결정·지급방법과 임금계산 기초 서류","bas":"완결한 날","who":"근로자를 쓰는 사용자(공무원 외 근로자)","note":"","eff":"2026. 10. 8.","nat":"최소 보존"},{"word":"해고|퇴직\\s*(처리|관리)|근로자\\s*채용|고용\\s*관리","skip":"","law":"근로기준법","art":"제42조·시행령 제22조①4호","per":"3년","what":"고용·해고·퇴직 서류","bas":"근로자가 해고·퇴직한 날","who":"근로자를 쓰는 사용자(공무원 외 근로자)","note":"","eff":"2026. 10. 8.","nat":"최소 보존"},{"word":"승급|감급","skip":"","law":"근로기준법","art":"제42조·시행령 제22조①5호","per":"3년","what":"승급·감급 서류","bas":"완결한 날","who":"근로자를 쓰는 사용자(공무원 외 근로자)","note":"","eff":"2026. 10. 8.","nat":"최소 보존"},{"word":"휴가","skip":"","law":"근로기준법","art":"제42조·시행령 제22조①6호","per":"3년","what":"휴가 서류","bas":"완결한 날","who":"근로자를 쓰는 사용자(공무원 외 근로자)","note":"","eff":"2026. 10. 8.","nat":"최소 보존"},{"word":"서면\\s*합의|탄력적\\s*근로|선택적\\s*근로|보상\\s*휴가","skip":"","law":"근로기준법","art":"제42조·시행령 제22조①8호","per":"3년","what":"근로시간·휴일 등 서면 합의 서류","bas":"서면 합의한 날","who":"근로자를 쓰는 사용자(공무원 외 근로자)","note":"","eff":"2026. 10. 8.","nat":"최소 보존"},{"word":"안전보건관리책임자|안전관리자|보건관리자|산업보건의|안전보건관리담당자","skip":"","law":"산업안전보건법","art":"제164조①1호","per":"3년","what":"안전보건관리책임자·안전관리자·보건관리자·산업보건의 선임 서류","bas":"","who":"사업주","note":"","eff":"2026. 10. 27.","nat":"최소 보존"},{"word":"산업안전보건위원회|노사협의체","skip":"","law":"산업안전보건법","art":"제164조①2호","per":"2년","what":"산업안전보건위원회·노사협의체 회의록","bas":"","who":"사업주","note":"","eff":"2026. 10. 27.","nat":"최소 보존"},{"word":"산업\\s*재해|산재\\s*(발생|조사|보고)|중대\\s*재해","skip":"","law":"산업안전보건법","art":"제164조①4호","per":"3년","what":"산업재해 발생 원인 등 기록","bas":"","who":"사업주","note":"","eff":"2026. 10. 27.","nat":"최소 보존"},{"word":"유해성|위험성\\s*(조사|평가)","skip":"위험성\\s*평가의\\s*실시|평가의\\s*결과와\\s*조치|위험성\\s*평가를\\s*실시한|위험성\\s*평가의\\s*결과를","law":"산업안전보건법","art":"제164조①5호","per":"3년","what":"화학물질 유해성·위험성 조사 서류","bas":"","who":"사업주","note":"","eff":"2026. 10. 27.","nat":"최소 보존"},{"word":"작업\\s*환경\\s*측정","skip":"신뢰성\\s*평가","law":"산업안전보건법","art":"제164조①6호·시행규칙 제241조①","per":"5년","what":"작업환경측정 결과","bas":"","who":"사업주","note":"고용노동부장관 고시 물질 기록이 있으면 30년","eff":"2026. 8. 1.","nat":"최소 보존"},{"word":"건강\\s*진단|특수\\s*건강|일반\\s*건강|건강\\s*검진","skip":"","law":"산업안전보건법","art":"제164조①7호·시행규칙 제241조②","per":"5년","what":"건강진단 결과표","bas":"","who":"사업주","note":"고용노동부장관 고시 물질 취급 근로자는 30년","eff":"2026. 8. 1.","nat":"최소 보존"},{"word":"석면","skip":"","law":"산업안전보건법","art":"제164조③","per":"3년","what":"기관석면조사 결과","bas":"","who":"건축물·설비소유주","note":"일반석면조사 결과는 해체·제거작업이 끝날 때까지","eff":"2026. 10. 27.","nat":"최소 보존"},{"word":"세무|세금\\s*계산서|부가\\s*가치세|원천\\s*징수|법인세|회계\\s*장부|증빙\\s*서류|장부\\s*및\\s*증거\\s*서류|장부와\\s*증거\\s*서류","skip":"","law":"국세기본법","art":"제85조의3②","per":"5년","what":"거래 장부와 증거서류","bas":"해당 국세의 법정신고기한이 지난 날","who":"납세자(법인 등)","note":"역외거래는 7년","eff":"2026. 10. 2.","nat":"최소 보존"},{"word":"소방\\s*(시설)?\\s*(등)?\\s*(자체)?\\s*점검|소방\\s*안전\\s*점검","skip":"","law":"소방시설 설치 및 관리에 관한 법률 시행규칙","art":"제23조④","per":"2년","what":"소방시설등 자체점검 실시결과 보고서(점검표 포함)","bas":"점검이 끝난 날","who":"특정소방대상물 관계인","note":"","eff":"2026. 10. 19.","nat":"최소 보존"},{"word":"환자\\s*명부|환자\\s*등록","skip":"","law":"의료법 시행규칙","art":"제15조①1호","per":"5년","what":"환자 명부","bas":"","who":"의료인·의료기관 개설자","note":"계속 진료에 필요하면 1회 연장 가능(①단서)","eff":"2026. 6. 12.","nat":"최소 보존"},{"word":"진료\\s*기록|의무\\s*기록|환자\\s*진료\\s*및\\s*관리","skip":"","law":"의료법 시행규칙","art":"제15조①2호","per":"10년","what":"진료기록부","bas":"","who":"의료인·의료기관 개설자","note":"계속 진료에 필요하면 1회 연장 가능(①단서)","eff":"2026. 6. 12.","nat":"최소 보존"},{"word":"처방","skip":"대리\\s*수령","law":"의료법 시행규칙","art":"제15조①3호","per":"2년","what":"처방전","bas":"","who":"의료인·의료기관 개설자","note":"","eff":"2026. 6. 12.","nat":"최소 보존"},{"word":"수술\\s*기록|수술\\s*관리|수술실\\s*운영","skip":"","law":"의료법 시행규칙","art":"제15조①4호","per":"10년","what":"수술기록","bas":"","who":"의료인·의료기관 개설자","note":"","eff":"2026. 6. 12.","nat":"최소 보존"},{"word":"검사\\s*(소견|결과|내용)|검체|채혈|채뇨","skip":"","law":"의료법 시행규칙","art":"제15조①5호","per":"5년","what":"검사내용 및 검사소견기록","bas":"","who":"의료인·의료기관 개설자","note":"","eff":"2026. 6. 12.","nat":"최소 보존"},{"word":"방사선\\s*(사진|영상|판독)|영상\\s*판독|영상의학\\s*검사","skip":"","law":"의료법 시행규칙","art":"제15조①6호","per":"5년","what":"방사선 사진(영상물 포함) 및 그 소견서","bas":"","who":"의료인·의료기관 개설자","note":"","eff":"2026. 6. 12.","nat":"최소 보존"},{"word":"간호\\s*기록","skip":"","law":"의료법 시행규칙","art":"제15조①7호","per":"5년","what":"간호기록부","bas":"","who":"의료인·의료기관 개설자","note":"","eff":"2026. 6. 12.","nat":"최소 보존"},{"word":"조산","skip":"","law":"의료법 시행규칙","art":"제15조①8호","per":"5년","what":"조산기록부","bas":"","who":"의료인·의료기관 개설자","note":"","eff":"2026. 6. 12.","nat":"최소 보존"},{"word":"진단서|사망진단|시체검안|제증명","skip":"","law":"의료법 시행규칙","art":"제15조①9호","per":"3년","what":"진단서 등의 부본(진단서·사망진단서·시체검안서)","bas":"","who":"의료인·의료기관 개설자","note":"","eff":"2026. 6. 12.","nat":"최소 보존"},{"word":"장애인\\s*인식\\s*개선|인식\\s*개선\\s*교육","skip":"","law":"장애인복지법","art":"제25조의2②","per":"3년","what":"장애인 인식개선교육 실시 관련 자료","bas":"","who":"국가기관등의 장(국가·지자체·공공기관·학교 등)","note":"","eff":"2026. 10. 2.","nat":"최소 보존"},{"word":"직장\\s*내\\s*장애인|장애인\\s*인식\\s*개선|인식\\s*개선\\s*교육","skip":"","law":"장애인고용촉진 및 직업재활법","art":"제5조의2③","per":"3년","what":"직장 내 장애인 인식개선 교육 실시 관련 자료","bas":"","who":"사업주","note":"","eff":"2026. 5. 12.","nat":"최소 보존"},{"word":"접속\\s*기록|개인정보\\s*처리\\s*시스템","skip":"","law":"개인정보의 안전성 확보조치 기준(개인정보보호위원회고시)","art":"제8조①","per":"1년","what":"개인정보처리시스템 접속기록","bas":"","who":"개인정보처리자","note":"5만명 이상 정보주체·고유식별정보·민감정보를 처리하는 시스템은 2년 이상","eff":"2026. 7. 1.","nat":"최소 보존"},{"word":"접근\\s*권한|권한\\s*(부여|변경|말소)|계정\\s*관리","skip":"","law":"개인정보의 안전성 확보조치 기준(개인정보보호위원회고시)","art":"제5조③","per":"3년","what":"접근 권한 부여·변경·말소 내역","bas":"","who":"개인정보처리자","note":"","eff":"2026. 7. 1.","nat":"최소 보존"},{"word":"재난\\s*상황|재난\\s*대응|재난\\s*복구","skip":"","law":"재난 및 안전관리 기본법 시행령","art":"제76조②","per":"5년","what":"재난상황의 기록","bas":"재난복구가 끝난 해의 다음 해","who":"시·도지사·시장·군수·구청장","note":"","eff":"2026. 11. 12.","nat":"최소 보존"},{"word":"재해\\s*대장|자연\\s*재해|재해\\s*복구","skip":"","law":"자연재해대책법 시행령","art":"제33조의3②","per":"5년","what":"재해대장","bas":"재해복구가 끝난 해의 다음 해","who":"관계 중앙행정기관의 장·지방자치단체의 장","note":"","eff":"2026. 2. 1.","nat":"최소 보존"},{"word":"재산\\s*등록|재산\\s*(변동)?\\s*신고|공직자\\s*재산","skip":"","law":"공직자윤리법 시행령","art":"제36조의3","per":"10년","what":"재산등록·변동신고·심사 관련 제출 자료","bas":"등록의무자가 퇴직한 날","who":"공직자윤리위원회·등록기관의 장","note":"'퇴직한 날부터 10년까지' — 재직 중에는 계속 보존","eff":"2026. 10. 2.","nat":"최소 보존"},{"word":"공무원\\s*제안|제안\\s*(제도|심사|관리)","skip":"","law":"공무원 제안 규정","art":"제23조","per":"2년","what":"채택되지 않은 공무원제안","bas":"채택하지 않기로 결정한 날","who":"중앙행정기관의 장","note":"채택제안은 채택 결정일부터 3년간 실시 여부 확인 등 관리","eff":"2025. 10. 1.","nat":"최소 보존"},{"word":"실내\\s*공기질|공기질\\s*측정","skip":"교사|학교|우수\\s*시설|적용례","law":"실내공기질 관리법","art":"제12조①·시행규칙 제11조⑥","per":"10년","what":"다중이용시설 실내공기질 측정결과","bas":"","who":"다중이용시설의 소유자등(청사·도서관·어린이집 등 포함)","note":"학교 교사(校舍)는 「학교보건법」 시행규칙 제3조④(점검 결과 기록·비치, 기간 없음)를 따름 — 적용 대상 아님","eff":"2026. 3. 26.","nat":"최소 보존"},{"word":"폐쇄회로|CCTV|씨씨티브이|영상\\s*정보","skip":"","law":"영유아보육법","art":"제15조의4③","per":"60일","what":"어린이집 폐쇄회로 텔레비전 영상정보","bas":"","who":"어린이집을 설치·운영하는 자","note":"60일 이상 보관 뒤 내부 관리계획 주기에 따라 삭제(시행규칙 제9조의3)","eff":"2026. 11. 20.","nat":"최소 보존"},{"word":"영상\\s*정보\\s*열람|열람\\s*대장","skip":"","law":"영유아보육법 시행규칙","art":"제9조의7②","per":"3년","what":"영상정보 열람대장","bas":"","who":"어린이집 폐쇄회로 텔레비전 설치·관리자","note":"","eff":"2026. 11. 20.","nat":"최소 보존"},{"word":"회계\\s*장부|증빙\\s*서류|재무\\s*회계|결산|예산\\s*집행","skip":"","law":"사학기관 재무ㆍ회계 규칙","art":"제53조의2①","per":"5년","what":"학교법인·사립학교 장부와 증빙서류","bas":"","who":"학교법인 이사장·사립학교의 장","note":"","eff":"2025. 7. 19.","nat":"최소 보존"},{"word":"보조\\s*사업|보조금\\s*(정산|집행|교부|관리)|국고\\s*보조","skip":"","law":"보조금 관리에 관한 법률 시행령","art":"제10조의2(법 제25조③)","per":"5년","what":"국고보조사업 수행 관련 자료(계산서·증거서류·설명 서류)","bas":"","who":"보조사업자·간접보조사업자(국고보조금을 받는 지자체·공공기관 포함)","note":"보관 자료 범위: 「감사원법」 제25조의 계산서·증거서류와 그 설명 서류(시행령 제10조의2②)","eff":"2026. 8. 25.","nat":"최소 보존"},{"word":"지방\\s*보조|보조\\s*사업|보조금\\s*(정산|집행|교부|관리)","skip":"","law":"지방자치단체 보조금 관리에 관한 법률","art":"제16조③","per":"5년","what":"지방보조사업 수행 관련 자료","bas":"","who":"지방보조사업자","note":"","eff":"2026. 10. 20.","nat":"최소 보존"},{"word":"사회\\s*보장\\s*(정보|급여)|복지\\s*(급여|대상자|서비스)\\s*(신청|조사|관리)|수급자\\s*관리","skip":"","law":"사회보장급여의 이용ㆍ제공 및 수급권자 발굴에 관한 법률","art":"제34조","per":"5년","what":"사회보장정보(보장기관이 처리한 정보)","bas":"","who":"보장기관의 장(지자체 복지부서 등)·한국사회보장정보원","note":"5년이 지나면 파기. 지원대상자 보호에 필요한 정보는 5년을 넘겨 보유할 수 있음(시행규칙 서식 1의2 안내). 공공기록물로 등록된 기록은 공공기록물법 절차","eff":"2026. 10. 8.","nat":"지나면 파기(상한)"},{"word":"보조금\\s*관리\\s*정보|보조금\\s*통합\\s*관리","skip":"","law":"보조금 관리에 관한 법률","art":"제26조의5①","per":"5년","what":"보조금관리정보","bas":"보유한 날","who":"보조금관리정보를 보유한 자","note":"보유한 날부터 5년이 지나면 즉시 파기","eff":"2026. 6. 2.","nat":"지나면 파기(상한)"},{"word":"지방\\s*보조금\\s*관리\\s*정보|보조금\\s*관리\\s*시스템","skip":"","law":"지방자치단체 보조금 관리에 관한 법률","art":"제28조의5①","per":"5년","what":"지방보조금관리정보","bas":"보유한 날","who":"행정안전부장관·지방자치단체의 장","note":"보유한 날부터 5년이 지나면 즉시 파기","eff":"2026. 10. 20.","nat":"지나면 파기(상한)"},{"word":"지역\\s*보건|보건소\\s*(정보|자료)|보건의료\\s*정보|제5조\\s*제5항|제공받은\\s*자료","skip":"","law":"지역보건법","art":"제22조③","per":"5년","what":"지역보건의료 업무로 제공받은 자료·정보","bas":"","who":"시·도지사·시장·군수·구청장·보건의료 관련 기관","note":"제5조⑤⑥에 따라 제공받은 자료·정보는 5년이 지나면 파기","eff":"2025. 6. 21.","nat":"지나면 파기(상한)"},{"word":"소방\\s*훈련|소방\\s*교육","skip":"","law":"공공기관의 소방안전관리에 관한 규정","art":"제14조③","per":"2년","what":"소방훈련·교육 기록","bas":"","who":"공공기관의 장","note":"화재예방법 시행규칙 제36조④도 소방안전관리대상물 관계인에게 같은 2년","eff":"2022. 12. 1.","nat":"최소 보존"},{"word":"소방\\s*훈련\\s*[·ㆍ]?\\s*교육\\s*(실시)?\\s*(결과)?|소방\\s*교육\\s*결과","skip":"","law":"화재의 예방 및 안전관리에 관한 법률 시행규칙","art":"제36조④","per":"2년","what":"소방훈련·교육 실시 결과 기록부","bas":"소방훈련 및 교육을 실시한 날","who":"소방안전관리대상물의 관계인","note":"별지 제28호서식 기록부(법 제37조에 따라 제출하는 대상물은 제출 확인서로 갈음)","eff":"2026. 7. 1.","nat":"최소 보존"},{"word":"학교\\s*급식\\s*(일지|관련\\s*서류)|급식\\s*일지|검수\\s*일지|식재료\\s*검수","skip":"","law":"학교급식법 시행규칙","art":"제7조①2호","per":"3년","what":"학교급식일지·식재료 검수일지·거래명세표","bas":"","who":"학교의 장","note":"제7조①2호 '학교급식관련 서류의 비치 및 보관(보존연한은 3년)'","eff":"2021. 6. 30.","nat":"최소 보존"},{"word":"전기\\s*안전\\s*점검|전기\\s*설비\\s*(정기)?\\s*점검|전기안전\\s*관리","skip":"전기\\s*안전\\s*관리자|안전관리\\s*규정|안전\\s*교육","law":"전기안전관리법 시행규칙","art":"제19조","per":"3년","what":"전기안전점검 결과 기록","bas":"","who":"안전공사가 점검한 시설의 소유자 등","note":"법 제13조③에 따른 점검 결과 서류·자료","eff":"2026. 9. 18.","nat":"최소 보존"},{"word":"저수조\\s*(의\\s*)?(청소|위생\\s*점검|점검)|수질\\s*검사\\s*(결과|기록)|급수\\s*시설\\s*점검","skip":"","law":"수도법 시행규칙","art":"제22조의6","per":"2년","what":"저수조 청소·위생점검·수질검사 결과 기록","bas":"","who":"대형건축물등의 소유자등·저수조청소업자","note":"제22조의4·제22조의5에 따른 청소·위생점검·수질검사 및 조치 결과","eff":"2026. 7. 1.","nat":"최소 보존"},{"word":"폐기물\\s*장부|폐기물\\s*(발생|배출|처리)\\s*(대장|기록|상황)|지정\\s*폐기물\\s*관리|장부\\s*등의\\s*기록과\\s*보존","skip":"","law":"폐기물관리법","art":"제36조①","per":"3년","what":"폐기물 장부(발생·배출·처리상황)","bas":"마지막으로 기록한 날","who":"폐기물 배출자·처리업자","note":"제1호(음식물류 폐기물 신고자)는 2년 — 전자정보처리프로그램 입력 시 예외(단서)","eff":"2026. 11. 12.","nat":"최소 보존"},{"word":"화학물질\\s*(취급)?\\s*(시설)?\\s*점검|유해화학물질\\s*(시설|점검)|취급시설\\s*(등의\\s*)?자체\\s*점검|취급시설\\s*및\\s*장비|화학물질\\s*관리","skip":"관리자|영업\\s*허가|판매업|허가물질","law":"화학물질관리법","art":"제26조①","per":"5년","what":"유해화학물질 취급시설 자체점검 결과","bas":"","who":"유해화학물질 취급시설 설치·운영자","note":"제26조③에 따라 연구실 등은 따로 정함 — 연구실은 「연구실 안전환경 조성에 관한 법률」 적용","eff":"2026. 10. 8.","nat":"최소 보존"}],"batch":[{"key":"basic","label":"8건 · 기록관 기본 세트","rows":[{"name":"근로자 명부","retention":"3년","end_year":2025,"form":"전자","org":"기록관"},{"name":"개인정보 처리시스템 접속기록","retention":"1년","end_year":2025,"form":"전자","org":"기록관"},{"name":"진료기록부","retention":"3년","end_year":2024,"form":"전자","org":"기록관"},{"name":"소방훈련·교육 기록","retention":"1년","end_year":2025,"form":"전자","org":"기록관"},{"name":"2025년 준공 도면","retention":"준영구","end_year":2025,"form":"비전자","org":"기록관"},{"name":"인사 발령 대장","retention":"영구","end_year":2021,"form":"전자","org":"기록관"},{"name":"2010년 퇴직자 급여 대장","retention":"5년","end_year":2010,"form":"전자","org":"기록관"},{"name":"2015년 감사 결과 보고서","retention":"10년","end_year":2015,"form":"전자","org":"기록관"}],"expect":{"totals":{"이관":1,"평가심의":4,"보류":3,"계":8},"buckets":[{"bucket":"영구","이관":1,"평가심의":0,"보류":0,"계":1},{"bucket":"준영구","이관":0,"평가심의":0,"보류":1,"계":1},{"bucket":"10년","이관":0,"평가심의":1,"보류":0,"계":1},{"bucket":"5년","이관":0,"평가심의":1,"보류":0,"계":1},{"bucket":"3년","이관":0,"평가심의":1,"보류":1,"계":2},{"bucket":"1년","이관":0,"평가심의":1,"보류":1,"계":2}],"rows":[{"bucket":"3년","disposition":"평가심의","actionYear":2028,"check":"","legalKind":"같음"},{"bucket":"1년","disposition":"평가심의","actionYear":2026,"check":"","legalKind":"같음"},{"bucket":"3년","disposition":"보류","actionYear":null,"check":"법정 최소 미달","legalKind":"미달"},{"bucket":"1년","disposition":"보류","actionYear":null,"check":"법정 최소 미달","legalKind":"미달"},{"bucket":"준영구","disposition":"보류","actionYear":2031,"check":"개정 시행령 확인","legalKind":"기준 없음"},{"bucket":"영구","disposition":"이관","actionYear":2027,"check":"처리과 기한 지남","legalKind":"기준 없음"},{"bucket":"5년","disposition":"평가심의","actionYear":2015,"check":"처리과 기한 지남","legalKind":"이상"},{"bucket":"10년","disposition":"평가심의","actionYear":2025,"check":"처리과 기한 지남","legalKind":"기준 없음"}],"flags":{"overdue":4,"legalMiss":2,"needsCheck":1,"unreadable":0}}},{"key":"boundary","label":"6건 · 2027 개정 경계","rows":[{"name":"2019년 인사 발령 대장","retention":"영구","end_year":2019,"form":"전자","org":"기록관"},{"name":"2020년 준공 도면","retention":"준영구","end_year":2020,"form":"비전자","org":"기록관"},{"name":"2015년 시설 관리 대장","retention":"30년","end_year":2015,"form":"전자","org":"기록관"},{"name":"2021년 계약 서류","retention":"5년","end_year":2021,"form":"전자","org":"기록관"},{"name":"2026년 회의록","retention":"3년","end_year":2026,"form":"전자","org":"기록관"},{"name":"2024년 회계 철","retention":"10년","end_year":2024,"form":"비전자","org":"기록관"}],"expect":{"totals":{"이관":2,"평가심의":3,"보류":1,"계":6},"buckets":[{"bucket":"영구","이관":1,"평가심의":0,"보류":0,"계":1},{"bucket":"준영구","이관":0,"평가심의":0,"보류":1,"계":1},{"bucket":"30년","이관":1,"평가심의":0,"보류":0,"계":1},{"bucket":"10년","이관":0,"평가심의":1,"보류":0,"계":1},{"bucket":"5년","이관":0,"평가심의":1,"보류":0,"계":1},{"bucket":"3년","이관":0,"평가심의":1,"보류":0,"계":1}],"rows":[{"bucket":"영구","disposition":"이관","actionYear":2030,"check":"처리과 기한 지남","legalKind":"기준 없음"},{"bucket":"준영구","disposition":"보류","actionYear":2031,"check":"개정 시행령 확인","legalKind":"기준 없음"},{"bucket":"30년","disposition":"이관","actionYear":2026,"check":"처리과 기한 지남","legalKind":"기준 없음"},{"bucket":"5년","disposition":"평가심의","actionYear":2026,"check":"처리과 기한 지남","legalKind":"기준 없음"},{"bucket":"3년","disposition":"평가심의","actionYear":2029,"check":"","legalKind":"기준 없음"},{"bucket":"10년","disposition":"평가심의","actionYear":2034,"check":"","legalKind":"기준 없음"}],"flags":{"overdue":4,"legalMiss":0,"needsCheck":1,"unreadable":0}}},{"key":"audit","label":"10건 · 법정 최소 미달 점검","rows":[{"name":"진료기록부","retention":"3년","end_year":2025,"form":"전자","org":"기록관"},{"name":"재난상황의 기록","retention":"3년","end_year":2024,"form":"전자","org":"기록관"},{"name":"소방훈련·교육 기록","retention":"1년","end_year":2024,"form":"전자","org":"기록관"},{"name":"환자 명부","retention":"3년","end_year":2023,"form":"전자","org":"기록관"},{"name":"근로자 명부","retention":"2년","end_year":2025,"form":"전자","org":"기록관"},{"name":"처방전","retention":"3년","end_year":2024,"form":"전자","org":"기록관"},{"name":"작업환경측정 결과","retention":"5년","end_year":2022,"form":"비전자","org":"기록관"},{"name":"건강진단 결과표","retention":"5년","end_year":2023,"form":"전자","org":"기록관"},{"name":"개인정보처리시스템 접속기록","retention":"1년","end_year":2025,"form":"전자","org":"기록관"},{"name":"보조금 교부 결정 서류","retention":"5년","end_year":2021,"form":"전자","org":"기록관"}],"expect":{"totals":{"이관":0,"평가심의":5,"보류":5,"계":10},"buckets":[{"bucket":"5년","이관":0,"평가심의":3,"보류":0,"계":3},{"bucket":"3년","이관":0,"평가심의":1,"보류":3,"계":4},{"bucket":"2년","이관":0,"평가심의":0,"보류":1,"계":1},{"bucket":"1년","이관":0,"평가심의":1,"보류":1,"계":2}],"rows":[{"bucket":"3년","disposition":"보류","actionYear":null,"check":"법정 최소 미달","legalKind":"미달"},{"bucket":"3년","disposition":"보류","actionYear":null,"check":"법정 최소 미달","legalKind":"미달"},{"bucket":"1년","disposition":"보류","actionYear":null,"check":"법정 최소 미달","legalKind":"미달"},{"bucket":"3년","disposition":"보류","actionYear":null,"check":"법정 최소 미달","legalKind":"미달"},{"bucket":"2년","disposition":"보류","actionYear":null,"check":"법정 최소 미달","legalKind":"미달"},{"bucket":"3년","disposition":"평가심의","actionYear":2027,"check":"처리과 기한 지남","legalKind":"이상"},{"bucket":"5년","disposition":"평가심의","actionYear":2027,"check":"처리과 기한 지남","legalKind":"같음"},{"bucket":"5년","disposition":"평가심의","actionYear":2028,"check":"처리과 기한 지남","legalKind":"같음"},{"bucket":"1년","disposition":"평가심의","actionYear":2026,"check":"","legalKind":"같음"},{"bucket":"5년","disposition":"평가심의","actionYear":2026,"check":"처리과 기한 지남","legalKind":"같음"}],"flags":{"overdue":7,"legalMiss":5,"needsCheck":0,"unreadable":0}}}],"timeline":{"default":{"bundle":"a","base_year":2026,"from_year":2017,"to_year":2026,"form":"전자","org":"기록관"},"source":{"file":"plugins/records-skills/skills/retention-review/assets/common/common_task_criteria.csv","rows":1329,"note":"「기관공통 단위과제 준칙」의 단위과제명·보존기간을 그대로 쓴 표본 — 생산연도만 범위에 맞춰 배치합니다"},"bundles":[{"key":"a","label":"표본 A · 중앙행정기관 120과제","note":"기관공통 준칙의 중앙행정기관 과제 — 감사·인사·재무·기록물관리 등","type":"중앙행정기관","rows":[{"name":"감사실시","retention":"10년"},{"name":"감사결과처리","retention":"영구"},{"name":"사정기관 이첩자료 조사처리","retention":"5년"},{"name":"공직자 특별감사","retention":"10년"},{"name":"감사원 대행감사 및 위탁감사","retention":"10년"},{"name":"공직자행동강령","retention":"10년"},{"name":"선물신고","retention":"30년"},{"name":"공직자윤리위원회 운영","retention":"영구"},{"name":"공무원 부조리 및 진정 처리","retention":"10년"},{"name":"개인정보 보호 계획 수립 및 시행","retention":"10년"},{"name":"개인정보 보호 지도점검","retention":"5년"},{"name":"수입대체 경비 초과승인·관리","retention":"10년"},{"name":"예산낭비사례 발굴·조치","retention":"10년"},{"name":"재정집행상황 관리","retention":"10년"},{"name":"예산안 편성","retention":"10년"},{"name":"사전재원배분","retention":"10년"},{"name":"중기재정운영계획 수립","retention":"10년"},{"name":"결산보고","retention":"10년"},{"name":"세입·세출관리","retention":"10년"},{"name":"회계검사 및 감사","retention":"30년"},{"name":"지출원인행위","retention":"5년"},{"name":"우선구매","retention":"10년"},{"name":"국정감사 대응","retention":"10년"},{"name":"대통령 지시사항 관리","retention":"영구"},{"name":"장관 및 기타 기관장 지시사항 관리","retention":"10년"},{"name":"국제행사 유치 및 개최","retention":"준영구"},{"name":"국제행사 및 회의 참가","retention":"10년"},{"name":"정부산하기관 경영평가관리","retention":"영구"},{"name":"정책자문위원회 관리","retention":"10년"},{"name":"비영리법인 지도감독","retention":"10년"},{"name":"주월간업무계획","retention":"5년"},{"name":"주요 현안보고","retention":"10년"},{"name":"기타 정부업무평가 관리","retention":"10년"},{"name":"부서간 업무 협조·조정","retention":"5년"},{"name":"통계자료 분석 및 관리","retention":"준영구"},{"name":"백서 및 통계연보 발간","retention":"영구"},{"name":"국무·차관회의 안건검토 및 자료지원","retention":"10년"},{"name":"고객만족도 관리","retention":"10년"},{"name":"정책고객서비스","retention":"5년"},{"name":"민원편람 및 민원처리기준표 관리","retention":"10년"},{"name":"민원업무 총괄관리","retention":"10년"},{"name":"행정규제 신설 및 등록","retention":"준영구"},{"name":"법령상담 및 질의회신(중요사항)","retention":"영구"},{"name":"법령 제개정","retention":"영구"},{"name":"정부입법계획","retention":"10년"},{"name":"고시 및 공고 관리","retention":"영구"},{"name":"행정소송","retention":"영구"},{"name":"고문변호사 위촉·운영","retention":"5년"},{"name":"비상근무관리","retention":"3년"},{"name":"을지연습 계획수립 및 실시","retention":"10년"},{"name":"예비군 및 민방위 자원관리","retention":"10년"},{"name":"예비군 및 민방위 편성 운영","retention":"10년"},{"name":"자체 충무계획 수립","retention":"10년"},{"name":"충무계획 수립, 검토, 승인","retention":"10년"},{"name":"주요 정책과제 조정협의","retention":"영구"},{"name":"조직 성과관리","retention":"10년"},{"name":"성과관리 매뉴얼 개발 및 교육","retention":"5년"},{"name":"교무","retention":"5년"},{"name":"국내훈련","retention":"10년"},{"name":"공무원 인사기록","retention":"준영구"},{"name":"공무원채용","retention":"준영구"},{"name":"공적심사위원회 운영","retention":"10년"},{"name":"상훈일반","retention":"10년"},{"name":"소청","retention":"30년"},{"name":"시험","retention":"10년"},{"name":"인사발령","retention":"3년"},{"name":"전직 및 퇴직","retention":"10년"},{"name":"재난재해 관리","retention":"10년"},{"name":"정보공개심의회 운영","retention":"10년"},{"name":"정보공개청구 처리","retention":"10년"},{"name":"청사관리일반","retention":"5년"},{"name":"청사수급관리","retention":"10년"},{"name":"청사설계도면 관리","retention":"준영구"},{"name":"행정사무 혁신","retention":"3년"},{"name":"공무원 제안제도 운영","retention":"30년"},{"name":"지식관리시스템 구축·운영","retention":"30년"},{"name":"적극행정","retention":"10년"},{"name":"위임전결규정 정비","retention":"10년"},{"name":"직제개정","retention":"영구"},{"name":"중앙권한 지방이양","retention":"10년"},{"name":"혁신업무 지원","retention":"5년"},{"name":"전산기기 보급 및 운영","retention":"5년"},{"name":"정보시스템 구축·운영","retention":"30년"},{"name":"행정전자서명 관리","retention":"5년"},{"name":"정부업무관리시스템 구축·운영","retention":"30년"},{"name":"홈페이지 구축 및 개선","retention":"30년"},{"name":"홍보 관련 기관 협의","retention":"10년"},{"name":"언론 보도 및 대응","retention":"10년"},{"name":"온라인 홍보","retention":"3년"},{"name":"홍보콘텐츠 제작 및 활용","retention":"5년"},{"name":"임대주택사업","retention":"5년"},{"name":"급여가압류","retention":"30년"},{"name":"연금 및 사회보험","retention":"10년"},{"name":"국유재산 관리운용보고","retention":"5년"},{"name":"국유재산 사용허가","retention":"준영구"},{"name":"전시예술품 관리","retention":"영구"},{"name":"보안관리","retention":"10년"},{"name":"보안업무 계획수립 및 평가","retention":"10년"},{"name":"비밀소유 및 인가자 현황 조사","retention":"5년"},{"name":"당직근무","retention":"1년"},{"name":"직장협의회 지원","retention":"10년"},{"name":"사무인계인수","retention":"5년"},{"name":"업무편람 관리","retention":"10년"},{"name":"공무원증 발급","retention":"10년"},{"name":"관인 날인 및 활용","retention":"5년"},{"name":"제증명발급","retention":"3년"},{"name":"일반 행사 지원","retention":"3년"},{"name":"기록물 공개 재분류","retention":"준영구"},{"name":"문서수발","retention":"3년"},{"name":"기록물 이관","retention":"영구"},{"name":"기록물 평가심의","retention":"영구"},{"name":"기록관 운영","retention":"10년"},{"name":"생산의무 회의록 관리","retention":"영구"},{"name":"기록물 생산현황 작성 및 통보","retention":"10년"},{"name":"도서자료 열람업무","retention":"3년"},{"name":"서무업무","retention":"3년"},{"name":"복무관리","retention":"1년"},{"name":"감사업무","retention":"5년"},{"name":"물품관리","retention":"5년"},{"name":"예산 및 회계","retention":"5년"}],"expect":{"unit_tasks":120,"records":1200,"totals":{"이관":150,"평가심의":722,"보류":170,"계":1042},"years":[{"year":2026,"transfer":120,"expire":33,"perm":0,"hold":0,"total":153},{"year":2027,"transfer":120,"expire":88,"perm":15,"hold":17,"total":240},{"year":2028,"transfer":0,"expire":86,"perm":30,"hold":34,"total":150},{"year":2029,"transfer":0,"expire":86,"perm":30,"hold":34,"total":150},{"year":2030,"transfer":0,"expire":77,"perm":30,"hold":34,"total":141},{"year":2031,"transfer":0,"expire":77,"perm":30,"hold":34,"total":141},{"year":2032,"transfer":0,"expire":55,"perm":15,"hold":17,"total":87},{"year":2033,"transfer":0,"expire":55,"perm":0,"hold":0,"total":55},{"year":2034,"transfer":0,"expire":55,"perm":0,"hold":0,"total":55},{"year":2035,"transfer":0,"expire":55,"perm":0,"hold":0,"total":55}],"past":{"transfer":960,"expire":158,"perm":0,"hold":0,"total":1118},"beyond":{"transfer":0,"expire":55,"perm":0,"hold":0,"total":55},"undated":0,"summary":{"this_year":{"year":2026,"transfer":120,"expire":33,"perm":0,"hold":0,"total":153},"next_year":{"year":2027,"transfer":120,"expire":88,"perm":15,"hold":17,"total":240},"five_year":{"from":2026,"to":2030,"transfer":240,"expire":370,"perm":105,"hold":119,"total":834},"whole":{"from":2026,"to":2035,"transfer":240,"expire":667,"perm":150,"hold":170,"total":1227},"past":{"transfer":960,"expire":158,"perm":0,"hold":0,"total":1118},"beyond":{"transfer":0,"expire":55,"perm":0,"hold":0,"total":55},"undated":{"transfer":0,"expire":0,"perm":0,"hold":0,"total":0,"rows":0}}}},{"key":"b","label":"표본 B · 지방자치단체 120과제","note":"기관공통 준칙의 지방자치단체 과제 — 인사·계약·민원·기록물관리 등","type":"지방자치단체","rows":[{"name":"(기관공통) 감사결과처리","retention":"영구"},{"name":"(기관공통) 감사이의신청관리","retention":"10년"},{"name":"(기관공통) 일상감사","retention":"10년"},{"name":"(기관공통) 자체감사실시","retention":"10년"},{"name":"(기관공통) 감사원대행감사","retention":"10년"},{"name":"(기관공통) 감사원처분요구사항재심의관리","retention":"10년"},{"name":"(기관공통) 공직자윤리위원회운영","retention":"30년"},{"name":"(기관공통) 퇴직공직자취업제한","retention":"10년"},{"name":"(기관공통) 공직자행동강령","retention":"10년"},{"name":"(기관공통) 비위면직자취업제한","retention":"10년"},{"name":"(기관공통) 청렴관리","retention":"5년"},{"name":"(기관공통) 공직자재산신고및증빙서류","retention":"5년"},{"name":"(기관공통) 공무원부조리신고","retention":"10년"},{"name":"(기관공통) 비상대비점검조정","retention":"5년"},{"name":"(기관공통) 직장예비군및민방위대편성운영","retention":"5년"},{"name":"(기관공통) 민방위교육훈련","retention":"5년"},{"name":"(기관공통) 민방위자원관리","retention":"10년"},{"name":"(기관공통) 중대재해관리","retention":"10년"},{"name":"(기관공통) 복구관리","retention":"10년"},{"name":"(기관공통) 재난재해예방관리","retention":"10년"},{"name":"(기관공통) 재난재해일반","retention":"5년"},{"name":"(기관공통) 국내훈련운영","retention":"10년"},{"name":"(기관공통) 겸직관리","retention":"3년"},{"name":"(기관공통) 근무성적평정","retention":"5년"},{"name":"(기관공통) 공무원임용관리","retention":"준영구"},{"name":"(기관공통) 공무원채용시험관리","retention":"10년"},{"name":"(기관공통) 공무직근로자채용시험관리","retention":"10년"},{"name":"(기관공통) 공무직근로자관리일반","retention":"10년"},{"name":"(기관공통) 사회복무요원관리","retention":"5년"},{"name":"(기관공통) 포상일반","retention":"10년"},{"name":"(기관공통) 승진강임관리","retention":"10년"},{"name":"(기관공통) 인사발령","retention":"5년"},{"name":"(기관공통) 인사제도운영","retention":"10년"},{"name":"(기관공통) 징계관리","retention":"30년"},{"name":"(기관공통) 출자출연기관장성과계약평가","retention":"5년"},{"name":"(기관공통) 기록관기록물이관","retention":"영구"},{"name":"(기관공통) 기록관리시스템구축및고도화","retention":"30년"},{"name":"(기관공통) 기록관리시스템유지관리","retention":"5년"},{"name":"(기관공통) 기록관서고관리","retention":"10년"},{"name":"(기관공통) 기록물관리지도점검및교육","retention":"5년"},{"name":"(기관공통) 기록물생산현황","retention":"10년"},{"name":"(기관공통) 주요시청각기록물관리","retention":"영구"},{"name":"(기관공통) 처리과기록물이관","retention":"영구"},{"name":"(기관공통) 민원관리","retention":"10년"},{"name":"(기관공통) 정보공개제도운영","retention":"10년"},{"name":"(기관공통) 행정정보사전공개","retention":"10년"},{"name":"(기관공통) 기관장일정관리","retention":"영구"},{"name":"(기관공통) 공무원증발급","retention":"5년"},{"name":"(기관공통) 공인날인및사용","retention":"5년"},{"name":"(기관공통) 공용차량운행","retention":"5년"},{"name":"(기관공통) 문서접수및배부","retention":"3년"},{"name":"(기관공통) 인사제증명발급","retention":"3년"},{"name":"(기관공통) 공간정보보안","retention":"10년"},{"name":"(기관공통) 정보통신보안","retention":"10년"},{"name":"(기관공통) 공무원단체관리","retention":"10년"},{"name":"(기관공통) 행사및의전관리","retention":"5년"},{"name":"(기관공통) 후생복지","retention":"5년"},{"name":"(기관공통) 공유재산관리계획","retention":"30년"},{"name":"(기관공통) 공유재산사용허가","retention":"10년"},{"name":"(기관공통) 공유재산실태조사","retention":"5년"},{"name":"(기관공통) 공무원연금관리","retention":"10년"},{"name":"(기관공통) 사회보험관리","retention":"5년"},{"name":"(기관공통) 급여가압류","retention":"10년"},{"name":"(기관공통) 총괄물품관리","retention":"10년"},{"name":"(기관공통) 기관장지시사항관리","retention":"10년"},{"name":"(기관공통) 국제교류관리","retention":"5년"},{"name":"(기관공통) 백서관리","retention":"영구"},{"name":"(기관공통) 백서발간추진","retention":"5년"},{"name":"(기관공통) 통계간행물발간추진","retention":"5년"},{"name":"(기관공통) 비영리법인등록관리","retention":"준영구"},{"name":"(기관공통) 주요업무계획관리","retention":"영구"},{"name":"(기관공통) 주월간업무계획관리","retention":"5년"},{"name":"(기관공통) 지방공기업관리","retention":"10년"},{"name":"(기관공통) 평가관리","retention":"10년"},{"name":"(기관공통) 부서간업무조정","retention":"5년"},{"name":"(기관공통) 기관장주재회의","retention":"영구"},{"name":"(기관공통) 위원회총괄운영관리","retention":"10년"},{"name":"(기관공통) 당정업무협조관리","retention":"10년"},{"name":"(기관공통) 규제관리","retention":"10년"},{"name":"(기관공통) 법무업무지원","retention":"10년"},{"name":"(기관공통) 자치법규입법관리","retention":"영구"},{"name":"(기관공통) 조례규칙심의회운영","retention":"영구"},{"name":"(기관공통) 공무원소청관리","retention":"30년"},{"name":"(기관공통) 행정심판","retention":"준영구"},{"name":"(기관공통) 행정심판및소송수행","retention":"5년"},{"name":"(기관공통) 업무관리시스템운영","retention":"5년"},{"name":"(기관공통) 업무혁신관리","retention":"5년"},{"name":"(기관공통) 정보화기기관리","retention":"5년"},{"name":"(기관공통) 조직진단관리","retention":"10년"},{"name":"(기관공통) 행정권한지방이양","retention":"10년"},{"name":"(기관공통) 언론취재및보도대응","retention":"10년"},{"name":"(기관공통) 정보시스템구축및고도화","retention":"30년"},{"name":"(기관공통) 행정전자서명관리","retention":"5년"},{"name":"(기관공통) 정보화추진및관리","retention":"10년"},{"name":"(기관공통) 홈페이지구축및고도화","retention":"30년"},{"name":"(기관공통) 개인정보보호관리","retention":"5년"},{"name":"(기관공통) 예산편성및심사","retention":"10년"},{"name":"(기관공통) 세입세출외출납관리","retention":"5년"},{"name":"(기관공통) 예비비관리","retention":"30년"},{"name":"(기관공통) 예산배정","retention":"5년"},{"name":"(기관공통) 예산이월","retention":"5년"},{"name":"(기관공통) 재정집행상황관리","retention":"5년"},{"name":"(기관공통) 중기재정운영계획수립","retention":"10년"},{"name":"(기관공통) 예산회계시스템운영","retention":"5년"},{"name":"(기관공통) 자금배정","retention":"5년"},{"name":"(기관공통) 채권관리","retention":"10년"},{"name":"(기관공통) 채권압류","retention":"10년"},{"name":"(기관공통) 회계직공무원관리","retention":"5년"},{"name":"(기관공통) 계약및계약정보관리","retention":"30년"},{"name":"(기관공통) 청사유지관리","retention":"5년"},{"name":"(기관공통) 청사신축관리","retention":"영구"},{"name":"(기관공통) 청사임차","retention":"30년"},{"name":"(처리과공통) 인사관리","retention":"3년"},{"name":"(처리과공통) 후생복지","retention":"5년"},{"name":"(처리과공통) 국회및의회업무","retention":"3년"},{"name":"(처리과공통) 감사업무","retention":"5년"},{"name":"(처리과공통) 기록물관리","retention":"5년"},{"name":"(처리과공통) 민원업무처리","retention":"10년"},{"name":"(처리과공통) 예산및회계","retention":"5년"},{"name":"(처리과공통) 비밀일반","retention":"10년"}],"expect":{"unit_tasks":120,"records":1200,"totals":{"이관":110,"평가심의":756,"보류":132,"계":998},"years":[{"year":2026,"transfer":120,"expire":46,"perm":0,"hold":0,"total":166},{"year":2027,"transfer":120,"expire":95,"perm":11,"hold":13,"total":239},{"year":2028,"transfer":0,"expire":95,"perm":22,"hold":26,"total":143},{"year":2029,"transfer":0,"expire":95,"perm":22,"hold":26,"total":143},{"year":2030,"transfer":0,"expire":90,"perm":22,"hold":26,"total":138},{"year":2031,"transfer":0,"expire":90,"perm":22,"hold":26,"total":138},{"year":2032,"transfer":0,"expire":49,"perm":11,"hold":13,"total":73},{"year":2033,"transfer":0,"expire":49,"perm":0,"hold":0,"total":49},{"year":2034,"transfer":0,"expire":49,"perm":0,"hold":0,"total":49},{"year":2035,"transfer":0,"expire":49,"perm":0,"hold":0,"total":49}],"past":{"transfer":960,"expire":194,"perm":0,"hold":0,"total":1154},"beyond":{"transfer":0,"expire":49,"perm":0,"hold":0,"total":49},"undated":0,"summary":{"this_year":{"year":2026,"transfer":120,"expire":46,"perm":0,"hold":0,"total":166},"next_year":{"year":2027,"transfer":120,"expire":95,"perm":11,"hold":13,"total":239},"five_year":{"from":2026,"to":2030,"transfer":240,"expire":421,"perm":77,"hold":91,"total":829},"whole":{"from":2026,"to":2035,"transfer":240,"expire":707,"perm":110,"hold":130,"total":1187},"past":{"transfer":960,"expire":194,"perm":0,"hold":0,"total":1154},"beyond":{"transfer":0,"expire":49,"perm":0,"hold":0,"total":49},"undated":{"transfer":0,"expire":0,"perm":0,"hold":0,"total":0,"rows":0}}}},{"key":"c","label":"표본 C · 교육(행정)기관 120과제","note":"기관공통 준칙의 교육행정기관 과제 — 학교·교육청 단위 업무","type":"교육(행정)기관","rows":[{"name":"부서감사수감지원","retention":"3년"},{"name":"부서교직원교육훈련및연수관리","retention":"3년"},{"name":"부서교직원인사관리","retention":"3년"},{"name":"부서민원관리","retention":"3년"},{"name":"부서사무분장관리","retention":"3년"},{"name":"부서일반사무지원","retention":"3년"},{"name":"부서정보시스템권한및인증서관리","retention":"1년"},{"name":"교육시설운영관리","retention":"5년"},{"name":"교육시설환경실태조사및보유현황관리","retention":"10년"},{"name":"에너지관리","retention":"5년"},{"name":"교육시설공사감리관리","retention":"준영구"},{"name":"교육시설공사집행관리","retention":"10년"},{"name":"공사시공실적증명서관리","retention":"10년"},{"name":"교육시설정밀안전진단관리","retention":"준영구"},{"name":"어린이놀이시설안전관리","retention":"5년"},{"name":"교육복지우선지원사업운영","retention":"5년"},{"name":"통학버스관리및통학편의지원","retention":"5년"},{"name":"사립학교법인정관관리","retention":"준영구"},{"name":"사립학교및법인예산편성결산지원","retention":"5년"},{"name":"사립학교법인운영지원","retention":"5년"},{"name":"학교운영위원회운영지원","retention":"5년"},{"name":"학교발전기금관리지원","retention":"5년"},{"name":"기관및학교폐지통폐합관리","retention":"영구"},{"name":"학급편성관리","retention":"10년"},{"name":"공직자선물신고","retention":"30년"},{"name":"의회업무지원","retention":"5년"},{"name":"법제심의및관리","retention":"영구"},{"name":"학교평가운영및지원","retention":"10년"},{"name":"교과교육연구활동지원","retention":"10년"},{"name":"국정과제추진","retention":"10년"},{"name":"조직관리","retention":"영구"},{"name":"제안제도운영및지원","retention":"10년"},{"name":"기관상징관리","retention":"영구"},{"name":"공무원임대주택관리","retention":"10년"},{"name":"계약제교직원인력운용관리","retention":"30년"},{"name":"학교계약제교직원채용지원","retention":"5년"},{"name":"특별연수및학습연구년제운영지원","retention":"10년"},{"name":"교직원징계처분관리","retention":"30년"},{"name":"교(원)장중임임용관리","retention":"10년"},{"name":"보직교사임면현황관리","retention":"5년"},{"name":"교육활동보호","retention":"10년"},{"name":"사회복무요원관리","retention":"5년"},{"name":"공무원정원관리운영","retention":"영구"},{"name":"교직원겸직관리","retention":"5년"},{"name":"교직원인사및현황관리","retention":"5년"},{"name":"공무원교류관리","retention":"5년"},{"name":"공무원채용시험관리","retention":"5년"},{"name":"교직원근무성적평정관리","retention":"10년"},{"name":"기록물공개재분류관리","retention":"30년"},{"name":"기록물분류체계관리","retention":"준영구"},{"name":"기록물이관관리","retention":"영구"},{"name":"보존기록물정정관리","retention":"준영구"},{"name":"정보공시관리","retention":"5년"},{"name":"민원대장관리","retention":"10년"},{"name":"청원제도운영","retention":"10년"},{"name":"보안및정보보안감사","retention":"10년"},{"name":"각종위원회외부위원구성대장관리","retention":"준영구"},{"name":"공인관리","retention":"영구"},{"name":"업무인계인수관리","retention":"5년"},{"name":"적극행정관리","retention":"10년"},{"name":"정보보안지원","retention":"5년"},{"name":"정보시스템관리지원","retention":"5년"},{"name":"행정전자서명인증서관리","retention":"10년"},{"name":"재무회계결산관리","retention":"10년"},{"name":"세입관리","retention":"5년"},{"name":"특별교육재정수요및현안사업비관리","retention":"5년"},{"name":"예산정책관리","retention":"10년"},{"name":"계약제교직원인건비지원","retention":"5년"},{"name":"재정분석및평가","retention":"10년"},{"name":"학교회계운영지원","retention":"5년"},{"name":"계약관리지원","retention":"5년"},{"name":"공공기관의무구매및실적관리","retention":"5년"},{"name":"물품관리","retention":"5년"},{"name":"교육금고관리","retention":"10년"},{"name":"공유재산심의회구성운영","retention":"영구"},{"name":"국공유재산처분관리","retention":"영구"},{"name":"폐교재산대부및매각관리","retention":"영구"},{"name":"일상경비교부","retention":"5년"},{"name":"채권관리","retention":"10년"},{"name":"장학및교수학습자료개발보급","retention":"10년"},{"name":"교육방송운영지원","retention":"5년"},{"name":"수석교사제운영지원","retention":"10년"},{"name":"연구시범학교운영지원","retention":"10년"},{"name":"특색교육활동운영및지원","retention":"10년"},{"name":"학적관리지원","retention":"5년"},{"name":"전시관(실)운영","retention":"5년"},{"name":"정보화교육지원","retention":"5년"},{"name":"유관기관및민간기업단체교육협력관리","retention":"5년"},{"name":"급식식생활및영양관리지원","retention":"5년"},{"name":"급식위생안전관리","retention":"5년"},{"name":"교육환경보호위원회대장관리","retention":"준영구"},{"name":"학교먹는물위생관리","retention":"5년"},{"name":"장학금관리및지급","retention":"10년"},{"name":"포상대장관리","retention":"영구"},{"name":"검정고시합격자대장관리","retention":"영구"},{"name":"학력향상지도및지원","retention":"5년"},{"name":"과학실험실운영지원","retention":"5년"},{"name":"학예행사운영및지원","retention":"5년"},{"name":"교과교육운영및지원","retention":"5년"},{"name":"교육원강사및학생선발","retention":"10년"},{"name":"교육원학생생활기록부관리","retention":"10년"},{"name":"교기지정및운영","retention":"10년"},{"name":"학교운동부및스포츠클럽운영지원","retention":"10년"},{"name":"학생건강조사검사및감염병관리","retention":"10년"},{"name":"Wee프로젝트운영","retention":"5년"},{"name":"학생상담자원봉사제운영","retention":"10년"},{"name":"양성평등및성교육운영및지원","retention":"5년"},{"name":"학교폭력대책심의위원회구성운영","retention":"10년"},{"name":"연계교육활동지원","retention":"5년"},{"name":"현장실습및취업지원관리","retention":"5년"},{"name":"학생봉사활동지원","retention":"5년"},{"name":"입학배정관리및진학지도운영지원","retention":"5년"},{"name":"특수교육대상자선정및배치","retention":"30년"},{"name":"도서구입및기증관리","retention":"5년"},{"name":"공익및비영리법인설립폐지","retention":"준영구"},{"name":"문자해득(문해)교육운영","retention":"준영구"},{"name":"평생교육시설운영지원","retention":"5년"},{"name":"과외교습자신고변경폐지관리","retention":"준영구"},{"name":"불법운영학원교습소과외교습자관리","retention":"10년"},{"name":"학원교습소과외교습자운영대장관리","retention":"영구"}],"expect":{"unit_tasks":120,"records":1200,"totals":{"이관":130,"평가심의":680,"보류":150,"계":960},"years":[{"year":2026,"transfer":120,"expire":56,"perm":0,"hold":0,"total":176},{"year":2027,"transfer":120,"expire":92,"perm":13,"hold":15,"total":240},{"year":2028,"transfer":0,"expire":91,"perm":26,"hold":30,"total":147},{"year":2029,"transfer":0,"expire":91,"perm":26,"hold":30,"total":147},{"year":2030,"transfer":0,"expire":85,"perm":26,"hold":30,"total":141},{"year":2031,"transfer":0,"expire":85,"perm":26,"hold":30,"total":141},{"year":2032,"transfer":0,"expire":36,"perm":13,"hold":15,"total":64},{"year":2033,"transfer":0,"expire":36,"perm":0,"hold":0,"total":36},{"year":2034,"transfer":0,"expire":36,"perm":0,"hold":0,"total":36},{"year":2035,"transfer":0,"expire":36,"perm":0,"hold":0,"total":36}],"past":{"transfer":960,"expire":240,"perm":0,"hold":0,"total":1200},"beyond":{"transfer":0,"expire":36,"perm":0,"hold":0,"total":36},"undated":0,"summary":{"this_year":{"year":2026,"transfer":120,"expire":56,"perm":0,"hold":0,"total":176},"next_year":{"year":2027,"transfer":120,"expire":92,"perm":13,"hold":15,"total":240},"five_year":{"from":2026,"to":2030,"transfer":240,"expire":415,"perm":91,"hold":105,"total":851},"whole":{"from":2026,"to":2035,"transfer":240,"expire":644,"perm":130,"hold":150,"total":1164},"past":{"transfer":960,"expire":240,"perm":0,"hold":0,"total":1200},"beyond":{"transfer":0,"expire":36,"perm":0,"hold":0,"total":36},"undated":{"transfer":0,"expire":0,"perm":0,"hold":0,"total":0,"rows":0}}}}]}};
 const CATS=[["생산·등록","생산·등록"],["이관·인수","이관·인수"],["보존","보존"],["공개·활용","공개·활용"],["평가·폐기","평가·폐기"],["새 유형 기록","새 유형"],["기관평가·보고","기관평가"]];
 const BA=[["생산현황 통보","부서×보존기간 피벗을 만들고 서식 1~11에 손으로 옮김","입력 폴더 하나로 서식 1~11을 채우고 통보 전 확인 목록까지"],
 ["이관","이관 목록과 상자·파일을 눈으로 대조","빠진 것·남는 것·이름 다른 것을 시트로, 2027년 바뀌는 기한도 계산"],
@@ -979,6 +1235,95 @@ function initBatch(){
   }
   drawBatch();
 }
+// 5. 처분 일정 타임라인 — 생산연도 범위와 기준 연도를 바꾸면 해마다 도래가 다시 계산됩니다
+let TLROWS=null;
+const TLS={transfer:'이관',expire:'만료',perm:'영구',hold:'확인'};
+const TLF={transfer:'처리과 → 기록관 이관',expire:'보존기간 만료',perm:'영구 이관',hold:'확인 필요'};
+const TLC={transfer:'s1',expire:'s2',perm:'s3',hold:'s4'};
+const eVal=id=>document.getElementById(id).value;
+function tlParams(){
+  return {rows:TLROWS.rows, base_year:Number(eVal('e-base')), from_year:Number(eVal('e-from')), to_year:Number(eVal('e-to')),
+    form:eVal('e-form'), org:eVal('e-org'), horizon:10, minima:DEMO.minima||[]};
+}
+function drawTimeline(){
+  if(!TLROWS||!BJ().disposeTimeline)return;
+  const res=BJ().disposeTimeline(tlParams());
+  const s=res.summary;
+  call('e').textContent=`이 페이지 안에서 실행 · mcp/lib/schedule.js disposeTimeline(단위과제 ${res.unit_tasks}개 × ${res.from_year}~${res.to_year}년 = ${fmt(res.records)}철, 기준일 ${res.today}, ${res.form}·${res.org}) — 철마다 batch.js judgeRow로 판정`;
+  const tile=(t,line,now)=>{
+    const parts=Object.keys(TLS).filter(k=>line[k]).map(k=>`${TLS[k]} ${fmt(line[k])}`).join(' · ')||'도래 없음';
+    return `<div class="tile${now?' now':''}"><h4>${t}</h4><p class="n">${fmt(line.total)}</p><p class="k">${parts}</p></div>`;
+  };
+  document.getElementById('e-tiles').innerHTML=
+    tile(`올해 ${res.base_year}`,s.this_year,true)+tile(`내년 ${res.base_year+1}`,s.next_year,false)+
+    tile(`5년 내 ${s.five_year.from}–${s.five_year.to}`,s.five_year,false)+tile(`10년 내 ${s.whole.from}–${s.whole.to}`,s.whole,false);
+  const lines=[].concat(
+    res.past.total?[{key:'past',label:`${res.base_year-1} 이전`,line:res.past}]:[],
+    res.years.map(y=>({key:y.year,label:`${y.year}`,line:y})),
+    res.beyond.total?[{key:'beyond',label:`${res.base_year+res.horizon} 이후`,line:res.beyond}]:[]);
+  const max=Math.max(1,...lines.map(l=>l.line.total));
+  document.getElementById('e-legend').innerHTML=Object.keys(TLS).map(k=>`<span><i class="${TLC[k]}"></i>${TLF[k]}</span>`).join('')+
+    '<span><i style="background:transparent;border:1px solid var(--line)"></i>막대 길이 = 그해 도래 합계 (한 철이 두 기한을 가지면 두 번 셈)</span>';
+  document.getElementById('e-tl').innerHTML='<div class="tl-row head"><span>연도</span><span>도래 건수 (막대 길이는 해마다 같은 기준)</span></div>'+
+    lines.map(l=>{
+      const bars=Object.keys(TLS).map(k=>l.line[k]?`<i class="${TLC[k]}" style="width:${(l.line[k]/max*100).toFixed(2)}%"></i>`:'').join('');
+      const nums=`계 <b>${fmt(l.line.total)}</b> — `+(Object.keys(TLS).filter(k=>l.line[k]).map(k=>`${TLF[k]} <b>${fmt(l.line[k])}</b>`).join(' · ')||'도래 없음');
+      const cls=['tl-row',l.key==='past'?'past':'',l.key===res.base_year?'now':''].filter(Boolean).join(' ');
+      return `<div class="${cls}"><span class="tl-yr">${l.label}</span><span class="bar" aria-hidden="true">${bars}</span><span class="tl-num">${nums}</span></div>`;
+    }).join('');
+  const SHOW=60;
+  const rows=res.due.rows.slice(0,SHOW);
+  document.getElementById('e-body').innerHTML=rows.map(r=>`<tr><td>${r.upcoming}년</td><td><b>${esc(r.name)}</b></td><td>${esc(r.retention)}</td><td>${r.end_year}</td>
+    <td>${r.arrivals.transfer?`${r.arrivals.transfer}년`:'—'}</td><td>${r.arrivals.expire?`${r.arrivals.expire}년`:'—'}</td><td>${r.arrivals.perm?`${r.arrivals.perm}년`:'—'}</td>
+    <td><span class="pill ${pillCls(r.disposition)}">${esc(r.disposition)}</span></td></tr>`).join('')||
+    '<tr><td colspan="8" class="empty" data-l="">표시 기간 안에 도래하는 철이 없습니다.</td></tr>';
+  document.getElementById('e-note').textContent=`${res.base_year}~${res.base_year+res.horizon-1}년에 기한이 오는 철 ${fmt(res.due.rows.length)}건`+
+    (res.due.rows.length>SHOW?` 중 처음 ${SHOW}건만 표에 보입니다`:'')+
+    ` · 기준 연도 이전에 이미 오던 기한 ${fmt(res.past.total)}건 · ${res.base_year+res.horizon}년 이후 ${fmt(res.beyond.total)}건${res.undated.rows?` · 판정 보류로 연도를 못 정한 철 ${fmt(res.undated.rows)}건`:''}. 판정은 초안이며 폐기·이관 집행은 담당자가 합니다.`;
+  document.getElementById('e-doc').disabled=!res.due.rows.length;
+  document.getElementById('e-csv').disabled=!res.due.rows.length;
+  return res;
+}
+function initTimeline(){
+  const T=DEMO.timeline;
+  if(!T||!T.bundles||!T.bundles.length||!BJ().disposeTimeline)return;
+  const d=T.default;
+  const fill=(id,a,b,v)=>{document.getElementById(id).innerHTML=Array.from({length:b-a+1},(_,i)=>`<option value="${a+i}"${a+i===v?' selected':''}>${a+i}</option>`).join('')};
+  fill('e-base',2024,2032,d.base_year);
+  fill('e-from',1995,2030,d.from_year);
+  fill('e-to',1995,2030,d.to_year);
+  document.getElementById('e-form').value=d.form;
+  document.getElementById('e-org').value=d.org;
+  const box=document.getElementById('presets-e');
+  box.innerHTML=T.bundles.map(b=>`<button type="button" data-k="${b.key}" aria-pressed="false" title="${esc(b.note)}">${esc(b.label)}</button>`).join('');
+  const pick=(k,draw=true)=>{
+    const b=T.bundles.find(x=>x.key===k)||T.bundles[0];
+    TLROWS=b;
+    for(const x of box.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x.dataset.k===b.key));
+    if(draw)drawTimeline();
+  };
+  box.addEventListener('click',e=>{const b=e.target.closest('button');if(b)pick(b.dataset.k)});
+  for(const id of ['e-base','e-from','e-to','e-form','e-org'])document.getElementById(id).addEventListener('change',drawTimeline);
+  document.getElementById('e-reset').addEventListener('click',()=>{
+    document.getElementById('e-base').value=String(d.base_year);
+    document.getElementById('e-from').value=String(d.from_year);
+    document.getElementById('e-to').value=String(d.to_year);
+    document.getElementById('e-form').value=d.form;
+    document.getElementById('e-org').value=d.org;
+    pick(d.bundle);
+  });
+  const name=r=>`기록물_처분일정_${r.base_year}_${r.base_year}-${r.base_year+r.horizon-1}`;
+  document.getElementById('e-doc').addEventListener('click',()=>{
+    const r=drawTimeline();
+    bDownload(`${name(r)}.doc`,BJ().timelineDocHTML(r,{date:r.today,org:'○○기관'}),'application/msword');
+  });
+  document.getElementById('e-csv').addEventListener('click',()=>{
+    const r=drawTimeline();
+    bDownload(`${name(r)}.csv`,BJ().timelineCSV(r),'text/csv;charset=utf-8');
+  });
+  document.getElementById('src-e').textContent=`표본은 저장소에 커밋된 「기관공통 단위과제 준칙」 ${fmt(T.source?T.source.rows:1329)}행에서 기관유형별로 120과제씩 고른 것입니다. 이름·보존기간은 준칙 그대로이고, 생산연도만 범위에 맞춰 놓았습니다.`;
+  pick(d.bundle,false);
+}
 function initDemo(){
   if(!DEMO||!DEMO.search||!DEMO.transfer||!DEMO.compare)return;
   document.getElementById('shashort').textContent='sha256 '+DEMO.sha.retention.slice(0,16)+'…';
@@ -991,8 +1336,9 @@ function initDemo(){
   document.getElementById('presets-c').addEventListener('click',()=>drawC());
   drawA(DEMO.search[0].key); drawB(DEMO.transfer[0].key); drawC();
   initBatch();
+  initTimeline();
   const tabs=[...document.querySelectorAll('[role=tab]')];
-  function open(t){for(const x of tabs){const on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on}if(t.id==='tab-c')drawC();if(t.id==='tab-d')drawBatch()}
+  function open(t){for(const x of tabs){const on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on}if(t.id==='tab-c')drawC();if(t.id==='tab-d')drawBatch();if(t.id==='tab-e')drawTimeline()}
   for(const t of tabs){t.addEventListener('click',()=>open(t));t.addEventListener('keydown',e=>{const i=tabs.indexOf(t);if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();open(n)}})}
 }
 initDemo();
