@@ -81,6 +81,10 @@ RESULT: PASS — 실제 MCP 클라이언트 점검 통과 (12/12)
 
 | 실행 | 결과 | 비고 |
 |---|---|---|
+| `a029c4f` mcp [47357316649](https://github.com/changgi/archive-bm-tools/actions/runs/47357316649) | success | 최종 배포 커밋 — 정적 **39/39** · 빌드 · 로컬 18/18 · SDK 12종 |
+| `a029c4f` records-skills 시험 [47357316848](https://github.com/changgi/archive-bm-tools/actions/runs/47357316848) | success | Python 3.10 · 3.11 · 3.12 · 3.13 |
+| `a029c4f` deploy-prebuilt [47357316830](https://github.com/changgi/archive-bm-tools/actions/runs/47357316830) | success | `vercel build` → `deploy --prebuilt` → 배포 직후 실측 PASS |
+| `a029c4f` pages [47357314655](https://github.com/changgi/archive-bm-tools/actions/runs/47357314655) | success | 소개 페이지 12종·39/39 반영 |
 | `028409b` mcp [47356491810](https://github.com/changgi/archive-bm-tools/actions/runs/47356491810) | success | 데이터 재생성 바이트 대조 · 정적 38/38 · 빌드 · 로컬 18/18 · SDK 12종 |
 | `028409b` records-skills 시험 [47356491659](https://github.com/changgi/archive-bm-tools/actions/runs/47356491659) | success | Python 3.10 · 3.11 · 3.12 · 3.13 |
 | `028409b` deploy-prebuilt [47356491674](https://github.com/changgi/archive-bm-tools/actions/runs/47356491674) | success | `vercel build` → `deploy --prebuilt` → 배포 직후 실측 PASS |
