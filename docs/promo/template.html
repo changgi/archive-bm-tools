@@ -289,6 +289,7 @@ function draw(){
   const p=document.getElementById('pull');if(p)requestAnimationFrame(()=>p.style.transform='translateY(-10px)');
 }
 const ro=new ResizeObserver(draw);ro.observe(fig);
+{const lg='왼쪽부터 '+counts.map(([l,c])=>`${l} ${c}`).join(' · ');fig.setAttribute('aria-label',`서가에 꽂힌 보존상자 ${counts.length}개: ${counts.map(([l,c])=>`${l} ${c}`).join(', ')}`);const el=document.querySelector('.legend');if(el)el.textContent=lg;}
 // ── 1클릭 체험 ─────────────────────────────────────────────────────
 const fmt=n=>Number(n).toLocaleString('en-US');
 const tag=(t,cls)=>`<span class="tag ${cls||''}">${esc(t)}</span>`;
