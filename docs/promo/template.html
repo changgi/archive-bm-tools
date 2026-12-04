@@ -72,7 +72,7 @@ input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:0 14px;bo
 .safe{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
 footer{border-top:1px solid var(--line)}
 @media(max-width:700px){.scen .label{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack td[data-l=""]{padding-inline-start:0}}
 @media(prefers-reduced-motion:no-preference){#pull{transition:transform .6s ease}}
 /* ── 1클릭 체험 ── */
 .badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 22px}
@@ -106,6 +106,24 @@ footer{border-top:1px solid var(--line)}
 .empty{color:var(--mute);font-size:14px;margin:0}
 .srcs{font-size:12.5px;color:var(--mute);margin:10px 0 0}
 .srcs a{overflow-wrap:anywhere}
+/* ── 다건 일괄 판정 ── */
+.bform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;align-items:end;margin:0 0 14px}
+.bform label{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
+.bform input,.bform select{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);width:100%}
+textarea#b-paste{font:inherit;font-size:15px;width:100%;min-height:82px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);resize:vertical;margin:6px 0 8px}
+.brow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
+.brow .small{margin:0}
+.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;white-space:nowrap;border:1px solid var(--line)}
+.pill.keep{color:var(--ok);border-color:var(--ok)}
+.pill.review{color:var(--ink);border-color:var(--ink)}
+.pill.hold{color:var(--red);border-color:var(--red)}
+.memo{display:block;font-size:12px;color:var(--red);margin-top:3px;font-weight:600}
+#b-summary td,#b-summary th{text-align:right;font-variant-numeric:tabular-nums}
+#b-summary td:first-child,#b-summary th:first-child{text-align:left}
+#b-summary tr.total th,#b-summary tr.total td{border-top:2px solid var(--ink);font-weight:700;background:var(--bg)}
+button.del{min-height:36px;padding:0 10px;font-size:13px;border-width:1px;background:transparent;color:var(--mute)}
+h3.sub{font-size:15px;margin:18px 0 6px;color:var(--mute)}
+@media(max-width:600px){#b-summary td,#b-summary th{text-align:start}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -136,11 +154,12 @@ footer{border-top:1px solid var(--line)}
 
 <section class="band" id="demo">
   <div class="wrap">
-  <h2>기준표를 펴기 전에, 세 번 눌러 봅니다</h2>
-  <p class="lead">법정 보존기간 조회 → 폐기·이관 판정 → 법령 근거 대조. 아래 버튼을 누르면 MCP 서버가 같은 입력에 돌려주는 답을 그대로 펼칩니다. 설치 없이, 서버 호출 없이 이 페이지 안에서 돕니다.</p>
+  <h2>기준표를 펴기 전에, 네 번 눌러 봅니다</h2>
+  <p class="lead">법정 보존기간 조회 → 폐기·이관 판정 → 법령 근거 대조, 그리고 여러 건을 한 번에 판정해 공문서로 내보내는 일괄 판정기. 아래 버튼을 누르면 MCP 서버와 같은 코드가 돌려주는 답을 그대로 펼칩니다. 설치 없이, 서버 호출 없이 이 페이지 안에서 돕니다.</p>
   <div class="badges">
     <span class="badge"><span class="tick" aria-hidden="true">✓</span><b>시험 176/176 통과</b> · Python 3.12(LibreOffice 포함)</span>
     <span class="badge">법정 보존기간 <b>10,084</b>행 · 법정 최소 <b>51</b>행(28개 법령) · 도구 <b>11</b>종</span>
+    <span class="badge">일괄 판정 <b>50건</b>까지 · 공문서(.doc)·CSV 내려받기 · 서버 전송 0바이트</span>
     <span class="badge">데이터 지문 <code id="shashort">sha256 …</code><button id="copysha" type="button">복사</button></span>
   </div>
   <div class="demo-box">
@@ -148,6 +167,7 @@ footer{border-top:1px solid var(--line)}
       <button type="button" role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true">1. 보존기간 조회</button>
       <button type="button" role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false" tabindex="-1">2. 폐기·이관 판정</button>
       <button type="button" role="tab" id="tab-c" aria-controls="panel-c" aria-selected="false" tabindex="-1">3. 법령 근거 대조</button>
+      <button type="button" role="tab" id="tab-d" aria-controls="panel-d" aria-selected="false" tabindex="-1">4. 다건 일괄 판정</button>
     </div>
     <div class="tabpanel" id="panel-a" role="tabpanel" aria-labelledby="tab-a">
       <p class="ask">“이 기록, 법으로 몇 년 보관해야 하나요?”</p>
@@ -170,9 +190,49 @@ footer{border-top:1px solid var(--line)}
       <div class="res" id="out-c" aria-live="polite"><p class="empty">버튼을 누르면 4행을 대조합니다.</p></div>
       <p class="srcs" id="src-c"></p>
     </div>
+    <div class="tabpanel" id="panel-d" role="tabpanel" aria-labelledby="tab-d" hidden>
+      <p class="ask">“이 철들, 올해 무엇부터 처리하나요?”</p>
+      <div class="presets" id="presets-d" role="group" aria-label="일괄 판정 예시 고르기"></div>
+      <p class="call" id="call-d"></p>
+      <div class="bform">
+        <label for="b-name">기록물명<input id="b-name" type="text" placeholder="예: 근로자 명부" autocomplete="off"></label>
+        <label for="b-period">보존기간
+          <select id="b-period"><option>1년</option><option>2년</option><option selected>3년</option><option>5년</option><option>10년</option><option>20년</option><option>30년</option><option>준영구</option><option>영구</option></select>
+        </label>
+        <label for="b-year">생산연도<input id="b-year" type="number" inputmode="numeric" min="1900" max="2100" step="1" value="2025"></label>
+        <label for="b-form">형태<select id="b-form"><option>전자</option><option>비전자</option></select></label>
+        <label for="b-org">기관<select id="b-org"><option>기록관</option><option>미설치</option></select></label>
+        <button type="button" id="b-add">표에 추가</button>
+      </div>
+      <label class="small" for="b-paste">붙여넣기 — 한 줄에 한 건, 엑셀에서 그대로 복사(기록물명 · 보존기간 · 생산연도 · 형태 · 기관 순, 뒤 세 개는 생략 가능)</label>
+      <textarea id="b-paste" rows="3" placeholder="근로자 명부&#9;3년&#9;2025&#10;진료기록부&#9;3년&#9;2024"></textarea>
+      <div class="brow">
+        <button type="button" class="ghost" id="b-paste-add">붙여넣은 줄 넣기</button>
+        <button type="button" class="ghost" id="b-clear">표 비우기</button>
+        <span class="small" id="b-count">0건</span>
+      </div>
+      <p class="small" id="b-msg" aria-live="polite"></p>
+      <h3 class="sub">보존기간별 판정 요약</h3>
+      <table class="stack" id="b-summary">
+        <thead><tr><th>보존기간</th><th>이관</th><th>평가심의</th><th>보류</th><th>계</th></tr></thead>
+        <tbody id="b-sum"></tbody>
+      </table>
+      <h3 class="sub">기록물별 판정</h3>
+      <table class="stack" id="b-detail">
+        <thead><tr><th>연번</th><th>기록물명</th><th>보존기간</th><th>생산연도</th><th>판정</th><th>연도</th><th>사유</th><th>지우기</th></tr></thead>
+        <tbody id="b-body"></tbody>
+      </table>
+      <div class="brow">
+        <button type="button" id="b-doc" disabled>공문서(.doc) 내려받기</button>
+        <button type="button" class="ghost" id="b-csv" disabled>CSV 내려받기</button>
+        <span class="small">브라우저 안에서 만듭니다 — 서버로 보내는 바이트 0</span>
+      </div>
+      <p class="small" id="b-flag" aria-live="polite"></p>
+      <p class="srcs" id="src-d"></p>
+    </div>
   </div>
-  <p class="small">답은 저장소에 커밋된 법령 자산으로 계산합니다. MCP 정적 검증 31/31 · 라이브 엔드포인트 16/16(2026-12-04)도 통과했습니다. 법정 기간은 <b>최소선</b>이라 기관 기준표가 더 길면 그대로 두고, 짧을 때만 늘립니다. 폐기·이관 집행은 언제나 담당자가 합니다.</p>
-  <p class="small">2026-12-18 공공AX 언컨퍼런스 <b>#t/56</b> 「고문서부터 기록물관리기준표까지 — 공무원이 만든 기록관리 MCP 3종 실전 운영기」에서 이 세 장면으로 설명합니다. <a href="../contest/">발표자료·3D</a> · <a href="https://changgi.archives.ai.kr">포트폴리오</a></p>
+  <p class="small">답은 저장소에 커밋된 법령 자산으로 계산합니다. MCP 정적 검증 36/36 · 일괄 판정 시험 41/41 · 라이브 엔드포인트 16/16(2026-12-04)도 통과했습니다. 법정 기간은 <b>최소선</b>이라 기관 기준표가 더 길면 그대로 두고, 짧을 때만 늘립니다. 폐기·이관 집행은 언제나 담당자가 합니다.</p>
+  <p class="small">2026-12-18 공공AX 언컨퍼런스 <b>#t/56</b> 「고문서부터 기록물관리기준표까지 — 공무원이 만든 기록관리 MCP 3종 실전 운영기」에서 이 네 장면으로 설명합니다. <a href="../contest/">발표자료·3D</a> · <a href="https://changgi.archives.ai.kr">포트폴리오</a></p>
   </div>
 </section>
 
@@ -227,6 +287,15 @@ footer{border-top:1px solid var(--line)}
   <p class="small">개인이 만든 업무 보조 도구이며 국가기록원의 공식 서비스가 아닙니다. 코드 MIT, 문서 CC BY 4.0. 국가기록원 서식·준칙 표는 공공저작물로 출처를 밝혀 씁니다.</p>
 </div></footer>
 
+<script>
+/* 일괄 판정 엔진 — mcp/lib/{rules,transfer,batch}.js 본문 그대로(빌드 때 make.py가 넣는다).
+   rules.js sha256:__RULES_SHA__ · transfer.js sha256:__TRANSFER_SHA__ · batch.js sha256:__BATCH_SHA__ */
+window.BM_BATCH=(function(){
+'use strict';
+__ENGINE__
+return {judgeBatch, judgeRow, parsePeriod, bucketOf, expiryOf, toCSV, toDocHTML, parseRows, rankOf, PERIOD_BUCKETS, DISPOSITIONS, MAX_ROWS};
+})();
+</script>
 <script>
 {
 const SKILLS=__SKILLS__;
@@ -334,6 +403,86 @@ function drawC(){
   }).join('')+`<div class="hit"><p>미달 2 · 같음 2 — 법정 최소는 하한입니다. 기준표가 더 길면 그대로 두고, 짧으면 법정 기간 이상으로 고칩니다(가이드보다 법령 우선).</p></div>`;
   src('c').innerHTML='51종에 없는 법령은 <code>retention_search(law=…)</code>로 조문을 확인합니다. 심사·자체 점검에서 기준표가 법보다 짧게 잡힌 과제를 찾을 때 씁니다';
 }
+// 4. 다건 일괄 판정 — 표를 브라우저 안에서 판정하고 공문서·CSV로 내보냅니다
+let BROW=[];
+const BJ=()=>window.BM_BATCH;
+const pillCls=d=>d==='이관'?'keep':d==='평가심의'?'review':'hold';
+function bJudge(){return BJ().judgeBatch(BROW,{minima:DEMO.minima||[]})}
+function drawBatch(){
+  const res=bJudge();
+  document.getElementById('b-count').textContent=`${res.totals.계}건`;
+  call('d').textContent=`이 페이지 안 실행 · mcp/lib/batch.js judgeBatch(rows: ${res.totals.계}건, minima: ${(DEMO.minima||[]).length}행) → 기준일 ${res.today}`;
+  document.getElementById('b-sum').innerHTML=res.buckets.map(b=>`<tr><td>${esc(b.bucket)}</td><td>${b.이관}</td><td>${b.평가심의}</td><td>${b.보류}</td><td>${b.계}</td></tr>`).join('')+
+    `<tr class="total"><th>계</th><th>${res.totals.이관}</th><th>${res.totals.평가심의}</th><th>${res.totals.보류}</th><th>${res.totals.계}</th></tr>`;
+  const body=document.getElementById('b-body');
+  body.innerHTML=res.rows.map(r=>`<tr><td>${r.no}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.retention)}</td><td>${r.end_year||''}</td>`+
+    `<td><span class="pill ${pillCls(r.disposition)}">${esc(r.disposition)}</span>${r.check?`<span class="memo">${esc(r.check)}</span>`:''}</td>`+
+    `<td>${r.actionYear?`${r.actionYear}년`:'—'}</td><td>${esc(r.basis)}</td>`+
+    `<td><button type="button" class="del" data-i="${r.no-1}" aria-label="${esc(r.name)} 지우기">지우기</button></td></tr>`).join('')||
+    `<tr><td colspan="8" class="empty" data-l="">표가 비었습니다 — 예시를 고르거나 한 건씩 넣어 보세요.</td></tr>`;
+  const f=res.flags;
+  document.getElementById('b-flag').textContent=res.rows.length?`확인할 것 — 법정 최소 미달 ${f.legalMiss}건 · 처리과 이관기한 지남 ${f.overdue}건 · 개정 시행령·비밀 등 확인 ${f.needsCheck}건. 판정은 초안이며 폐기·이관 집행은 담당자가 합니다.`:'표에 한 건 이상 넣으면 요약과 내보내기가 열립니다.';
+  const empty=!res.rows.length;
+  document.getElementById('b-doc').disabled=empty;
+  document.getElementById('b-csv').disabled=empty;
+}
+function bDownload(filename,text,mime){
+  const blob=new Blob(['\ufeff'+text],{type:mime});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function initBatch(){
+  if(!window.BM_BATCH)return;
+  const box=document.getElementById('presets-d');
+  box.innerHTML=(DEMO.batch||[]).map(p=>`<button type="button" data-k="${p.key}" aria-pressed="false">${esc(p.label)}</button>`).join('');
+  const msg=t=>{document.getElementById('b-msg').textContent=t};
+  box.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const p=(DEMO.batch||[]).find(x=>x.key===b.dataset.k);if(!p)return;
+    BROW=p.rows.map(r=>({...r}));
+    for(const x of box.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x===b));
+    drawBatch();msg(`${p.label} — ${p.rows.length}건을 표에 넣었습니다.`);
+  });
+  document.getElementById('b-body').addEventListener('click',e=>{
+    const b=e.target.closest('button.del');if(!b)return;
+    BROW.splice(Number(b.dataset.i),1);drawBatch();msg('한 건을 뺐습니다.');
+  });
+  document.getElementById('b-add').addEventListener('click',()=>{
+    const name=document.getElementById('b-name').value.trim();
+    const retention=document.getElementById('b-period').value;
+    const year=document.getElementById('b-year').value;
+    if(!name){msg('기록물명을 적어 주세요.');document.getElementById('b-name').focus();return}
+    if(BROW.length>=BJ().MAX_ROWS){msg(`한 번에 ${BJ().MAX_ROWS}건까지 넣을 수 있습니다.`);return}
+    BROW.push({name,retention,end_year:year,form:document.getElementById('b-form').value,org:document.getElementById('b-org').value});
+    drawBatch();msg(`‘${name}’을 더했습니다 — 아래 표에 바로 반영했습니다.`);
+    document.getElementById('b-name').value='';document.getElementById('b-name').focus();
+  });
+  document.getElementById('b-name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();document.getElementById('b-add').click()}});
+  document.getElementById('b-paste-add').addEventListener('click',()=>{
+    const ta=document.getElementById('b-paste');
+    const rows=BJ().parseRows(ta.value);
+    if(!rows.length){msg('읽을 줄이 없습니다 — 기록물명·보존기간·생산연도를 탭이나 쉼표로 나눠 한 줄에 한 건씩 붙여 넣으세요.');return}
+    BROW=BROW.concat(rows).slice(0,BJ().MAX_ROWS);
+    ta.value='';drawBatch();msg(`붙여넣은 ${rows.length}건을 더했습니다.`);
+  });
+  document.getElementById('b-clear').addEventListener('click',()=>{BROW=[];drawBatch();msg('표를 비웠습니다 — 예시를 고르거나 한 건씩 넣어 보세요.')});
+  document.getElementById('b-doc').addEventListener('click',()=>{
+    const res=bJudge();
+    bDownload(`기록물_일괄판정_${res.today}.doc`,BJ().toDocHTML(res,{date:res.today}),'application/msword');
+    msg('공문서(.doc)를 내려받았습니다 — Word에서 열어 결재란과 기관명을 채우세요.');
+  });
+  document.getElementById('b-csv').addEventListener('click',()=>{
+    const res=bJudge();
+    bDownload(`기록물_일괄판정_${res.today}.csv`,BJ().toCSV(res),'text/csv;charset=utf-8');
+    msg('CSV를 내려받았습니다 — 엑셀에서 바로 열립니다(UTF-8).');
+  });
+  if((DEMO.batch||[]).length){
+    const p=DEMO.batch[0];BROW=p.rows.map(r=>({...r}));
+    box.querySelector('button').setAttribute('aria-pressed','true');
+  }
+  drawBatch();
+}
 function initDemo(){
   if(!DEMO||!DEMO.search||!DEMO.transfer||!DEMO.compare)return;
   document.getElementById('shashort').textContent='sha256 '+DEMO.sha.retention.slice(0,16)+'…';
@@ -345,8 +494,9 @@ function initDemo(){
   document.getElementById('presets-b').addEventListener('click',e=>{const b=e.target.closest('button');if(b)drawB(b.dataset.k)});
   document.getElementById('presets-c').addEventListener('click',()=>drawC());
   drawA(DEMO.search[0].key); drawB(DEMO.transfer[0].key); drawC();
+  initBatch();
   const tabs=[...document.querySelectorAll('[role=tab]')];
-  function open(t){for(const x of tabs){const on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on}if(t.id==='tab-c')drawC()}
+  function open(t){for(const x of tabs){const on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on}if(t.id==='tab-c')drawC();if(t.id==='tab-d')drawBatch()}
   for(const t of tabs){t.addEventListener('click',()=>open(t));t.addEventListener('keydown',e=>{const i=tabs.indexOf(t);if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();open(n)}})}
 }
 initDemo();

@@ -78,6 +78,72 @@ const compare = bm.compareMinimum(SAMPLE_ROWS).map((r) => ({
   others: (r.others || []).map((o) => ({ law: o.law, art: o.art, per: o.per, eff: o.eff })),
 }));
 
+// ── 4. 다건 일괄 판정 (Batch Simulator) ────────────────────────────────
+//   페이지가 브라우저에서 같은 함수(bm.judgeBatch → lib/batch.js)를 돌린다. 여기서는 프리셋과
+//   기대값을 만들어 두고, 시험(mcp/scripts/test-batch.mjs)과 정적 검증이 그 값을 대조한다.
+const BATCH_PRESETS = [
+  {
+    key: 'basic', label: '8건 · 기록관 기본 세트',
+    rows: [
+      { name: '근로자 명부', retention: '3년', end_year: 2025, form: '전자', org: '기록관' },
+      { name: '개인정보 처리시스템 접속기록', retention: '1년', end_year: 2025, form: '전자', org: '기록관' },
+      { name: '진료기록부', retention: '3년', end_year: 2024, form: '전자', org: '기록관' },
+      { name: '소방훈련·교육 기록', retention: '1년', end_year: 2025, form: '전자', org: '기록관' },
+      { name: '2025년 준공 도면', retention: '준영구', end_year: 2025, form: '비전자', org: '기록관' },
+      { name: '인사 발령 대장', retention: '영구', end_year: 2021, form: '전자', org: '기록관' },
+      { name: '2010년 퇴직자 급여 대장', retention: '5년', end_year: 2010, form: '전자', org: '기록관' },
+      { name: '2015년 감사 결과 보고서', retention: '10년', end_year: 2015, form: '전자', org: '기록관' },
+    ],
+  },
+  {
+    key: 'boundary', label: '6건 · 2027 개정 경계',
+    rows: [
+      { name: '2019년 인사 발령 대장', retention: '영구', end_year: 2019, form: '전자', org: '기록관' },
+      { name: '2020년 준공 도면', retention: '준영구', end_year: 2020, form: '비전자', org: '기록관' },
+      { name: '2015년 시설 관리 대장', retention: '30년', end_year: 2015, form: '전자', org: '기록관' },
+      { name: '2021년 계약 서류', retention: '5년', end_year: 2021, form: '전자', org: '기록관' },
+      { name: '2026년 회의록', retention: '3년', end_year: 2026, form: '전자', org: '기록관' },
+      { name: '2024년 회계 철', retention: '10년', end_year: 2024, form: '비전자', org: '기록관' },
+    ],
+  },
+  {
+    key: 'audit', label: '10건 · 법정 최소 미달 점검',
+    rows: [
+      { name: '진료기록부', retention: '3년', end_year: 2025, form: '전자', org: '기록관' },
+      { name: '재난상황의 기록', retention: '3년', end_year: 2024, form: '전자', org: '기록관' },
+      { name: '소방훈련·교육 기록', retention: '1년', end_year: 2024, form: '전자', org: '기록관' },
+      { name: '환자 명부', retention: '3년', end_year: 2023, form: '전자', org: '기록관' },
+      { name: '근로자 명부', retention: '2년', end_year: 2025, form: '전자', org: '기록관' },
+      { name: '처방전', retention: '3년', end_year: 2024, form: '전자', org: '기록관' },
+      { name: '작업환경측정 결과', retention: '5년', end_year: 2022, form: '비전자', org: '기록관' },
+      { name: '건강진단 결과표', retention: '5년', end_year: 2023, form: '전자', org: '기록관' },
+      { name: '개인정보처리시스템 접속기록', retention: '1년', end_year: 2025, form: '전자', org: '기록관' },
+      { name: '보조금 교부 결정 서류', retention: '5년', end_year: 2021, form: '전자', org: '기록관' },
+    ],
+  },
+];
+
+// 페이지에 넣을 법정 최소 기준(51행) — 규칙은 페이지가 rules.js로 직접 돈다
+const MINIMA = d.MIN.map((m) => ({
+  word: m.word || '', skip: m.skip || '', law: m.law || '', art: m.art || '', per: m.per || '',
+  what: m.what || '', bas: m.bas || '', who: m.who || '', note: m.note || '', eff: m.eff || '', nat: m.nat || '',
+}));
+
+const batch = BATCH_PRESETS.map((p) => {
+  const res = bm.judgeBatch(p.rows, { minima: MINIMA });
+  return {
+    key: p.key,
+    label: p.label,
+    rows: p.rows,
+    expect: {
+      totals: res.totals,
+      buckets: res.buckets,
+      rows: res.rows.map((r) => ({ bucket: r.bucket, disposition: r.disposition, actionYear: r.actionYear, check: r.check, legalKind: r.legalKind })),
+      flags: res.flags,
+    },
+  };
+});
+
 const demo = {
   built: new Date().toISOString().slice(0, 10),
   release: '2026-11-21',
@@ -94,8 +160,10 @@ const demo = {
   search,
   transfer,
   compare,
+  minima: MINIMA,
+  batch,
 };
 
 const out = path.join(HERE, 'demo.json');
 fs.writeFileSync(out, JSON.stringify(demo, null, 1));
-console.log(`demo.json — 조회 ${search.length} · 이관 ${transfer.length} · 대조 ${compare.length} · 지문 ${demo.sha.retention.slice(0, 16)}…`);
+console.log(`demo.json — 조회 ${search.length} · 이관 ${transfer.length} · 대조 ${compare.length} · 일괄 ${batch.length}(최소 기준 ${MINIMA.length}) · 지문 ${demo.sha.retention.slice(0, 16)}…`);

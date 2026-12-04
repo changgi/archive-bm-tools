@@ -63,7 +63,7 @@ npx next build && npx next start -p 3121
 ```bash
 python3 scripts/verify_endpoint.py --url http://127.0.0.1:3121/api/mcp --repeat 3   # 16/16 PASS
 node    scripts/client-check.mjs  http://127.0.0.1:3121/api/mcp                      # 실제 MCP SDK 클라이언트
-node    scripts/ci-verify.mjs                                                          # 정적 31/31
+node    scripts/ci-verify.mjs                                                          # 정적 36/36
 ```
 
 ## 클라이언트에 붙이기

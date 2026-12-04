@@ -1,0 +1,315 @@
+// 다건 일괄 판정 — 여러 기록물을 한 번에 보존기간·폐기·이관으로 나눈다.
+//   순수 규칙 + 같은 규칙(transfer.js·rules.js)을 그대로 쓴다. 자료를 읽지 않고 네트워크도 쓰지 않는다.
+//   Node(MCP 서버가 나중에 감쌀 때)와 브라우저(소개 페이지 #demo)가 같은 코드를 쓴다.
+//   import 문은 빌드 때 걷어 내고 페이지에 그대로 넣는다(make.py) — 페이지에서 도는 코드가 곧 이 파일이다.
+//
+//   판정의 뜻
+//     이관     — 영구·준영구·30년 이상: 영구기록물관리기관으로 넘길 대상(연도 계산)
+//     평가심의 — 30년 미만: 보존기간이 끝나면 평가심의를 거쳐 폐기 또는 보존 재책정(법 제27조·시행령 제41조)
+//     보류     — 지금은 정할 수 없음: 기간·연도를 읽지 못함, 법정 최소 미달, 개정 시행령 미확인, 비밀기록물
+import { rankOf, compareMinimum } from './rules.js';
+import { transferSchedule, todayKST } from './transfer.js';
+
+export const DISPOSITIONS = ['이관', '평가심의', '보류'];
+export const MAX_ROWS = 50;
+
+// 요약표의 기본 줄 — 실제 입력에 다른 기간(예: 25년)이 오면 그 줄을 순위에 맞게 끼워 넣는다.
+export const PERIOD_BUCKETS = ['영구', '준영구', '30년', '20년', '10년', '5년', '3년', '2년', '1년', '1년 미만', '기간 미확인'];
+
+// ── 보존기간 읽기 ────────────────────────────────────────────────────────
+export function parsePeriod(period) {
+  const p = String(period == null ? '' : period).replace(/\s+/g, '').replace(/이상|이내|미만|이하|정도|까지/g, '');
+  if (/^영구/.test(p)) return { kind: '영구', n: 0, years: Infinity };
+  if (/^준영구/.test(p)) return { kind: '준영구', n: 0, years: Infinity };
+  let m = p.match(/^(\d{1,3})년/);
+  if (m) return { kind: '년', n: Number(m[1]), years: Number(m[1]) };
+  m = p.match(/^(\d{1,3})개월/);
+  if (m) return { kind: '월', n: Number(m[1]), years: Number(m[1]) / 12 };
+  m = p.match(/^(\d{1,4})일/);
+  if (m) return { kind: '일', n: Number(m[1]), years: Number(m[1]) / 365 };
+  m = p.match(/^(\d{1,4})시/);
+  if (m) return { kind: '시', n: Number(m[1]), years: 0 };
+  return null;
+}
+
+export function bucketOf(period) {
+  const p = parsePeriod(period);
+  if (!p) return '기간 미확인';
+  if (p.kind === '영구' || p.kind === '준영구') return p.kind;
+  if (p.kind === '년') return `${p.n}년`;
+  return '1년 미만';
+}
+
+// 기산일(종료 다음 해 1월 1일)부터 보존기간이 끝나는 날 — 시행령 제26조③
+export function expiryOf(endYear, period) {
+  const p = parsePeriod(period);
+  const end = Number(endYear);
+  if (!p || !end) return null;
+  if (p.kind === '영구' || p.kind === '준영구') return null;
+  const base = Date.UTC(end + 1, 0, 1);
+  let t;
+  if (p.kind === '년') t = Date.UTC(end + p.n, 11, 31);
+  else if (p.kind === '월') t = Date.UTC(end + 1, p.n, 0); // 기산일 + n개월의 마지막 날
+  else if (p.kind === '일') t = base + (p.n - 1) * 86400000;
+  else t = base; // 시간 단위는 그날 안에 끝난다
+  const d = new Date(t);
+  return { year: d.getUTCFullYear(), date: d.toISOString().slice(0, 10) };
+}
+
+const isLongRetention = (period) => {
+  const p = parsePeriod(period);
+  if (!p) return false;
+  if (p.kind === '영구' || p.kind === '준영구') return true;
+  return p.kind === '년' && p.n >= 30;
+};
+
+const legalKind = (judge) => {
+  const j = String(judge || '');
+  if (j.startsWith('법정 최소 미달')) return '미달';
+  if (j === '법정 최소와 같음') return '같음';
+  if (j.startsWith('법정 최소보다 김')) return '이상';
+  if (j.startsWith('법정 최소 기준 없음')) return '기준 없음';
+  return '미확인';
+};
+
+// ── 한 건 판정 ───────────────────────────────────────────────────────────
+export function judgeRow(raw, opts = {}) {
+  const today = opts.today || todayKST();
+  const minima = Array.isArray(opts.minima) ? opts.minima : [];
+  const name = String(raw.name ?? raw.단위과제명 ?? '').trim();
+  const retention = String(raw.retention ?? raw.period ?? '').trim();
+  const endRaw = raw.end_year ?? raw.year ?? '';
+  const endYear = Number(String(endRaw).replace(/[^\d]/g, ''));
+  const form = /비전자|종이|서면|비전/.test(String(raw.form || '')) ? '비전자' : '전자';
+  const org = String(raw.org || '').includes('미설치') ? '미설치' : '기록관';
+  const classified = !!raw.classified;
+  const bucket = bucketOf(retention);
+
+  const base = { name, retention, bucket, end_year: Number.isFinite(endYear) && endYear ? endYear : null, form, org, classified };
+  const fail = (basis) => ({ ...base, disposition: '보류', actionYear: null, basis, check: '', due: '', dueState: '', overdue: false, legal: null, legalKind: '미확인' });
+
+  if (!name) return fail('기록물명(단위과제명)을 적어 주세요');
+  if (!base.end_year || base.end_year < 1900 || base.end_year > 2100) return fail('생산연도를 1900~2100 사이로 적어 주세요 — 기산일의 기준입니다');
+  if (!parsePeriod(retention)) return fail(`보존기간 '${retention || '(비어 있음)'}'을 읽지 못했습니다 — 영구·준영구·30년·10년·5년·3년·1년으로 적어 주세요`);
+
+  // 법정 최소 대조 — 기록 이름으로 51종 기준과 맞춰 본다
+  let legal = null;
+  if (minima.length) {
+    const one = compareMinimum([{ name, period: retention }], minima)[0];
+    if (one) {
+      legal = {
+        judge: one.judge, kind: legalKind(one.judge),
+        per: one.best ? one.best.per : '', law: one.best ? one.best.law : '',
+        art: one.best ? one.best.art : '', what: one.best ? one.best.what : '',
+        via: one.via,
+      };
+    }
+  }
+  const legalMiss = legal && legal.kind === '미달';
+
+  const t = transferSchedule({ end_year: base.end_year, form, retention, org, classified, basis_date: today });
+  const due = t.office.applied;
+  const overdue = due < today;
+
+  const row = { ...base, due, dueState: t.office.state, overdue, legal, legalKind: legal ? legal.kind : '미확인', actionYear: null, basis: '', check: '' };
+
+  if (legalMiss) {
+    return {
+      ...row, disposition: '보류', actionYear: null, check: '법정 최소 미달',
+      basis: `기준표 ${retention}는 법정 최소 ${legal.per}에 미달(${legal.law} ${legal.art}) — 기준표를 고친 뒤 판정해야 합니다`,
+    };
+  }
+  if (classified && isLongRetention(retention)) {
+    return {
+      ...row, disposition: '보류', actionYear: null, check: '비밀기록물',
+      basis: '비밀기록물 — 비밀 전용 장비에서 보호기간과 보존기간 말일을 맞춰 확인해야 합니다(부칙 제19조)',
+    };
+  }
+
+  if (isLongRetention(retention)) {
+    const year = t.permanent.year ?? null;
+    if (retention.startsWith('영구')) {
+      return { ...row, disposition: '이관', actionYear: year, check: overdue ? '처리과 기한 지남' : '', basis: `영구 — ${year}년까지 영구기록물관리기관으로 이관(종료연도+6)` };
+    }
+    if (year != null && year < 2027) {
+      return { ...row, disposition: '이관', actionYear: year, check: overdue ? '처리과 기한 지남' : '', basis: `${retention} — 종전 규정으로 ${year}년 영구기록물관리기관 이관(부칙 제17조① 종료연도+11)` };
+    }
+    return {
+      ...row, disposition: '보류', actionYear: year, check: '개정 시행령 확인',
+      basis: `${retention} — 2027. 4. 14. 법 제19조③ 개정으로 이관 대상이 '영구 분류 기록물 + 시행령이 정하는 기록물'로 바뀝니다. 개정 시행령을 확인한 뒤 확정(${year}년 예정)`,
+    };
+  }
+
+  const exp = expiryOf(base.end_year, retention);
+  return {
+    ...row, disposition: '평가심의', actionYear: exp ? exp.year : null,
+    check: overdue ? '처리과 기한 지남' : '',
+    basis: `${retention} — ${exp ? exp.date.slice(0, 4) : '?'}년 말 보존기간 만료, 평가심의로 폐기 또는 보존 재책정(법 제27조·시행령 제41조)`,
+  };
+}
+
+// ── 여러 건 판정 + 요약 ──────────────────────────────────────────────────
+export function judgeBatch(rowsIn, opts = {}) {
+  const today = opts.today || todayKST();
+  const minima = Array.isArray(opts.minima) ? opts.minima : [];
+  const rows = (Array.isArray(rowsIn) ? rowsIn : []).slice(0, MAX_ROWS)
+    .map((r, k) => ({ no: k + 1, ...judgeRow(r || {}, { today, minima }) }));
+
+  const buckets = [];
+  const seen = new Map();
+  for (const b of PERIOD_BUCKETS) seen.set(b, { bucket: b, 이관: 0, 평가심의: 0, 보류: 0, 계: 0 });
+  for (const r of rows) {
+    if (!seen.has(r.bucket)) seen.set(r.bucket, { bucket: r.bucket, 이관: 0, 평가심의: 0, 보류: 0, 계: 0 });
+    const line = seen.get(r.bucket);
+    line[r.disposition] += 1;
+    line.계 += 1;
+  }
+  const order = [...seen.values()].sort((a, b) => {
+    const ra = rankOf(a.bucket);
+    const rb = rankOf(b.bucket);
+    const sa = ra ?? (a.bucket === '기간 미확인' ? -1 : 0);
+    const sb = rb ?? (b.bucket === '기간 미확인' ? -1 : 0);
+    return sb - sa;
+  });
+  for (const line of order) if (line.계 || line.bucket === '기간 미확인') buckets.push(line);
+
+  const totals = { 이관: 0, 평가심의: 0, 보류: 0, 계: rows.length };
+  for (const r of rows) totals[r.disposition] += 1;
+
+  return {
+    today,
+    rows,
+    buckets,
+    totals,
+    flags: {
+      overdue: rows.filter((r) => r.overdue).length,
+      legalMiss: rows.filter((r) => r.legalKind === '미달').length,
+      needsCheck: rows.filter((r) => r.check && r.check !== '처리과 기한 지남').length,
+      unreadable: rows.filter((r) => r.bucket === '기간 미확인').length,
+    },
+  };
+}
+
+// ── 내보내기: CSV ────────────────────────────────────────────────────────
+const CSV_HEAD = ['연번', '기록물명', '보존기간', '생산연도', '형태', '기관', '처리과 이관기한', '판정', '판정 연도', '판정 사유', '법정 최소 대조'];
+
+const csvCell = (v) => {
+  const s = String(v == null ? '' : v);
+  return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+
+export function toCSV(result) {
+  const lines = [CSV_HEAD.map(csvCell).join(',')];
+  for (const r of result.rows) {
+    lines.push([
+      r.no, r.name, r.retention, r.end_year || '', r.form, r.org === '미설치' ? '기록관 미설치' : '기록관',
+      r.due || '', r.disposition, r.actionYear || '', r.basis,
+      r.legal ? `${r.legalKind}${r.legal.per ? ` (${r.legal.per} ${r.legal.law} ${r.legal.art})` : ''}` : '',
+    ].map(csvCell).join(','));
+  }
+  lines.push('');
+  lines.push(['합계', '', '', '', '', '', '', `이관 ${result.totals.이관} · 평가심의 ${result.totals.평가심의} · 보류 ${result.totals.보류}`, '', '', ''].map(csvCell).join(','));
+  return lines.join('\r\n');
+}
+
+// ── 내보내기: 공문서(.doc — Word가 여는 HTML) ────────────────────────────
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+export function toDocHTML(result, opts = {}) {
+  const title = opts.title || '기록물 보존기간·폐기·이관 판정 결과';
+  const org = opts.org || '○○기관';
+  const writer = opts.writer || '기록관리 담당자';
+  const date = opts.date || result.today;
+  const memo = [
+    `법정 최소 미달 ${result.flags.legalMiss}건`,
+    `처리과 이관기한 지남 ${result.flags.overdue}건`,
+    `확인 필요 ${result.flags.needsCheck}건`,
+  ].join(' · ');
+
+  const summary = result.buckets.map((b) => `<tr><td class="c">${esc(b.bucket)}</td><td class="c">${b.이관}</td><td class="c">${b.평가심의}</td><td class="c">${b.보류}</td><td class="c">${b.계}</td></tr>`).join('');
+  const detail = result.rows.map((r) => [
+    `<tr><td class="c">${r.no}</td><td>${esc(r.name)}</td><td class="c">${esc(r.retention)}</td>`,
+    `<td class="c">${r.end_year || ''}</td><td class="c">${esc(r.form)}</td>`,
+    `<td class="c"><b>${esc(r.disposition)}</b>${r.check ? `<br><span class="tag">${esc(r.check)}</span>` : ''}</td>`,
+    `<td class="c">${r.actionYear ? `${r.actionYear}년` : '—'}</td><td>${esc(r.basis)}</td></tr>`,
+  ].join('')).join('');
+
+  const notes = [];
+  if (result.flags.legalMiss) notes.push(`법정 최소 미달 ${result.flags.legalMiss}건 — 기관 기록관리기준표를 법정 기간 이상으로 먼저 고친 뒤 다시 판정합니다.`);
+  if (result.flags.overdue) notes.push(`처리과 → 기록관 이관 기한이 지난 철 ${result.flags.overdue}건 — 별지 제1호의2(이관 기간 연장·일정 연기 목록)로 정리합니다.`);
+  if (result.flags.needsCheck) notes.push(`개정 시행령·비밀기록물 등 확인할 것 ${result.flags.needsCheck}건 — 담당자가 근거를 확인한 뒤 확정합니다.`);
+  notes.push('이 문서는 archive-bm-tools 체험 페이지가 브라우저 안에서 만든 초안입니다. 폐기·이관 집행과 최종 판단은 담당자가 합니다.');
+
+  return `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="ko">
+<head>
+<meta charset="utf-8">
+<title>${esc(title)}</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
+<style>
+@page{size:A4;margin:20mm 20mm 18mm 20mm}
+body{font-family:'맑은 고딕','Malgun Gothic',sans-serif;font-size:10.5pt;line-height:1.55;color:#111}
+h1{font-size:17pt;text-align:center;letter-spacing:.04em;margin:0 0 4pt}
+.meta{text-align:center;font-size:9pt;color:#444;margin:0 0 14pt}
+h2{font-size:11.5pt;margin:14pt 0 6pt;padding-bottom:3pt;border-bottom:1pt solid #333}
+p{margin:0 0 4pt}
+table{border-collapse:collapse;width:100%;margin:4pt 0 8pt}
+th,td{border:.5pt solid #666;padding:4pt 5pt;font-size:9.5pt;vertical-align:top}
+th{background:#eee;font-weight:700;text-align:center}
+td.c{text-align:center;white-space:nowrap}
+.tag{font-size:8pt;color:#b8321c}
+.small{font-size:8.5pt;color:#555}
+.sign{width:100%;margin-top:10pt}
+.sign td{text-align:center;height:34pt}
+</style>
+</head>
+<body>
+<h1>${esc(title)}</h1>
+<p class="meta">${esc(org)} · ${esc(date)}</p>
+
+<h2>1. 판정 개요</h2>
+<p>○ 대상: ${result.totals.계}건 (브라우저에서 입력한 표)</p>
+<p>○ 판정: 이관 ${result.totals.이관}건 · 평가심의 ${result.totals.평가심의}건 · 보류 ${result.totals.보류}건</p>
+<p>○ 확인할 것: ${esc(memo)}</p>
+<p>○ 근거: 공공기록물 관리에 관한 법률 시행령(대통령령 제36607호, 2026. 8. 25. 시행) 제26조③·제31조·제32조, 부칙 제16조①·제17조①, 같은 법 제19조③(2027. 4. 14. 시행)</p>
+
+<h2>2. 보존기간별 판정 요약</h2>
+<table>
+<thead><tr><th>보존기간</th><th>이관</th><th>평가심의</th><th>보류</th><th>계</th></tr></thead>
+<tbody>${summary}
+<tr><th>계</th><th>${result.totals.이관}</th><th>${result.totals.평가심의}</th><th>${result.totals.보류}</th><th>${result.totals.계}</th></tr></tbody>
+</table>
+
+<h2>3. 기록물별 판정</h2>
+<table>
+<thead><tr><th>연번</th><th>기록물명</th><th>보존기간</th><th>생산연도</th><th>형태</th><th>판정</th><th>판정 연도</th><th>판정 사유</th></tr></thead>
+<tbody>${detail}</tbody>
+</table>
+
+<h2>4. 확인할 사항</h2>
+${notes.map((n) => `<p>○ ${esc(n)}</p>`).join('\n')}
+
+<table class="sign"><tr><th>작성</th><th>검토</th><th>결재</th></tr><tr><td>${esc(writer)}</td><td></td><td></td></tr></table>
+<p class="small">산출 도구: archive-bm-tools records-skills · 체험 페이지 #demo · 데이터 기준일 2026-11-21</p>
+</body>
+</html>`;
+}
+
+// ── 붙여넣기 읽기: 탭·쉼표·세미콜론으로 나눈 줄 ──────────────────────────
+//   첫 줄이 머리글이면 건너뛴다. 순서: 기록물명, 보존기간, 생산연도, [형태], [기관]
+export function parseRows(text) {
+  const out = [];
+  const lines = String(text || '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+  for (const line of lines) {
+    const cells = line.split(/\t|,|;|\s{2,}/).map((s) => s.trim()).filter((s, i, a) => !(s === '' && i === a.length - 1));
+    if (cells.length < 2) continue;
+    if (out.length === 0 && /기록물명|단위과제|보존기간/.test(cells[0]) && !/\d/.test(cells[1])) continue; // 머리글
+    const [name, retention, year, form, org] = cells;
+    out.push({
+      name: name || '', retention: retention || '', end_year: year || '',
+      form: /비전자|종이|서면/.test(form || '') ? '비전자' : '전자',
+      org: /미설치/.test(org || '') ? '미설치' : '기록관',
+    });
+  }
+  return out.slice(0, MAX_ROWS);
+}

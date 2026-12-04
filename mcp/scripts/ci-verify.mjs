@@ -8,6 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 
 // 스크립트 위치 기준(mcp/) — 어디서 부르든 같은 파일을 본다: node mcp/scripts/ci-verify.mjs
@@ -19,6 +20,13 @@ const ret = JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(ROOT, 'data/ret
 const guide = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/guide.json'), 'utf8'));
 const route = fs.readFileSync(path.join(ROOT, 'app/api/[transport]/route.js'), 'utf8');
 const bmlib = fs.readFileSync(path.join(ROOT, 'lib/bm.js'), 'utf8');
+// 순수 규칙 모듈 — 브라우저(소개 페이지)가 같은 본문을 돌린다
+const ruleslib = fs.readFileSync(path.join(ROOT, 'lib/rules.js'), 'utf8');
+const transferlib = fs.readFileSync(path.join(ROOT, 'lib/transfer.js'), 'utf8');
+const batchlib = fs.readFileSync(path.join(ROOT, 'lib/batch.js'), 'utf8');
+const promoHtml = fs.readFileSync(path.join(ROOT, '..', 'docs/promo/index.html'), 'utf8');
+const demoJson = JSON.parse(fs.readFileSync(path.join(ROOT, '..', 'docs/promo/demo.json'), 'utf8'));
+const sha16 = (abs) => crypto.createHash('sha256').update(fs.readFileSync(abs)).digest('hex').slice(0, 16);
 const C = ret.counts;
 
 // 1) 데이터 무결성
@@ -80,7 +88,18 @@ check('health 가 외부 의존 없음을 밝힘', route.includes('외부 의존
 check('연혁 202판본 고지', route.includes('1,414') && route.includes('저장소에 커밋된'));
 check('기준일 2026-11-21 표기', bmlib.includes("RELEASE: '2026-11-21'"));
 check('법령 근거(시행령 제36607호) 표기', route.includes('제36607호'));
-check('없는 것을 없다고 답하는 경로', route.includes('맞는 행이 없습니다') && bmlib.includes('법정 최소 기준 없음'));
+check('없는 것을 없다고 답하는 경로', route.includes('맞는 행이 없습니다') && ruleslib.includes('법정 최소 기준 없음'));
+
+// 5) 규칙 모듈과 일괄 판정 페이지
+const pure = [ruleslib, transferlib, batchlib];
+const modImports = [...batchlib.matchAll(/from '([^']+)'/g)].map((m) => m[1]).concat([...bmlib.matchAll(/from '\.\/([^']+)'/g)].map((m) => `./${m[1]}`));
+check('규칙 모듈은 node: 를 쓰지 않음(브라우저에서 돔)', pure.every((s) => !s.includes("from 'node:") && !s.includes('require(')) && modImports.every((p) => p.startsWith('./')), modImports.join(','));
+check('bm.js가 규칙 모듈을 그대로 내보냄', bmlib.includes("from './rules.js'") && bmlib.includes("from './transfer.js'") && bmlib.includes("from './batch.js'") && bmlib.includes('judgeBatch'));
+const staleEngine = [['lib/rules.js', 'rules.js'], ['lib/transfer.js', 'transfer.js'], ['lib/batch.js', 'batch.js']]
+  .filter(([rel, name]) => !promoHtml.includes(`${name} sha256:${sha16(path.join(ROOT, rel))}`));
+check('소개 페이지 엔진 = 모듈 파일(해시 3종)', staleEngine.length === 0, staleEngine.map((x) => x[0]).join(','));
+check('일괄 판정 탭·내려받기 버튼이 페이지에 있음', promoHtml.includes('id="panel-d"') && promoHtml.includes('id="b-doc"') && promoHtml.includes('id="b-csv"') && promoHtml.includes('id="b-paste"'));
+check(`일괄 프리셋 ${demoJson.batch ? demoJson.batch.length : 0}종 · 법정 최소 ${demoJson.minima ? demoJson.minima.length : 0}행`, Array.isArray(demoJson.batch) && demoJson.batch.length === 3 && demoJson.batch.every((p) => p.rows.length >= 5 && p.rows.length <= 10 && p.expect && p.expect.totals) && demoJson.minima.length === ret.minimum.length);
 
 
 let all = true;

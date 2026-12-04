@@ -6,6 +6,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import crypto from 'node:crypto';
+// 규칙(순위·법정 최소 대조·이관 일정·다건 판정)은 순수 모듈에 있다 — 소개 페이지가 같은 코드를 브라우저에서 돌린다.
+import { RANK, rankOf, compareMinimum as compareMinimumWith } from './rules.js';
+import { todayKST, transferSchedule } from './transfer.js';
+import { judgeBatch, judgeRow, parsePeriod, bucketOf, expiryOf, toCSV, toDocHTML, parseRows, PERIOD_BUCKETS, DISPOSITIONS, MAX_ROWS } from './batch.js';
+
+export { RANK, rankOf, todayKST, transferSchedule, judgeBatch, judgeRow, parsePeriod, bucketOf, expiryOf, toCSV, toDocHTML, parseRows, PERIOD_BUCKETS, DISPOSITIONS, MAX_ROWS };
+// 법정 최소 기준표(MIN)를 붙여 부르는 얇은 껍데기 — 호출부는 예전과 같다.
+export const compareMinimum = (rowsIn, minima) => compareMinimumWith(rowsIn, minima || load().MIN);
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 export const REPO = 'https://github.com/changgi/archive-bm-tools';
@@ -73,23 +81,9 @@ const cmpRow = (a, b) => cmp(a.law, b.law) || artKey(a.art) - artKey(b.art) || c
 
 const has = (hay, t) => hay.includes(t);
 
-// ── 보존기간 순위 (기준표 대조용) ─────────────────────────────────────────
-export const RANK = { 영구: 9, 준영구: 8, '30년': 7, '20년': 6, '10년': 5, '5년': 4, '3년': 3, '2년': 2.5, '1년': 2 };
+// ── 보존기간 순위·법정 최소 대조·이관 일정·다건 판정 ─────────────────────
+//   규칙 본문은 rules.js · transfer.js · batch.js(순수 모듈)에 있다. 소개 페이지가 같은 코드를 쓴다.
 
-export function rankOf(period) {
-  const p = String(period == null ? '' : period).replace(/\s+/g, '').replace(/이상|이내|미만|이하|정도/g, '');
-  if (/^영구/.test(p)) return 9;
-  if (/^준영구/.test(p)) return 8;
-  const m = p.match(/^(\d{1,3})년/);
-  if (m) return RANK[`${m[1]}년`] ?? Number(m[1]);
-  const d = p.match(/^(\d{1,4})일/);
-  if (d) return 1.5;
-  const mo = p.match(/^(\d{1,3})개월/);
-  if (mo) return 1.2 + Number(mo[1]) / 100;
-  return null;
-}
-
-const perEq = (a, b) => String(a || '').replace(/\s+/g, '') === String(b || '').replace(/\s+/g, '');
 
 // ── 1. 법정 보존기간 목록 검색 ───────────────────────────────────────────
 const SRC_ALIAS = {
@@ -167,35 +161,6 @@ export function lawProfile(name, limit = 14) {
   return { law: q, rows, items, shown: rows.slice(0, limit) };
 }
 
-// ── 3. 기관 기준표 ↔ 51종 법정 최소 대조 ─────────────────────────────────
-export function compareMinimum(rowsIn) {
-  const { MIN } = load();
-  const out = [];
-  for (const x of rowsIn) {
-    const name = String(x.name || x['단위과제명'] || x.기록종류 || '').trim();
-    const period = String(x.period || x['보존기간'] || '').trim();
-    const desc = String(x.desc || x['단위과제 설명'] || '').trim();
-    if (!name) continue;
-    const pick = (text) => MIN.filter((m) => m.re && m.re.test(text) && !(m.skipre && m.skipre.test(text)));
-    let hits = pick(name);
-    let via = '기록 이름';
-    if (!hits.length && desc) {
-      hits = pick(desc);
-      via = '업무 설명';
-    }
-    const best = hits.length ? hits.reduce((a, b) => ((rankOf(b.per) ?? 0) > (rankOf(a.per) ?? 0) ? b : a)) : null;
-    const rMe = rankOf(period);
-    let judge;
-    if (!best) judge = '법정 최소 기준 없음 — 기관 자체 판단';
-    else if (rMe == null) judge = '기간을 읽지 못함 — 영구·준영구·30년·10년·5년·3년·1년으로 적어 주세요';
-    else if (rMe < (rankOf(best.per) ?? 0)) judge = '법정 최소 미달 — 기준표를 늘려야 함';
-    else if (rMe === (rankOf(best.per) ?? 0)) judge = '법정 최소와 같음';
-    else judge = '법정 최소보다 김 — 문제 없음';
-    out.push({ name, period, judge, via, best, others: hits.filter((h) => h !== best).slice(0, 3), matches: hits.length });
-  }
-  return out;
-}
-
 // ── 4. 위임 추적 ─────────────────────────────────────────────────────────
 export function searchItems({ query = '', law = '', state = 'all', limit = 8 }) {
   const { ITEMS } = load();
@@ -250,86 +215,7 @@ export function history({ what = '', law = '', year = null, limit = 12 }) {
   return { rows, year: yr, kinds, shown: rows.slice(0, limit) };
 }
 
-// ── 6. 이관 일정 계산 (2027. 1. 1. 시행 시행령 + 2027. 4. 14. 시행 법률) ──
-const LONG = ['영구', '준영구', '30년'];
-const isNonElectronic = (form) => /비전자|종이|서면|비전/.test(String(form || ''));
-
-const iso = (y, m, d) => `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-const SWITCH = '2027-01-01'; // 시행령(대통령령 제36607호) 시행일
-const LAW_SWITCH = '2027-04-14'; // 법률 개정 시행일
-const ENACT = '2026-08-25'; // 개정 시행령 시행일(부칙 제17조 기준일)
-
-export function todayKST() {
-  const d = new Date(Date.now() + 9 * 3600 * 1000);
-  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}-${String(d.getUTCDate()).padStart(2, '0')}`;
-}
-
-export function transferSchedule({ end_year, form = '전자', retention = '5년', classified = false, org = '기록관', rule = 'auto', basis_date = '', moved_year = null, bichi_end = '' }) {
-  const end = Number(end_year);
-  if (!end || end < 1900 || end > 2100) return { error: 'end_year(종료·생산연도)에 1900~2100 사이 연도를 주세요.' };
-  const today = basis_date ? String(basis_date).slice(0, 10) : todayKST();
-  const r = rule === 'auto' ? (today >= SWITCH ? '2027' : 'current') : rule;
-  const ne = isNonElectronic(form);
-  const base = end + 1; // 기산일 = 종료된 다음 해 1월 1일 (시행령 제26조③)
-  const notes = [];
-
-  const curDue = iso(end + (ne ? 2 : 1), 12, 31);
-  const newDue = iso(base, 12, 31);
-  const curMax = iso(base + 9, 12, 31);
-  const newMax = iso(base + (org === '미설치' ? 5 : 1), 12, 31);
-  let due = r === '2027' ? newDue : curDue;
-  let limit = r === '2027' ? newMax : curMax;
-  const legacy16 = r === '2027' && ne && base <= 2027 && 2027 < base + 2;
-  if (legacy16) {
-    due = curDue;
-    limit = curMax;
-    notes.push(`2027. 1. 1. 당시 기산일부터 2년 범위로 보관 중이던 비전자기록물 — 종전 규정(기산일부터 2년, ${curDue}까지). 부칙 제16조①`);
-  } else if (r === 'current' && ne && base <= 2027 && 2027 < base + 2) {
-    notes.push(`2027. 1. 1.부터는 개정 시행령이 적용되지만, 이 철은 2027. 1. 1. 당시 기산일부터 2년 범위로 보관 중인 비전자기록물이어 종전 규정(기산일부터 2년, ${curDue}까지)을 쓸 수 있습니다 — 부칙 제16조①`);
-  }
-  let state;
-  if (moved_year) state = `이관됨(${moved_year})`;
-  else if (bichi_end) state = `비치기록물 — 비치 종료일 ${bichi_end} 다음 연도 중 기록관 이관(시행령 제31조⑥)`;
-  else if (due < today) state = '기한 지남 — 이관하거나 연장 협의(별지 제1호의2)';
-  else if (due.slice(0, 4) === today.slice(0, 4)) state = `${due.slice(0, 4)}년 이관 대상`;
-  else state = `${due.slice(0, 4)}년 이관 예정`;
-
-  const ret = String(retention || '').replace(/\s+/g, '');
-  const isLong = LONG.some((k) => ret.startsWith(k));
-  let permanent = null;
-  if (isLong) {
-    const legacy17 = end + 6 <= 2026 && (!moved_year || Number(moved_year) <= 2026);
-    const ty = legacy17 ? end + 11 : end + 6;
-    permanent = ty;
-    if (legacy17) {
-      notes.push(`개정 시행령(${ENACT}) 시행 당시 기산일부터 5년이 지난 30년 이상 기록물 — 종전 규정으로 영구 이관 연도 = 종료연도+11(${ty}). 부칙 제17조①. 그 전에 승인받은 연기는 그 일정(②)`);
-    }
-    if (!ret.startsWith('영구') && ty >= 2027) {
-      notes.push(`법 제19조③ 개정(2026. 10. 13. 공포 · ${LAW_SWITCH} 시행): 영구기록물관리기관 이관 대상이 '보존기간 30년 이상'에서 '영구 분류 기록물 + 대통령령으로 정하는 기록물'로 바뀝니다. 30년·준영구는 개정 시행령(아직 미확인)에 따라 이관 여부가 정해지므로 그때 확인하세요`);
-    }
-    if (bichi_end && moved_year) permanent = Math.max(Number(moved_year) + 1, ty);
-  }
-  if (classified) {
-    notes.push(`비밀기록물 — 영구 이관 연도는 부칙 제19조(제17조①과 같음)를 따릅니다. 보존기간 말일이 보호기간 말일보다 앞서지 않게 확인하세요(비밀기록물 관리 실무 지침)`);
-  }
-  if (org === '미설치') {
-    notes.push(`기록관·특수기록관 미설치 기관 — 2027 규정은 '기산일부터 1년 안, 부득이하면 5년 범위 연장'(${newMax}까지). 2027. 4. 14.부터는 준기록관(법 제14조의2) 지정 여부를 먼저 확인하세요`);
-  }
-  if (r === '2027' && String(moved_year || '')) {
-    notes.push('2027. 1. 1. 전에 종전 제32조③(10년 범위)으로 연장받은 철이면 종전 규정이 적용됩니다(부칙 제16조②) — 연장 승인 기록을 확인하세요');
-  }
-  if (/^10년|^5년|^3년|^1년|^2년|^20년/.test(ret)) {
-    notes.push('30년 미만 보존기간 — 영구 이관 대상이 아닙니다. 기록관 보존기간이 끝나면 평가심의를 거쳐 폐기 또는 보존 재책정(공공기록물법 제27조·시행령 제41조)');
-  }
-
-  return {
-    input: { end, form, retention, classified, org, rule: r, today },
-    base: iso(base, 1, 1),
-    office: { current: curDue, next: newDue, currentMax: curMax, nextMax: newMax, applied: due, limit, state },
-    permanent: { target: isLong, year: permanent },
-    notes,
-  };
-}
+// ── 6. 이관 일정 계산 ── transfer.js(순수 모듈)로 옮겼다: transferSchedule·todayKST
 
 // ── 7. 표준 대응표·스킬 카탈로그 ─────────────────────────────────────────
 export function standardSearch({ query = '', scope = 'all', limit = 8 }) {

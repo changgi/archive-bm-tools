@@ -49,8 +49,11 @@ jobs:
             || { echo "::error::mcp/data 가 저장소 자산과 다릅니다(build_dataset.py로 다시 만든 결과)"; exit 1; }
           test "$before" = "$after"
 
-      - name: 정적 검증 (무결성 · 수치 일치 · 도구 11종 · 정직성 문구)
+      - name: 정적 검증 (무결성 · 수치 일치 · 도구 11종 · 정직성 문구 · 페이지 엔진 해시)
         run: node mcp/scripts/ci-verify.mjs
+
+      - name: 일괄 판정 시험 (규칙 · 요약 · 공문서/CSV · 페이지 엔진 동일성)
+        run: node mcp/scripts/test-batch.mjs
 
       - name: 의존성 설치
         working-directory: mcp
