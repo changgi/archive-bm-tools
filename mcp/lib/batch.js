@@ -116,7 +116,7 @@ export function judgeRow(raw, opts = {}) {
   if (legalMiss) {
     return {
       ...row, disposition: '보류', actionYear: null, check: '법정 최소 미달',
-      basis: `기준표 ${retention}는 법정 최소 ${legal.per}에 미달(${legal.law} ${legal.art}) — 기준표를 고친 뒤 판정해야 합니다`,
+      basis: `법정 최소 ${legal.per}(${legal.law} ${legal.art}) · 기준표는 ${retention} — 기준표를 먼저 고친 뒤 판정해야 합니다`,
     };
   }
   if (classified && isLongRetention(retention)) {
@@ -171,7 +171,7 @@ export function judgeBatch(rowsIn, opts = {}) {
     const sb = rb ?? (b.bucket === '기간 미확인' ? -1 : 0);
     return sb - sa;
   });
-  for (const line of order) if (line.계 || line.bucket === '기간 미확인') buckets.push(line);
+  for (const line of order) if (line.계) buckets.push(line);
 
   const totals = { 이관: 0, 평가심의: 0, 보류: 0, 계: rows.length };
   for (const r of rows) totals[r.disposition] += 1;
@@ -184,7 +184,7 @@ export function judgeBatch(rowsIn, opts = {}) {
     flags: {
       overdue: rows.filter((r) => r.overdue).length,
       legalMiss: rows.filter((r) => r.legalKind === '미달').length,
-      needsCheck: rows.filter((r) => r.check && r.check !== '처리과 기한 지남').length,
+      needsCheck: rows.filter((r) => r.disposition === '보류' && r.check !== '법정 최소 미달').length,
       unreadable: rows.filter((r) => r.bucket === '기간 미확인').length,
     },
   };

@@ -118,6 +118,7 @@ textarea#b-paste{font:inherit;font-size:15px;width:100%;min-height:82px;padding:
 .pill.review{color:var(--ink);border-color:var(--ink)}
 .pill.hold{color:var(--red);border-color:var(--red)}
 .memo{display:block;font-size:12px;color:var(--red);margin-top:3px;font-weight:600}
+#b-summary{max-width:640px}
 #b-summary td,#b-summary th{text-align:right;font-variant-numeric:tabular-nums}
 #b-summary td:first-child,#b-summary th:first-child{text-align:left}
 #b-summary tr.total th,#b-summary tr.total td{border-top:2px solid var(--ink);font-weight:700;background:var(--bg)}
@@ -219,6 +220,7 @@ h3.sub{font-size:15px;margin:18px 0 6px;color:var(--mute)}
       </table>
       <h3 class="sub">기록물별 판정</h3>
       <table class="stack" id="b-detail">
+        <colgroup><col style="width:56px"><col><col style="width:96px"><col style="width:92px"><col style="width:124px"><col style="width:84px"><col><col style="width:76px"></colgroup>
         <thead><tr><th>연번</th><th>기록물명</th><th>보존기간</th><th>생산연도</th><th>판정</th><th>연도</th><th>사유</th><th>지우기</th></tr></thead>
         <tbody id="b-body"></tbody>
       </table>
@@ -411,7 +413,7 @@ function bJudge(){return BJ().judgeBatch(BROW,{minima:DEMO.minima||[]})}
 function drawBatch(){
   const res=bJudge();
   document.getElementById('b-count').textContent=`${res.totals.계}건`;
-  call('d').textContent=`이 페이지 안 실행 · mcp/lib/batch.js judgeBatch(rows: ${res.totals.계}건, minima: ${(DEMO.minima||[]).length}행) → 기준일 ${res.today}`;
+  call('d').textContent=`이 페이지 안에서 실행 · mcp/lib/batch.js judgeBatch(rows: ${res.totals.계}건, minima: ${(DEMO.minima||[]).length}행) → 기준일 ${res.today}`;
   document.getElementById('b-sum').innerHTML=res.buckets.map(b=>`<tr><td>${esc(b.bucket)}</td><td>${b.이관}</td><td>${b.평가심의}</td><td>${b.보류}</td><td>${b.계}</td></tr>`).join('')+
     `<tr class="total"><th>계</th><th>${res.totals.이관}</th><th>${res.totals.평가심의}</th><th>${res.totals.보류}</th><th>${res.totals.계}</th></tr>`;
   const body=document.getElementById('b-body');
@@ -421,7 +423,7 @@ function drawBatch(){
     `<td><button type="button" class="del" data-i="${r.no-1}" aria-label="${esc(r.name)} 지우기">지우기</button></td></tr>`).join('')||
     `<tr><td colspan="8" class="empty" data-l="">표가 비었습니다 — 예시를 고르거나 한 건씩 넣어 보세요.</td></tr>`;
   const f=res.flags;
-  document.getElementById('b-flag').textContent=res.rows.length?`확인할 것 — 법정 최소 미달 ${f.legalMiss}건 · 처리과 이관기한 지남 ${f.overdue}건 · 개정 시행령·비밀 등 확인 ${f.needsCheck}건. 판정은 초안이며 폐기·이관 집행은 담당자가 합니다.`:'표에 한 건 이상 넣으면 요약과 내보내기가 열립니다.';
+  document.getElementById('b-flag').textContent=res.rows.length?`확인할 것 — 법정 최소 미달 ${f.legalMiss}건 · 처리과 이관기한 지남 ${f.overdue}건 · 확인·보류 ${f.needsCheck}건. 판정은 초안이며 폐기·이관 집행은 담당자가 합니다.`:'표에 한 건 이상 넣으면 요약과 내보내기가 열립니다.';
   const empty=!res.rows.length;
   document.getElementById('b-doc').disabled=empty;
   document.getElementById('b-csv').disabled=empty;
