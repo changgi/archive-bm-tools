@@ -26,6 +26,7 @@ const transferlib = fs.readFileSync(path.join(ROOT, 'lib/transfer.js'), 'utf8');
 const batchlib = fs.readFileSync(path.join(ROOT, 'lib/batch.js'), 'utf8');
 const agendalib = fs.readFileSync(path.join(ROOT, 'lib/agenda.js'), 'utf8');
 const resolutionlib = fs.readFileSync(path.join(ROOT, 'lib/resolution.js'), 'utf8');
+const schedulelib = fs.readFileSync(path.join(ROOT, 'lib/schedule.js'), 'utf8');
 const promoHtml = fs.readFileSync(path.join(ROOT, '..', 'docs/promo/index.html'), 'utf8');
 const demoJson = JSON.parse(fs.readFileSync(path.join(ROOT, '..', 'docs/promo/demo.json'), 'utf8'));
 const sha16 = (abs) => crypto.createHash('sha256').update(fs.readFileSync(abs)).digest('hex').slice(0, 16);
@@ -183,6 +184,29 @@ check('평가심의 근거에 시행령 제41조(특수기록관) 표기가 없�
 check('평가심의 근거 표기가 페이지·모듈·데이터에서 같음(법 제27조①·시행령 제43조①)',
   batchlib.includes('법 제27조①·시행령 제43조①') && transferlib.includes('제27조①·시행령 제43조①')
   && promoHtml.includes('법 제27조①·시행령 제43조①') && JSON.stringify(demoJson).includes('법 제27조①·시행령 제43조①'));
+
+// 10) 보존기간 분포 요약 바 — 준칙 1,329행과 처분 일정 철을 7종 100% 누적 막대로
+check('보존기간 분포 — 검색 탭 막대·카드·설명이 페이지에 있음',
+  promoHtml.includes('id="u-dist-bar"') && promoHtml.includes('id="u-dist-cards"') && promoHtml.includes('id="u-dist-note"') && promoHtml.includes('id="u-dist-what"'));
+check('보존기간 분포 — 처분 일정 탭 막대·카드·설명이 페이지에 있음',
+  promoHtml.includes('id="e-dist-bar"') && promoHtml.includes('id="e-dist-cards"') && promoHtml.includes('id="e-dist-note"') && promoHtml.includes('id="e-dist-what"'));
+check('보존기간 분포 — 두 탭이 같은 그리기 함수(uDistRender)를 씀',
+  promoHtml.includes('function uDistRender(prefix,rows,what)') && promoHtml.includes("uDistRender('u',UROWS") && promoHtml.includes("uDistRender('e',res.rows"));
+check('보존기간 분포 — 필터가 바뀌면 다시 그림(uApply에서 재계산)',
+  /function uApply\(\)\{[\s\S]{0,400}uDistRender\('u',UROWS/.test(promoHtml));
+
+// 10) 연간 기록물 이관·폐기 계획서(.doc) — 처분 일정의 세 묶음과 법령 근거
+check('연간 계획서 버튼이 처분 일정 탭에 있음', promoHtml.includes('id="e-plan"') && promoHtml.includes('연간 이관·폐기 계획서'));
+check('schedule.js — 연간 계획서: 법 제27조①·시행령 제26조·제43조① 근거',
+  schedulelib.includes('제27조①') && schedulelib.includes('시행령 제26조') && schedulelib.includes('제43조①'));
+check('schedule.js — 연간 계획서: 이관·폐기(보존기간 만료)·보류·연장 세 묶음',
+  schedulelib.includes('PLAN_GROUPS') && schedulelib.includes('이관 대상') && schedulelib.includes('폐기 대상(보존기간 만료)') && schedulelib.includes('보류·연장(확인 후 확정)'));
+check('schedule.js — 연간 계획서: A4 공문서(.doc) 머리말·연도별 총괄·결재란',
+  schedulelib.includes('@page{size:A4') && schedulelib.includes('urn:schemas-microsoft-com:office:word') && schedulelib.includes('연도별 도래 총괄') && schedulelib.includes('작성·검토·결재'));
+check('schedule.js — 연간 계획서: 도래 목록을 다시 판정하지 않음',
+  !/annualPlanDocHTML[\s\S]{0,4000}judgeRow\(/.test(schedulelib));
+check('페이지가 연간 계획서 함수를 엔진에서 받음',
+  promoHtml.includes('annualPlanGroups') && promoHtml.includes('annualPlanDocHTML') && promoHtml.includes('annualPlanFileName'));
 
 
 let all = true;

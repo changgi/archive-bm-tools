@@ -16,7 +16,10 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#efe7da,#16130f);--board:light-dark(#c9a46a,#6f5532);--board2:light-dark(#b68f55,#5a4428);
 --panel:light-dark(#fffdf8,#221d17);--ink:light-dark(#1d1a16,#efe7da);--mute:light-dark(#5b5248,#b3a795);
---line:light-dark(#d8cdbb,#3a3128);--red:light-dark(#b8321c,#e0583f);--ok:light-dark(#2f6b3a,#7bd08a);--shelf:light-dark(#3b2f22,#0b0907)}
+--line:light-dark(#d8cdbb,#3a3128);--red:light-dark(#b8321c,#e0583f);--ok:light-dark(#2f6b3a,#7bd08a);--shelf:light-dark(#3b2f22,#0b0907)
+/* 보존기간 분포 — 긴 기간일수록 진한 7단 사다리(영구 → 1년) */
+--z1:light-dark(#2b2118,#f7ecd9);--z2:light-dark(#4a3626,#e0cbaa);--z3:light-dark(#6b4f33,#c3aa83);--z4:light-dark(#8d6b45,#a48d68);
+--z5:light-dark(#ab8a5d,#84704f);--z6:light-dark(#c6a97a,#63543a);--z7:light-dark(#ddc79c,#45392a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;word-break:keep-all;overflow-wrap:break-word;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;overflow-x:clip}
@@ -199,6 +202,26 @@ button.ujump{min-height:38px;padding:0 11px;font-size:13px;border-width:1px;back
 #e-list td,#e-list th{font-size:13px}
 @media(min-width:601px){#e-list th:nth-child(1),#e-list td:nth-child(1){width:44px}#e-list th:nth-child(2),#e-list td:nth-child(2){width:64px}#e-list th:nth-child(4),#e-list td:nth-child(4){width:74px}#e-list th:nth-child(5),#e-list td:nth-child(5){width:78px}}
 @media(max-width:600px){#b-summary td,#b-summary th{text-align:start}}
+/* ── 보존기간 분포 — 100% 누적 막대 + 건수·비율 카드 ── */
+.dist{margin:0 0 14px}
+.dist h3.sub{margin-top:0}
+.dist-bar{display:flex;height:26px;border:1px solid var(--line);border-radius:5px;overflow:hidden;background:var(--panel)}
+.dist-bar i{display:block;height:100%;min-width:2px;background:var(--c,var(--mute))}
+.dist-bar i+i{box-shadow:inset 2px 0 0 var(--bg)}
+.dist-bar .z1,.dist-cards .z1{--c:var(--z1)}
+.dist-bar .z2,.dist-cards .z2{--c:var(--z2)}
+.dist-bar .z3,.dist-cards .z3{--c:var(--z3)}
+.dist-bar .z4,.dist-cards .z4{--c:var(--z4)}
+.dist-bar .z5,.dist-cards .z5{--c:var(--z5)}
+.dist-bar .z6,.dist-cards .z6{--c:var(--z6)}
+.dist-bar .z7,.dist-cards .z7{--c:var(--z7)}
+.dist-cards{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr));gap:6px;margin:8px 0 6px;padding:0}
+.dist-cards li{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 9px;display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 6px}
+.dist-cards li span{grid-column:1/-1;display:flex;align-items:center;gap:5px;font-size:12px;color:var(--mute);font-weight:600}
+.dist-cards li span::before{content:"";width:9px;height:9px;border-radius:2px;background:var(--c);flex:none}
+.dist-cards li b{font-size:17px;line-height:1.25;font-variant-numeric:tabular-nums}
+.dist-cards li i{font-style:normal;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.dist-note{margin:0;font-size:12.5px;color:var(--mute)}
 /* ── 기록물평가심의회 심의안건서 · 의결서 ── */
 .pickbar{align-items:center}
 .picklbl{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);font-weight:600}
@@ -257,13 +280,15 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 <section class="band" id="demo">
   <div class="wrap">
   <h2>기준표를 펴기 전에, 여덟 번 눌러 봅니다</h2>
-  <p class="lead">법정 보존기간 조회 → 폐기·이관 판정 → 법령 근거 대조, 여러 건을 한 번에 판정해 공문서로 내보내는 일괄 판정기, 생산연도 창을 바꾸면 <b>올해·내년·5년 내 도래하는 이관·폐기·보존 만료</b>를 연도별로 다시 세는 처분 일정 타임라인, <b>「기관공통 단위과제 준칙」 1,329행 전체를 키워드와 보존기간으로 찾는 검색</b>, 고른 철을 <b>기록물평가심의회 심의안건서(A4 .doc)</b>로 묶는 문서 생성기, 그리고 심의 결과를 건별로 적어 <b>최종 의결서(A4 .doc)</b>로 닫는 의결서 생성기. 아래 버튼을 누르면 MCP 서버와 같은 코드가 돌려주는 답을 그대로 펼칩니다. 설치 없이, 서버 호출 없이 이 페이지 안에서 돕니다.</p>
+  <p class="lead">법정 보존기간 조회 → 폐기·이관 판정 → 법령 근거 대조, 여러 건을 한 번에 판정해 공문서로 내보내는 일괄 판정기, 생산연도 창을 바꾸면 <b>올해·내년·5년 내 도래하는 이관·폐기·보존 만료</b>를 연도별로 다시 세는 처분 일정 타임라인, <b>「기관공통 단위과제 준칙」 1,329행 전체를 키워드와 보존기간으로 찾는 검색과 보존기간 분포</b>, 고른 철을 <b>기록물평가심의회 심의안건서(A4 .doc)</b>로, 처분 일정을 <b>연간 이관·폐기 계획서(A4 .doc)</b>로 묶는 문서 생성기, 그리고 심의 결과를 건별로 적어 <b>최종 의결서(A4 .doc)</b>로 닫는 의결서 생성기. 아래 버튼을 누르면 MCP 서버와 같은 코드가 돌려주는 답을 그대로 펼칩니다. 설치 없이, 서버 호출 없이 이 페이지 안에서 돕니다.</p>
   <div class="badges">
     <span class="badge"><span class="tick" aria-hidden="true">✓</span><b>시험 176/176 통과</b> · Python 3.12(LibreOffice 포함)</span>
     <span class="badge">법정 보존기간 <b>10,084</b>행 · 법정 최소 <b>51</b>행(28개 법령) · 도구 <b>__TOOLS__</b>종</span>
     <span class="badge">일괄 판정 <b>50건</b>까지 · 공문서(.doc)·CSV 내려받기 · MCP <code>bm_batch_judge</code> · 서버 전송 0바이트</span>
     <span class="badge">📅 처분 일정 <b>10년</b> 타임라인 · 단위과제 <b>120</b>과제 × 생산연도 = <b>1,200</b>철 · 만료 목록 .doc·CSV</span>
     <span class="badge">🔍 단위과제 검색 <b>1,329</b>행 · 보존기간 칩 7종 · 검색 결과 CSV(UTF-8 BOM) · 외부 전송 0건</span>
+    <span class="badge">📊 보존기간 분포 <b>7종</b> 100% 누적 막대 · 건수·비율 카드 · 필터 바꾸면 즉시 재계산</span>
+    <span class="badge">📋 연간 이관·폐기 <b>계획서</b> A4 .doc · 이관·폐기·보류 세 묶음 · 법 제27조①·시행령 제26조·제43조①</span>
     <span class="badge">🏛️ 기록물평가심의회 <b>심의안건서</b> A4 .doc · 법 제27조①·시행령 제43조① · 기산일·만료·법령 근거 · 의결·서명란</span>
     <span class="badge">📑 <b>심의 의결서</b> A4 .doc · 건별 의결(폐기·이관·재책정·보류) · 처분 결정 요약 · 미정이면 내려받기 잠금</span>
     <span class="badge">데이터 지문 <code id="shashort">sha256 …</code><button id="copysha" type="button">복사</button></span>
@@ -371,6 +396,12 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
       </div>
       <p class="call" id="call-e"></p>
       <div class="tiles" id="e-tiles"></div>
+      <div class="dist" id="e-dist">
+        <h3 class="sub">📊 철 보존기간 분포 — <span id="e-dist-what">1,200철</span></h3>
+        <div class="dist-bar" id="e-dist-bar" role="img" aria-label="철 보존기간 분포"></div>
+        <ul class="dist-cards" id="e-dist-cards" aria-hidden="true"></ul>
+        <p class="dist-note" id="e-dist-note"></p>
+      </div>
       <h3 class="sub">📅 연도별 처분 도래 — 막대 하나가 한 해입니다</h3>
       <p class="tl-past" id="e-past" hidden></p>
       <p class="tl-legend" id="e-legend"></p>
@@ -400,6 +431,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
         <button type="button" id="e-agenda" disabled>🏛️ 기록물평가심의회 심의안건서(.doc) 생성</button>
       </div>
       <div class="brow">
+        <button type="button" id="e-plan">📋 연간 이관·폐기 계획서(.doc)</button>
         <button type="button" id="e-doc" disabled>공문서(.doc) 내려받기</button>
         <button type="button" class="ghost" id="e-csv" disabled>CSV 내려받기</button>
         <span class="small">브라우저 안에서 만듭니다 — 서버로 보내는 바이트 0</span>
@@ -408,6 +440,13 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
     </div>
     <div class="tabpanel" id="panel-f" role="tabpanel" aria-labelledby="tab-f" hidden>
       <p class="ask">🔍 단위과제 1,329행 전체 검색 — “이 업무, 준칙에 있는 과제인가요?”</p>
+      <div class="dist" id="u-dist">
+        <h3 class="sub">📊 보존기간 분포 — <span id="u-dist-what">전체 1,329행</span></h3>
+        <div class="dist-bar" id="u-dist-bar" role="img" aria-label="보존기간 분포"></div>
+        <!-- 카드는 막대의 aria-label과 같은 값을 눈으로 읽는 표 — 화면 낭독기는 막대 하나만 읽는다 -->
+        <ul class="dist-cards" id="u-dist-cards" aria-hidden="true"></ul>
+        <p class="dist-note" id="u-dist-note"></p>
+      </div>
       <div class="uform">
         <label for="u-q">키워드 — 과제명 · 업무설명 · 비고(보존기간 책정사유·기록물유형)
           <input id="u-q" type="search" placeholder="예: 감사, 회의록, 개인정보, 졸업대장, ANG0001" autocomplete="off">
@@ -558,6 +597,7 @@ window.BM_BATCH=(function(){
 __ENGINE__
 return {judgeBatch, judgeRow, parsePeriod, bucketOf, expiryOf, toCSV, toDocHTML, parseRows, rankOf, PERIOD_BUCKETS, DISPOSITIONS, MAX_ROWS,
   disposeTimeline, arrivalsOf, accrue, timelineCSV, timelineDocHTML, transferSchedule, TRANSFER_RULES,
+  annualPlanGroups, annualPlanDocHTML, annualPlanFileName, PLAN_GROUPS,
   agendaKind, agendaKindList: AGENDA_KINDS, agendaOpinion: AGENDA_OPINION, agNow, agNo, agItems, agCounts, buildAgenda, agendaFileName, agendaDocHTML,
   RESOLUTION_RESULTS, RESOLUTION_LABEL, RESOLUTION_MEMO, resolutionItems, resolutionCounts, buildResolution, resolutionFileName, resolutionDocHTML};
 })();
@@ -831,6 +871,7 @@ function drawTimeline(){
   document.getElementById('e-tiles').innerHTML=
     tile(`올해 ${res.base_year}`,s.this_year,true)+tile(`내년 ${res.base_year+1}`,s.next_year,false)+
     tile(`5년 내 ${s.five_year.from}–${s.five_year.to}`,s.five_year,false)+tile(`10년 내 ${s.whole.from}–${s.whole.to}`,s.whole,false);
+  uDistRender('e',res.rows,`${fmt(res.records)}철 · ${res.from_year}~${res.to_year}년 생산`);
   const lines=[].concat(
     res.years.map(y=>({key:y.year,label:`${y.year}`,line:y})),
     res.beyond.total?[{key:'beyond',label:`${res.base_year+res.horizon} 이후`,line:res.beyond}]:[]);
@@ -903,6 +944,13 @@ function initTimeline(){
   document.getElementById('e-doc').addEventListener('click',()=>{
     const r=drawTimeline();
     bDownload(`${name(r)}.doc`,BJ().timelineDocHTML(r,{date:r.today,org:'○○기관'}),'application/msword');
+  });
+  // 📋 연간 기록물 이관·폐기 계획서 — 지금 화면의 처분 일정(이관·폐기·보류)과 법령 근거를 A4 .doc 한 부로
+  document.getElementById('e-plan').addEventListener('click',()=>{
+    const r=drawTimeline();
+    const g=BJ().annualPlanGroups(r);
+    bDownload(BJ().annualPlanFileName(r),BJ().annualPlanDocHTML(r,{date:todayKST(),org:AG.info.org,writer:AG.info.writer}),'application/msword');
+    document.getElementById('e-note').textContent+=` · 📋 연간 이관·폐기 계획서를 내려받았습니다 — 이관 ${fmt(g.transfer.length)} · 폐기 ${fmt(g.expire.length)} · 보류·연장 ${fmt(g.hold.length)}건. Word에서 기관명·결재란을 채우세요.`;
   });
   document.getElementById('e-csv').addEventListener('click',()=>{
     const r=drawTimeline();
@@ -1109,6 +1157,39 @@ function initResolution(open){
 }
 // 6. 단위과제 1,329행 전체 검색 — 준칙 CSV를 페이지에 그대로 실어 브라우저에서 찾고, 찾은 행을 기존 판정 탭으로 넘긴다
 const UPER=['영구','준영구','30년','10년','5년','3년','1년'];
+// ── 보존기간 분포 — 검색 탭(준칙 1,329행)과 처분 일정 탭(철 1,200건)이 같은 그리기를 쓴다.
+//    필터를 바꾸면 uApply·drawTimeline이 바로 다시 그린다 — 숫자를 따로 들고 있지 않기 때문이다.
+function uDistCount(rows){
+  const c={};for(const p of UPER)c[p]=0;
+  let other=0,total=0;
+  for(const r of rows){
+    const p=Array.isArray(r)?String(r[5]||''):String(r.bucket||r.retention||'');
+    total+=1;
+    if(Object.prototype.hasOwnProperty.call(c,p))c[p]+=1;else other+=1;
+  }
+  return {c,other,total};
+}
+function uDistRender(prefix,rows,what){
+  const bar=document.getElementById(prefix+'-dist-bar');
+  if(!bar)return;
+  const {c,other,total}=uDistCount(rows);
+  const pc=n=>total?n/total*100:0;
+  const parts=UPER.map((p,i)=>({p,n:c[p],r:pc(c[p]),z:`z${i+1}`}));
+  bar.innerHTML=parts.filter(x=>x.n).map(x=>`<i class="${x.z}" style="width:${x.r.toFixed(2)}%" title="${esc(x.p)} ${fmt(x.n)}행 ${x.r.toFixed(1)}%"></i>`).join('')
+    +(other?`<i style="width:${pc(other).toFixed(2)}%" title="기타 ${fmt(other)}행"></i>`:'');
+  bar.setAttribute('aria-label', total
+    ?`보존기간 분포 — ${parts.filter(x=>x.n).map(x=>`${x.p} ${fmt(x.n)}행 ${x.r.toFixed(1)}%`).join(', ')}${other?`, 기타 ${fmt(other)}행`:''} (계 ${fmt(total)}행)`
+    :'보존기간 분포 — 지금 조건에 맞는 행이 없습니다');
+  document.getElementById(prefix+'-dist-cards').innerHTML=parts.map(x=>
+    `<li class="${x.z}"><span>${esc(x.p)}</span><b>${fmt(x.n)}</b><i>${x.r.toFixed(1)}%</i></li>`).join('');
+  const whatEl=document.getElementById(prefix+'-dist-what');
+  if(whatEl&&what)whatEl.textContent=what;
+  const top=parts.slice().sort((a,b)=>b.n-a.n)[0];
+  const long=parts.slice(0,3).reduce((a,x)=>a+x.n,0);
+  document.getElementById(prefix+'-dist-note').textContent=total
+    ?`가장 많은 기간 ${top.p} ${fmt(top.n)}행(${top.r.toFixed(1)}%) · 영구·준영구·30년 장기 보존 ${fmt(long)}행(${pc(long).toFixed(1)}%) · 비율은 지금 걸러진 ${fmt(total)}행 기준(반올림)`
+    :'지금 조건에 맞는 행이 없습니다 — 조건을 풀면 분포가 다시 나옵니다.';
+}
 const UCOLS=['기관유형','구분','분류번호','소기능·분류체계','단위과제명','보존기간','업무설명','보존기간책정사유','기록물유형','출처'];
 let UQ='', UORG='', UPERIOD='', UROWS=[], USOWN=50, USEL=-1, openTab=()=>{};
 const uYearNow=()=>new Date(Date.now()+9*3600*1000).getUTCFullYear()-1;
@@ -1179,6 +1260,8 @@ function uApply(){
   UROWS=UNITS.rows.filter(r=>(!UORG||r[0]===UORG)&&(!UPERIOD||r[5]===UPERIOD)&&(!toks.length||
     toks.every(t=>{const c=t.replace(/\s+/g,'');return r.h.includes(t)||(c!==''&&r.f.includes(c))})));
   USOWN=50; USEL=-1;
+  const t=UNITS.rows.length;
+  uDistRender('u',UROWS,UROWS.length===t?`전체 ${fmt(t)}행`:`${fmt(UROWS.length)}행 / 전체 ${fmt(t)}행`);
   uRender();
 }
 function uCSV(){

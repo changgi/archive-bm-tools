@@ -270,6 +270,42 @@ check('판정 사유·페이지·데모 데이터가 같은 조문 표기(법 �
   && html.includes('법 제27조①·시행령 제43조①') && JSON.stringify(demo).includes('법 제27조①·시행령 제43조①')
   && !html.includes('시행령 제41조') && !JSON.stringify(demo).includes('시행령 제41조'));
 
+// ── 15. 연간 기록물 이관·폐기 계획서(.doc) ────────────────────────────────
+const planGroups = sched.annualPlanGroups(tl);
+const planTotal = planGroups.transfer.length + planGroups.expire.length + planGroups.hold.length;
+check('계획서 묶음 — 이관·폐기·보류 세 묶음 합 = 도래 철 수',
+  planTotal === tl.due.rows.length
+  && planGroups.transfer.every((r) => r.disposition === '이관') && planGroups.expire.every((r) => r.disposition === '평가심의') && planGroups.hold.every((r) => r.disposition === '보류'),
+  `${planGroups.transfer.length}/${planGroups.expire.length}/${planGroups.hold.length} of ${tl.due.rows.length}`);
+const plan = sched.annualPlanDocHTML(tl, { org: '○○기관', date: '2026-12-05' });
+check('계획서 — 제목·기관·기준 연도·계획 기간',
+  plan.includes('기록물 이관·폐기 연간 계획서') && plan.includes('○○기관') && plan.includes('2026년 기준 · 계획 기간 2026~2035년'));
+check('계획서 — 이관·폐기·보류 절과 건수',
+  plan.includes(`4. 이관 대상 — ${planGroups.transfer.length}건`)
+  && plan.includes(`5. 폐기 대상(보존기간 만료) — ${planGroups.expire.length}건`)
+  && plan.includes(`6. 보류·연장(확인 후 확정) — ${planGroups.hold.length}건`));
+check('계획서 — 법령 근거(법 제27조①·시행령 제26조·제43조①·법 제19조)',
+  plan.includes('제27조①') && plan.includes('시행령 제26조') && plan.includes('제43조①') && plan.includes('제19조'));
+check('계획서 — 연도별 도래 총괄 표에 10년이 모두 있음',
+  plan.includes('3. 연도별 도래 총괄') && tl.years.every((y) => plan.includes(`<td class="c">${y.year}`)));
+check('계획서 — A4·Word 호환 머리말·결재란',
+  plan.includes('@page{size:A4') && plan.includes('urn:schemas-microsoft-com:office:word') && plan.includes('<meta charset="utf-8">') && plan.includes('9. 작성·검토·결재'));
+check('계획서 — 집행은 담당자·초안 고지', plan.includes('브라우저 안에서 만든 초안') && plan.includes('담당자가 집행합니다'));
+check('계획서 — 스크립트·외부 호출 없음', !plan.includes('<script') && !plan.includes('fetch(') && !plan.includes('href="http'));
+check('계획서 파일 이름 — 기록물_이관폐기_연간계획서_연도.doc',
+  sched.annualPlanFileName(tl) === '기록물_이관폐기_연간계획서_2026.doc', sched.annualPlanFileName(tl));
+check('계획서 — 단위과제명 HTML 이스케이프', (() => {
+  const d = sched.annualPlanDocHTML({ ...tl, due: { ...tl.due, rows: [{ ...tl.due.rows[0], name: '<script>alert(1)</script>' }] } });
+  return !d.includes('<script>alert(1)</script>') && d.includes('&lt;script&gt;');
+})());
+check('계획서 — 도래 0건이어도 한 부가 된다', (() => {
+  const d = sched.annualPlanDocHTML({ ...tl, due: { ...tl.due, rows: [] } });
+  return d.includes('이관 대상 없음') && d.includes('도래하는 철이 없습니다');
+})());
+check('페이지 엔진이 같은 계획서를 만든다', !!page && typeof page.annualPlanDocHTML === 'function'
+  && page.annualPlanDocHTML(tl, { org: '○○기관', date: '2026-12-05' }) === plan
+  && page.annualPlanFileName(tl) === sched.annualPlanFileName(tl));
+
 let all = true;
 for (const [label, ok, detail] of results) {
   all = all && ok;
