@@ -7,7 +7,7 @@
 생산현황 통보부터 이관·보존·공개·평가·폐기까지 —<br>
 반복되는 점검과 서식 작성은 스크립트가, 판단과 제출은 사람이.
 
-![version](https://img.shields.io/badge/records--skills-v2.22.0-1f6feb)
+![version](https://img.shields.io/badge/records--skills-v2.23.0-1f6feb)
 ![skills](https://img.shields.io/badge/스킬-45종-2da44e)
 ![tests](https://img.shields.io/badge/시험-176%2F176%20통과-2da44e)
 ![python](https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&logoColor=white)
@@ -36,7 +36,14 @@
 
 ---
 
-## 🆕 v2.22.0에서 달라진 것
+## 🆕 v2.23.0에서 달라진 것
+
+- 📋 **보존기간 재책정 검토서(A4 .doc)** — [1클릭 체험 10번 탭](https://archive-bm-tools-web.archives.ai.kr/promo/#demo). 4번(다건 일괄 판정) 표에서 **법정 최소 미달 · 보존기간 만료 · 준영구 70년 경과** 철만 후보로 추려, **원안 보존기간 vs 재책정 권고 기간**, 증감, 사유, 법령 근거, 결재란을 한 부로 만듭니다. 법정 최소가 7종 밖(예: 2년)이면 그 기간을 넘는 가장 낮은 7종(3년)으로 올려 제안하고, **법정 최소보다 짧은 권고·사유 없는 재책정은 내려받기를 잠급니다**. 정수점검·상태검사(시행규칙 제31조·별표 14) 결과는 붙임·후속 절차로 참조합니다.
+- 🔗 **rereview.js 공유 엔진**: 페이지가 도는 코드가 곧 MCP 서버의 코드입니다(판정은 batch.js judgeRow 그대로, 다시 판정하지 않음). 문서는 브라우저 안에서만 만들고 서버 전송 0바이트입니다.
+- ✅ 일괄 판정 시험 138/138 · 정적 검증 95/95
+- 🔖 records-skills v2.23.0
+
+### v2.22.0에서 달라진 것
 
 - 🆕 **record-by-design**(43번째 스킬): 현용 단계에서 만든 파일이 "누가·무슨 업무로·왜·무엇과 이어져" 만들었는지와 원본 그대로임을 스스로 증명하는 기록 패키지로 만들고, 같은 메타데이터에서 여러 매개로 다시 만듭니다. `batch`로 목록 한 장에서 여러 패키지를, `catalog`로 패키지 전체의 목록·공개데이터(JSONL)·연결 그래프(JSON-LD)·검색 페이지를 만듭니다. [사용법](docs/skills.md#43-record-by-design--생산-시점-기록화)
 - 🔭 **근거 자료 변화 감시**: 국가기록포털·법제처 입법예고·국가법령정보센터 33곳을 3주에 한 번(GitHub Actions) 지난번과 비교해, 새 게시물·첨부·법령 시행일이 바뀌면 보고서와 PR을 엽니다. [사용법](docs/skills.md#3-records-qa-gate--내보내기-전-품질-관문)

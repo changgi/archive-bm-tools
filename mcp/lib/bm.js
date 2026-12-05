@@ -10,8 +10,13 @@ import crypto from 'node:crypto';
 import { RANK, rankOf, compareMinimum as compareMinimumWith } from './rules.js';
 import { todayKST, transferSchedule } from './transfer.js';
 import { judgeBatch, judgeRow, parsePeriod, bucketOf, expiryOf, toCSV, toDocHTML, parseRows, PERIOD_BUCKETS, DISPOSITIONS, MAX_ROWS } from './batch.js';
+// 보존기간 재책정 검토서 — 후보 추리기·검토안·A4 문서. 페이지도 같은 본문을 돌린다.
+import { rereviewCandidates, rereviewItems, rereviewCounts, buildRereview, rereviewFileName, rereviewDocHTML,
+  rereviewKind, rereviewSuggest, rereviewCeil, REREVIEW_STANDARDS, REREVIEW_REASONS, REREVIEW_KEEP } from './rereview.js';
 
 export { RANK, rankOf, todayKST, transferSchedule, judgeBatch, judgeRow, parsePeriod, bucketOf, expiryOf, toCSV, toDocHTML, parseRows, PERIOD_BUCKETS, DISPOSITIONS, MAX_ROWS };
+export { rereviewCandidates, rereviewItems, rereviewCounts, buildRereview, rereviewFileName, rereviewDocHTML,
+  rereviewKind, rereviewSuggest, rereviewCeil, REREVIEW_STANDARDS, REREVIEW_REASONS, REREVIEW_KEEP };
 // 법정 최소 기준표(MIN)를 붙여 부르는 얇은 껍데기 — 호출부는 예전과 같다.
 export const compareMinimum = (rowsIn, minima) => compareMinimumWith(rowsIn, minima || load().MIN);
 

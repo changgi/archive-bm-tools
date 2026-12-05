@@ -28,6 +28,7 @@ const agendalib = fs.readFileSync(path.join(ROOT, 'lib/agenda.js'), 'utf8');
 const resolutionlib = fs.readFileSync(path.join(ROOT, 'lib/resolution.js'), 'utf8');
 const notificationlib = fs.readFileSync(path.join(ROOT, 'lib/notification.js'), 'utf8');
 const matrixlib = fs.readFileSync(path.join(ROOT, 'lib/matrix.js'), 'utf8');
+const rereviewlib = fs.readFileSync(path.join(ROOT, 'lib/rereview.js'), 'utf8');
 const schedulelib = fs.readFileSync(path.join(ROOT, 'lib/schedule.js'), 'utf8');
 const promoHtml = fs.readFileSync(path.join(ROOT, '..', 'docs/promo/index.html'), 'utf8');
 const demoJson = JSON.parse(fs.readFileSync(path.join(ROOT, '..', 'docs/promo/demo.json'), 'utf8'));
@@ -103,7 +104,7 @@ const pure = [ruleslib, transferlib, batchlib, agendalib, resolutionlib];
 const modImports = [...batchlib.matchAll(/from '([^']+)'/g)].map((m) => m[1]).concat([...bmlib.matchAll(/from '\.\/([^']+)'/g)].map((m) => `./${m[1]}`));
 check('규칙 모듈은 node: 를 쓰지 않음(브라우저에서 돔)', pure.every((s) => !s.includes("from 'node:") && !s.includes('require(')) && modImports.every((p) => p.startsWith('./')), modImports.join(','));
 check('bm.js가 규칙 모듈을 그대로 내보냄', bmlib.includes("from './rules.js'") && bmlib.includes("from './transfer.js'") && bmlib.includes("from './batch.js'") && bmlib.includes('judgeBatch'));
-const staleEngine = [['lib/rules.js', 'rules.js'], ['lib/transfer.js', 'transfer.js'], ['lib/batch.js', 'batch.js'], ['lib/schedule.js', 'schedule.js'], ['lib/agenda.js', 'agenda.js'], ['lib/resolution.js', 'resolution.js'], ['lib/notification.js', 'notification.js'], ['lib/matrix.js', 'matrix.js']]
+const staleEngine = [['lib/rules.js', 'rules.js'], ['lib/transfer.js', 'transfer.js'], ['lib/batch.js', 'batch.js'], ['lib/schedule.js', 'schedule.js'], ['lib/agenda.js', 'agenda.js'], ['lib/resolution.js', 'resolution.js'], ['lib/notification.js', 'notification.js'], ['lib/matrix.js', 'matrix.js'], ['lib/rereview.js', 'rereview.js']]
   .filter(([rel, name]) => !promoHtml.includes(`${name} sha256:${sha16(path.join(ROOT, rel))}`));
 check('소개 페이지 엔진 = 모듈 파일(해시 8종)', staleEngine.length === 0, staleEngine.map((x) => x[0]).join(','));
 check('일괄 판정 탭·내려받기 버튼이 페이지에 있음', promoHtml.includes('id="panel-d"') && promoHtml.includes('id="b-doc"') && promoHtml.includes('id="b-csv"') && promoHtml.includes('id="b-paste"'));
@@ -243,6 +244,31 @@ check('notification.js — 폐기·재책정·보류는 법정 기한이 없음�
   notificationlib.includes('법정 기한 없음') && notificationlib.includes('처리과 → 기록관'));
 check('페이지가 통보서 함수를 엔진에서 받음',
   promoHtml.includes('buildNotification') && promoHtml.includes('notificationDocHTML') && promoHtml.includes('notificationFileName'));
+
+// 13) 📋 보존기간 재책정 검토서(.doc) — 원안 vs 권고·법정 최소·사유·결재란
+check('재책정 검토서 탭·입력·표·내려받기·미리보기가 페이지에 있음',
+  promoHtml.includes('id="panel-j"') && promoHtml.includes('id="r-doc"') && promoHtml.includes('id="r-body"')
+  && promoHtml.includes('id="r-prev"') && promoHtml.includes('id="r-auto"') && promoHtml.includes("if(t.id==='tab-j')drawRereview()"));
+check('rereview.js — 판정은 batch.js 그대로(다시 판정하지 않음)',
+  rereviewlib.includes("from './batch.js'") && rereviewlib.includes('parsePeriod(') && !rereviewlib.includes('judgeRow(') && !rereviewlib.includes('fetch(') && !rereviewlib.includes("from 'node:"));
+check('rereview.js — 후보 세 가지(법정 최소 미달·보존기간 만료·준영구 70년)',
+  rereviewlib.includes("'legal'") && rereviewlib.includes("'expire'") && rereviewlib.includes("'semi'") && rereviewlib.includes('70년'));
+check('rereview.js — 법정 최소는 7종으로 올림(2년 → 3년)',
+  rereviewlib.includes('export function rereviewCeil') && rereviewlib.includes("return '3년'") && rereviewlib.includes("return '10년'"));
+check('rereview.js — 조문 표기(법 제27조①·제27조의2①·시행령 제26조②~⑤·제43조①·②·시행규칙 제31조)',
+  rereviewlib.includes('제27조①') && rereviewlib.includes('제27조의2①') && rereviewlib.includes('제26조②') && rereviewlib.includes('제26조③')
+  && rereviewlib.includes('제26조④') && rereviewlib.includes('제26조⑤') && rereviewlib.includes('제43조①') && rereviewlib.includes('제43조②') && rereviewlib.includes('시행규칙 제31조'));
+check('rereview.js — 시행령 제26조④를 협의 면제 조항으로 정확히 적음',
+  rereviewlib.includes('협의 없이 확정할 수 있다') && rereviewlib.includes('유아교육법'));
+check('rereview.js — 권고를 도구가 정하지 않음(검토 중·법정 최소 하한·사유 필수)',
+  rereviewlib.includes('검토 중') && rereviewlib.includes('법정 최소는 하한') && rereviewlib.includes('사유 없는 재책정은 결재할 수 없습니다'));
+check('rereview.js — A4 공문서(.doc) 머리말·원안→권고·결재란·정수점검 참조',
+  rereviewlib.includes('@page{size:A4') && rereviewlib.includes('urn:schemas-microsoft-com:office:word')
+  && rereviewlib.includes('원안 보존기간 → 재책정 권고') && rereviewlib.includes('6. 결재란') && rereviewlib.includes('정수점검'));
+check('페이지가 재책정 검토서 함수를 엔진에서 받음',
+  promoHtml.includes('rereviewCandidates') && promoHtml.includes('buildRereview') && promoHtml.includes('rereviewDocHTML') && promoHtml.includes('rereviewFileName'));
+check('재책정 검토서 미리보기 iframe이 r-prev를 가리킴',
+  promoHtml.includes("const p=document.getElementById('r-prev')") && promoHtml.includes('A4 미리보기'));
 
 let all = true;
 for (const [label, ok, detail] of results) {

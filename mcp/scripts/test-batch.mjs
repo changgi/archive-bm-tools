@@ -393,6 +393,39 @@ check('페이지 엔진이 같은 매트릭스를 센다', !!page && typeof page
   && eq(page.disposeMatrix(unitRows, { year: 2025, minima: demo.minima, today: TODAY }).cells, MX.cells));
 check('페이지 엔진에 notification.js·matrix.js 해시', html.includes(`sha256:${sha16(path.join(ROOT, 'mcp/lib/notification.js'))}`) && html.includes(`sha256:${sha16(path.join(ROOT, 'mcp/lib/matrix.js'))}`));
 
+// ── 15. 보존기간 재책정 검토서 — 후보·법정 최소 올림·사유·결재란 ────────
+const rereview = await import(path.join(ROOT, 'mcp/lib/rereview.js'));
+const jbR = batch.judgeBatch(demo.batch[0].rows, { today: TODAY, minima: demo.minima });
+const RC = rereview.rereviewCandidates(jbR.rows, { base_year: 2026 });
+check('재책정 후보 — 법정 최소 미달 2건이 먼저, 이어 만료 4건',
+  RC.length === 6 && RC[0].reKind === 'legal' && RC[1].reKind === 'legal' && RC.filter((r) => r.reKind === 'expire').length === 4,
+  RC.map((r) => `${r.name}:${r.reKind}`).join(','));
+check('법정 최소를 7종으로 올림 — 10년은 그대로, 2년은 3년, 20년은 30년',
+  rereview.rereviewCeil('10년') === '10년' && rereview.rereviewCeil('2년') === '3년' && rereview.rereviewCeil('20년') === '30년');
+check('법정 최소 미달 의견에 조문·권고가 붙음',
+  RC[0].reOpinion.includes('의료법 시행규칙') && RC[0].reRecommend === '10년' && RC[1].reOpinion.includes('2년') && RC[1].reRecommend === '3년');
+const rrItems = RC.map((r) => ({ ...r, review: { period: r.reRecommend, reason: r.reRecommend ? 'legal' : '', note: '' } }));
+const rr = rereview.buildRereview(rrItems, { no: '기록관-2026-7', org: '○○기관', dept: '기록관', writer: '기록관리 담당자', date: '2026-12-05', now: '2026-12-05 15:00', target: 8, source: '다건 일괄 판정' });
+check('검토서 — 재책정 2건 · 검토 중 4건 · 내려받기 가능', rr.counts.재책정 === 2 && rr.counts.검토중 === 4 && rr.complete, JSON.stringify(rr.counts));
+check('검토서 — 영구 권고는 기간이 아니라 구분이 바뀜', rereview.rereviewDelta('10년', '영구') === '영구로' && rereview.rereviewDelta('5년', '10년') === '+5년' && rereview.rereviewDelta('10년', '5년') === '−5년');
+const rrLow = rereview.buildRereview(RC.map((r, i) => ({ ...r, review: { period: i === 0 ? '5년' : r.reRecommend, reason: 'legal', note: '' } })), { now: '2026-12-05 15:00' });
+check('검토서 — 법정 최소보다 짧은 권고는 내려받기 잠금', rrLow.counts.미달 === 1 && rrLow.complete === false);
+const rrNoReason = rereview.buildRereview(RC.map((r) => ({ ...r, review: { period: r.reRecommend, reason: '', note: '' } })), { now: '2026-12-05 15:00' });
+check('검토서 — 사유 없는 재책정은 내려받기 잠금', rrNoReason.counts.사유없음 === 2 && rrNoReason.complete === false);
+const rrKeep = rereview.buildRereview(RC.map((r) => ({ ...r, review: { period: '현행 유지', reason: '', note: '' } })), { now: '2026-12-05 15:00' });
+check('검토서 — 현행 유지는 재책정으로 세지 않음', rrKeep.counts.재책정 === 0 && rrKeep.counts.유지 === 6 && rrKeep.complete === false);
+const rrDoc = rereview.rereviewDocHTML(rr);
+check('검토서 — A4·원안→권고·사유·법령 근거·결재란·정수점검',
+  rrDoc.includes('@page{size:A4') && rrDoc.includes('urn:schemas-microsoft-com:office:word')
+  && rrDoc.includes('원안 보존기간 → 재책정 권고') && rrDoc.includes('의료법 시행규칙')
+  && rrDoc.includes('6. 결재란') && rrDoc.includes('기록관장') && rrDoc.includes('시행규칙 제31조'));
+check('검토서 — 문서번호·작성일·기관명이 그대로 들어감',
+  rrDoc.includes('기록관-2026-7') && rrDoc.includes('2026-12-05') && rrDoc.includes('○○기관'));
+check('페이지 엔진이 같은 검토서를 만든다', !!page && eq(page.buildRereview(rrItems, { no: '기록관-2026-7', date: '2026-12-05', now: '2026-12-05 15:00', target: 8 }).counts, rr.counts)
+  && page.rereviewDocHTML(page.buildRereview(rrItems, { date: '2026-12-05', now: '2026-12-05 15:00' })).includes('보존기간 재책정 검토서'));
+check('bm.js가 재책정 검토서 함수를 그대로 내보냄', typeof bm.rereviewCandidates === 'function' && typeof bm.buildRereview === 'function' && typeof bm.rereviewDocHTML === 'function');
+check('페이지 엔진에 rereview.js 해시', html.includes(`sha256:${sha16(path.join(ROOT, 'mcp/lib/rereview.js'))}`));
+
 let all = true;
 for (const [label, ok, detail] of results) {
   all = all && ok;
