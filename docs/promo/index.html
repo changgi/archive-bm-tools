@@ -292,6 +292,8 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 @media(min-width:601px){#h-list th:nth-child(1),#h-list td:nth-child(1){width:48px}#h-list th:nth-child(3),#h-list td:nth-child(3){width:72px}#h-list th:nth-child(4),#h-list td:nth-child(4){width:190px}#h-list th:nth-child(5),#h-list td:nth-child(5){width:150px}#h-list th:nth-child(6),#h-list td:nth-child(6){width:112px}}
 #h-tiles{margin-bottom:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
 @media(max-width:600px){#h-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#r-tiles{margin-bottom:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+@media(max-width:600px){#r-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pill.rebook{color:var(--ink);border-color:var(--board)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
