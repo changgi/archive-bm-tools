@@ -29,6 +29,7 @@ const resolutionlib = fs.readFileSync(path.join(ROOT, 'lib/resolution.js'), 'utf
 const notificationlib = fs.readFileSync(path.join(ROOT, 'lib/notification.js'), 'utf8');
 const matrixlib = fs.readFileSync(path.join(ROOT, 'lib/matrix.js'), 'utf8');
 const rereviewlib = fs.readFileSync(path.join(ROOT, 'lib/rereview.js'), 'utf8');
+const prechecklib = fs.readFileSync(path.join(ROOT, 'lib/precheck.js'), 'utf8');
 const schedulelib = fs.readFileSync(path.join(ROOT, 'lib/schedule.js'), 'utf8');
 const promoHtml = fs.readFileSync(path.join(ROOT, '..', 'docs/promo/index.html'), 'utf8');
 const demoJson = JSON.parse(fs.readFileSync(path.join(ROOT, '..', 'docs/promo/demo.json'), 'utf8'));
@@ -104,9 +105,9 @@ const pure = [ruleslib, transferlib, batchlib, agendalib, resolutionlib];
 const modImports = [...batchlib.matchAll(/from '([^']+)'/g)].map((m) => m[1]).concat([...bmlib.matchAll(/from '\.\/([^']+)'/g)].map((m) => `./${m[1]}`));
 check('규칙 모듈은 node: 를 쓰지 않음(브라우저에서 돔)', pure.every((s) => !s.includes("from 'node:") && !s.includes('require(')) && modImports.every((p) => p.startsWith('./')), modImports.join(','));
 check('bm.js가 규칙 모듈을 그대로 내보냄', bmlib.includes("from './rules.js'") && bmlib.includes("from './transfer.js'") && bmlib.includes("from './batch.js'") && bmlib.includes('judgeBatch'));
-const staleEngine = [['lib/rules.js', 'rules.js'], ['lib/transfer.js', 'transfer.js'], ['lib/batch.js', 'batch.js'], ['lib/schedule.js', 'schedule.js'], ['lib/agenda.js', 'agenda.js'], ['lib/resolution.js', 'resolution.js'], ['lib/notification.js', 'notification.js'], ['lib/matrix.js', 'matrix.js'], ['lib/rereview.js', 'rereview.js']]
+const staleEngine = [['lib/rules.js', 'rules.js'], ['lib/transfer.js', 'transfer.js'], ['lib/batch.js', 'batch.js'], ['lib/schedule.js', 'schedule.js'], ['lib/agenda.js', 'agenda.js'], ['lib/resolution.js', 'resolution.js'], ['lib/notification.js', 'notification.js'], ['lib/matrix.js', 'matrix.js'], ['lib/rereview.js', 'rereview.js'], ['lib/precheck.js', 'precheck.js']]
   .filter(([rel, name]) => !promoHtml.includes(`${name} sha256:${sha16(path.join(ROOT, rel))}`));
-check('소개 페이지 엔진 = 모듈 파일(해시 8종)', staleEngine.length === 0, staleEngine.map((x) => x[0]).join(','));
+check('소개 페이지 엔진 = 모듈 파일(해시 10종)', staleEngine.length === 0, staleEngine.map((x) => x[0]).join(','));
 check('일괄 판정 탭·내려받기 버튼이 페이지에 있음', promoHtml.includes('id="panel-d"') && promoHtml.includes('id="b-doc"') && promoHtml.includes('id="b-csv"') && promoHtml.includes('id="b-paste"'));
 check('소개 페이지 도구 수 = route.js 도구 수', promoHtml.includes(`도구 <b>${found.length}</b>종`), `페이지 ${(promoHtml.match(/도구 <b>(\d+)<\/b>종/) || [])[1] || '없음'}종 vs 라우트 ${found.length}종`);
 check(`일괄 프리셋 ${demoJson.batch ? demoJson.batch.length : 0}종 · 법정 최소 ${demoJson.minima ? demoJson.minima.length : 0}행`, Array.isArray(demoJson.batch) && demoJson.batch.length === 3 && demoJson.batch.every((p) => p.rows.length >= 5 && p.rows.length <= 10 && p.expect && p.expect.totals) && demoJson.minima.length === ret.minimum.length);
@@ -269,6 +270,36 @@ check('페이지가 재책정 검토서 함수를 엔진에서 받음',
   promoHtml.includes('rereviewCandidates') && promoHtml.includes('buildRereview') && promoHtml.includes('rereviewDocHTML') && promoHtml.includes('rereviewFileName'));
 check('재책정 검토서 미리보기 iframe이 r-prev를 가리킴',
   promoHtml.includes("const p=document.getElementById('r-prev')") && promoHtml.includes('A4 미리보기'));
+
+// 14) 🗂️ 기록물 인계인수·처분 사전점검 체크리스트(.doc) — 5문항 마법사 → 적용 조문·권고 처분 → A4 점검표 12항목
+check('사전점검 탭·마법사·점검표·내려받기·미리보기가 페이지에 있음',
+  promoHtml.includes('id="panel-k"') && promoHtml.includes('id="k-steps"') && promoHtml.includes('id="k-quiz"')
+  && promoHtml.includes('id="k-checkrows"') && promoHtml.includes('id="k-doc"') && promoHtml.includes('id="k-preview"')
+  && promoHtml.includes("if(t.id==='tab-k'){kDrawWizard();kDrawPrecheck()}"));
+check('precheck.js — 판정은 batch.js·transfer.js·rules.js 그대로(다시 판정하지 않음)',
+  prechecklib.includes("from './batch.js'") && prechecklib.includes("from './transfer.js'") && prechecklib.includes("from './rules.js'")
+  && prechecklib.includes('expiryOf(') && prechecklib.includes('compareMinimum(') && prechecklib.includes('transferSchedule(')
+  && !prechecklib.includes('judgeRow(') && !prechecklib.includes('fetch(') && !prechecklib.includes("from 'node:"));
+check('precheck.js — 다섯 문항(유형·생산연도·보존기간·열람 빈도·분쟁·감사)',
+  prechecklib.includes('export const PRECHECK_STEPS') && ['form', 'year', 'retention', 'use', 'dispute'].every((k) => prechecklib.includes(`key: '${k}'`))
+  && prechecklib.includes('precheckYearChoices'));
+check('precheck.js — 점검표 12항목 · 권고 네 가지(이관·폐기·보류·재책정)',
+  prechecklib.includes('export const PRECHECK_ITEMS') && /no: 12,/.test(prechecklib)
+  && ['이관', '폐기', '보류', '재책정'].every((k) => new RegExp(`${k}: \\{ key: '${k}'`).test(prechecklib)));
+check('precheck.js — 조문 표기(법 제19조·제27조①·제27조의2①·시행령 제26조②⑤·제31조·제43조①·②·시행규칙 제31조)',
+  prechecklib.includes('제19조') && prechecklib.includes('제27조①') && prechecklib.includes('제27조의2①') && prechecklib.includes('제26조②')
+  && prechecklib.includes('제26조⑤') && prechecklib.includes('제31조') && prechecklib.includes('제43조①') && prechecklib.includes('제43조②') && prechecklib.includes('시행규칙 제31조'));
+check('precheck.js — 분쟁·감사·확인 전에는 보류(처분 유보)로 둔다',
+  prechecklib.includes('처분을 확정하지 말고') && prechecklib.includes('확인 전에는 폐기·이관을 확정하지 않습니다'));
+check('precheck.js — 다섯 문항 전에는 내려받기 잠금(complete)',
+  prechecklib.includes('complete: adv.answered') && prechecklib.includes('다섯 문항을 모두 고르지 않아 이 문서로 결재할 수 없습니다'));
+check('precheck.js — A4 공문서(.doc) 머리말·점검표·법령 근거·결재란',
+  prechecklib.includes('@page{size:A4') && prechecklib.includes('urn:schemas-microsoft-com:office:word')
+  && prechecklib.includes('4. 점검표 (12항목)') && prechecklib.includes('3. 적용 조문') && prechecklib.includes('6. 결재란') && prechecklib.includes('기록물 인계인수·처분 사전점검 체크리스트'));
+check('precheck.js — 문서가 바깥으로 보내지 않음(외부 전송 0)', !/(?:src|href)="https?:/.test(prechecklib) && !prechecklib.includes('fetch('));
+check('페이지가 사전점검 함수를 엔진에서 받음',
+  promoHtml.includes('precheckAdvise') && promoHtml.includes('precheckItems') && promoHtml.includes('buildPrecheck')
+  && promoHtml.includes('precheckDocHTML') && promoHtml.includes('precheckFileName'));
 
 let all = true;
 for (const [label, ok, detail] of results) {

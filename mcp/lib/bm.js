@@ -13,10 +13,17 @@ import { judgeBatch, judgeRow, parsePeriod, bucketOf, expiryOf, toCSV, toDocHTML
 // 보존기간 재책정 검토서 — 후보 추리기·검토안·A4 문서. 페이지도 같은 본문을 돌린다.
 import { rereviewCandidates, rereviewItems, rereviewCounts, buildRereview, rereviewFileName, rereviewDocHTML,
   rereviewKind, rereviewSuggest, rereviewCeil, REREVIEW_STANDARDS, REREVIEW_REASONS, REREVIEW_KEEP } from './rereview.js';
+// 기록물 인계인수·처분 사전점검 — 5문항 → 적용 조문·권고 처분·A4 체크리스트. 페이지도 같은 본문을 돌린다.
+import { PRECHECK_STEPS, PRECHECK_ITEMS, PRECHECK_LAWS, PRECHECK_RECS, precheckYearChoices, precheckStepChoices,
+  precheckChoice, precheckChoiceLabel, precheckAnswered, precheckAdvise, precheckItems, precheckCounts,
+  buildPrecheck, precheckFileName, precheckDocHTML } from './precheck.js';
 
 export { RANK, rankOf, todayKST, transferSchedule, judgeBatch, judgeRow, parsePeriod, bucketOf, expiryOf, toCSV, toDocHTML, parseRows, PERIOD_BUCKETS, DISPOSITIONS, MAX_ROWS };
 export { rereviewCandidates, rereviewItems, rereviewCounts, buildRereview, rereviewFileName, rereviewDocHTML,
   rereviewKind, rereviewSuggest, rereviewCeil, REREVIEW_STANDARDS, REREVIEW_REASONS, REREVIEW_KEEP };
+export { PRECHECK_STEPS, PRECHECK_ITEMS, PRECHECK_LAWS, PRECHECK_RECS, precheckYearChoices, precheckStepChoices,
+  precheckChoice, precheckChoiceLabel, precheckAnswered, precheckAdvise, precheckItems, precheckCounts,
+  buildPrecheck, precheckFileName, precheckDocHTML };
 // 법정 최소 기준표(MIN)를 붙여 부르는 얇은 껍데기 — 호출부는 예전과 같다.
 export const compareMinimum = (rowsIn, minima) => compareMinimumWith(rowsIn, minima || load().MIN);
 

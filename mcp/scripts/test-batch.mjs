@@ -432,6 +432,60 @@ check('페이지 엔진이 같은 검토서를 만든다', !!page && eq(page.bui
 check('bm.js가 재책정 검토서 함수를 그대로 내보냄', typeof bm.rereviewCandidates === 'function' && typeof bm.buildRereview === 'function' && typeof bm.rereviewDocHTML === 'function');
 check('페이지 엔진에 rereview.js 해시', html.includes(`sha256:${sha16(path.join(ROOT, 'mcp/lib/rereview.js'))}`));
 
+// ── 16. 기록물 인계인수·처분 사전점검 — 다섯 문항 → 적용 조문·권고 처분·A4 점검표 12항목 ──
+const pre = await import(path.join(ROOT, 'mcp/lib/precheck.js'));
+const PRE_TODAY = '2026-12-06';
+const ADV = (x) => pre.precheckAdvise(x, { today: PRE_TODAY, minima: demo.minima });
+check('사전점검 — 다섯 문항(유형·생산연도·보존기간·열람 빈도·분쟁·감사)',
+  pre.PRECHECK_STEPS.length === 5 && eq(pre.PRECHECK_STEPS.map((s) => s.key), ['form', 'year', 'retention', 'use', 'dispute']));
+check('사전점검 — 점검표 12항목', pre.PRECHECK_ITEMS.length === 12 && pre.PRECHECK_ITEMS.every((it, i) => it.no === i + 1 && it.item && it.basis));
+check('사전점검 — 연도 선택지 31개(올해~30년 전)', pre.precheckYearChoices(2026).length === 31 && pre.precheckYearChoices(2026)[0].v === '2026');
+const preCases = [
+  ['만호 5년·열람 드문·분쟁 없음 → 폐기', { form: '전자', year: 2019, retention: '5년', use: 'rare', dispute: 'no' }, '폐기'],
+  ['영구·30년 이상 → 이관', { form: '전자', year: 2023, retention: '영구', use: 'often', dispute: 'no' }, '이관'],
+  ['준영구 → 이관', { form: '비전자', year: 2024, retention: '준영구', use: 'some', dispute: 'no' }, '이관'],
+  ['기간 남음 → 보류', { form: '전자', year: 2024, retention: '5년', use: 'rare', dispute: 'no' }, '보류'],
+  ['분쟁 진행 중 → 보류', { form: '전자', year: 2019, retention: '5년', use: 'rare', dispute: 'yes' }, '보류'],
+  ['분쟁 확인 전 → 보류', { form: '전자', year: 2019, retention: '5년', use: 'rare', dispute: 'unknown' }, '보류'],
+  ['만호 + 열람 잦음 → 재책정', { form: '전자', year: 2019, retention: '5년', use: 'often', dispute: 'no' }, '재책정'],
+  ['법정 최소 미달(진료기록부 3년) → 재책정', { form: '전자', year: 2024, retention: '3년', use: 'rare', dispute: 'no', name: '진료기록부' }, '재책정'],
+  ['준영구 70년 경과 → 보류(평가 대상)', { form: '비전자', year: 1950, retention: '준영구', use: 'rare', dispute: 'no' }, '보류'],
+];
+const preBad = preCases.filter(([, x, want]) => ADV(x).recommend !== want);
+check('사전점검 — 아홉 가지 권고 처분이 맞음', preBad.length === 0, preBad.map(([l, x]) => `${l}→${ADV(x).recommend}`).join(', '));
+check('사전점검 — 법정 최소 미달이 분쟁보다 먼저(처분 전 재책정)', ADV({ form: '전자', year: 2024, retention: '3년', use: 'rare', dispute: 'yes', name: '진료기록부' }).recommend === '재책정');
+const advTr = ADV({ form: '전자', year: 2023, retention: '영구', use: 'often', dispute: 'no' });
+check('사전점검 — 이관 권고에 법 제19조·시행령 제31조가 붙음', advTr.cites.some((c) => c.key === 'art19') && advTr.cites.some((c) => c.key === 'ord31') && !!advTr.transfer);
+check('사전점검 — 만료 권고에 법 제27조①·시행령 제43조①이 붙음',
+  ADV({ form: '전자', year: 2019, retention: '5년', use: 'rare', dispute: 'no' }).cites.some((c) => c.art === '제27조①')
+  && ADV({ form: '전자', year: 2019, retention: '5년', use: 'rare', dispute: 'no' }).cites.some((c) => c.art === '제43조①'));
+check('사전점검 — 준영구만 시행령 제43조②가 붙음', advTr.cites.every((c) => c.art !== '제43조②')
+  && ADV({ form: '비전자', year: 1950, retention: '준영구', use: 'rare', dispute: 'no' }).cites.some((c) => c.art === '제43조②'));
+const preItems = pre.precheckItems({ form: '전자', year: 2019, retention: '5년', use: 'rare', dispute: 'no' }, ADV({ form: '전자', year: 2019, retention: '5년', use: 'rare', dispute: 'no' }));
+const preCnt = pre.precheckCounts(preItems);
+check('사전점검 — 점검표 12항목 상태 합 = 12', preCnt.계 === 12 && preCnt.해당 + preCnt['확인 필요'] + preCnt['해당 없음'] === 12, JSON.stringify(preCnt));
+check('사전점검 — 만료 철은 4·7번이 ‘해당’, 이관 미대상', preItems[3].state === '해당' && preItems[6].state === '해당' && preItems[4].state === '해당 없음');
+const preFull = pre.buildPrecheck({ form: '전자', year: 2019, retention: '5년', use: 'rare', dispute: 'no', name: '근로자 명부' }, { today: PRE_TODAY, now: '2026-12-06 09:00', no: '기록관-2026-9', org: '○○기관', dept: '기록관', writer: '기록관리 담당자', minima: demo.minima });
+check('사전점검 — 다섯 문항을 채우면 내려받기 가능(complete)', preFull.complete === true && preFull.adv.recommend === '폐기' && preFull.counts.계 === 12);
+const preHalf = pre.buildPrecheck({ form: '전자', year: 2019 }, { today: PRE_TODAY, now: '2026-12-06 09:00' });
+check('사전점검 — 문항이 남으면 내려받기 잠금', preHalf.complete === false && preHalf.adv.recommend === '');
+const preDoc = pre.precheckDocHTML(preFull);
+check('사전점검 — A4·Word 머리말·점검표 12항목·법령 근거·결재란',
+  preDoc.includes('@page{size:A4') && preDoc.includes('urn:schemas-microsoft-com:office:word')
+  && preDoc.includes('4. 점검표 (12항목)') && preDoc.includes('3. 적용 조문') && preDoc.includes('6. 결재란') && preDoc.includes('기록관장'));
+check('사전점검 — 점검표 ☑/☐ 표시 36칸(12항목 × 3결과)', (preDoc.match(/[☑☐]/g) || []).length === 36);
+check('사전점검 — 문서에 문서번호·기관명·철 이름·권고가 들어감',
+  preDoc.includes('기록관-2026-9') && preDoc.includes('○○기관') && preDoc.includes('근로자 명부') && preDoc.includes('폐기 후보'));
+check('사전점검 — 바깥으로 보내는 주소가 없음(외부 전송 0)', !/(?:src|href)="https?:/.test(preDoc));
+check('사전점검 — 파일 이름·UTF-8 BOM 내려받기', pre.precheckFileName(preFull) === '기록물_인계인수_처분_사전점검_체크리스트_2026-12-06.doc'
+  && html.includes("const blob=new Blob(['\\ufeff'+text]"));
+check('사전점검 — 페이지 엔진이 같은 권고·같은 문서를 만든다',
+  !!page && page.precheckAdvise({ form: '전자', year: 2019, retention: '5년', use: 'rare', dispute: 'no' }, { today: PRE_TODAY, minima: demo.minima }).recommend === '폐기'
+  && eq(page.buildPrecheck({ form: '전자', year: 2019, retention: '5년', use: 'rare', dispute: 'no' }, { today: PRE_TODAY, now: '2026-12-06 09:00' }).counts, pre.buildPrecheck({ form: '전자', year: 2019, retention: '5년', use: 'rare', dispute: 'no' }, { today: PRE_TODAY, now: '2026-12-06 09:00' }).counts)
+  && page.precheckDocHTML(pre.buildPrecheck({ form: '전자', year: 2023, retention: '영구', use: 'often', dispute: 'no' }, { today: PRE_TODAY, now: '2026-12-06 09:00' })).includes('기록물 인계인수·처분 사전점검 체크리스트'));
+check('bm.js가 사전점검 함수를 그대로 내보냄', typeof bm.precheckAdvise === 'function' && typeof bm.buildPrecheck === 'function' && typeof bm.precheckDocHTML === 'function');
+check('페이지 엔진에 precheck.js 해시', html.includes(`sha256:${sha16(path.join(ROOT, 'mcp/lib/precheck.js'))}`));
+
 let all = true;
 for (const [label, ok, detail] of results) {
   all = all && ok;
