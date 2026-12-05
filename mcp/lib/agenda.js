@@ -72,7 +72,7 @@ const agDue = (row, kind) => {
 const agLaw = (row, kind) => {
   const r = row || {};
   const legal = r.legal && r.legal.law
-    ? `${r.legal.kind === '미달' ? '법정 최소 ' : ''}${r.legal.per ? `${r.legal.per} ` : ''}${r.legal.law}${r.legal.art ? ` ${r.legal.art}` : ''}`
+    ? `법정 최소 ${r.legal.per ? `${r.legal.per} ` : ''}${r.legal.law}${r.legal.art ? ` ${r.legal.art}` : ''}`
     : '';
   if (kind === 'transfer') return ['법 제19조', legal].filter(Boolean).join(' · ');
   if (kind === 'expire') return ['법 제27조①·시행령 제43조①', legal].filter(Boolean).join(' · ');

@@ -904,6 +904,8 @@ function agPreview(ag){
 }
 function drawAgenda(){
   if(!window.BM_BATCH)return null;
+  // 처분 일정을 아직 안 열었으면 여기서 한 번 게산한다 — 두 결과의 건수를 같이 보여 주기 위해서다.
+  if(!LASTTL && TLROWS && BJ().disposeTimeline){try{drawTimeline()}catch(_){}}
   const bRows=agRows('batch'), eRows=agRows('timeline');
   document.getElementById('g-src').innerHTML=[['batch',`다건 일괄 판정 ${bRows.length}건`],['timeline',`처분 일정 ${eRows.length}건`]]
     .map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${AG.src===k}"${(k==='batch'?bRows:eRows).length||AG.src===k?'':' disabled'}>${l}</button>`).join('');

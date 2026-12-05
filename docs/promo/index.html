@@ -503,7 +503,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 
 <script>
 /* 일괄 판정·처분 일정·심의안건서 엔진 — mcp/lib/{rules,transfer,batch,schedule,agenda}.js 본문 그대로(빌드 때 make.py가 넣는다).
-   rules.js sha256:f37e96cd864d99e5 · transfer.js sha256:70dbd5b1b157dae9 · batch.js sha256:874f9387325d0458 · schedule.js sha256:6e64bf0e0c22ace6 · agenda.js sha256:8138765ec32290ea */
+   rules.js sha256:f37e96cd864d99e5 · transfer.js sha256:70dbd5b1b157dae9 · batch.js sha256:874f9387325d0458 · schedule.js sha256:6e64bf0e0c22ace6 · agenda.js sha256:b8b5733d3b1d55a2 */
 window.BM_BATCH=(function(){
 'use strict';
 // ── mcp/lib/rules.js ──
@@ -1259,7 +1259,7 @@ const agDue = (row, kind) => {
 const agLaw = (row, kind) => {
   const r = row || {};
   const legal = r.legal && r.legal.law
-    ? `${r.legal.kind === '미달' ? '법정 최소 ' : ''}${r.legal.per ? `${r.legal.per} ` : ''}${r.legal.law}${r.legal.art ? ` ${r.legal.art}` : ''}`
+    ? `법정 최소 ${r.legal.per ? `${r.legal.per} ` : ''}${r.legal.law}${r.legal.art ? ` ${r.legal.art}` : ''}`
     : '';
   if (kind === 'transfer') return ['법 제19조', legal].filter(Boolean).join(' · ');
   if (kind === 'expire') return ['법 제27조①·시행령 제43조①', legal].filter(Boolean).join(' · ');
@@ -1870,6 +1870,8 @@ function agPreview(ag){
 }
 function drawAgenda(){
   if(!window.BM_BATCH)return null;
+  // 처분 일정을 아직 안 열었으면 여기서 한 번 게산한다 — 두 결과의 건수를 같이 보여 주기 위해서다.
+  if(!LASTTL && TLROWS && BJ().disposeTimeline){try{drawTimeline()}catch(_){}}
   const bRows=agRows('batch'), eRows=agRows('timeline');
   document.getElementById('g-src').innerHTML=[['batch',`다건 일괄 판정 ${bRows.length}건`],['timeline',`처분 일정 ${eRows.length}건`]]
     .map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${AG.src===k}"${(k==='batch'?bRows:eRows).length||AG.src===k?'':' disabled'}>${l}</button>`).join('');
