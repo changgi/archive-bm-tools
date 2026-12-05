@@ -5,6 +5,8 @@
 > 이번 회차(2026-12-04, `028409b`): **12번째 도구 `bm_batch_judge`** — 기록물 최대 50건을 한 번에 이관·평가심의·보류로 판정(건별 처리과 이관 기한·영구 이관·평가심의 연도·51종 법정 최소 대조·보존기간별 요약). `mcp/lib/batch.js`의 `judgeBatch`를 그대로 연결했고, 소개 페이지 #demo 4번 탭과 같은 코드입니다.
 >
 > 이전 회차(PR #32): ① `retention_compare` 단건(`name`+`period`)·프리셋(`preset="sample"`) 입력 ② 법정 최소 기준 44종 → **51종**(28개 법령, law.go.kr 현행 원문 확인 7종 추가).
+>
+> **2026-12-06 추가 실측(`fcc2339` · v2.24.0 · 소개 페이지 11번 탭 「인계인수 점검」)**: 정적 검증 **105/105** · 일괄 판정 시험 **161/161** · Python **177/177**(LibreOffice 제외 환경) · 로컬 엔드포인트 **18/18**(같은 질의 3회 바이트 일치) · SDK 클라이언트 통과. 문서 변경은 소개 페이지와 `mcp/lib/precheck.js`뿐이고 도구 12종·데이터(`retention.json.gz`·`guide.json`)는 그대로입니다. CI: [mcp 47581852565](https://github.com/changgi/archive-bm-tools/actions/runs/47581852565) · [deploy-prebuilt 47581852757](https://github.com/changgi/archive-bm-tools/actions/runs/47581852757) · [pages 47581851382](https://github.com/changgi/archive-bm-tools/actions/runs/47581851382) · [records-skills 시험 47581852635](https://github.com/changgi/archive-bm-tools/actions/runs/47581852635) 모두 success. 디자인 17선 감사 `/`·`/promo/`·`/contest/` 100.0 A+, 가로 넘침 0px. **`mcp/scripts/test-batch.mjs`는 CI 워크플로에 단계가 없어 로컬·수동으로 돌립니다**(App에 `workflows` 권한이 없어 워크플로 수정은 보류).
 
 ## 1. 운영 엔드포인트 — verify_endpoint.py --repeat 5
 
