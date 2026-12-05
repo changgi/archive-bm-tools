@@ -134,6 +134,19 @@ check('타임라인 기대값 — 연도별 합 = 10년 내 합계', tlOk, tlBun
 check('타임라인은 같은 규칙 모듈로 계산(schedule.js → batch.js judgeRow)',
   fs.readFileSync(path.join(ROOT, 'lib/schedule.js'), 'utf8').includes("from './batch.js'") && fs.readFileSync(path.join(ROOT, 'lib/schedule.js'), 'utf8').includes('judgeRow('));
 
+// 7) 단위과제 1,329행 전체 검색 — 준칙 CSV가 그대로 페이지에 실려 있는지
+check('단위과제 검색 탭·검색칸·보존기간 칩·CSV 버튼이 페이지에 있음',
+  promoHtml.includes('id="panel-f"') && promoHtml.includes('id="u-q"') && promoHtml.includes('id="u-per"') && promoHtml.includes('id="u-csv"') && promoHtml.includes('id="u-body"'));
+check('보존기간 칩 7종(전체 포함 8칸)', promoHtml.includes("const UPER=['영구','준영구','30년','10년','5년','3년','1년']"));
+const unitRows = criteria.trim().split(/\r?\n/).slice(1).filter((l) => l.trim());
+const unitsTag = (promoHtml.match(/const UNITS=\{n:(\d+),sha:'([0-9a-f]{16})'/) || []);
+check(`준칙 CSV ${unitRows.length}행이 페이지에 실림(행 수·지문 일치)`,
+  unitsTag[1] === String(unitRows.length) && unitsTag[2] === sha16(path.join(ROOT, '..', 'plugins/records-skills/skills/retention-review/assets/common/common_task_criteria.csv')),
+  `페이지 ${unitsTag[1] || '없음'}행 · 지문 ${unitsTag[2] || '없음'}`);
+check('검색 결과를 판정 탭으로 넘김(transferSchedule·일괄 판정 연결)',
+  promoHtml.includes('function drawBFor') && promoHtml.includes('transferSchedule, TRANSFER_RULES') && promoHtml.includes("id==='u-go-d'"));
+check('CSV는 UTF-8 BOM으로 내려받음', promoHtml.includes("const blob=new Blob(['\\ufeff'+text]"));
+
 
 let all = true;
 for (const [label, ok, detail] of results) {
