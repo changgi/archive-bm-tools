@@ -17,7 +17,7 @@
 <style>
   :root{
     --navy:#0D1524; --navy2:#111B2E; --navy3:#16233A;
-    --cream:#F3EFE6; --mute:rgba(243,239,230,.64); --mute2:rgba(243,239,230,.46);
+    --cream:#F3EFE6; --mute:rgba(243,239,230,.72); --mute2:rgba(243,239,230,.62);
     --gold:#D1A94E; --gold2:#E8C87C; --red:#B4483C;
     --line:rgba(209,169,78,.24); --line2:rgba(243,239,230,.10);
     --kr:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
@@ -67,7 +67,7 @@
     word-break:keep-all;overflow-wrap:break-word}
   h1 em{font-style:normal;color:var(--gold2)}
   .lead{margin:16px 0 0;font-size:clamp(17px,1.9vw,21px);color:rgba(243,239,230,.9);font-weight:500}
-  .byline{margin:16px 0 0;font-size:12.5px;color:var(--mute)}
+  .byline{margin:16px 0 0;font-size:13.5px;color:var(--mute)}
   .byline span+span:before{content:"·";margin:0 8px;color:var(--mute2)}
   .cta{display:flex;flex-wrap:wrap;gap:11px;margin:30px 0 0}
   .btn{display:inline-flex;align-items:center;gap:9px;text-decoration:none;
@@ -94,7 +94,7 @@
     background:var(--line2);border:1px solid var(--line2);border-radius:12px;overflow:hidden}
   .stat{background:rgba(17,27,46,.86);padding:20px 18px}
   .stat b{display:block;font:600 clamp(24px,3vw,32px)/1 var(--mono);color:var(--gold2);letter-spacing:-.02em}
-  .stat span{display:block;margin-top:9px;font-size:12.5px;color:var(--mute);line-height:1.45}
+  .stat span{display:block;margin-top:9px;font-size:14px;color:var(--mute);line-height:1.5}
   @media(max-width:720px){.stats{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:520px){
     .kicker{font-size:10px;letter-spacing:.04em;padding:8px 12px}
@@ -109,7 +109,7 @@
   h2{margin:0;font-size:clamp(22px,2.7vw,28px);letter-spacing:-.03em;font-weight:750}
   .sec-head .no{font:600 12px/1 var(--mono);color:var(--gold);letter-spacing:.12em}
   .sec-head .note{margin-left:auto;font-size:13px;color:var(--mute2)}
-  .sub{margin:8px 0 30px;color:var(--mute);font-size:15px}
+  .sub{margin:8px 0 30px;color:var(--mute);font-size:16px;line-height:1.65}
   .rule{height:1px;background:linear-gradient(90deg,var(--line),var(--line2) 60%,transparent);margin:0 0 30px}
 
   /* ── 자료 카드 ── */
@@ -128,7 +128,7 @@
     border:1px solid var(--line);border-radius:5px;padding:6px 8px;background:rgba(209,169,78,.08)}
   .tag.alt{color:rgba(243,239,230,.7);border-color:var(--line2);background:rgba(243,239,230,.04)}
   .card h3{margin:0 0 8px;font-size:18.5px;letter-spacing:-.025em;font-weight:700}
-  .card p{margin:0;font-size:13.8px;color:var(--mute);line-height:1.62}
+  .card p{margin:0;font-size:16px;color:var(--mute);line-height:1.62}
   .card .go{margin-top:16px;font:600 13px/1 var(--mono);color:var(--gold2);letter-spacing:.02em}
   .card .go i{font-style:normal;display:inline-block;transition:transform .16s ease}
   .card:hover .go i{transform:translateX(4px)}
@@ -142,7 +142,7 @@
   .shot:hover{border-color:rgba(209,169,78,.5)}
   .shot img{display:block;width:100%;height:auto}
   .shot .cap{display:flex;gap:12px;align-items:center;padding:13px 16px;border-top:1px solid var(--line2);
-    font-size:13px;color:var(--mute)}
+    font-size:14px;color:var(--mute)}
   .shot .cap b{color:var(--cream);font-weight:600;white-space:nowrap}
   .shot .cap span{min-width:0}
   .shot .cap .go{margin-left:auto;font:600 12px/1 var(--mono);color:var(--gold2);white-space:nowrap}
@@ -150,7 +150,7 @@
   @media(max-width:820px){.grid2{grid-template-columns:1fr}}
 
   /* ── 표 ── */
-  .tbl{width:100%;border-collapse:collapse;font-size:14px}
+  .tbl{width:100%;border-collapse:collapse;font-size:15px}
   .tbl th,.tbl td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line2);vertical-align:top}
   .tbl th{font:500 11.5px/1.3 var(--mono);letter-spacing:.1em;color:var(--gold2);border-bottom-color:var(--line)}
   .tbl td:first-child{color:rgba(243,239,230,.92);font-weight:600;white-space:nowrap}
@@ -168,13 +168,13 @@
   .url{display:flex;align-items:center;gap:10px;flex-wrap:wrap;
     font:500 13.5px/1.4 var(--mono);color:var(--cream);background:rgba(13,21,36,.8);
     border:1px solid var(--line2);border-radius:9px;padding:13px 14px;margin:0 0 14px;word-break:break-all}
-  .url a{text-decoration:none;border-bottom:1px solid rgba(209,169,78,.4)}
+  .url a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;border-bottom:1px solid rgba(209,169,78,.4);overflow-wrap:anywhere}
   .url a:hover{color:var(--gold2)}
-  .copy{cursor:pointer;font:600 11px/1 var(--mono);color:var(--gold2);background:rgba(209,169,78,.1);
-    border:1px solid var(--line);border-radius:6px;padding:7px 9px;margin-left:auto}
+  .copy{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 12px;font:600 12px/1 var(--mono);color:var(--gold2);background:rgba(209,169,78,.1);
+    border:1px solid var(--line);border-radius:6px;margin-left:auto}
   .copy:hover{background:rgba(209,169,78,.2)}
   .panel ul{margin:0;padding:0;list-style:none}
-  .panel li{display:flex;gap:10px;font-size:13.6px;color:var(--mute);padding:8px 0;border-bottom:1px dashed var(--line2)}
+  .panel li{display:flex;gap:10px;font-size:15.5px;line-height:1.6;color:var(--mute);padding:10px 0;border-bottom:1px dashed var(--line2)}
   .panel li:last-child{border-bottom:0}
   .panel li b{color:var(--cream);font-weight:600}
   .panel li .k{flex:0 0 auto;font:400 11px/1.7 var(--mono);color:var(--gold)}
@@ -187,20 +187,31 @@
     display:flex;flex-direction:column;gap:5px;transition:background .14s ease}
   .doclist a:hover{background:rgba(26,40,64,.95)}
   .doclist b{font-size:14.5px;font-weight:650;letter-spacing:-.015em}
-  .doclist span{font-size:12.5px;color:var(--mute2)}
+  .doclist span{font-size:13.5px;color:var(--mute2)}
 
   /* ── 푸터 ── */
-  footer{margin-top:80px;border-top:1px solid var(--line2);padding:34px 0 46px;
-    font-size:12.5px;color:var(--mute2)}
-  footer .wrap{display:flex;gap:18px;flex-wrap:wrap;align-items:center}
-  footer .sig{font:600 10.5px/1 var(--mono);letter-spacing:.22em;color:var(--gold2)}
-  footer a{text-decoration:none;border-bottom:1px solid var(--line2)}
-  footer a:hover{color:var(--gold2)}
+  footer{margin-top:80px;border-top:1px solid var(--line2);background:rgba(13,21,36,.55);
+    padding:clamp(28px,4vw,44px) 0 26px;font-size:13px;color:var(--mute)}
+  .foot3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px clamp(18px,4vw,44px)}
+  .foot-h{margin:0 0 4px;font:700 12px/1.4 var(--kr);letter-spacing:.06em;color:var(--mute2)}
+  .foot-links{list-style:none;margin:0;padding:0}
+  .foot-links a{display:inline-flex;align-items:center;min-height:36px;min-width:44px;text-decoration:none;
+    border-bottom:1px solid transparent;color:var(--cream)}
+  .foot-links a:hover,.foot-links a:focus-visible{color:var(--gold2);border-bottom-color:var(--gold)}
+  .foot-note{margin:8px 0 0;font-size:12.5px;line-height:1.6;color:var(--mute2);max-width:38ch}
+  .foot-legal{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px;margin:22px 0 0;padding-top:12px;
+    border-top:1px solid var(--line2);font-size:12.5px;color:var(--mute2)}
+  .foot-legal a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none;border-bottom:1px solid transparent}
+  .foot-legal a:hover{color:var(--gold2)}
+  @media(max-width:700px){.foot3{grid-template-columns:minmax(0,1fr);gap:2px}.foot3>div+div{margin-top:18px}.foot-links a{min-height:44px}}
   .jump{position:fixed;right:18px;bottom:18px;z-index:30;display:inline-flex;align-items:center;gap:9px;
-    text-decoration:none;padding:12px 16px;border-radius:999px;background:var(--gold);color:#17130A;
+    min-height:48px;text-decoration:none;padding:12px 16px;border-radius:999px;background:var(--gold);color:#17130A;
     font-size:13px;font-weight:700;box-shadow:0 12px 28px rgba(0,0,0,.4)}
   .jump:hover{background:var(--gold2)}
   @media print{.jump,.topbar{display:none}}
+  /* 움직임을 줄이기로 한 사용자에게는 남은 전환도 끈다 */
+  @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -400,10 +411,41 @@
 
 <footer>
   <div class="wrap">
-    <span class="sig">ARCHIVE-BM-TOOLS MCP</span>
-    <span>2026 비 마이 에이전트(Be My Agent) 공모전 출품 · 참가자 송창기</span>
-    <span>코드 MIT · 문서 CC BY 4.0</span>
-    <span style="margin-left:auto"><a href="#" onclick="scrollTo({top:0,behavior:'smooth'});return false;">맨 위로 ↑</a></span>
+    <div class="foot3">
+      <div>
+        <p class="foot-h">서비스</p>
+        <ul class="foot-links">
+          <li><a href="../promo/">소개 · 1클릭 체험</a></li>
+          <li><a href="archive_bm_tools_3d_presentation.html">3D 발표</a></li>
+          <li><a href="archive_bm_tools_presentation_deck.html">PPT 웹덱</a></li>
+          <li><a href="https://github.com/changgi/archive-bm-tools">GitHub 저장소</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="foot-h">자료 출처</p>
+        <ul class="foot-links">
+          <li><a href="https://www.law.go.kr/">법령정보센터 — 공공기록물법·시행령</a></li>
+          <li><a href="https://www.archives.go.kr/">국가기록원 — 서식·준칙·공개 자료</a></li>
+          <li><a href="https://github.com/changgi/archive-bm-tools/blob/main/plugins/records-skills/skills/retention-review/assets/common/common_task_criteria.csv">기관공통 단위과제 준칙 CSV</a></li>
+        </ul>
+        <p class="foot-note">서식·준칙 표는 공공저작물로 출처를 밝혀 씁니다. 법령 표기는 시행령 제36607호(2026. 8. 25. 시행) 기준입니다.</p>
+      </div>
+      <div>
+        <p class="foot-h">만든 사람</p>
+        <ul class="foot-links">
+          <li><a href="mailto:chgsong@naver.com">chgsong@naver.com</a></li>
+          <li><a href="https://github.com/changgi">github.com/changgi</a></li>
+          <li><a href="https://changgi.archives.ai.kr">포트폴리오</a></li>
+        </ul>
+        <p class="foot-note">2026 비 마이 에이전트(Be My Agent) 공모전 출품 · 참가자 송창기. 개인이 만든 도구이며 국가기록원의 공식 서비스가 아닙니다.</p>
+      </div>
+    </div>
+    <p class="foot-legal">
+      <span>© 2026 Song Chang-gi</span>
+      <span>archive-bm-tools v2.22.0</span>
+      <span>최종 갱신 2026-12-05</span>
+      <a href="#top">맨 위로 ↑</a>
+    </p>
   </div>
 </footer>
 
