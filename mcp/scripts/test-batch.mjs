@@ -218,6 +218,58 @@ check('준영구가 섮이면 70년 평가 안내를 넣음', (() => {
 check('빈 목록도 안건서가 된다(대상 없음 표시)', agenda.agendaDocHTML(agenda.buildAgenda([], { now: TODAY })).includes('대상 없음'));
 check('페이지 엔진이 같은 안건서를 만든다', !!page && typeof page.buildAgenda === 'function' && page.agendaDocHTML(page.buildAgenda(expireRows, { no: '제2026-1호', now: '2026-12-05 13:40' })) === agenda.agendaDocHTML(agenda.buildAgenda(expireRows, { no: '제2026-1호', now: '2026-12-05 13:40' })));
 
+// ── 13. 기록물평가심의회 의결서(.doc) — 사람이 고른 의결 결과만 옮겨 적는다 ──
+const resolution = await import(path.join(ROOT, 'mcp/lib/resolution.js'));
+check('의결 결과 4종(폐기·이관·재책정·보류)',
+  resolution.RESOLUTION_RESULTS.length === 4 && ['폐기', '이관', '재책정', '보류'].every((k) => resolution.RESOLUTION_RESULTS.some(([v]) => v === k)));
+const R4 = ['폐기', '재책정', '이관', '보류'];
+const decRows = expireRows.map((r, i) => ({ ...r, decision: { result: R4[i % 4], retention: R4[i % 4] === '재책정' ? '10년' : '', note: i ? '위원 의견 반영' : '' } }));
+const rs = resolution.buildResolution(decRows, { no: '제2026-1호', org: '○○기관', meet: '2026-12-12 14:00', place: '○○기관 회의실', method: '서면 의결', now: '2026-12-05 14:10', source: '다건 일괄 판정' });
+check('의결 요약 — 결과별 건수', rs.counts.계 === 4 && rs.counts.폐기 === 1 && rs.counts.재책정 === 1 && rs.counts.이관 === 1 && rs.counts.보류 === 1 && rs.counts.미정 === 0, JSON.stringify(rs.counts));
+check('결과를 안 고른 건은 미정으로 남김(도구가 의결을 정하지 않음)', (() => {
+  const x = resolution.buildResolution(expireRows, { now: '2026-12-05 14:10' });
+  return x.counts.미정 === expireRows.length && x.complete === false && x.items.every((i) => i.resultLabel === '미정');
+})());
+check('의결 항목 — 기산일·시스템 의견·재책정 기간',
+  rs.items[0].start === '2026-01-01' && rs.items[0].opinion.includes('폐기') && rs.items[1].reRetention === '10년' && rs.items[0].reRetention === '',
+  `${rs.items[0].start}/${rs.items[1].reRetention}`);
+check('재책정이 아닌 건의 재책정 기간은 비움',
+  resolution.buildResolution([{ ...expireRows[0], decision: { result: '폐기', retention: '10년' } }], { now: '2026-12-05' }).items[0].reRetention === '');
+const rsDoc = resolution.resolutionDocHTML(rs);
+check('의결서 — 제목·안건번호·기관·의결 일시(KST)',
+  rsDoc.includes('기록물평가심의회 의결서') && rsDoc.includes('제2026-1호') && rsDoc.includes('2026-12-05 14:10 (KST)') && rsDoc.includes('○○기관') && rsDoc.includes('서면 의결'));
+check('의결서 — 조문 표기 통일(법 제27조①·시행령 제43조①·⑤·제26조)',
+  rsDoc.includes('제27조①') && rsDoc.includes('제27조의2①') && rsDoc.includes('제43조①') && rsDoc.includes('제43조⑤') && rsDoc.includes('제26조'));
+check('의결서 — 처분 결정 요약·대상별 내역·후속 조치·서명란',
+  rsDoc.includes('2. 의결 결과 요약(처분 결정 요약)') && rsDoc.includes('3. 대상별 의결 내역') && rsDoc.includes('4. 의결 요지')
+  && rsDoc.includes('5. 후속 조치') && rsDoc.includes('6. 심의위원 서명') && rsDoc.includes('위원장'));
+check('의결서 — 결과별 후속 조치 문장',
+  ['폐기 1건', '이관 1건', '보존기간 재책정 1건', '보류 1건'].every((t) => rsDoc.includes(t)) && rsDoc.includes('집행은 담당자'));
+check('의결서 — A4·Word 호환 머리말', rsDoc.includes('@page{size:A4') && rsDoc.includes('urn:schemas-microsoft-com:office:word') && rsDoc.includes('<meta charset="utf-8">'));
+check('의결서 — 미정 문서는 결재용이 아님을 밝힘', (() => {
+  const d = resolution.resolutionDocHTML(resolution.buildResolution(expireRows, { now: '2026-12-05' }));
+  return d.includes('미정') && d.includes('결재용이 아닙니다');
+})());
+check('의결서 HTML 이스케이프', (() => {
+  const d = resolution.resolutionDocHTML(resolution.buildResolution([{ ...batch.judgeRow({ name: '<script>alert(1)</script>', retention: '5년', end_year: 2020 }, { today: TODAY }), decision: { result: '폐기', note: '<b>x</b>' } }], { now: TODAY }));
+  return !d.includes('<script>alert(1)</script>') && d.includes('&lt;script&gt;') && !d.includes('<b>x</b>');
+})());
+check('의결서 파일 이름 — 기록물평가심의회_의결서_날짜.doc', resolution.resolutionFileName(rs) === '기록물평가심의회_의결서_2026-12-05.doc', resolution.resolutionFileName(rs));
+check('빈 목록도 의결서가 된다(대상 없음 표시)', resolution.resolutionDocHTML(resolution.buildResolution([], { now: TODAY })).includes('대상 없음'));
+check('페이지 엔진이 같은 의결서를 만든다', !!page && typeof page.buildResolution === 'function'
+  && page.resolutionDocHTML(page.buildResolution(decRows, { no: '제2026-1호', now: '2026-12-05 14:10' })) === resolution.resolutionDocHTML(resolution.buildResolution(decRows, { no: '제2026-1호', now: '2026-12-05 14:10' })));
+check('페이지 엔진에 resolution.js 해시', html.includes(`sha256:${sha16(path.join(ROOT, 'mcp/lib/resolution.js'))}`));
+
+// ── 14. 조문 표기 통일 — 평가심의 근거는 법 제27조①·시행령 제43조① ──────
+//   시행령 제41조는 특수기록관 비공개 조문이다 — 평가심의 근거로 쓰면 안 된다.
+const citeFiles = ['mcp/lib/batch.js', 'mcp/lib/transfer.js', 'mcp/lib/schedule.js', 'mcp/lib/agenda.js', 'mcp/lib/resolution.js', 'mcp/app/api/[transport]/route.js'];
+const staleCite = citeFiles.filter((rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8').includes('시행령 제41조'));
+check('평가심의 근거에 시행령 제41조 표기가 남아 있지 않음', staleCite.length === 0, staleCite.join(','));
+check('판정 사유·페이지·데모 데이터가 같은 조문 표기(법 제27조①·시행령 제43조①)',
+  batch.judgeRow({ name: '근로자 명부', retention: '3년', end_year: 2025 }, { today: TODAY }).basis.includes('법 제27조①·시행령 제43조①')
+  && html.includes('법 제27조①·시행령 제43조①') && JSON.stringify(demo).includes('법 제27조①·시행령 제43조①')
+  && !html.includes('시행령 제41조') && !JSON.stringify(demo).includes('시행령 제41조'));
+
 let all = true;
 for (const [label, ok, detail] of results) {
   all = all && ok;

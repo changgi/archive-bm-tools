@@ -199,7 +199,7 @@ button.ujump{min-height:38px;padding:0 11px;font-size:13px;border-width:1px;back
 #e-list td,#e-list th{font-size:13px}
 @media(min-width:601px){#e-list th:nth-child(1),#e-list td:nth-child(1){width:44px}#e-list th:nth-child(2),#e-list td:nth-child(2){width:64px}#e-list th:nth-child(4),#e-list td:nth-child(4){width:74px}#e-list th:nth-child(5),#e-list td:nth-child(5){width:78px}}
 @media(max-width:600px){#b-summary td,#b-summary th{text-align:start}}
-/* ── 기록물평가심의회 심의안건서 ── */
+/* ── 기록물평가심의회 심의안건서 · 의결서 ── */
 .pickbar{align-items:center}
 .picklbl{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);font-weight:600}
 .picklbl select{font:inherit;font-size:14px;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
@@ -216,6 +216,16 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 #g-prev{display:block;width:100%;height:660px;border:0;background:#fff}
 @media(max-width:700px){.agprev{display:none}}
 #g-tiles{margin-bottom:10px}
+#h-prev{display:block;width:100%;height:660px;border:0;background:#fff}
+.rtable{max-width:none}
+.rtable td,.rtable th{font-size:13.5px}
+.rtable select,.rtable input{font:inherit;font-size:15px;width:100%;min-height:40px;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.rtable input:disabled{opacity:.45;background:var(--bg)}
+.rtable select.undecided{border-color:var(--red);color:var(--red);font-weight:700}
+@media(min-width:601px){#h-list th:nth-child(1),#h-list td:nth-child(1){width:48px}#h-list th:nth-child(3),#h-list td:nth-child(3){width:72px}#h-list th:nth-child(4),#h-list td:nth-child(4){width:190px}#h-list th:nth-child(5),#h-list td:nth-child(5){width:150px}#h-list th:nth-child(6),#h-list td:nth-child(6){width:112px}}
+#h-tiles{margin-bottom:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+@media(max-width:600px){#h-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pill.rebook{color:var(--ink);border-color:var(--board)}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -246,15 +256,16 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 
 <section class="band" id="demo">
   <div class="wrap">
-  <h2>기준표를 펴기 전에, 일곱 번 눌러 봅니다</h2>
-  <p class="lead">법정 보존기간 조회 → 폐기·이관 판정 → 법령 근거 대조, 여러 건을 한 번에 판정해 공문서로 내보내는 일괄 판정기, 생산연도 창을 바꾸면 <b>올해·내년·5년 내 도래하는 이관·폐기·보존 만료</b>를 연도별로 다시 세는 처분 일정 타임라인, <b>「기관공통 단위과제 준칙」 1,329행 전체를 키워드와 보존기간으로 찾는 검색</b>, 그리고 고른 철을 <b>기록물평가심의회 심의안건서(A4 .doc)</b>로 묶는 문서 생성기. 아래 버튼을 누르면 MCP 서버와 같은 코드가 돌려주는 답을 그대로 펼칩니다. 설치 없이, 서버 호출 없이 이 페이지 안에서 돕니다.</p>
+  <h2>기준표를 펴기 전에, 여덟 번 눌러 봅니다</h2>
+  <p class="lead">법정 보존기간 조회 → 폐기·이관 판정 → 법령 근거 대조, 여러 건을 한 번에 판정해 공문서로 내보내는 일괄 판정기, 생산연도 창을 바꾸면 <b>올해·내년·5년 내 도래하는 이관·폐기·보존 만료</b>를 연도별로 다시 세는 처분 일정 타임라인, <b>「기관공통 단위과제 준칙」 1,329행 전체를 키워드와 보존기간으로 찾는 검색</b>, 고른 철을 <b>기록물평가심의회 심의안건서(A4 .doc)</b>로 묶는 문서 생성기, 그리고 심의 결과를 건별로 적어 <b>최종 의결서(A4 .doc)</b>로 닫는 의결서 생성기. 아래 버튼을 누르면 MCP 서버와 같은 코드가 돌려주는 답을 그대로 펼칩니다. 설치 없이, 서버 호출 없이 이 페이지 안에서 돕니다.</p>
   <div class="badges">
     <span class="badge"><span class="tick" aria-hidden="true">✓</span><b>시험 176/176 통과</b> · Python 3.12(LibreOffice 포함)</span>
     <span class="badge">법정 보존기간 <b>10,084</b>행 · 법정 최소 <b>51</b>행(28개 법령) · 도구 <b>__TOOLS__</b>종</span>
     <span class="badge">일괄 판정 <b>50건</b>까지 · 공문서(.doc)·CSV 내려받기 · MCP <code>bm_batch_judge</code> · 서버 전송 0바이트</span>
     <span class="badge">📅 처분 일정 <b>10년</b> 타임라인 · 단위과제 <b>120</b>과제 × 생산연도 = <b>1,200</b>철 · 만료 목록 .doc·CSV</span>
     <span class="badge">🔍 단위과제 검색 <b>1,329</b>행 · 보존기간 칩 7종 · 검색 결과 CSV(UTF-8 BOM) · 외부 전송 0건</span>
-    <span class="badge">🏛️ 기록물평가심의회 <b>심의안건서</b> A4 .doc · 법 제27조·시행령 제43조 · 기산일·만료·법령 근거 · 의결·서명란</span>
+    <span class="badge">🏛️ 기록물평가심의회 <b>심의안건서</b> A4 .doc · 법 제27조①·시행령 제43조① · 기산일·만료·법령 근거 · 의결·서명란</span>
+    <span class="badge">📑 <b>심의 의결서</b> A4 .doc · 건별 의결(폐기·이관·재책정·보류) · 처분 결정 요약 · 미정이면 내려받기 잠금</span>
     <span class="badge">데이터 지문 <code id="shashort">sha256 …</code><button id="copysha" type="button">복사</button></span>
   </div>
   <div class="demo-box">
@@ -266,6 +277,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
       <button type="button" role="tab" id="tab-e" aria-controls="panel-e" aria-selected="false" tabindex="-1">5. 📅 처분 일정</button>
       <button type="button" role="tab" id="tab-f" aria-controls="panel-f" aria-selected="false" tabindex="-1">6. 🔍 단위과제 검색</button>
       <button type="button" role="tab" id="tab-g" aria-controls="panel-g" aria-selected="false" tabindex="-1">7. 🏛️ 심의안건서</button>
+      <button type="button" role="tab" id="tab-h" aria-controls="panel-h" aria-selected="false" tabindex="-1">8. 📑 심의 의결서</button>
     </div>
     <div class="tabpanel" id="panel-a" role="tabpanel" aria-labelledby="tab-a">
       <p class="ask">“이 기록, 법으로 몇 년 보관해야 하나요?”</p>
@@ -420,7 +432,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
     </div>
     <div class="tabpanel" id="panel-g" role="tabpanel" aria-labelledby="tab-g" hidden>
       <p class="ask">🏛️ 기록물평가심의회 심의안건서 — “고른 철로 안건서 한 부”</p>
-      <p class="small">4번(다건 일괄 판정)·5번(처분 일정)에서 심의할 철을 고르면 여기로 옵니다. 기관명과 회의 일시를 채우고 미리보기로 확인한 뒤 내려받으세요. 판정은 4·5번과 같은 엔진(<code>mcp/lib/batch.js</code> · <code>mcp/lib/agenda.js</code>)이 하고, 만든 문서는 서버로 보내지 않습니다.</p>
+      <p class="small">4번(다건 일괄 판정)·5번(처분 일정)에서 심의할 철을 고르면 여기로 옵니다. 기관명과 회의 일시를 채우고 미리보기로 확인한 뒤 내려받으세요. 판정은 4·5번과 같은 엔진(<code>mcp/lib/batch.js</code> · <code>mcp/lib/agenda.js</code>)이 하고, 만든 문서는 서버로 보내지 않습니다. 심의 결과까지 닫으려면 <b>8번 의결서</b>로 넘여갑니다.</p>
       <div class="presets" id="g-src" role="group" aria-label="안건서로 만들 결과 고르기"></div>
       <div class="bform agform">
         <label for="g-no">안건번호<input id="g-no" type="text" autocomplete="off" placeholder="제2026-1호"></label>
@@ -443,10 +455,47 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
       </div>
       <div class="agprev"><iframe id="g-prev" title="심의안건서 A4 미리보기"></iframe></div>
       <p class="srcs" id="src-g"></p>
+      <div class="brow" style="margin-top:12px">
+        <button type="button" class="ghost" id="g-to-h">📑 8. 심의 의결서로 →</button>
+        <span class="small">안건서에 담은 목록을 그대로 넘겨, 건별 의결 결과를 적고 최종 의결서를 만듭니다.</span>
+      </div>
+    </div>
+    <div class="tabpanel" id="panel-h" role="tabpanel" aria-labelledby="tab-h" hidden>
+      <p class="ask">📑 심의 의결서 — “심의 결과를 사람이 적어, 최종 의결서 한 부로”</p>
+      <p class="small">7번 안건서에 담은 대상을 그대로 받아, 건별로 <b>의결 결과(폐기·이관·보존기간 재책정·보류)</b>를 고릅니다. 결과는 도구가 정하지 않습니다 — 고르지 않은 건은 <b>미정</b>으로 남고, 미정이 하나라도 있으면 내려받기가 잠깁니다. 채운 뒤 A4 의결서(.doc)로 내려받아 서명·결재에 씁니다(서버 전송 0바이트).</p>
+      <div class="bform agform">
+        <label for="h-no">안건번호<input id="h-no" type="text" autocomplete="off" placeholder="제2026-1호"></label>
+        <label for="h-org">기관명<input id="h-org" type="text" autocomplete="off" value="○○기관"></label>
+        <label for="h-meet">심의 일시<input id="h-meet" type="text" autocomplete="off" placeholder="2026-12-12 14:00"></label>
+        <label for="h-place">회의 장소<input id="h-place" type="text" autocomplete="off" placeholder="○○기관 회의실"></label>
+        <label for="h-method">의결 방법<select id="h-method"><option>회의 의결</option><option>서면 의결</option></select></label>
+        <label for="h-writer">작성자<input id="h-writer" type="text" autocomplete="off" value="기록관리 담당자"></label>
+      </div>
+      <p class="call" id="call-h"></p>
+      <div class="tiles" id="h-tiles"></div>
+      <h3 class="sub">건별 의결 — 결과를 고르고, 재책정이면 바뀐 기간을 적습니다</h3>
+      <table class="stack rtable" id="h-list">
+        <thead><tr><th>연번</th><th>단위과제명</th><th>보존기간</th><th>시스템 판정 의견</th><th>의결 결과</th><th>재책정 기간</th><th>의결 사유</th><th>빼기</th></tr></thead>
+        <tbody id="h-body"></tbody>
+      </table>
+      <div class="agbar" id="h-agbar">
+        <div>
+          <p class="agbar-t" id="h-status">의결서 — 대상이 없습니다</p>
+          <p class="small" id="h-note">7번 안건서의 목록을 그대로 씁니다.</p>
+        </div>
+        <button type="button" id="h-doc" disabled>📑 심의 의결서(.doc) 내려받기</button>
+      </div>
+      <div class="brow">
+        <button type="button" class="ghost" id="h-back">🏛️ 7. 안건서로 돌아가기</button>
+        <button type="button" class="ghost" id="h-clear">의결 결과 비우기</button>
+        <span class="small">집행(폐기·이관·기준표 반영)은 의결 뒤 담당자가 기록관리시스템에서 합니다.</span>
+      </div>
+      <div class="agprev"><iframe id="h-prev" title="심의 의결서 A4 미리보기"></iframe></div>
+      <p class="srcs" id="src-h"></p>
     </div>
   </div>
-  <p class="small">답은 저장소에 커밋된 법령 자산으로 계산합니다. MCP 정적 검증 55/55 · 일괄 판정 시험 72/72 · 라이브 엔드포인트 18/18(2026-12-05)도 통과했습니다. 법정 기간은 <b>최소선</b>이라 기관 기준표가 더 길면 그대로 두고, 짧을 때만 늘립니다. 폐기·이관 집행과 심의회 의결은 언제나 담당자가 합니다.</p>
-  <p class="small">2026-12-18 공공AX 언컨퍼런스 <b>#t/56</b> 「고문서부터 기록물관리기준표까지 — 공무원이 만든 기록관리 MCP 3종 실전 운영기」에서 이 일곱 장면으로 설명합니다. <a href="../contest/">발표자료·3D</a> · <a href="https://changgi.archives.ai.kr">포트폴리오</a></p>
+  <p class="small">답은 저장소에 커밋된 법령 자산으로 계산합니다. MCP 정적 검증 63/63 · 일괄 판정 시험 90/90 · 라이브 엔드포인트 18/18(2026-12-05)도 통과했습니다. 법정 기간은 <b>최소선</b>이라 기관 기준표가 더 길면 그대로 두고, 짧을 때만 늘립니다. 폐기·이관 집행과 심의회 의결은 언제나 담당자가 합니다.</p>
+  <p class="small">2026-12-18 공공AX 언컨퍼런스 <b>#t/56</b> 「고문서부터 기록물관리기준표까지 — 공무원이 만든 기록관리 MCP 3종 실전 운영기」에서 이 여덟 장면으로 설명합니다. <a href="../contest/">발표자료·3D</a> · <a href="https://changgi.archives.ai.kr">포트폴리오</a></p>
   </div>
 </section>
 
@@ -502,14 +551,15 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 </div></footer>
 
 <script>
-/* 일괄 판정·처분 일정·심의안건서 엔진 — mcp/lib/{rules,transfer,batch,schedule,agenda}.js 본문 그대로(빌드 때 make.py가 넣는다).
-   rules.js sha256:__RULES_SHA__ · transfer.js sha256:__TRANSFER_SHA__ · batch.js sha256:__BATCH_SHA__ · schedule.js sha256:__SCHEDULE_SHA__ · agenda.js sha256:__AGENDA_SHA__ */
+/* 일괄 판정·처분 일정·심의안건서·의결서 엔진 — mcp/lib/{rules,transfer,batch,schedule,agenda,resolution}.js 본문 그대로(빌드 때 make.py가 넣는다).
+   rules.js sha256:__RULES_SHA__ · transfer.js sha256:__TRANSFER_SHA__ · batch.js sha256:__BATCH_SHA__ · schedule.js sha256:__SCHEDULE_SHA__ · agenda.js sha256:__AGENDA_SHA__ · resolution.js sha256:__RESOLUTION_SHA__ */
 window.BM_BATCH=(function(){
 'use strict';
 __ENGINE__
 return {judgeBatch, judgeRow, parsePeriod, bucketOf, expiryOf, toCSV, toDocHTML, parseRows, rankOf, PERIOD_BUCKETS, DISPOSITIONS, MAX_ROWS,
   disposeTimeline, arrivalsOf, accrue, timelineCSV, timelineDocHTML, transferSchedule, TRANSFER_RULES,
-  agendaKind, agendaKindList: AGENDA_KINDS, agendaOpinion: AGENDA_OPINION, agNow, agNo, agItems, agCounts, buildAgenda, agendaFileName, agendaDocHTML};
+  agendaKind, agendaKindList: AGENDA_KINDS, agendaOpinion: AGENDA_OPINION, agNow, agNo, agItems, agCounts, buildAgenda, agendaFileName, agendaDocHTML,
+  RESOLUTION_RESULTS, RESOLUTION_LABEL, RESOLUTION_MEMO, resolutionItems, resolutionCounts, buildResolution, resolutionFileName, resolutionDocHTML};
 })();
 </script>
 <script>
@@ -604,7 +654,7 @@ function renderB(p,head){
   const notes=p.notes.filter(n=>!(p.permanent.target===false&&n.startsWith('30년 미만 보존기간')));
   return (head?`<div class="hit"><div class="top"><span class="law">${esc(head.name)}</span><span class="per">${esc(p.retention)}</span>${tag(head.org)}${tag(head.code)}</div><p>준칙 검색에서 넘어온 판정 — 생산연도 ${Number(p.end_year)}년·${esc(p.form)} 기준으로 계산했습니다.</p></div>`:'')+
   `<div class="hit"><div class="top"><span class="law">처리과 → 기록관</span><span class="per">${esc(p.office.applied)}까지</span>${st?tag(st,st.includes('지남')?'bad':'ok'):''}</div><p>기산일 ${esc(p.base)} (종료된 다음 해 1월 1일) · 연장 한도 ${esc(p.office.limit)}</p><p>2027. 1. 1. 시행 규정으로 계산하면 ${esc(p.office.next)}까지(연장 ${esc(p.office.nextMax)}) — 지금은 현행 규정을 적용합니다.</p></div>`+
-  `<div class="hit"><div class="top"><span class="law">기록관 → 영구기록물관리기관</span>${perm}</div><p>${p.permanent.target?`보존기간 ${esc(p.retention)} — 영구 이관 대상입니다.`:'30년 미만은 영구 이관 대상이 아닙니다. 기록관 보존기간이 끝나면 평가심의를 거쳐 폐기 또는 보존 재책정합니다(공공기록물법 제27조·시행령 제41조).'}</p></div>`+
+  `<div class="hit"><div class="top"><span class="law">기록관 → 영구기록물관리기관</span>${perm}</div><p>${p.permanent.target?`보존기간 ${esc(p.retention)} — 영구 이관 대상입니다.`:'30년 미만은 영구 이관 대상이 아닙니다. 기록관 보존기간이 끝나면 평가심의를 거쳐 폐기 또는 보존 재책정합니다(공공기록물법 제27조①·시행령 제43조①).'}</p></div>`+
   (notes.length?`<div class="hit"><div class="top"><span class="law">확인할 것</span></div>${notes.map(n=>`<p>· ${esc(n)}</p>`).join('')}</div>`:'')+
   `<div class="hit"><p>근거: 공공기록물법 시행령 제26조③·제31조·제32조·제40조(대통령령 제36607호, 2026. 8. 25. 시행) · 시행규칙 별지 제1호의2 · 부칙 제16조①·제17조①</p></div>`;
 }
@@ -944,6 +994,119 @@ function initAgenda(open){
   document.getElementById('src-g').textContent='근거: 「공공기록물 관리에 관한 법률」 제27조①·제27조의2①, 같은 법 시행령 제43조①·⑤, 제26조(기산일). 의견·의결·서명은 비어 있고, 폐기·이관 집행은 의결 뒤 담당자가 합니다. 문서는 브라우저 안에서만 만들어집니다(서버 전송 0바이트).';
   drawAgenda();
 }
+// 8. 기록물평가심의회 의결서 — 7번 안건서의 목록을 그대로 받아, 건별 의결 결과를 적어 최종 의결서(.doc)를 만든다
+//   의결은 사람이 고른 것만 옮겨 적는다 — 고르지 않은 건은 미정으로 남고, 미정이 있으면 내려받기를 잠근다.
+const RESD=new Map();
+const RESKEY=k=>String(k);
+const RES_FLD={result:'',retention:'',note:''};
+function resRows(){
+  return agRows(AG.src).map(r=>{
+    const d=RESD.get(RESKEY(r._k))||RES_FLD;
+    return {...r,decision:{result:d.result||'',retention:d.retention||'',note:d.note||''}};
+  });
+}
+function resSet(k,part,val){
+  const key=RESKEY(k);
+  const d={...(RESD.get(key)||RES_FLD)};
+  d[part]=val;
+  if(part==='result'&&val!=='재책정')d.retention='';
+  RESD.set(key,d);
+}
+function resBuild(rowsIn){
+  const rows=rowsIn||resRows();
+  return BJ().buildResolution(rows,{no:AG.info.no,org:AG.info.org,meet:AG.info.meet,place:AG.info.place,
+    method:document.getElementById('h-method').value,writer:AG.info.writer,now:BJ().agNow(),
+    source:AG.src==='batch'?'다건 일괄 판정':'처분 일정'});
+}
+let resPrevTimer=null;
+function resPreview(res){
+  clearTimeout(resPrevTimer);
+  resPrevTimer=setTimeout(()=>{const p=document.getElementById('h-prev');if(p)p.srcdoc=BJ().resolutionDocHTML(res)},200);
+}
+function resStatus(res){
+  const c=res.counts;
+  const parts=[['폐기',c.폐기],['이관',c.이관],['재책정',c.재책정],['보류',c.보류]].filter(([,n])=>n).map(([k,n])=>`${k} ${n}`).join(' · ');
+  document.getElementById('h-status').textContent=!c.계?'의결서 — 대상이 없습니다'
+    :c.미정?`의결서 — ${c.계}건 중 미정 ${c.미정}건 · 결과를 다 고르면 내려받기가 열립니다`
+    :`의결서 — ${c.계}건 의결 완료 (${parts})`;
+  document.getElementById('h-note').textContent=!c.계
+    ?'4번(다건 일괄 판정)·5번(처분 일정)에서 심의할 철을 고르고 7번 안건서를 거쳐 이 화면으로 오세요.'
+    :`파일 이름 ${BJ().resolutionFileName(res)} · 의결은 심의회의 것이고, 이 문서는 적은 결과를 옮겨 적은 초안입니다.`;
+  const btn=document.getElementById('h-doc');
+  btn.disabled=!res.complete;
+  btn.textContent=!c.계?'📑 심의 의결서(.doc) 내려받기'
+    :res.complete?`📑 심의 의결서(.doc) 내려받기 — ${c.계}건`
+    :`📑 심의 의결서(.doc) — 미정 ${c.미정}건을 먼저 고르세요`;
+}
+function drawResolution(){
+  if(!window.BM_BATCH)return null;
+  const rows=resRows();
+  const res=resBuild(rows);
+  const c=res.counts;
+  const tile=(t,n,k,now)=>`<div class="tile${now?' now':''}"><h4>${t}</h4><p class="n">${fmt(n)}</p><p class="k">${k}</p></div>`;
+  document.getElementById('h-tiles').innerHTML=tile('대상 계',c.계,'7번 안건서와 같은 목록',false)+
+    tile('폐기',c.폐기,'보존기간 만료 → 폐기',false)+tile('이관',c.이관,'영구기록물관리기관으로',false)+
+    tile('재책정',c.재책정,'보존기간 다시 책정',false)+tile('보류',c.보류,'다음 회의로',false)+
+    tile('미정',c.미정,'결과를 아직 안 고름',c.미정>0);
+  const opt=(r)=>'<option value="">미정 — 고르세요</option>'+BJ().RESOLUTION_RESULTS
+    .map(([k,l])=>`<option value="${k}"${r.result===k?' selected':''}>${esc(l)}</option>`).join('');
+  document.getElementById('h-body').innerHTML=res.items.map((it,k)=>{
+    const key=esc(String(rows[k]._k));
+    return `<tr><td>${it.no}</td><td><b>${esc(it.name)}</b>${it.check?`<span class="memo">${esc(it.check)}</span>`:''}</td>`+
+      `<td>${esc(it.retention)}</td><td>${esc(it.opinion)}</td>`+
+      `<td><select class="res-sel${it.result?'':' undecided'}" data-k="${key}" aria-label="${esc(it.name)} 의결 결과">${opt(it)}</select></td>`+
+      `<td><input class="res-ret" data-k="${key}" type="text" value="${esc(it.reRetention)}" placeholder="예: 10년"${it.result==='재책정'?'':' disabled'} aria-label="${esc(it.name)} 재책정 보존기간"></td>`+
+      `<td><input class="res-note" data-k="${key}" type="text" value="${esc(it.note)}" placeholder="의결 사유(선택)" aria-label="${esc(it.name)} 의결 사유"></td>`+
+      `<td><button type="button" class="del" data-k="${key}" aria-label="${esc(it.name)} 빼기">빼기</button></td></tr>`;
+  }).join('')||
+    '<tr><td colspan="8" class="empty" data-l="">아직 대상이 없습니다 — 4번(다건 일괄 판정)이나 5번(처분 일정)에서 심의할 철을 고르고 7번 안건서로 넘겨 주세요.</td></tr>';
+  document.getElementById('call-h').textContent=`이 페이지 안에서 실행 · mcp/lib/resolution.js buildResolution(items: ${c.계}건) → resolutionDocHTML(.doc, A4) · 의결 일시 ${res.now} (KST) · 의결 방법 ${res.method}`;
+  resStatus(res);
+  resPreview(res);
+  return res;
+}
+function initResolution(open){
+  if(!window.BM_BATCH)return;
+  const mirror={no:'g-no',org:'g-org',meet:'g-meet',place:'g-place',writer:'g-writer'};
+  const setInfo=(k,v)=>{AG.info[k]=v;
+    for(const id of [mirror[k],'h-'+k]){const el=document.getElementById(id);if(el&&el.value!==v)el.value=v}};
+  for(const id of ['h-no','h-org','h-meet','h-place','h-writer']){
+    const k=id.slice(2);
+    document.getElementById(id).addEventListener('input',()=>{setInfo(k,document.getElementById(id).value);drawResolution()});
+  }
+  document.getElementById('h-method').addEventListener('change',()=>drawResolution());
+  const body=document.getElementById('h-body');
+  body.addEventListener('change',e=>{
+    const s=e.target.closest('select.res-sel');if(!s)return;
+    resSet(s.dataset.k,'result',s.value);drawResolution();
+  });
+  body.addEventListener('input',e=>{
+    const t=e.target.closest('input');if(!t)return;
+    const part=t.classList.contains('res-ret')?'retention':t.classList.contains('res-note')?'note':'';
+    if(!part)return;
+    resSet(t.dataset.k,part,t.value);
+    const res=resBuild();resStatus(res);resPreview(res);
+  });
+  body.addEventListener('click',e=>{
+    const b=e.target.closest('button.del');if(!b)return;
+    const key=RESKEY(b.dataset.k);
+    if(AG.src==='batch')BSEL.delete(Number(b.dataset.k));else ESEL.delete(b.dataset.k);
+    RESD.delete(key);
+    drawResolution();drawAgenda();
+  });
+  document.getElementById('h-doc').addEventListener('click',()=>{
+    const res=drawResolution();
+    if(!res||!res.complete)return;
+    bDownload(BJ().resolutionFileName(res),BJ().resolutionDocHTML(res),'application/msword');
+    document.getElementById('h-status').textContent=`의결서 ${res.no}를 내려받았습니다 — ${res.counts.계}건(폐기 ${res.counts.폐기} · 이관 ${res.counts.이관} · 재책정 ${res.counts.재책정} · 보류 ${res.counts.보류}). Word에서 열어 의결 요지와 위원 서명을 채우세요.`;
+  });
+  document.getElementById('h-clear').addEventListener('click',()=>{RESD.clear();drawResolution()});
+  document.getElementById('h-back').addEventListener('click',()=>open(document.getElementById('tab-g')));
+  const toH=document.getElementById('g-to-h');
+  if(toH)toH.addEventListener('click',()=>open(document.getElementById('tab-h')));
+  document.getElementById('src-h').textContent='근거: 「공공기록물 관리에 관한 법률」 제27조①·제27조의2①, 같은 법 시행령 제43조①·⑤, 제26조(기산일). 의결 결과는 담당자가 고른 것만 적고, 미정이 있으면 내려받기를 잠급니다. 폐기·이관 집행은 의결 뒤 담당자가 합니다. 문서는 브라우저 안에서만 만들어집니다(서버 전송 0바이트).';
+  drawResolution();
+}
 // 6. 단위과제 1,329행 전체 검색 — 준칙 CSV를 페이지에 그대로 실어 브라우저에서 찾고, 찾은 행을 기존 판정 탭으로 넘긴다
 const UPER=['영구','준영구','30년','10년','5년','3년','1년'];
 const UCOLS=['기관유형','구분','분류번호','소기능·분류체계','단위과제명','보존기간','업무설명','보존기간책정사유','기록물유형','출처'];
@@ -1122,10 +1285,11 @@ function initDemo(){
   initBatch();
   initTimeline();
   const tabs=[...document.querySelectorAll('[role=tab]')];
-  function open(t){for(const x of tabs){const on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on}if(t.id==='tab-c')drawC();if(t.id==='tab-d')drawBatch();if(t.id==='tab-e')drawTimeline();if(t.id==='tab-g')drawAgenda()}
+  function open(t){for(const x of tabs){const on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on}if(t.id==='tab-c')drawC();if(t.id==='tab-d')drawBatch();if(t.id==='tab-e')drawTimeline();if(t.id==='tab-g')drawAgenda();if(t.id==='tab-h')drawResolution()}
   for(const t of tabs){t.addEventListener('click',()=>open(t));t.addEventListener('keydown',e=>{const i=tabs.indexOf(t);if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();open(n)}})}
   initAgenda(open);
   initUnits(open);
+  initResolution(open);
 }
 initDemo();
 }

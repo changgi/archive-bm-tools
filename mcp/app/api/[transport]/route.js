@@ -360,7 +360,7 @@ const handler = createMcpHandler(
           + `확인할 것: 법정 최소 미달 ${r.flags.legalMiss} · 처리과 기한 지남 ${r.flags.overdue} · 확인 필요 ${r.flags.needsCheck} · 기간 미확인 ${r.flags.unreadable}\n\n`
           + `■ 보존기간별 요약\n${summary.join('\n')}\n\n`
           + `■ 건별 판정\n${detail.join('\n\n')}\n\n`
-          + '※ 이관 = 영구·준영구·30년 이상(영구기록물관리기관으로) · 평가심의 = 30년 미만(법 제27조·시행령 제41조) · 보류 = 기간·연도를 읽지 못했거나 법정 최소 미달·개정 시행령 미확인·비밀기록물\n'
+          + '※ 이관 = 영구·준영구·30년 이상(영구기록물관리기관으로) · 평가심의 = 30년 미만(법 제27조①·시행령 제43조①) · 보류 = 기간·연도를 읽지 못했거나 법정 최소 미달·개정 시행령 미확인·비밀기록물\n'
           + '※ 근거: 시행령 제36607호(2026. 8. 25. 시행) 제26조③·제31조·제32조 · 부칙 제16조①·제17조①·제19조 · 법 제19조③(2027. 4. 14. 시행)\n'
           + '※ 폐기·이관 집행은 담당자가 합니다. 조문 전문은 retention_row, 기준표 대조는 retention_compare, 철 하나의 상세 일정은 transfer_schedule로 확인하세요.\n'
           + '※ CSV·공문서(.doc) 내보내기는 같은 코드(batch.js)를 쓰는 소개 페이지 https://archive-bm-tools-web.archives.ai.kr/promo/ 일괄 판정 탭에서 합니다.');

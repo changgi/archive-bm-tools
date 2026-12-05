@@ -5,7 +5,7 @@
 //
 //   판정의 뜻
 //     이관     — 영구·준영구·30년 이상: 영구기록물관리기관으로 넘길 대상(연도 계산)
-//     평가심의 — 30년 미만: 보존기간이 끝나면 평가심의를 거쳐 폐기 또는 보존 재책정(법 제27조·시행령 제41조)
+//     평가심의 — 30년 미만: 보존기간이 끝나면 평가심의를 거쳐 폐기 또는 보존 재책정(법 제27조①·시행령 제43조①)
 //     보류     — 지금은 정할 수 없음: 기간·연도를 읽지 못함, 법정 최소 미달, 개정 시행령 미확인, 비밀기록물
 import { rankOf, compareMinimum } from './rules.js';
 import { transferSchedule, todayKST } from './transfer.js';
@@ -144,7 +144,7 @@ export function judgeRow(raw, opts = {}) {
   return {
     ...row, disposition: '평가심의', actionYear: exp ? exp.year : null,
     check: overdue ? '처리과 기한 지남' : '',
-    basis: `${retention} — ${exp ? exp.date.slice(0, 4) : '?'}년 말 보존기간 만료, 평가심의로 폐기 또는 보존 재책정(법 제27조·시행령 제41조)`,
+    basis: `${retention} — ${exp ? exp.date.slice(0, 4) : '?'}년 말 보존기간 만료, 평가심의로 폐기 또는 보존 재책정(법 제27조①·시행령 제43조①)`,
   };
 }
 

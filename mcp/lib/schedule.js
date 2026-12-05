@@ -5,7 +5,7 @@
 //
 //   네 가지 기한(한 철이 두 기한을 함께 가질 수 있다)
 //     transfer — 처리과 → 기록관 이관 기한 (transferSchedule.office.applied, 시행령 제26조③)
-//     expire   — 30년 미만 보존기간 만료 → 평가심의 (batch.js expiryOf, 법 제27조·시행령 제41조)
+//     expire   — 30년 미만 보존기간 만료 → 평가심의 (batch.js expiryOf, 법 제27조①·시행령 제43조①)
 //     perm     — 30년 이상 영구기록물관리기관 이관 (transferSchedule.permanent.year, 부칙 제16조①·제17조①)
 //     hold     — 2027 개정 시행령을 확인해야 확정되는 연도(준영구·30년의 예정 연도)
 import { judgeRow, summarize, toDocHTML } from './batch.js';

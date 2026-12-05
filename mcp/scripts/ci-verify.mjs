@@ -25,6 +25,7 @@ const ruleslib = fs.readFileSync(path.join(ROOT, 'lib/rules.js'), 'utf8');
 const transferlib = fs.readFileSync(path.join(ROOT, 'lib/transfer.js'), 'utf8');
 const batchlib = fs.readFileSync(path.join(ROOT, 'lib/batch.js'), 'utf8');
 const agendalib = fs.readFileSync(path.join(ROOT, 'lib/agenda.js'), 'utf8');
+const resolutionlib = fs.readFileSync(path.join(ROOT, 'lib/resolution.js'), 'utf8');
 const promoHtml = fs.readFileSync(path.join(ROOT, '..', 'docs/promo/index.html'), 'utf8');
 const demoJson = JSON.parse(fs.readFileSync(path.join(ROOT, '..', 'docs/promo/demo.json'), 'utf8'));
 const sha16 = (abs) => crypto.createHash('sha256').update(fs.readFileSync(abs)).digest('hex').slice(0, 16);
@@ -95,13 +96,13 @@ check('법령 근거(시행령 제36607호) 표기', route.includes('제36607호
 check('없는 것을 없다고 답하는 경로', route.includes('맞는 행이 없습니다') && ruleslib.includes('법정 최소 기준 없음'));
 
 // 5) 규칙 모듈과 일괄 판정 페이지
-const pure = [ruleslib, transferlib, batchlib, agendalib];
+const pure = [ruleslib, transferlib, batchlib, agendalib, resolutionlib];
 const modImports = [...batchlib.matchAll(/from '([^']+)'/g)].map((m) => m[1]).concat([...bmlib.matchAll(/from '\.\/([^']+)'/g)].map((m) => `./${m[1]}`));
 check('규칙 모듈은 node: 를 쓰지 않음(브라우저에서 돔)', pure.every((s) => !s.includes("from 'node:") && !s.includes('require(')) && modImports.every((p) => p.startsWith('./')), modImports.join(','));
 check('bm.js가 규칙 모듈을 그대로 내보냄', bmlib.includes("from './rules.js'") && bmlib.includes("from './transfer.js'") && bmlib.includes("from './batch.js'") && bmlib.includes('judgeBatch'));
-const staleEngine = [['lib/rules.js', 'rules.js'], ['lib/transfer.js', 'transfer.js'], ['lib/batch.js', 'batch.js'], ['lib/schedule.js', 'schedule.js'], ['lib/agenda.js', 'agenda.js']]
+const staleEngine = [['lib/rules.js', 'rules.js'], ['lib/transfer.js', 'transfer.js'], ['lib/batch.js', 'batch.js'], ['lib/schedule.js', 'schedule.js'], ['lib/agenda.js', 'agenda.js'], ['lib/resolution.js', 'resolution.js']]
   .filter(([rel, name]) => !promoHtml.includes(`${name} sha256:${sha16(path.join(ROOT, rel))}`));
-check('소개 페이지 엔진 = 모듈 파일(해시 5종)', staleEngine.length === 0, staleEngine.map((x) => x[0]).join(','));
+check('소개 페이지 엔진 = 모듈 파일(해시 6종)', staleEngine.length === 0, staleEngine.map((x) => x[0]).join(','));
 check('일괄 판정 탭·내려받기 버튼이 페이지에 있음', promoHtml.includes('id="panel-d"') && promoHtml.includes('id="b-doc"') && promoHtml.includes('id="b-csv"') && promoHtml.includes('id="b-paste"'));
 check('소개 페이지 도구 수 = route.js 도구 수', promoHtml.includes(`도구 <b>${found.length}</b>종`), `페이지 ${(promoHtml.match(/도구 <b>(\d+)<\/b>종/) || [])[1] || '없음'}종 vs 라우트 ${found.length}종`);
 check(`일괄 프리셋 ${demoJson.batch ? demoJson.batch.length : 0}종 · 법정 최소 ${demoJson.minima ? demoJson.minima.length : 0}행`, Array.isArray(demoJson.batch) && demoJson.batch.length === 3 && demoJson.batch.every((p) => p.rows.length >= 5 && p.rows.length <= 10 && p.expect && p.expect.totals) && demoJson.minima.length === ret.minimum.length);
@@ -161,6 +162,27 @@ check('agenda.js — 의견·의결·서명란은 비워 둔다(폐기·보류�
 check('agenda.js — A4 공문서(.doc) 머리말·안건번호·작성 일시(KST)',
   agendalib.includes('@page{size:A4') && agendalib.includes('urn:schemas-microsoft-com:office:word') && agendalib.includes('(KST)'));
 check('페이지가 심의안건서 함수를 엔진에서 받음', promoHtml.includes('buildAgenda') && promoHtml.includes('agendaDocHTML') && promoHtml.includes('agendaFileName'));
+
+// 9) 기록물평가심의회 의결서(.doc) — 사람이 고른 의결 결과를 옮겨 적는다
+check('의결서 탭·결과 선택·내려받기·미리보기가 페이지에 있음',
+  promoHtml.includes('id="panel-h"') && promoHtml.includes('id="h-doc"') && promoHtml.includes('id="h-prev"')
+  && promoHtml.includes('id="h-body"') && promoHtml.includes('id="g-to-h"') && promoHtml.includes("if(t.id==='tab-h')drawResolution()"));
+check('resolution.js — 판정은 batch·agenda 그대로(다시 판정하지 않음)',
+  resolutionlib.includes("from './agenda.js'") && !resolutionlib.includes('judgeRow(') && !resolutionlib.includes('fetch('));
+check('resolution.js — 조문 표기 통일(법 제27조①·제27조의2①·시행령 제43조①·⑤·제26조)',
+  resolutionlib.includes('제27조①') && resolutionlib.includes('제27조의2①') && resolutionlib.includes('제43조①')
+  && resolutionlib.includes('제43조⑤') && resolutionlib.includes('제26조'));
+check('resolution.js — 결과를 도구가 정하지 않음(미정으로 남김·내려받기 잠금)',
+  resolutionlib.includes('미정') && resolutionlib.includes('고르지 않은 건은') && resolutionlib.includes('complete') && resolutionlib.includes('결재용이 아닙니다'));
+check('resolution.js — A4 공문서(.doc) 머리말·처분 결정 요약·후속 조치',
+  resolutionlib.includes('@page{size:A4') && resolutionlib.includes('urn:schemas-microsoft-com:office:word')
+  && resolutionlib.includes('처분 결정 요약') && resolutionlib.includes('후속 조치'));
+check('페이지가 의결서 함수를 엔진에서 받음', promoHtml.includes('buildResolution') && promoHtml.includes('resolutionDocHTML') && promoHtml.includes('resolutionFileName'));
+check('평가심의 근거에 시행령 제41조(특수기록관) 표기가 없음',
+  [route, batchlib, transferlib, agendalib, resolutionlib].every((s) => !s.includes('시행령 제41조')) && !promoHtml.includes('시행령 제41조'));
+check('평가심의 근거 표기가 페이지·모듈·데이터에서 같음(법 제27조①·시행령 제43조①)',
+  batchlib.includes('법 제27조①·시행령 제43조①') && transferlib.includes('제27조①·시행령 제43조①')
+  && promoHtml.includes('법 제27조①·시행령 제43조①') && JSON.stringify(demoJson).includes('법 제27조①·시행령 제43조①'));
 
 
 let all = true;
