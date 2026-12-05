@@ -402,6 +402,11 @@ check('재책정 후보 — 법정 최소 미달 2건이 먼저, 이어 만료 4
   RC.map((r) => `${r.name}:${r.reKind}`).join(','));
 check('법정 최소를 7종으로 올림 — 10년은 그대로, 2년은 3년, 20년은 30년',
   rereview.rereviewCeil('10년') === '10년' && rereview.rereviewCeil('2년') === '3년' && rereview.rereviewCeil('20년') === '30년');
+check('준영구 70년 경과만 평가 후보(1960년 이하는 아직)',
+  rereview.rereviewKind({ retention: '준영구', end_year: 1950, disposition: '보류' }, 2026) === 'semi'
+  && rereview.rereviewKind({ retention: '준영구', end_year: 1960, disposition: '보류' }, 2026) === '');
+check('이관·비밀·기간 미확인 철은 재책정 후보가 아님',
+  !RC.some((r) => r.name === '인사 발령 대장' || r.name === '2025년 준공 도면' || r.bucket === '기간 미확인'));
 check('법정 최소 미달 의견에 조문·권고가 붙음',
   RC[0].reOpinion.includes('의료법 시행규칙') && RC[0].reRecommend === '10년' && RC[1].reOpinion.includes('2년') && RC[1].reRecommend === '3년');
 const rrItems = RC.map((r) => ({ ...r, review: { period: r.reRecommend, reason: r.reRecommend ? 'legal' : '', note: '' } }));
@@ -421,6 +426,7 @@ check('검토서 — A4·원안→권고·사유·법령 근거·결재란·정�
   && rrDoc.includes('6. 결재란') && rrDoc.includes('기록관장') && rrDoc.includes('시행규칙 제31조'));
 check('검토서 — 문서번호·작성일·기관명이 그대로 들어감',
   rrDoc.includes('기록관-2026-7') && rrDoc.includes('2026-12-05') && rrDoc.includes('○○기관'));
+check('검토서 — 바깥으로 보내는 주소가 없음(외부 전송 0)', !/(?:src|href)="https?:/.test(rrDoc));
 check('페이지 엔진이 같은 검토서를 만든다', !!page && eq(page.buildRereview(rrItems, { no: '기록관-2026-7', date: '2026-12-05', now: '2026-12-05 15:00', target: 8 }).counts, rr.counts)
   && page.rereviewDocHTML(page.buildRereview(rrItems, { date: '2026-12-05', now: '2026-12-05 15:00' })).includes('보존기간 재책정 검토서'));
 check('bm.js가 재책정 검토서 함수를 그대로 내보냄', typeof bm.rereviewCandidates === 'function' && typeof bm.buildRereview === 'function' && typeof bm.rereviewDocHTML === 'function');
