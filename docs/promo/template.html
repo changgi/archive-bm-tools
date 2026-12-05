@@ -57,8 +57,8 @@ th{font-size:14px;color:var(--mute);font-weight:600}
 .label{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:18px;position:relative}
 .label::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;background:var(--board);border-radius:4px 4px 0 0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:12px}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
-.chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.chip{min-height:44px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);width:min(100%,360px)}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:14px 16px}
@@ -73,10 +73,22 @@ input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:0 14px;bo
 .steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
 .steps li::before{content:counter(s);display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);font-weight:700}
 .safe{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
-footer{border-top:1px solid var(--line)}
+footer{border-top:1px solid var(--line);background:var(--panel)}
+/* 푸터 3열 — 서비스 / 자료 출처 / 만든 사람, 아래 한 줄에 ©·버전·갱신일 */
+.foot3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px clamp(18px,4vw,44px)}
+.foot-h{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mute);margin:0 0 2px}
+.foot-links{list-style:none;margin:0;padding:0}
+.foot-links a{display:inline-flex;align-items:center;min-height:36px;min-width:44px;text-decoration:none;color:var(--ink);border-bottom:1px solid transparent}
+.foot-links a:hover,.foot-links a:focus-visible{border-bottom-color:var(--red)}
+.foot-note{margin:8px 0 0;max-width:36ch}
+.foot-legal{display:flex;flex-wrap:wrap;gap:2px 18px;align-items:center;max-width:none;margin:20px 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--mute)}
+.foot-legal a{display:inline-flex;align-items:center;min-height:44px;color:inherit}
+@media(max-width:700px){.foot3{grid-template-columns:minmax(0,1fr);gap:2px}.foot3>div+div{margin-top:16px}.foot-links a{min-height:44px}}
 @media(max-width:700px){.scen .label{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}.stack td[data-l=""]{padding-inline-start:0}}
 @media(prefers-reduced-motion:no-preference){#pull{transition:transform .6s ease}}
+/* 움직임을 줄이기로 한 사용자에게는 남은 전환도 끈다(0.001ms 같은 잔여 시간 없이 완전 정지) */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* ── 1클릭 체험 ── */
 .badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 22px}
 .badge{display:inline-block;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:13.5px;color:var(--mute);line-height:1.5}
@@ -84,6 +96,8 @@ footer{border-top:1px solid var(--line)}
 .badge .tick{color:var(--ok);font-weight:700;margin-right:5px}
 .badge code{font-size:12.5px;color:var(--ink)}
 .badge button{min-height:28px;padding:0 9px;font-size:12px;border-width:1px;border-radius:999px;margin-left:6px;vertical-align:middle}
+/* 손가락으로 누르는 화면에서는 배지 안 복사 버튼도 44px */
+@media(max-width:700px){.badge button{min-width:44px;min-height:44px;padding:0 12px;margin-left:8px}}
 .demo-box{border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden}
 .tabs{display:flex;flex-wrap:wrap;border-bottom:1px solid var(--line);background:var(--panel)}
 .tabs button{border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;color:var(--mute);min-height:52px;padding:0 10px;font-size:14px;box-shadow:none;flex:1 1 0;white-space:nowrap}
@@ -94,7 +108,7 @@ footer{border-top:1px solid var(--line)}
 .tabpanel[hidden]{display:none}
 .ask{font-size:17px;font-weight:600;margin:0 0 12px}
 .presets{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.presets button{background:var(--panel);border:1px solid var(--line);color:var(--ink);min-height:40px;padding:0 14px;font-weight:600;font-size:14px}
+.presets button{background:var(--panel);border:1px solid var(--line);color:var(--ink);min-height:44px;padding:0 14px;font-weight:600;font-size:14px}
 .presets button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .call{max-width:none;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--mute);background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 11px;margin:0 0 14px;overflow-wrap:anywhere;white-space:normal}
 .res{display:grid;gap:8px}
@@ -226,7 +240,7 @@ button.ujump{min-height:38px;padding:0 11px;font-size:13px;border-width:1px;back
 /* ── 기록물평가심의회 심의안건서 · 의결서 ── */
 .pickbar{align-items:center}
 .picklbl{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mute);font-weight:600}
-.picklbl select{font:inherit;font-size:14px;min-height:40px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.picklbl select{font:inherit;font-size:14px;min-height:44px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
 input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-color:var(--red);cursor:pointer}
 .agbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-left:4px solid var(--red);background:var(--panel);border-radius:6px;padding:12px 14px;margin:6px 0 14px}
 .agbar>div{flex:1 1 260px;min-width:0}
@@ -243,7 +257,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 #h-prev{display:block;width:100%;height:660px;border:0;background:#fff}
 .rtable{max-width:none}
 .rtable td,.rtable th{font-size:13.5px}
-.rtable select,.rtable input{font:inherit;font-size:15px;width:100%;min-height:40px;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.rtable select,.rtable input{font:inherit;font-size:15px;width:100%;min-height:44px;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
 .rtable input:disabled{opacity:.45;background:var(--bg)}
 .rtable select.undecided{border-color:var(--red);color:var(--red);font-weight:700}
 /* 📊 보존기간 × 처분구분 교차 매트릭스 — 칸 하나가 곧 필터다 */
@@ -251,7 +265,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 .matrix .mhead{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;margin:0 0 6px}
 .matrix h3{margin:0;font-size:16px}
 .matrix .picklbl{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
-.matrix select{font:inherit;font-size:14px;min-height:38px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.matrix select{font:inherit;font-size:14px;min-height:44px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .mtx{width:100%;max-width:none;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:4px 0 0}
 .mtx caption{text-align:left;color:var(--mute);font-size:12.5px;padding:0 0 6px;caption-side:top}
 .mtx th,.mtx td{border-bottom:1px solid var(--line);text-align:center;padding:0}
@@ -266,13 +280,14 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 .mcell[aria-pressed=true],.mcell[aria-pressed=true]:hover:not(:disabled){background:var(--red);color:#fff;box-shadow:none}
 .mcell.zero,.mcell:disabled{color:var(--mute);font-weight:400;cursor:default}
 .mnote{margin:8px 0 0}
-@media(max-width:600px){.matrix{padding:12px 10px}.matrix h3{font-size:15px}.mtx thead th{font-size:11px;padding:6px 1px}.mtx tbody th,.mtx tfoot th{padding:0 5px;font-size:13px}.mcell{font-size:14px;min-height:42px}}
+@media(max-width:600px){.matrix{padding:12px 10px}.matrix h3{font-size:15px}.mtx thead th{font-size:11px;padding:6px 1px}.mtx tbody th,.mtx tfoot th{padding:0 5px;font-size:13px}.mcell{font-size:14px;min-height:44px}}
 /* 판정 칸의 처분 표식 + 바로가기 */
 .ujump{display:inline-block;margin:2px 0 0;min-height:0;padding:1px 7px;font-size:11.5px;font-weight:600;border:1px solid var(--line);background:transparent;color:var(--mute);border-radius:4px;cursor:pointer}
+@media(max-width:700px){button.ujump{min-height:44px;padding:2px 12px;font-size:12.5px}}
 .ujump:hover{color:var(--ink);border-color:var(--ink)}
 .utable td .pill{display:inline-block;margin-inline-end:4px}
 .itable td{vertical-align:middle}
-.nt-dept{font:inherit;font-size:14px;min-height:36px;width:100%;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
+.nt-dept{font:inherit;font-size:14px;min-height:44px;width:100%;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
 @media(min-width:601px){#h-list th:nth-child(1),#h-list td:nth-child(1){width:48px}#h-list th:nth-child(3),#h-list td:nth-child(3){width:72px}#h-list th:nth-child(4),#h-list td:nth-child(4){width:190px}#h-list th:nth-child(5),#h-list td:nth-child(5){width:150px}#h-list th:nth-child(6),#h-list td:nth-child(6){width:112px}}
 #h-tiles{margin-bottom:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
 @media(max-width:600px){#h-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -664,9 +679,37 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
   <p class="small">시험 176개(Python 3.12 기준 176/176, 3.10·3.11·3.13은 175/175)가 주요 계산과 보호 훅을 확인합니다. 법령·지침이 바뀌면 판을 올려 다시 맞춥니다.</p>
 </div></section>
 
-<footer class="band"><div class="wrap">
-  <p><b>만든 사람</b> Song Chang-gi · chgsong@naver.com · <a href="https://github.com/changgi">github.com/changgi</a></p>
-  <p class="small">개인이 만든 업무 보조 도구이며 국가기록원의 공식 서비스가 아닙니다. 코드 MIT, 문서 CC BY 4.0. 국가기록원 서식·준칙 표는 공공저작물로 출처를 밝혀 씁니다.</p>
+<footer class="band" id="foot"><div class="wrap">
+  <div class="foot3">
+    <div>
+      <p class="foot-h">서비스</p>
+      <ul class="foot-links">
+        <li><a href="#demo">1클릭 체험</a></li>
+        <li><a href="#start">30분 시작하기</a></li>
+        <li><a href="https://github.com/changgi/archive-bm-tools">GitHub 저장소</a></li>
+        <li><a href="https://github.com/changgi/archive-bm-tools/blob/main/docs/getting-started.md">처음 시작하기 문서</a></li>
+        <li><a href="https://github.com/changgi/archive-bm-tools/blob/main/docs/faq.md">자주 묻는 질문</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="foot-h">자료 출처</p>
+      <ul class="foot-links">
+        <li><a href="https://www.law.go.kr/">법령정보센터 — 공공기록물법·시행령</a></li>
+        <li><a href="https://www.archives.go.kr/">국가기록원 — 서식·준칙·공개 자료</a></li>
+        <li><a href="https://github.com/changgi/archive-bm-tools/blob/main/plugins/records-skills/skills/retention-review/assets/common/common_task_criteria.csv">기관공통 단위과제 준칙 CSV</a></li>
+      </ul>
+      <p class="small foot-note">국가기록원 서식·준칙 표는 공공저작물로 출처를 밝혀 씁니다. 법령 표기는 시행령 제36607호 기준입니다.</p>
+    </div>
+    <div>
+      <p class="foot-h">만든 사람</p>
+      <ul class="foot-links">
+        <li><a href="mailto:chgsong@naver.com">chgsong@naver.com</a></li>
+        <li><a href="https://github.com/changgi">github.com/changgi</a></li>
+      </ul>
+      <p class="small foot-note">개인이 만든 업무 보조 도구이며 국가기록원의 공식 서비스가 아닙니다. 코드 MIT, 문서 CC BY 4.0.</p>
+    </div>
+  </div>
+  <p class="small foot-legal"><span>© 2026 Song Chang-gi</span><span>records-skills __VERSION__</span><span>최종 갱신 <time datetime="__UPDATED__">__UPDATED__</time></span><a href="https://github.com/changgi/archive-bm-tools/blob/main/LICENSE">라이선스 MIT · 문서 CC BY 4.0</a></p>
 </div></footer>
 
 <script>

@@ -15,6 +15,7 @@ template.html에 다음을 넣어 index.html을 쓴다.
     python docs/promo/make.py          # README 스킬 표 + demo.json + 규칙 엔진 + 단위과제 준칙 → docs/promo/index.html
 """
 import csv
+import datetime
 import hashlib
 import json
 import os
@@ -100,11 +101,19 @@ html = html.replace("__UNITS__", json.dumps(unit_rows, ensure_ascii=False, separ
 route = open(os.path.join(ROOT, "mcp/app/api/[transport]/route.js"), encoding="utf-8").read()
 n_tools = len(re.findall(r"server\.tool\('", route))
 html = html.replace("__TOOLS__", str(n_tools))
+# 푸터의 판 번호는 마켓플레이스 정의가 진실 — 스킬을 올리면 푸터도 따라온다.
+market = json.load(open(os.path.join(ROOT, ".claude-plugin", "marketplace.json"), encoding="utf-8"))
+version = next((p.get("version") for p in market.get("plugins", []) if p.get("name") == "records-skills"), None)
+if not version:
+    raise SystemExit("marketplace.json에 records-skills 버전이 없습니다.")
+html = html.replace("__VERSION__", "v" + version)
+# 갱신일은 이 페이지를 다시 만든 날(KST) — 페이지를 고치면 날짜도 함께 움직인다.
+html = html.replace("__UPDATED__", datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=9))).strftime("%Y-%m-%d"))
 for rel, token in ENGINE_FILES:
     digest = hashlib.sha256(open(os.path.join(ROOT, rel), "rb").read()).hexdigest()[:16]
     html = html.replace(token, digest)
 for left in ("__SKILLS__", "__DEMO__", "__ENGINE__", "__TOOLS__", "__RULES_SHA__", "__TRANSFER_SHA__", "__BATCH_SHA__", "__SCHEDULE_SHA__", "__AGENDA_SHA__", "__RESOLUTION_SHA__", "__NOTIFICATION_SHA__", "__MATRIX_SHA__",
-             "__UNITS__", "__UNITS_N__", "__UNITS_SHA__"):
+             "__UNITS__", "__UNITS_N__", "__UNITS_SHA__", "__VERSION__", "__UPDATED__"):
     if left in html:
         raise SystemExit(f"{left} 자리가 남아 있습니다 — template.html을 확인하세요.")
 open(os.path.join(HERE, "index.html"), "w", encoding="utf-8").write(html)
