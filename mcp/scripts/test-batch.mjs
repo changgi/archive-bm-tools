@@ -306,6 +306,93 @@ check('페이지 엔진이 같은 계획서를 만든다', !!page && typeof page
   && page.annualPlanDocHTML(tl, { org: '○○기관', date: '2026-12-05' }) === plan
   && page.annualPlanFileName(tl) === sched.annualPlanFileName(tl));
 
+// ── 16. 처분 결과 통보서(.doc) — 의결서가 확정한 결과를 생산부서에 알린다 ──
+const notification = await import(path.join(ROOT, 'mcp/lib/notification.js'));
+const decDept = decRows.map((r, i) => ({ ...r, dept: ['총무과', '총무과', '기획과', '', '기록관'][i % 5] }));
+const nt = notification.buildNotification(decDept, { no: '기록관-2026-12호', org: '○○기관', date: '2026-12-05', now: '2026-12-05 14:20', refNo: '제2026-1호', refWhen: '2026-12-12 14:00', writer: '기록관리 담당자', contact: '02-000-0000', source: '다건 일괄 판정' });
+check('통보서 — 확정 결과 건수가 의결서와 같음(판정·의결을 다시 하지 않음)',
+  ['계', '이관', '폐기', '재책정', '보류', '미정'].every((k) => nt.counts[k] === rs.counts[k]), JSON.stringify(nt.counts));
+check('통보서 — 생산부서별로 묶임(빈 칸은 미지정)',
+  nt.byDept.length === 3 && nt.byDept[0].dept === '총무과' && nt.byDept[1].dept === '기획과' && nt.byDept.some((d) => d.dept === '생산부서 미지정')
+  && nt.byDept.reduce((a, d) => a + d.계, 0) === nt.counts.계, nt.byDept.map((d) => `${d.dept}:${d.계}`).join(' '));
+check('통보서 — 이관 기한은 transfer_schedule 그대로', (() => {
+  const row = decDept.find((r) => r.decision.result === '이관');
+  const it = nt.items.find((x) => x.result === '이관');
+  const t = bm.transferSchedule({ end_year: row.end_year, retention: row.retention, form: row.form, org: row.org, basis_date: '2026-12-05' });
+  return it.dueDate === t.office.applied && it.due.includes(t.office.applied) && /^\d{4}-\d{2}-\d{2}$/.test(it.dueDate) && !it.due.includes('undefined');
+})());
+check('통보서 — 폐기·재책정·보류는 법정 기한이 없음을 그대로 적음',
+  nt.items.filter((x) => x.result === '폐기' || x.result === '재책정' || x.result === '보류').every((x) => x.due.startsWith('법정 기한 없음') && x.dueDate === ''));
+check('통보서 — 근거 조문에 묶음 조문이 붙음',
+  nt.items.find((x) => x.result === '폐기').law.startsWith('법 제27조①·시행령 제43조①')
+  && nt.items.find((x) => x.result === '이관').law.startsWith('법 제19조·시행령 제31조'));
+const ntDoc = notification.notificationDocHTML(nt);
+check('통보서 — 문서번호·수신·발신·제목·관련',
+  ntDoc.includes('문서번호: 기록관-2026-12호') && ntDoc.includes('각 생산부서(처리과)장') && ntDoc.includes('○○기관') && ntDoc.includes('제 목') && ntDoc.includes('제2026-1호'),
+  ['문서번호: 기록관-2026-12호', '각 생산부서', '○○기관', '제 목', '제2026-1호'].filter((t) => !ntDoc.includes(t)).join(','));
+check('통보서 — 부서별 처분 현황·부서별 대상 내역·후속 조치·결재란',
+  ntDoc.includes('3. 부서별 처분 현황') && ntDoc.includes('4. 부서별 대상 내역') && ntDoc.includes('5. 후속 조치')
+  && ntDoc.includes('6. 문의 및 확인할 사항') && ntDoc.includes('기안') && ntDoc.includes('직인 생략'));
+check('통보서 — 후속 조치에 묶음별 할 일이 나옴',
+  ntDoc.includes('이관 대상') && ntDoc.includes('폐기 대상') && ntDoc.includes('보존기간 재책정') && ntDoc.includes('보류 대상') && ntDoc.includes('집행은 담당자'));
+check('통보서 — A4·Word 호환 머리말', ntDoc.includes('@page{size:A4') && ntDoc.includes('urn:schemas-microsoft-com:office:word') && ntDoc.includes('<meta charset="utf-8">'));
+check('통보서 — 미정이 있으면 결재용이 아니라고 적고 잠금 상태', (() => {
+  const inc = notification.buildNotification(expireRows, { now: '2026-12-05 14:20' });
+  const d = notification.notificationDocHTML(inc);
+  return inc.complete === false && inc.counts.미정 === expireRows.length && d.includes('확정된 결과만 통보해야') && d.includes('미정');
+})());
+check('통보서 — 대상 0건이어도 한 부가 된다', (() => {
+  const empty = notification.buildNotification([], { now: '2026-12-05' });
+  const d = notification.notificationDocHTML(empty);
+  return empty.complete === false && d.includes('대상 없음') && d.includes('대상이 없습니다');
+})());
+check('통보서 — 생산부서명 HTML 이스케이프', (() => {
+  const d = notification.notificationDocHTML(notification.buildNotification([{ ...decDept[0], dept: '<b>과</b>' }], { now: TODAY }));
+  return !d.includes('<b>과</b>') && d.includes('&lt;b&gt;과&lt;/b&gt;');
+})());
+check('통보서 파일 이름 — 기록물_처분결과_통보서_날짜.doc', notification.notificationFileName(nt) === '기록물_처분결과_통보서_2026-12-05.doc', notification.notificationFileName(nt));
+check('통보서는 스크립트·외부 호출을 쓰지 않음', !ntDoc.includes('<script') && !ntDoc.includes('fetch(') && !ntDoc.includes('href="http'));
+check('페이지 엔진이 같은 통보서를 만든다', !!page && typeof page.buildNotification === 'function'
+  && page.notificationDocHTML(page.buildNotification(decDept, { no: '기록관-2026-12호', date: '2026-12-05', now: '2026-12-05 14:20' }))
+  === notification.notificationDocHTML(notification.buildNotification(decDept, { no: '기록관-2026-12호', date: '2026-12-05', now: '2026-12-05 14:20' })));
+
+// ── 17. 📊 보존기간 × 처분구분 교차 매트릭스 — 준칙 1,329행을 그대로 세다 ──
+const matrix = await import(path.join(ROOT, 'mcp/lib/matrix.js'));
+const csvText = fs.readFileSync(path.join(ROOT, 'plugins/records-skills/skills/retention-review/assets/common/common_task_criteria.csv'), 'utf8');
+const cellsOf = (line) => {
+  const out = []; let cur = ''; let q = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (q) { if (ch === '"') { if (line[i + 1] === '"') { cur += '"'; i += 1; } else q = false; } else cur += ch; }
+    else if (ch === '"') q = true; else if (ch === ',') { out.push(cur); cur = ''; } else cur += ch;
+  }
+  out.push(cur); return out;
+};
+const unitRows = csvText.replace(/^\ufeff/, '').trim().split(/\r?\n/).slice(1).map(cellsOf);
+const MX = matrix.disposeMatrix(unitRows, { year: 2025, minima: demo.minima, today: TODAY });
+check('매트릭스 — 준칙 1,329행 전체를 센다', MX.totals.계 === 1329 && MX.judged.length === 1329, String(MX.totals.계));
+check('매트릭스 — 칸 합 = 가로 합 = 세로 합 = 전체',
+  Object.values(MX.cells).reduce((a, c) => a + c.계, 0) + MX.extras.reduce((a, x) => a + x.계, 0) === MX.totals.계
+  && MX.totals.이관 + MX.totals.평가심의 + MX.totals.보류 === MX.totals.계);
+check('매트릭스 — 판정은 judgeRow와 같음(앞 40행 대조)', unitRows.slice(0, 40).every((r, i) => {
+  const one = batch.judgeRow({ name: r[4], retention: r[5], end_year: 2025, form: '전자', org: '기록관' }, { today: TODAY, minima: demo.minima });
+  return one.disposition === MX.judged[i].disposition && one.bucket === MX.judged[i].bucket;
+}));
+check('매트릭스 — 영구는 모두 이관, 10년 이하는 폐기(평가심의) 또는 확인이 필요한 보류',
+  MX.cells['영구'].이관 === MX.cells['영구'].계 && MX.cells['영구'].계 > 0
+  && ['10년', '5년', '3년', '1년'].every((p) => MX.cells[p].이관 === 0 && MX.cells[p].평가심의 > 0)
+  && MX.cells['5년'].보류 === MX.judged.filter((j) => j.bucket === '5년' && j.check === '법정 최소 미달').length);
+check('매트릭스 — 생산연도를 2015로 두면 준영구·30년이 이관으로 바뀐다(부칙 제17조①)', (() => {
+  const old = matrix.disposeMatrix(unitRows, { year: 2015, minima: demo.minima, today: TODAY });
+  return old.cells['준영구'].이관 === old.cells['준영구'].계 && old.cells['30년'].이관 === old.cells['30년'].계
+    && MX.cells['준영구'].보류 === MX.cells['준영구'].계 && MX.cells['30년'].보류 === MX.cells['30년'].계;
+})());
+check('매트릭스 — 7종 밖의 기간은 기타 줄로 새지 않게 모음', Array.isArray(MX.extras) && MX.extras.every((x) => x.계 > 0));
+check('페이지 엔진이 같은 매트릭스를 센다', !!page && typeof page.disposeMatrix === 'function'
+  && eq(page.disposeMatrix(unitRows, { year: 2025, minima: demo.minima, today: TODAY }).totals, MX.totals)
+  && eq(page.disposeMatrix(unitRows, { year: 2025, minima: demo.minima, today: TODAY }).cells, MX.cells));
+check('페이지 엔진에 notification.js·matrix.js 해시', html.includes(`sha256:${sha16(path.join(ROOT, 'mcp/lib/notification.js'))}`) && html.includes(`sha256:${sha16(path.join(ROOT, 'mcp/lib/matrix.js'))}`));
+
 let all = true;
 for (const [label, ok, detail] of results) {
   all = all && ok;

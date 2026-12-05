@@ -26,6 +26,8 @@ const transferlib = fs.readFileSync(path.join(ROOT, 'lib/transfer.js'), 'utf8');
 const batchlib = fs.readFileSync(path.join(ROOT, 'lib/batch.js'), 'utf8');
 const agendalib = fs.readFileSync(path.join(ROOT, 'lib/agenda.js'), 'utf8');
 const resolutionlib = fs.readFileSync(path.join(ROOT, 'lib/resolution.js'), 'utf8');
+const notificationlib = fs.readFileSync(path.join(ROOT, 'lib/notification.js'), 'utf8');
+const matrixlib = fs.readFileSync(path.join(ROOT, 'lib/matrix.js'), 'utf8');
 const schedulelib = fs.readFileSync(path.join(ROOT, 'lib/schedule.js'), 'utf8');
 const promoHtml = fs.readFileSync(path.join(ROOT, '..', 'docs/promo/index.html'), 'utf8');
 const demoJson = JSON.parse(fs.readFileSync(path.join(ROOT, '..', 'docs/promo/demo.json'), 'utf8'));
@@ -101,9 +103,9 @@ const pure = [ruleslib, transferlib, batchlib, agendalib, resolutionlib];
 const modImports = [...batchlib.matchAll(/from '([^']+)'/g)].map((m) => m[1]).concat([...bmlib.matchAll(/from '\.\/([^']+)'/g)].map((m) => `./${m[1]}`));
 check('규칙 모듈은 node: 를 쓰지 않음(브라우저에서 돔)', pure.every((s) => !s.includes("from 'node:") && !s.includes('require(')) && modImports.every((p) => p.startsWith('./')), modImports.join(','));
 check('bm.js가 규칙 모듈을 그대로 내보냄', bmlib.includes("from './rules.js'") && bmlib.includes("from './transfer.js'") && bmlib.includes("from './batch.js'") && bmlib.includes('judgeBatch'));
-const staleEngine = [['lib/rules.js', 'rules.js'], ['lib/transfer.js', 'transfer.js'], ['lib/batch.js', 'batch.js'], ['lib/schedule.js', 'schedule.js'], ['lib/agenda.js', 'agenda.js'], ['lib/resolution.js', 'resolution.js']]
+const staleEngine = [['lib/rules.js', 'rules.js'], ['lib/transfer.js', 'transfer.js'], ['lib/batch.js', 'batch.js'], ['lib/schedule.js', 'schedule.js'], ['lib/agenda.js', 'agenda.js'], ['lib/resolution.js', 'resolution.js'], ['lib/notification.js', 'notification.js'], ['lib/matrix.js', 'matrix.js']]
   .filter(([rel, name]) => !promoHtml.includes(`${name} sha256:${sha16(path.join(ROOT, rel))}`));
-check('소개 페이지 엔진 = 모듈 파일(해시 6종)', staleEngine.length === 0, staleEngine.map((x) => x[0]).join(','));
+check('소개 페이지 엔진 = 모듈 파일(해시 8종)', staleEngine.length === 0, staleEngine.map((x) => x[0]).join(','));
 check('일괄 판정 탭·내려받기 버튼이 페이지에 있음', promoHtml.includes('id="panel-d"') && promoHtml.includes('id="b-doc"') && promoHtml.includes('id="b-csv"') && promoHtml.includes('id="b-paste"'));
 check('소개 페이지 도구 수 = route.js 도구 수', promoHtml.includes(`도구 <b>${found.length}</b>종`), `페이지 ${(promoHtml.match(/도구 <b>(\d+)<\/b>종/) || [])[1] || '없음'}종 vs 라우트 ${found.length}종`);
 check(`일괄 프리셋 ${demoJson.batch ? demoJson.batch.length : 0}종 · 법정 최소 ${demoJson.minima ? demoJson.minima.length : 0}행`, Array.isArray(demoJson.batch) && demoJson.batch.length === 3 && demoJson.batch.every((p) => p.rows.length >= 5 && p.rows.length <= 10 && p.expect && p.expect.totals) && demoJson.minima.length === ret.minimum.length);
@@ -208,6 +210,39 @@ check('schedule.js — 연간 계획서: 도래 목록을 다시 판정하지 �
 check('페이지가 연간 계획서 함수를 엔진에서 받음',
   promoHtml.includes('annualPlanGroups') && promoHtml.includes('annualPlanDocHTML') && promoHtml.includes('annualPlanFileName'));
 
+
+// 11) 📊 보존기간 × 처분구분 교차 매트릭스 — 준칙 1,329행을 판정 엔진에 그대로 넣은 교차표
+check('교차 매트릭스 — 표·연도 선택·설명줄이 페이지에 있음',
+  promoHtml.includes('id="m-table"') && promoHtml.includes('id="m-year"') && promoHtml.includes('id="m-body"') && promoHtml.includes('id="m-foot"') && promoHtml.includes('id="m-note"'));
+check('matrix.js — 판정은 batch.js judgeRow 그대로(다시 판정하지 않음)',
+  matrixlib.includes("from './batch.js'") && matrixlib.includes('judgeRow(') && !matrixlib.includes('fetch(') && !matrixlib.includes("from 'node:"));
+check('matrix.js — 세로축 보존기간 7종·가로축 처분 3종(이관·평가심의→폐기·보류)',
+  matrixlib.includes("MATRIX_PERIODS = ['영구', '준영구', '30년', '10년', '5년', '3년', '1년']")
+  && matrixlib.includes("['이관', '이관']") && matrixlib.includes("['평가심의', '폐기']") && matrixlib.includes("['보류', '보류']"));
+check('페이지가 교차 매트릭스 함수를 엔진에서 받음',
+  promoHtml.includes('judgeUnits') && promoHtml.includes('disposeMatrix') && promoHtml.includes('function drawMatrix()'));
+check('매트릭스 칸을 누르면 6번 탭 표를 그 교차 조건으로 거름(보존기간 칩·처분구분 셀 동기)',
+  promoHtml.includes('id="u-disp"')
+  && /function mApply\(per,disp\)\{[\s\S]{0,500}UPERIOD=per; UDISP=disp;[\s\S]{0,700}uApply\(\);drawMatrix\(\);[\s\S]{0,160}openTab\(document\.getElementById\('tab-f'\)\)/.test(promoHtml));
+
+// 12) 📨 심의 결과 통보서(.doc) — 의결서가 확정한 결과를 생산부서에 알린다
+check('통보서 탭·내려받기·미리보기·8번에서 넘기는 버튼이 페이지에 있음',
+  promoHtml.includes('id="panel-i"') && promoHtml.includes('id="i-doc"') && promoHtml.includes('id="i-prev"')
+  && promoHtml.includes('id="i-body"') && promoHtml.includes('id="h-to-i"') && promoHtml.includes("if(t.id==='tab-i')drawNotification()"));
+check('notification.js — 판정·의결은 다시 하지 않음(resolution.js의 결과만 옮김)',
+  notificationlib.includes("from './resolution.js'") && notificationlib.includes('RESOLUTION_LABEL') && !notificationlib.includes('judgeRow') && notificationlib.includes('decision') && !notificationlib.includes('fetch('));
+check('notification.js — 확정 결과만 통보(미정이면 내려받기 잠금)',
+  notificationlib.includes('complete') && notificationlib.includes('미정') && notificationlib.includes('확정된 결과만 통보'));
+check('notification.js — 조문 표기(법 제27조①·제27조의2①·시행령 제43조①·제26조·법 제19조·시행령 제31조)',
+  notificationlib.includes('제27조①') && notificationlib.includes('제27조의2①') && notificationlib.includes('제43조①') && notificationlib.includes('제26조')
+  && notificationlib.includes('제19조') && notificationlib.includes('제31조') && notificationlib.includes('별지 제1호의2'));
+check('notification.js — A4 공문서(.doc) 머리말·수신·부서별 내역·후속 조치·결재란',
+  notificationlib.includes('@page{size:A4') && notificationlib.includes('urn:schemas-microsoft-com:office:word')
+  && notificationlib.includes('수 신') && notificationlib.includes('부서별 대상 내역') && notificationlib.includes('5. 후속 조치') && notificationlib.includes('기안'));
+check('notification.js — 폐기·재책정·보류는 법정 기한이 없음을 그대로 적음',
+  notificationlib.includes('법정 기한 없음') && notificationlib.includes('처리과 → 기록관'));
+check('페이지가 통보서 함수를 엔진에서 받음',
+  promoHtml.includes('buildNotification') && promoHtml.includes('notificationDocHTML') && promoHtml.includes('notificationFileName'));
 
 let all = true;
 for (const [label, ok, detail] of results) {
