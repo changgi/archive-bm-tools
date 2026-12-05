@@ -116,9 +116,9 @@ check('붙여넣기 형태·기관 읽기', pasted[1].form === '비전자' && pa
 check('붙여넣기 최대 건수 제한', batch.parseRows(Array.from({ length: 80 }, (_, i) => `기록${i}\t5년\t2020`).join('\n')).length === batch.MAX_ROWS);
 
 // ── 9. 페이지에 넣은 엔진이 모듈과 같은가 ────────────────────────────────
-const markers = { 'mcp/lib/rules.js': '__RULES_SHA__', 'mcp/lib/transfer.js': '__TRANSFER_SHA__', 'mcp/lib/batch.js': '__BATCH_SHA__' };
+const markers = { 'mcp/lib/rules.js': '__RULES_SHA__', 'mcp/lib/transfer.js': '__TRANSFER_SHA__', 'mcp/lib/batch.js': '__BATCH_SHA__', 'mcp/lib/agenda.js': '__AGENDA_SHA__' };
 const stale = Object.entries(markers).filter(([rel, token]) => !html.includes(`sha256:${sha16(path.join(ROOT, rel))}`) || html.includes(token));
-check('페이지 엔진 해시 = 모듈 파일(3종)', stale.length === 0, stale.map(([r]) => r).join(','));
+check('페이지 엔진 해시 = 모듈 파일(4종)', stale.length === 0, stale.map(([r]) => r).join(','));
 check('페이지에 자리표시자 없음', !/__[A-Z_]+__/.test(html));
 const m = html.match(/window\.BM_BATCH=\(function\(\)\{[\s\S]*?\n\}\)\(\);/);
 check('페이지에 엔진 IIFE가 있음', !!m);
@@ -179,6 +179,44 @@ check('페이지 엔진에 schedule.js 해시', html.includes(`sha256:${sha16(pa
 check('페이지 엔진이 타임라인도 돌린다', !!page && typeof page.disposeTimeline === 'function'
   && eq(page.disposeTimeline({ rows: TL.bundles[1].rows, ...TL.default, minima: demo.minima }).years, TL.bundles[1].expect.years)
   && page.timelineCSV(page.disposeTimeline({ rows: TL.bundles[1].rows, ...TL.default, minima: demo.minima })).split('\r\n').length === TL.bundles[1].expect.totals.계 + 3);
+
+// ── 12. 기록물평가심의회 심의안건서(.doc) ──────────────────────────────────
+const agenda = await import(path.join(ROOT, 'mcp/lib/agenda.js'));
+const jbA = batch.judgeBatch(demo.batch[0].rows, { today: TODAY, minima: demo.minima });
+const expireRows = jbA.rows.filter((r) => agenda.agendaKind(r) === 'expire');
+check('안건 구분 — 평가심의→폐기·재책정 · 이관→이관 · 보류→보류',
+  agenda.agendaKind({ disposition: '평가심의' }) === 'expire' && agenda.agendaKind({ disposition: '이관' }) === 'transfer'
+  && agenda.agendaKind({ disposition: '보류' }) === 'hold' && agenda.agendaKind({}) === 'hold');
+check('안건 번호 — 제2026-1호 형식', agenda.agNo('2026-12-05 13:40', 1) === '제2026-1호' && agenda.agNo('2026-12-05', 7) === '제2026-7호');
+check('작성 일시 — KST 날짜·시분', /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}$/.test(agenda.agNow()), agenda.agNow());
+const ag = agenda.buildAgenda(expireRows, { no: '제2026-1호', org: '○○기관', meet: '2026-12-12 14:00', place: '○○기관 회의실', now: '2026-12-05 13:40', source: '다건 일괄 판정' });
+check('심의 요약 — 만료 4건이 폐기·재책정 대상', ag.counts.계 === 4 && ag.counts.폐기 === 4 && ag.counts.이관 === 0 && ag.counts.보류 === 0, JSON.stringify(ag.counts));
+check('안건 목록 — 기산일·만료예정·법령 근거',
+  ag.items[0].start === '2026-01-01' && ag.items[0].due === '2028-12-31'
+  && ag.items.every((i) => i.law.startsWith('법 제27조①·시행령 제43조①')), ag.items[0].law);
+check('안건 목록 — 처리과 기한 지남 2건을 확인 사항에 넣음', ag.flags.overdue === 2, String(ag.flags.overdue));
+const agDoc = agenda.agendaDocHTML(ag);
+check('안건서 — 제목·안건번호·작성 일시(KST)·기관',
+  agDoc.includes('기록물평가심의회 심의안건서') && agDoc.includes('제2026-1호') && agDoc.includes('2026-12-05 13:40 (KST)') && agDoc.includes('○○기관'));
+check('안건서 — 적용 법령(법 제27조·제27조의2·시행령 제43조①·⑤)',
+  agDoc.includes('제27조①') && agDoc.includes('제27조의2①') && agDoc.includes('제43조①') && agDoc.includes('제43조⑤'));
+check('안건서 — 심의 요약·안건 목록·검토 의견·의결·서명란',
+  agDoc.includes('2. 심의 요약') && agDoc.includes('3. 안건 목록') && agDoc.includes('4. 심의위원 검토 의견')
+  && agDoc.includes('5. 의결') && agDoc.includes('6. 심의위원 서명') && agDoc.includes('위원장'));
+check('안건서 — A4·Word 호환 머리말', agDoc.includes('@page{size:A4') && agDoc.includes('urn:schemas-microsoft-com:office:word') && agDoc.includes('<meta charset="utf-8">'));
+check('안건서 — 의견·의결 칸은 비어 있다(폐기·보류를 채우지 않음)', !agDoc.includes('폐기로 의결') && agDoc.includes('□ 원안대로 의결'));
+check('안건서 HTML 이스케이프', (() => {
+  const d = agenda.agendaDocHTML(agenda.buildAgenda([{ ...batch.judgeRow({ name: '<script>alert(1)</script>', retention: '5년', end_year: 2020 }, { today: TODAY }) }], { now: TODAY }));
+  return !d.includes('<script>alert(1)</script>') && d.includes('&lt;script&gt;');
+})());
+check('안건서 파일 이름 — 기록물평가심의회_심의안건서_날짜.doc', agenda.agendaFileName(ag) === '기록물평가심의회_심의안건서_2026-12-05.doc', agenda.agendaFileName(ag));
+check('준영구가 섮이면 70년 평가 안내를 넣음', (() => {
+  const semi = jbA.rows.filter((r) => r.retention === '준영구');
+  const d = agenda.agendaDocHTML(agenda.buildAgenda(semi, { now: TODAY }));
+  return semi.length > 0 && d.includes('70년') && d.includes('제43조②');
+})());
+check('빈 목록도 안건서가 된다(대상 없음 표시)', agenda.agendaDocHTML(agenda.buildAgenda([], { now: TODAY })).includes('대상 없음'));
+check('페이지 엔진이 같은 안건서를 만든다', !!page && typeof page.buildAgenda === 'function' && page.agendaDocHTML(page.buildAgenda(expireRows, { no: '제2026-1호', now: '2026-12-05 13:40' })) === agenda.agendaDocHTML(agenda.buildAgenda(expireRows, { no: '제2026-1호', now: '2026-12-05 13:40' })));
 
 let all = true;
 for (const [label, ok, detail] of results) {

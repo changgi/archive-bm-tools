@@ -24,6 +24,7 @@ const bmlib = fs.readFileSync(path.join(ROOT, 'lib/bm.js'), 'utf8');
 const ruleslib = fs.readFileSync(path.join(ROOT, 'lib/rules.js'), 'utf8');
 const transferlib = fs.readFileSync(path.join(ROOT, 'lib/transfer.js'), 'utf8');
 const batchlib = fs.readFileSync(path.join(ROOT, 'lib/batch.js'), 'utf8');
+const agendalib = fs.readFileSync(path.join(ROOT, 'lib/agenda.js'), 'utf8');
 const promoHtml = fs.readFileSync(path.join(ROOT, '..', 'docs/promo/index.html'), 'utf8');
 const demoJson = JSON.parse(fs.readFileSync(path.join(ROOT, '..', 'docs/promo/demo.json'), 'utf8'));
 const sha16 = (abs) => crypto.createHash('sha256').update(fs.readFileSync(abs)).digest('hex').slice(0, 16);
@@ -94,13 +95,13 @@ check('법령 근거(시행령 제36607호) 표기', route.includes('제36607호
 check('없는 것을 없다고 답하는 경로', route.includes('맞는 행이 없습니다') && ruleslib.includes('법정 최소 기준 없음'));
 
 // 5) 규칙 모듈과 일괄 판정 페이지
-const pure = [ruleslib, transferlib, batchlib];
+const pure = [ruleslib, transferlib, batchlib, agendalib];
 const modImports = [...batchlib.matchAll(/from '([^']+)'/g)].map((m) => m[1]).concat([...bmlib.matchAll(/from '\.\/([^']+)'/g)].map((m) => `./${m[1]}`));
 check('규칙 모듈은 node: 를 쓰지 않음(브라우저에서 돔)', pure.every((s) => !s.includes("from 'node:") && !s.includes('require(')) && modImports.every((p) => p.startsWith('./')), modImports.join(','));
 check('bm.js가 규칙 모듈을 그대로 내보냄', bmlib.includes("from './rules.js'") && bmlib.includes("from './transfer.js'") && bmlib.includes("from './batch.js'") && bmlib.includes('judgeBatch'));
-const staleEngine = [['lib/rules.js', 'rules.js'], ['lib/transfer.js', 'transfer.js'], ['lib/batch.js', 'batch.js'], ['lib/schedule.js', 'schedule.js']]
+const staleEngine = [['lib/rules.js', 'rules.js'], ['lib/transfer.js', 'transfer.js'], ['lib/batch.js', 'batch.js'], ['lib/schedule.js', 'schedule.js'], ['lib/agenda.js', 'agenda.js']]
   .filter(([rel, name]) => !promoHtml.includes(`${name} sha256:${sha16(path.join(ROOT, rel))}`));
-check('소개 페이지 엔진 = 모듈 파일(해시 4종)', staleEngine.length === 0, staleEngine.map((x) => x[0]).join(','));
+check('소개 페이지 엔진 = 모듈 파일(해시 5종)', staleEngine.length === 0, staleEngine.map((x) => x[0]).join(','));
 check('일괄 판정 탭·내려받기 버튼이 페이지에 있음', promoHtml.includes('id="panel-d"') && promoHtml.includes('id="b-doc"') && promoHtml.includes('id="b-csv"') && promoHtml.includes('id="b-paste"'));
 check('소개 페이지 도구 수 = route.js 도구 수', promoHtml.includes(`도구 <b>${found.length}</b>종`), `페이지 ${(promoHtml.match(/도구 <b>(\d+)<\/b>종/) || [])[1] || '없음'}종 vs 라우트 ${found.length}종`);
 check(`일괄 프리셋 ${demoJson.batch ? demoJson.batch.length : 0}종 · 법정 최소 ${demoJson.minima ? demoJson.minima.length : 0}행`, Array.isArray(demoJson.batch) && demoJson.batch.length === 3 && demoJson.batch.every((p) => p.rows.length >= 5 && p.rows.length <= 10 && p.expect && p.expect.totals) && demoJson.minima.length === ret.minimum.length);
@@ -146,6 +147,20 @@ check(`준칙 CSV ${unitRows.length}행이 페이지에 실림(행 수·지문 �
 check('검색 결과를 판정 탭으로 넘김(transferSchedule·일괄 판정 연결)',
   promoHtml.includes('function drawBFor') && promoHtml.includes('transferSchedule, TRANSFER_RULES') && promoHtml.includes("id==='u-go-d'"));
 check('CSV는 UTF-8 BOM으로 내려받음', promoHtml.includes("const blob=new Blob(['\\ufeff'+text]"));
+
+// 8) 기록물평가심의회 심의안건서(.doc) — 4·5번 결과에서 고른 철을 법 제27조·시행령 제43조 안건서로
+check('심의안건서 탭·선택·생성 버튼이 페이지에 있음',
+  promoHtml.includes('id="panel-g"') && promoHtml.includes('id="g-doc"') && promoHtml.includes('id="b-agenda"') && promoHtml.includes('id="e-agenda"')
+  && promoHtml.includes('id="b-filter"') && promoHtml.includes('id="e-filter"') && promoHtml.includes('id="g-prev"'));
+check('agenda.js — 판정은 batch.js 그대로(다시 판정하지 않음)',
+  agendalib.includes("from './batch.js'") && agendalib.includes('expiryOf(') && !agendalib.includes('judgeRow(') && !agendalib.includes('fetch('));
+check('agenda.js — 법 제27조·제27조의2·시행령 제43조①·⑤·기산일 근거',
+  agendalib.includes('제27조①') && agendalib.includes('제27조의2①') && agendalib.includes('제43조①') && agendalib.includes('제43조⑤') && agendalib.includes('제26조'));
+check('agenda.js — 의견·의결·서명란은 비워 둔다(폐기·보류를 채우지 않음)',
+  agendalib.includes('심의위원 검토 의견') && agendalib.includes('심의위원 서명') && agendalib.includes('AI가 폐기·보류를 채우지 않는다'));
+check('agenda.js — A4 공문서(.doc) 머리말·안건번호·작성 일시(KST)',
+  agendalib.includes('@page{size:A4') && agendalib.includes('urn:schemas-microsoft-com:office:word') && agendalib.includes('(KST)'));
+check('페이지가 심의안건서 함수를 엔진에서 받음', promoHtml.includes('buildAgenda') && promoHtml.includes('agendaDocHTML') && promoHtml.includes('agendaFileName'));
 
 
 let all = true;
