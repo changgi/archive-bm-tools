@@ -864,7 +864,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
       <p class="srcs" id="src-t"></p>
     </div>
   </div>
-  <p class="small">답은 저장소에 커밋된 법령 자산으로 계산합니다. MCP 정적 검증 115/115 · 일괄 판정 시험 183/183 · 라이브 엔드포인트 18/18(2026-12-06)도 통과했습니다. 법정 기간은 <b>최소선</b>이라 기관 기준표가 더 길면 그대로 두고, 짧을 때만 늘립니다. 폐기·이관 집행과 심의회 의결은 언제나 담당자가 합니다.</p>
+  <p class="small">답은 저장소에 커밋된 법령 자산으로 계산합니다. MCP 정적 검증 115/115 · 일괄 판정 시험 183/183 · 추이 시험 47/47 · 라이브 엔드포인트 18/18(2026-12-06)도 통과했습니다. 법정 기간은 <b>최소선</b>이라 기관 기준표가 더 길면 그대로 두고, 짧을 때만 늘립니다. 폐기·이관 집행과 심의회 의결은 언제나 담당자가 합니다.</p>
   <p class="small">2026-12-18 공공AX 언컨퍼런스 <b>#t/56</b> 「고문서부터 기록물관리기준표까지 — 공무원이 만든 기록관리 MCP 3종 실전 운영기」에서 이 열세 장면으로 설명합니다. <a href="../contest/">발표자료·3D</a> · <a href="https://changgi.archives.ai.kr">포트폴리오</a></p>
   </div>
 </section>
@@ -1981,7 +1981,8 @@ function tDraw(){
     .filter(([,n])=>n).map(([k,n])=>`${k} ${fmt(n)}철`).join(' · ');
   document.getElementById('t-note').textContent=`표시 기간 ${res.base_year}~${res.last_year}년 · 가장 몰리는 해 ${res.peak.total?`${res.peak.year}년 ${fmt(res.peak.total)}철`:'없음'}`+
     (rest?` · ${rest}`:'')+` · 보류 사유 — 개정 시행령 확인 ${fmt(res.flags.confirm)} · 법정 최소 미달 ${fmt(res.flags.legalMiss)} · 기간 미확인 ${fmt(res.flags.unreadable)}철.`+
-    ` 과제 하나 × 생산연도 하나 = 철 하나이고, 한 철은 한 해에 한 번만 셉니다(5번 탭의 ‘도래’는 한 철이 두 기한을 가질 수 있어 숫자가 다릅니다).`;
+    ` 과제 하나 × 생산연도 하나 = 철 하나이고, 한 철은 한 해에 한 번만 셉니다(5번 탭의 ‘도래’는 한 철이 두 기한을 가질 수 있어 숫자가 다릅니다).`+
+    ` 영구 이관은 종전 규정(종료연도+11, 부칙 제17조①)과 개정 규정(+6)이 겹치는 구간에서 생산연도가 달라도 같은 해로 모입니다 — 옆 해 숫자가 같아 보이는 이유입니다.`;
   document.getElementById('call-t').textContent=`이 페이지 안에서 실행 · mcp/lib/trend.js trendRun(기관유형 ${res.types.length}종 · 준칙 ${fmt(res.sample.used)}과제 × 생산연도 ${res.from_year}~${res.to_year} = ${fmt(res.sample.records)}철) → ${res.base_year}~${res.last_year}년 · 판정은 batch.js judgeRow 그대로 · 기준일 ${res.today} (KST)`;
   document.getElementById('t-status').textContent=`요약 리포트 — ${res.base_year}~${res.last_year}년 이관 ${fmt(t.transfer)}(${p.transfer}%) · 폐기 ${fmt(t.expire)}(${p.expire}%) · 보류 ${fmt(t.hold)}(${p.hold}%)`;
   document.getElementById('t-fname').textContent=`파일 이름 ${BJ().trendFileName(res)} · 비교표 ${BJ().trendCSVName(res)} · 브라우저 안에서 만듭니다(서버 전송 0바이트).`;
