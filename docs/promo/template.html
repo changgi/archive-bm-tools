@@ -269,6 +269,25 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 .matrix h3{margin:0;font-size:16px}
 .matrix .picklbl{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
 .matrix select{font:inherit;font-size:14px;min-height:44px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+/* ── 📦 처분·감사 통합 패키지(.zip) — 체험 탭 바로 위 툴바 ── */
+.pkgbar{margin:14px 0 0;border:1px solid var(--line);border-left:4px solid var(--board);background:var(--panel);border-radius:8px;padding:14px 16px}
+.pkgbar[data-state=done]{border-left-color:var(--ok)}
+.pkgbar[data-state=err]{border-left-color:var(--red)}
+.pkgbar-h h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:16px;margin:0 0 4px}
+.pkg-tag{font:600 11.5px/1.6 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--mute);white-space:nowrap}
+.pkgbar-top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-start;justify-content:space-between}
+.pkgbar-top>div:first-child{flex:1 1 420px;min-width:0}
+.pkgbar-h p{max-width:76ch;margin:0}
+.pkgbar-a{display:flex;justify-content:flex-end;flex:0 0 auto;padding-top:2px}
+#pkg-status{margin:8px 0 0;max-width:none;overflow-wrap:anywhere}
+#pkg-dl{white-space:nowrap}
+@media(max-width:560px){.pkgbar-a{justify-content:stretch}.pkgbar-a button{width:100%}}
+.pkgfiles{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:2px 18px;margin:12px 0 0;padding:10px 0 0;border-top:1px dashed var(--line)}
+.pkgfiles li{display:flex;flex-wrap:wrap;gap:0 7px;align-items:baseline;padding:2px 0;font-size:12.5px;color:var(--mute)}
+.pkgfiles b{font:600 12.5px/1.6 ui-monospace,Consolas,monospace;color:var(--ink);overflow-wrap:anywhere}
+.pkgfiles span{font-size:12.5px}
+.pkg-sz{font-style:normal;font-variant-numeric:tabular-nums;color:var(--mute)}
+.pkg-sz:not(:empty)::before{content:"· ";margin-right:2px}
 .mtx{width:100%;max-width:none;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:4px 0 0}
 .mtx caption{text-align:left;color:var(--mute);font-size:12.5px;padding:0 0 6px;caption-side:top}
 .mtx th,.mtx td{border-bottom:1px solid var(--line);text-align:center;padding:0}
@@ -358,7 +377,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 <div class="shelfband"><div class="wrap fig" id="shelf" role="img" aria-label="서가에 꽂힌 보존상자 7개: 생산·등록 15, 이관·인수 6, 보존 10, 공개·활용 3, 평가·폐기 3, 새 유형 기록 3, 기관평가·보고 3"><svg id="shelfsvg"></svg></div><p class="legend wrap">왼쪽부터 생산·등록 15 · 이관·인수 6 · 보존 10 · 공개·활용 3 · 평가·폐기 3 · 새 유형 기록 3 · 기관평가·보고 3</p></div>
 
 <nav class="scroll" aria-label="쪽 안 이동">
-  <a href="#why">무엇이 바뀌나</a><a href="#demo">1클릭 체험</a><a href="#skills">스킬 45종</a><a href="#examples">예제</a><a href="#safety">안전장치</a><a href="#start">시작하기</a><a href="#sources">근거</a>
+  <a href="#why">무엇이 바뀌나</a><a href="#demo">1클릭 체험</a><a href="#pkg">통합 패키지</a><a href="#skills">스킬 45종</a><a href="#examples">예제</a><a href="#safety">안전장치</a><a href="#start">시작하기</a><a href="#sources">근거</a>
 </nav>
 
 <section class="band" id="why"><div class="wrap">
@@ -401,6 +420,27 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
       <tfoot id="m-foot"></tfoot>
     </table></div>
     <p class="small mnote" id="m-note" aria-live="polite"></p>
+  </div>
+  <div class="pkgbar" id="pkg" role="region" aria-label="처분·감사 통합 패키지(.zip) 내려받기" data-version="__VERSION__">
+    <div class="pkgbar-top">
+      <div class="pkgbar-h">
+        <h3>📦 처분·감사 통합 패키지 <span class="pkg-tag">ZIP · 무압축(store)</span></h3>
+        <p class="small">지금 화면의 조건 그대로 — 교차표·추이(CSV)와 통보서·재책정·사전점검·감사 점검표(A4 .doc)를 <b>파일 일곱 개</b>로 묶어 한 번에. 압축하지 않고(store) 파일 이름을 UTF-8로 적어 한글이 깨지지 않으며, 모두 이 브라우저 안에서 만들어 서버로 보내지 않습니다.</p>
+      </div>
+      <div class="pkgbar-a">
+        <button type="button" id="pkg-dl">📦 통합 패키지 내려받기(.zip)</button>
+      </div>
+    </div>
+    <p class="small" id="pkg-status" aria-live="polite">누르면 이 브라우저 안에서 만듭니다 — 서버로 보내는 바이트 0. 파일 일곱 개를 한 번에 묶습니다.</p>
+    <ol class="pkgfiles" id="pkg-files">
+      <li><b>00-안내.txt</b><span>담긴 조건 · 생성 시각(KST) · 출처 · 파일별 SHA-256</span><i class="pkg-sz"></i></li>
+      <li><b>01-보존기간-처분-교차표.csv</b><span>보존기간 7종 × 처분 3종 건수·비율</span><i class="pkg-sz"></i></li>
+      <li><b>02-연도별-처분추이.csv</b><span>기관유형 × 연도별 이관·폐기·보류</span><i class="pkg-sz"></i></li>
+      <li><b>03-심의-결과-통보서.doc</b><span>의결 결과 → 생산부서 통보(A4)</span><i class="pkg-sz"></i></li>
+      <li><b>04-보존기간-재책정-검토서.doc</b><span>원안 vs 권고 · 법정 최소 대조(A4)</span><i class="pkg-sz"></i></li>
+      <li><b>05-인계인수-사전점검표.doc</b><span>다섯 문항 → 적용 조문·권고 처분(A4)</span><i class="pkg-sz"></i></li>
+      <li><b>06-감사-대비-실태점검표.doc</b><span>기관 유형별 조문 점검·증빙(A4)</span><i class="pkg-sz"></i></li>
+    </ol>
   </div>
   <div class="demo-box">
     <div class="tabs" role="tablist" aria-label="1클릭 체험 고르기">
@@ -2301,6 +2341,205 @@ function initUnits(open){
     `지문 sha256 <code>${esc(UNITS.sha)}</code> · 출처 국가기록원 기록물분류기준 공통업무 보존기간 준칙 · 후보이지 지정이 아니므로 단위과제 지정·보존기간 책정은 처리과와 기록관이 합니다(시행령 제26조②③)`;
   uApply();
 }
+// ── 📦 처분·감사 통합 패키지(.zip) — 무압축(store) ZIP을 브라우저 안에서 만든다 ──────────
+//   파일 7개: 00-안내.txt · 01 교차표 CSV · 02 연도별 추이 CSV · 03~06 A4 공문서(.doc).
+//   모두 UTF-8 BOM으로 적고, ZIP 항목 이름에는 UTF-8 플래그(0x0800)를 세운다 — 한글 파일명이 깨지지 않게.
+//   서버 호출 없음: 담는 값은 이 화면의 엔진(batch·matrix·trend·notification·rereview·precheck·survey)이 낸 답 그대로다.
+const PKG_CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0}return t})();
+function pkgCRC32(u8){let c=0xFFFFFFFF;for(let i=0;i<u8.length;i++)c=PKG_CRC[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+const PKG_TD=new TextEncoder();
+const pkgBom=s=>'\ufeff'+String(s);
+const PKG_SITE='https://archive-bm-tools-web.archives.ai.kr/promo/';
+const PKG_DESC={
+  '00-안내.txt':'이 문서 — 담긴 조건·생성 시각·출처·파일별 SHA-256',
+  '01-보존기간-처분-교차표.csv':'보존기간 7종 × 처분 3종(이관·폐기(평가심의)·보류) 건수·비율·합계',
+  '02-연도별-처분추이.csv':'기관유형 × 연도별 이관·폐기·보류 건수·비율, 합계·조건 줄',
+  '03-심의-결과-통보서.doc':'의결 결과를 생산부서에 알리는 A4 공문서(부서별 내역·근거 조문·후속 기한)',
+  '04-보존기간-재책정-검토서.doc':'재책정 후보의 원안 vs 권고·법정 최소·사유·결재란(A4)',
+  '05-인계인수-사전점검표.doc':'다섯 문항 → 적용 조문·권고 처분·점검표 12항목(A4)',
+  '06-감사-대비-실태점검표.doc':'기관 유형별 조문 점검 항목·증빙 연계·판정·결재란(A4)',
+};
+function pkgClock(){
+  const d=new Date(Date.now()+9*3600*1000), p=n=>(n<10?'0':'')+n;
+  const y=d.getUTCFullYear(),mo=d.getUTCMonth()+1,da=d.getUTCDate(),h=d.getUTCHours(),mi=d.getUTCMinutes(),se=d.getUTCSeconds();
+  return {y,mo,da,h,mi,se,stamp:`${y}-${p(mo)}-${p(da)} ${p(h)}:${p(mi)}:${p(se)}`,name:`${y}${p(mo)}${p(da)}`};
+}
+function pkgVersion(){const el=document.getElementById('pkg');return (el&&el.dataset.version)||'v2.26.0'}
+// ZIP 쓰기 — 압축하지 않는 store(0) · 파일 이름 UTF-8(0x0800) · CRC32. 브라우저 Blob으로 돌려준다.
+function pkgZip(entries,clock){
+  const dt=(clock.h<<11)|(clock.mi<<5)|(clock.se>>1), dd=((clock.y-1980)<<9)|(clock.mo<<5)|clock.da;
+  const parts=[],central=[];let off=0;
+  for(const e of entries){
+    const name=PKG_TD.encode(e.name), data=e.bytes, crc=pkgCRC32(data);
+    const lh=new Uint8Array(30+name.length), lv=new DataView(lh.buffer);
+    lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(8,0,true);
+    lv.setUint16(10,dt,true);lv.setUint16(12,dd,true);lv.setUint32(14,crc,true);
+    lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);
+    lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);lh.set(name,30);
+    parts.push(lh,data);
+    const ch=new Uint8Array(46+name.length), cv=new DataView(ch.buffer);
+    cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);
+    cv.setUint16(10,0,true);cv.setUint16(12,dt,true);cv.setUint16(14,dd,true);
+    cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);
+    cv.setUint16(28,name.length,true);cv.setUint32(42,off,true);ch.set(name,46);
+    central.push(ch);off+=lh.length+data.length;
+  }
+  const cdSize=central.reduce((a,c)=>a+c.length,0);
+  const eo=new Uint8Array(22), ev=new DataView(eo.buffer);
+  ev.setUint32(0,0x06054b50,true);ev.setUint16(8,entries.length,true);ev.setUint16(10,entries.length,true);
+  ev.setUint32(12,cdSize,true);ev.setUint32(16,off,true);
+  return new Blob(parts.concat(central,[eo]),{type:'application/zip'});
+}
+async function pkgSha256(bytes){
+  try{
+    const buf=await crypto.subtle.digest('SHA-256',bytes);
+    return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('');
+  }catch(e){return '—'}
+}
+const pkgCell=v=>{const s=String(v==null?'':v);return /[",\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
+// 01 — 보존기간 × 처분구분 교차표(matrix.js disposeMatrix 그대로)
+function pkgMatrixCsv(ctx){
+  const m=ctx.m, tot=m.totals['계']||0, pct=n=>tot?Math.round(n/tot*1000)/10:0;
+  const lines=[['보존기간','이관','폐기(평가심의)','보류','계','비율(%)'].map(pkgCell).join(',')];
+  for(const p of m.periods){const c=m.cells[p]||{};lines.push([p,c['이관']||0,c['평가심의']||0,c['보류']||0,c['계']||0,pct(c['계']||0)].map(pkgCell).join(','))}
+  for(const x of m.extras)lines.push([x.bucket,x['이관'],x['평가심의'],x['보류'],x['계'],pct(x['계'])].map(pkgCell).join(','));
+  lines.push(['계',m.totals['이관'],m.totals['평가심의'],m.totals['보류'],tot,tot?100:0].map(pkgCell).join(','));
+  lines.push('');
+  lines.push(['구분','값'].map(pkgCell).join(','));
+  lines.push(['자료','「기관공통 단위과제 준칙」 '+fmt(UNITS.n)+'행(기관유형 6종)'].map(pkgCell).join(','));
+  lines.push(['자료 지문','sha256 '+UNITS.sha].map(pkgCell).join(','));
+  lines.push(['생산연도 가정',ctx.year+'년'].map(pkgCell).join(','));
+  lines.push(['판정 엔진','mcp/lib/matrix.js disposeMatrix · batch.js judgeRow'].map(pkgCell).join(','));
+  lines.push(['생성 시각',ctx.clock.stamp+' (KST)'].map(pkgCell).join(','));
+  lines.push(['출처',PKG_SITE].map(pkgCell).join(','));
+  lines.push(['해설','폐기 칸은 보존기간이 끝나 평가심의로 가는 건(폐기 또는 재책정), 보류는 개정 시행령 확인·법정 최소 미달·기간 미확인'].map(pkgCell).join(','));
+  return lines.join('\r\n');
+}
+// 문서 하나가 실패해도 패키지는 일곱 개를 채운다 — 빈 문서 대신 까닭을 적은 A4를 넣는다.
+function pkgFallbackDoc(title,why){
+  const e=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${e(title)}</title></head><body style="font-family:'Malgun Gothic',sans-serif;line-height:1.7;padding:28px"><h1 style="font-size:20px">${e(title)}</h1><p>이 문서를 만들지 못했습니다.</p><p style="color:#8a1c1c">${e(why)}</p><p>화면에서 조건을 확인한 뒤 내려받기를 다시 눌러 주세요. 문서는 브라우저 안에서만 만들어집니다.</p></body></html>`;
+}
+function pkgDoc(build,title){
+  try{return build()}catch(e){return pkgFallbackDoc(title,String((e&&e.message)||e))}
+}
+function pkgGuide(ctx,files,clock){
+  const L=[],f=ctx.f||{},t=ctx.t||{};
+  L.push('기록물 처분·감사 통합 패키지 — 안내');
+  L.push('================================================');
+  L.push('');
+  L.push('생성 시각 : '+clock.stamp+' (KST)');
+  L.push('서비스    : archive-bm-tools · records-skills '+pkgVersion());
+  L.push('출처      : '+PKG_SITE);
+  L.push('패키지    : 기록물_처분감사_통합패키지_'+clock.name+'.zip (무압축 store · 파일 이름 UTF-8)');
+  L.push('만든 곳   : 이용자 브라우저 안 — 서버 호출 0회 · 외부 전송 0바이트');
+  L.push('');
+  L.push('1. 이 패키지에 담긴 조건 (화면 상태 그대로)');
+  L.push('------------------------------------------------');
+  L.push('· 교차표(01)      「기관공통 단위과제 준칙」 '+fmt(UNITS.n)+'행(지문 '+UNITS.sha+') · 생산연도 '+ctx.year+'년 가정');
+  L.push('                  판정 '+fmt(ctx.m.totals['계'])+'건 — 이관 '+fmt(ctx.m.totals['이관'])+' · 폐기(평가심의) '+fmt(ctx.m.totals['평가심의'])+' · 보류 '+fmt(ctx.m.totals['보류']));
+  L.push('· 연도별 추이(02) '+ctx.tr.types.map(x=>x.label).join(' · ')+' · 생산연도 '+ctx.tr.from_year+'~'+ctx.tr.to_year+'년 · 기준 연도 '+ctx.tr.base_year+'년 · 표본 '+fmt(ctx.tr.sample.records)+'철');
+  L.push('· 4번 다건 표     '+fmt(t['계'])+'건 — 이관 '+fmt(t['이관'])+' · 평가심의 '+fmt(t['평가심의'])+' · 보류 '+fmt(t['보류'])+' (법정 최소 미달 '+fmt(f.legalMiss||0)+' · 처리과 기한 지남 '+fmt(f.overdue||0)+' · 확인·보류 '+fmt(f.needsCheck||0)+')');
+  L.push('· 심의 대상       '+fmt(BSEL.size)+'건 (4번 표에서 고른 철)');
+  L.push('· 의결 결과       '+fmt(ctx.rc['계'])+'건 중 입력 '+fmt(ctx.rc['계']-ctx.rc['미정'])+'건 · 미정 '+fmt(ctx.rc['미정'])+'건'+(ctx.rc['미정']?' → 03은 확정된 결과만 적은 초안입니다(8번 의결서에서 결과를 고르면 채워집니다)':''));
+  L.push('· 재책정 후보     '+fmt(ctx.rv['계'])+'건 · 재책정 권고 '+fmt(ctx.rv['재책정'])+'건 · 검토 중 '+fmt(ctx.rv['검토중']||0)+'건'+(ctx.rv['재책정']?'':' → 04는 후보·원안·법정 최소를 담고 권고는 담당자가 고릅니다'));
+  L.push('· 사전점검(05)    다섯 문항 중 '+ctx.answered+'개 응답 · 권고 '+(ctx.pre.adv&&ctx.pre.adv.recommend?ctx.pre.adv.recommend:'확인 필요')+(ctx.answered<5?' → 미응답 항목은 ‘확인 필요’로 남습니다':''));
+  L.push('· 감사 점검(06)   '+ctx.sv.org.label+' '+fmt(ctx.sv.counts['계'])+'항목 · 종합 '+(ctx.sv.counts['판정']||'확인 필요')+' · 증빙 연계 일괄 판정 '+fmt((ctx.b.rows||[]).length)+'건 + 의결 '+fmt(ctx.rc['계'])+'건');
+  L.push('');
+  L.push('2. 들어 있는 파일 (일곱 개 · 모두 UTF-8 BOM)');
+  L.push('------------------------------------------------');
+  L.push('00 00-안내.txt — 이 문서 (담긴 조건·생성 시각·출처·파일별 SHA-256)');
+  files.forEach((x,i)=>{L.push(String(i+1).padStart(2,'0')+' '+x.name+' — '+fmt(x.bytes)+'B');L.push('     '+x.desc)});
+  L.push('');
+  L.push('3. 파일별 SHA-256 (내려받은 파일이 같은지 확인할 때)');
+  L.push('------------------------------------------------');
+  files.forEach((x,i)=>{L.push(String(i+1).padStart(2,'0')+' '+x.name);L.push('     '+x.sha)});
+  L.push('');
+  L.push('4. 여는 법');
+  L.push('------------------------------------------------');
+  L.push('· .csv — 엑셀에서 바로 엽니다(UTF-8 BOM). 첫 줄이 열 이름이고 쉼표로 나뉩니다.');
+  L.push('· .doc — Word·한글이 여는 A4 공문서(HTML 형식)입니다. 이름은 .doc이지만 내용은 웹 문서라 Word에서 서식이 그대로 보입니다.');
+  L.push('· .txt — 메모장에서 엽니다(UTF-8 BOM).');
+  L.push('');
+  L.push('5. 꼭 알아 둘 것');
+  L.push('------------------------------------------------');
+  L.push('· 판정·집계는 mcp/lib/{batch,matrix,trend,notification,rereview,precheck,survey}.js — MCP 서버(bm.js)와 같은 코드가 냅니다.');
+  L.push('· 문서의 기관명·담당자·결재란은 비어 있습니다. 담당자가 채우고 결재를 받으세요.');
+  L.push('· 처분·이관 집행과 기록물평가심의회 의결은 사람이 합니다. 이 패키지는 그 판단을 대신하지 않습니다.');
+  L.push('· 법령 기준일 2026-11-21, 기산일은 시행령 제26조에 따릅니다. 기관 기록관리기준표·보유현황과 다시 대조하세요.');
+  L.push('· 조건을 바꾸면 문서 내용도 달라집니다. 같은 조건이라도 생성 시각과 파일 해시는 달라집니다.');
+  L.push('');
+  L.push('6. 무결성 확인');
+  L.push('------------------------------------------------');
+  L.push('이 ZIP은 압축하지 않았고(store), 항목 이름에 UTF-8 플래그를 세웠습니다. 아래로 확인할 수 있습니다.');
+  L.push('  python -c "import zipfile;z=zipfile.ZipFile(\'기록물_처분감사_통합패키지_'+clock.name+'.zip\');print(z.testzip(),z.namelist())"');
+  L.push('  → None 과 파일 일곱 개 이름이 나오면 정상입니다.');
+  L.push('');
+  return L.join('\r\n');
+}
+async function pkgAssemble(){
+  const clock=pkgClock(), year=UMYEAR||Number(todayKST().slice(0,4));
+  const ctx={clock,year};
+  ctx.b=bJudge(); ctx.t=ctx.b.totals||{}; ctx.f=ctx.b.flags||{};
+  ctx.m=BJ().disposeMatrix(UNITS.rows,{year,minima:DEMO.minima||[]});
+  ctx.tr=tRun();
+  ctx.rc={계:0,'폐기':0,'이관':0,'재책정':0,'보류':0,'미정':0};
+  try{ctx.rc=BJ().resolutionCounts(BJ().resolutionItems(resRows()))}catch(e){}
+  ctx.rv={계:0,'재책정':0,'검토중':0};
+  try{ctx.rv=BJ().rereviewCounts(BJ().rereviewItems(reRows(),{baseYear:Number(todayKST().slice(0,4))}))}catch(e){}
+  ctx.pre=kBuildRes(); ctx.sv=vBuildRes();
+  ctx.answered=BJ().PRECHECK_STEPS.filter(s=>PANS[s.key]).length;
+  const bodies=[
+    ['01-보존기간-처분-교차표.csv',pkgMatrixCsv(ctx)],
+    ['02-연도별-처분추이.csv',BJ().trendCSV(ctx.tr)],
+    ['03-심의-결과-통보서.doc',pkgDoc(()=>BJ().notificationDocHTML(notBuild()),'심의 결과 통보서')],
+    ['04-보존기간-재책정-검토서.doc',pkgDoc(()=>BJ().rereviewDocHTML(reBuild()),'보존기간 재책정 검토서')],
+    ['05-인계인수-사전점검표.doc',pkgDoc(()=>BJ().precheckDocHTML(kBuildRes()),'인계인수·처분 사전점검표')],
+    ['06-감사-대비-실태점검표.doc',pkgDoc(()=>BJ().surveyDocHTML(vBuildRes()),'감사 대비 실태 점검표')],
+  ];
+  const listed=bodies.map(([name,text])=>({name,bytes:PKG_TD.encode(pkgBom(text))}));
+  const sha=[];for(const e of listed)sha.push(await pkgSha256(e.bytes));
+  const guide=pkgGuide(ctx,listed.map((e,i)=>({name:e.name,bytes:e.bytes.length,sha:sha[i],desc:PKG_DESC[e.name]||''})),clock);
+  const entries=[{name:'00-안내.txt',bytes:PKG_TD.encode(pkgBom(guide))}].concat(listed);
+  return {entries,blob:pkgZip(entries,clock),name:`기록물_처분감사_통합패키지_${clock.name}.zip`};
+}
+function pkgFillSizes(entries){
+  const lis=[...document.querySelectorAll('#pkg-files li')];
+  entries.forEach((e,i)=>{const el=lis[i]&&lis[i].querySelector('.pkg-sz');if(el)el.textContent=fmt(e.bytes.length)+'B'});
+}
+let PKG_BUSY=false;
+async function pkgRun(){
+  if(PKG_BUSY||!window.BM_BATCH)return;
+  PKG_BUSY=true;
+  const bar=document.getElementById('pkg'), btn=document.getElementById('pkg-dl'), st=document.getElementById('pkg-status');
+  const label=btn.textContent;
+  bar.dataset.state='';btn.disabled=true;btn.textContent='📦 만드는 중…';
+  st.textContent='교차표·추이·A4 문서 네 부를 브라우저 안에서 만듭니다 — 잠시만 기다려 주세요.';
+  await new Promise(r=>setTimeout(r,40));
+  try{
+    const out=await pkgAssemble();
+    const url=URL.createObjectURL(out.blob);
+    const a=document.createElement('a');a.href=url;a.download=out.name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    bar.dataset.state='done';
+    st.textContent=`${out.name} — 파일 ${out.entries.length}개 · ${fmt(out.blob.size)}B · 무압축(store) · 파일 이름 UTF-8 · 서버 전송 0바이트. 목록에 파일별 크기를 적었습니다.`;
+    pkgFillSizes(out.entries);
+  }catch(e){
+    bar.dataset.state='err';
+    st.textContent=`패키지를 만들지 못했습니다 — ${String((e&&e.message)||e)}. 화면을 새로 고친 뒤 다시 눌러 주세요.`;
+  }finally{
+    btn.disabled=false;btn.textContent=label;PKG_BUSY=false;
+  }
+}
+function initPkg(){
+  const btn=document.getElementById('pkg-dl');
+  if(!btn)return;
+  btn.addEventListener('click',()=>pkgRun());
+  // 다른 화면(/)의 ‘통합 패키지’ 단추가 promo/?pkg=1로 들어오면 한 번에 만들어 준다.
+  let q='';
+  try{q=new URLSearchParams(location.search).get('pkg')||''}catch(e){}
+  if(q==='1')setTimeout(()=>{document.getElementById('pkg').scrollIntoView({block:'center'});pkgRun()},400);
+}
 function initDemo(){
   if(!DEMO||!DEMO.search||!DEMO.transfer||!DEMO.compare)return;
   document.getElementById('shashort').textContent='sha256 '+DEMO.sha.retention.slice(0,16)+'…';
@@ -2326,6 +2565,7 @@ function initDemo(){
   initPrecheck(open);
   initSurvey(open);
   initTrend(open);
+  initPkg();
 }
 initDemo();
 }

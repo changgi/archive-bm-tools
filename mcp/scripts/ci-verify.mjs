@@ -333,6 +333,37 @@ check('페이지가 감사 대비 점검 함수를 엔진에서 받음',
   promoHtml.includes('surveyChecklist') && promoHtml.includes('buildSurvey') && promoHtml.includes('surveyDocHTML')
   && promoHtml.includes('surveyEvidence') && promoHtml.includes('surveyFileName'));
 
+// 16) 📦 처분·감사 통합 패키지(.zip) — 무압축(store) ZIP을 브라우저 안에서 만들고, 7파일을 한 번에
+const pkgSrc = (promoHtml.match(/const PKG_CRC=[\s\S]*?function initDemo\(\)/) || [''])[0];
+const PKG_NAMES = ['00-안내.txt', '01-보존기간-처분-교차표.csv', '02-연도별-처분추이.csv',
+  '03-심의-결과-통보서.doc', '04-보존기간-재책정-검토서.doc', '05-인계인수-사전점검표.doc', '06-감사-대비-실태점검표.doc'];
+check('통합 패키지 툴바·내려받기 단추·상태줄·7파일 목록이 페이지에 있음',
+  promoHtml.includes('id="pkg"') && promoHtml.includes('id="pkg-dl"') && promoHtml.includes('id="pkg-status"')
+  && promoHtml.includes('id="pkg-files"') && PKG_NAMES.every((n) => promoHtml.includes(n)));
+check('패키지 툴바가 판 번호를 받음(자리표시자 없이 v2.x)',
+  /id="pkg"[^>]*data-version="v2\.\d+\.\d+"/.test(promoHtml));
+check('무압축(store) ZIP 작성기 — local/central/EOCD 서명 · method 0 · CRC32',
+  pkgSrc.includes('0x04034b50') && pkgSrc.includes('0x02014b50') && pkgSrc.includes('0x06054b50')
+  && pkgSrc.includes('lv.setUint16(8,0,true)') && pkgSrc.includes('0xEDB88320') && pkgSrc.includes('function pkgCRC32'));
+check('파일 이름 UTF-8 플래그(0x0800) — local·central 두 헤더 모두',
+  (pkgSrc.match(/setUint16\((?:6|8),0x0800,true\)/g) || []).length >= 2 && pkgSrc.includes('new TextEncoder()'));
+check('모든 텍스트 파일 UTF-8 BOM — 안내·CSV·문서를 같은 함수로 감쌈',
+  pkgSrc.includes("const pkgBom=s=>'\\ufeff'") && pkgSrc.includes('PKG_TD.encode(pkgBom(text))') && pkgSrc.includes('PKG_TD.encode(pkgBom(guide))'));
+check('문서 네 부는 페이지 엔진이 만든 그대로(통보서·재책정·사전점검·실태점검)',
+  ['notificationDocHTML(notBuild())', 'rereviewDocHTML(reBuild())', 'precheckDocHTML(kBuildRes())', 'surveyDocHTML(vBuildRes())']
+    .every((s) => pkgSrc.includes(s)));
+check('교차표는 matrix.js disposeMatrix · 추이는 trend.js trendCSV 그대로',
+  pkgSrc.includes('BJ().disposeMatrix(UNITS.rows') && pkgSrc.includes('BJ().trendCSV(ctx.tr)'));
+check('패키지 생성이 바깥으로 보내지 않음(서버 전송 0 — fetch/XHR/beacon 없음)',
+  pkgSrc.length > 1000 && !/fetch\(|XMLHttpRequest|sendBeacon|navigator\.serviceWorker/.test(pkgSrc));
+check('안내 파일에 조건·생성 시각(KST)·출처·파일별 SHA-256·무결성 절차가 들어감',
+  ['담긴 조건', '생성 시각', '출처', 'SHA-256', '무결성 확인', 'zipfile.ZipFile'].every((s) => pkgSrc.includes(s))
+  && pkgSrc.includes("crypto.subtle.digest('SHA-256'"));
+check('진입 페이지(/)·공모전(/contest/)에서 통합 패키지로 한 번에 들어감',
+  fs.readFileSync(path.join(ROOT, '..', 'docs/index.html'), 'utf8').includes('promo/?pkg=1#pkg')
+  && fs.readFileSync(path.join(ROOT, '..', 'docs/contest/index.html'), 'utf8').includes('../promo/?pkg=1#pkg')
+  && pkgSrc.includes("get('pkg')"));
+
 let all = true;
 for (const [label, ok, detail] of results) {
   all = all && ok;

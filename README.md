@@ -7,7 +7,7 @@
 생산현황 통보부터 이관·보존·공개·평가·폐기까지 —<br>
 반복되는 점검과 서식 작성은 스크립트가, 판단과 제출은 사람이.
 
-![version](https://img.shields.io/badge/records--skills-v2.24.0-1f6feb)
+![version](https://img.shields.io/badge/records--skills-v2.27.0-1f6feb)
 ![skills](https://img.shields.io/badge/스킬-45종-2da44e)
 ![tests](https://img.shields.io/badge/시험-176%2F176%20통과-2da44e)
 ![python](https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&logoColor=white)
@@ -15,7 +15,7 @@
 ![license](https://img.shields.io/badge/코드-MIT-lightgrey)
 ![docs](https://img.shields.io/badge/문서-CC%20BY%204.0-lightgrey)
 
-**[🌐 소개 페이지](https://archive-bm-tools-web.archives.ai.kr/)** · **[🧪 1클릭 체험](https://archive-bm-tools-web.archives.ai.kr/promo/#demo)** · **[🎤 공모전 발표자료](https://archive-bm-tools-web.archives.ai.kr/contest/)** · **[📖 사용 안내](docs/README.md)** · [🚀 처음 시작하기](docs/getting-started.md) · [🧰 스킬 사용법](docs/skills.md) · [🧪 예제](examples/시나리오) · [📅 업무 달력](docs/calendar.md) · [❓ FAQ](docs/faq.md)
+**[🌐 소개 페이지](https://archive-bm-tools-web.archives.ai.kr/)** · **[🧪 1클릭 체험](https://archive-bm-tools-web.archives.ai.kr/promo/#demo)** · **[📦 통합 패키지(.zip)](https://archive-bm-tools-web.archives.ai.kr/promo/#pkg)** · **[🎤 공모전 발표자료](https://archive-bm-tools-web.archives.ai.kr/contest/)** · **[📖 사용 안내](docs/README.md)** · [🚀 처음 시작하기](docs/getting-started.md) · [🧰 스킬 사용법](docs/skills.md) · [🧪 예제](examples/시나리오) · [📅 업무 달력](docs/calendar.md) · [❓ FAQ](docs/faq.md)
 
 </div>
 
@@ -35,6 +35,14 @@
 | PDF/A 변환 후 "됐겠지" | veraPDF로 적합·부적합(조항)까지 확인 |
 
 ---
+
+## 🆕 v2.27.0에서 달라진 것
+
+- 📦 **원클릭 기록물 처분·감사 통합 패키지(.zip)** — [1클릭 체험 · 통합 패키지](https://archive-bm-tools-web.archives.ai.kr/promo/#pkg). 체험 페이지의 1~13번 탭이 만든 결과를 **파일 일곱 개**로 묶어 한 번에 내려받습니다: **`00-안내.txt`**(지금 화면의 필터·조건, 생성 시각 KST, 출처, 파일별 SHA-256), **`01-보존기간-처분-교차표.csv`**(「기관공통 단위과제 준칙」 1,329행 × 보존기간 7종 × 처분 3종 · 생산연도 가정 · 합계·비율), **`02-연도별-처분추이.csv`**(기관유형 × 연도별 이관·폐기·보류), **`03-심의-결과-통보서.doc`**, **`04-보존기간-재책정-검토서.doc`**, **`05-인계인수-사전점검표.doc`**, **`06-감사-대비-실태점검표.doc`**. 문서 네 부는 각 탭이 내려주는 것과 **같은 엔진·같은 본문**이고, 의결 결과나 사전점검 답을 아직 고르지 않았으면 미정·확인 필요로 남긴 **초안**이며 그 사실을 안내 파일에 적습니다.
+- 🧩 **브라우저 안 무압축(store) ZIP 생성기** — 라이브러리 없이 페이지 안에서 ZIP을 씁니다(CRC32 · central directory). 파일 이름에 **UTF-8 플래그(0x0800)**를 세우고 모든 텍스트 파일을 **UTF-8 BOM**으로 적어, 윈도우 탐색기에서 풀어도 한글 파일명이 깨지지 않고 엑셀·워드에서 바로 열립니다. ZIP은 브라우저 안에서만 만들어지며 **서버 전송 0바이트**입니다.
+- 🔗 **진입점 3곳** — 소개 페이지 `/`와 공모전 발표자료 `/contest/`의 상단 메뉴·히어로에서 `promo/?pkg=1`로 들어오면 체험 페이지로 넘어가면서 패키지를 바로 만듭니다.
+- ✅ 일괄 판정 시험 183/183 · 추이 시험 47/47 · 정적 검증 115/115 (기존 시험은 그대로)
+- 🔖 records-skills v2.27.0
 
 ## 🆕 v2.26.0에서 달라진 것
 
