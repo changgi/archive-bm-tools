@@ -618,15 +618,6 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
       <div class="chips" id="u-per" role="group" aria-label="보존기간 칩으로 거르기"></div>
       <p class="call" id="call-f"></p>
       <p class="small" id="u-count" aria-live="polite"></p>
-      <table class="stack utable" id="u-table">
-        <thead><tr><th>분류번호</th><th>단위과제</th><th>보존기간</th><th>판정</th></tr></thead>
-        <tbody id="u-body"></tbody>
-      </table>
-      <div class="brow">
-        <button type="button" class="ghost" id="u-more" hidden>50행 더 보기</button>
-        <button type="button" id="u-csv" disabled>CSV 내려받기</button>
-        <span class="small">브라우저 안에서 찾고 만듭니다 — 서버로 보내는 바이트 0</span>
-      </div>
       <div class="agbar" id="u-briefbar" role="region" aria-label="결재용 A4 1장 보존기간·처분 요약 브리핑 내려받기">
         <div>
           <p class="agbar-t" id="u-brieftxt">🧾 결재·공유용 A4 1장 브리핑 — 지금 조건 그대로</p>
@@ -639,6 +630,15 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
         </div>
       </div>
       <p class="small" id="u-brief-status" aria-live="polite">행이 걸리면 브리핑 단추가 열립니다 — 기관명은 문서 머리와 결재란에 쓰입니다.</p>
+      <table class="stack utable" id="u-table">
+        <thead><tr><th>분류번호</th><th>단위과제</th><th>보존기간</th><th>판정</th></tr></thead>
+        <tbody id="u-body"></tbody>
+      </table>
+      <div class="brow">
+        <button type="button" class="ghost" id="u-more" hidden>50행 더 보기</button>
+        <button type="button" id="u-csv" disabled>CSV 내려받기</button>
+        <span class="small">브라우저 안에서 찾고 만듭니다 — 서버로 보내는 바이트 0</span>
+      </div>
       <p class="srcs" id="u-src"></p>
     </div>
     <div class="tabpanel" id="panel-g" role="tabpanel" aria-labelledby="tab-g" hidden>
@@ -6228,8 +6228,8 @@ function uCount(){
   csv.textContent=`CSV 내려받기 (${fmt(n)}행 · UTF-8 BOM)`;
   // 결재용 A4 1장 브리핑 — 지금 조건(UORG·UMYEAR·UQ·UPERIOD·UDISP) 그대로. 행이 없으면 잠근다.
   const bb=document.getElementById('u-brief'), be=document.getElementById('u-brief-en');
-  if(bb){bb.disabled=!n;bb.textContent=`📄 한국어 .doc — ${fmt(n)}행`}
-  if(be){be.disabled=!n;be.textContent=`English .doc — ${fmt(n)}행`}
+  if(bb){bb.disabled=!n;bb.textContent='📄 한국어 .doc'}
+  if(be){be.disabled=!n;be.textContent='English .doc'}
   const bs=document.getElementById('u-brief-status');
   if(bs)bs.textContent=n?`담길 조건 — ${bits.join(' · ')} · A4 1장 · Word·한글 호환 .doc(UTF-8 BOM) · 이 브라우저 안에서만 생성(서버 전송 0바이트)`:'0행 — 조건을 바꾸면 브리핑이 열립니다.';
   document.getElementById('call-f').textContent=`이 페이지 안에서 실행 · 단위과제 준칙 ${fmt(t)}행(보존기간 7종)에서 찾기 → ${fmt(n)}행 · 외부 전송 0건`;
