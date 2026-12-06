@@ -950,7 +950,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 
 <script>
 /* 일괄 판정·처분 일정·심의안건서·의결서·통보서·교차 매트릭스·재책정 검토서·사전점검·감사 대비 실태 점검·연도별 추이 엔진 — mcp/lib/{rules,transfer,batch,schedule,agenda,resolution,notification,matrix,rereview,precheck,survey,trend}.js 본문 그대로(빌드 때 make.py가 넣는다).
-   rules.js sha256:f37e96cd864d99e5 · transfer.js sha256:ce416630783a124b · batch.js sha256:613d1b3ca3c01738 · schedule.js sha256:be79f1ac83592209 · agenda.js sha256:b8b5733d3b1d55a2 · resolution.js sha256:61670520fa45301a · notification.js sha256:bef52c75798f5276 · matrix.js sha256:6ff91af2babbdd49 · rereview.js sha256:d8627bc73483d116 · precheck.js sha256:614e4400c212451e · survey.js sha256:2675793a7d671814 · trend.js sha256:d2f4b4cafd022d0f */
+   rules.js sha256:f37e96cd864d99e5 · transfer.js sha256:ce416630783a124b · batch.js sha256:613d1b3ca3c01738 · schedule.js sha256:be79f1ac83592209 · agenda.js sha256:b8b5733d3b1d55a2 · resolution.js sha256:61670520fa45301a · notification.js sha256:bef52c75798f5276 · matrix.js sha256:6ff91af2babbdd49 · rereview.js sha256:d8627bc73483d116 · precheck.js sha256:614e4400c212451e · survey.js sha256:2675793a7d671814 · trend.js sha256:29efc32a5f5f8f16 */
 window.BM_BATCH=(function(){
 'use strict';
 // ── mcp/lib/rules.js ──
@@ -4603,6 +4603,10 @@ table.cmp td:first-of-type{font-weight:700}
 tr.pick th,tr.pick td{background:#fdf3f0}
 .tr{background:#f2f2f2;font-weight:700}
 p.law{font-size:8.5pt;color:#222;margin:0 0 2pt;text-indent:-9pt;padding-left:9pt;line-height:1.45}
+/* 인쇄·Word에서 표 앞 제목이 떨어지지 않고, 표가 한 줄만 넘어가지 않게 */
+h2{page-break-after:avoid}
+table{page-break-inside:avoid}
+tr{page-break-inside:avoid}
 .small{font-size:8pt;color:#555;line-height:1.45}
 .tot{background:#f2f2f2;font-weight:700}
 table.sign th,table.sign td{height:12mm}

@@ -320,6 +320,10 @@ table.cmp td:first-of-type{font-weight:700}
 tr.pick th,tr.pick td{background:#fdf3f0}
 .tr{background:#f2f2f2;font-weight:700}
 p.law{font-size:8.5pt;color:#222;margin:0 0 2pt;text-indent:-9pt;padding-left:9pt;line-height:1.45}
+/* 인쇄·Word에서 표 앞 제목이 떨어지지 않고, 표가 한 줄만 넘어가지 않게 */
+h2{page-break-after:avoid}
+table{page-break-inside:avoid}
+tr{page-break-inside:avoid}
 .small{font-size:8pt;color:#555;line-height:1.45}
 .tot{background:#f2f2f2;font-weight:700}
 table.sign th,table.sign td{height:12mm}
