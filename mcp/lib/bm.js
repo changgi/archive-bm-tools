@@ -23,6 +23,8 @@ import { SURVEY_AREAS, SURVEY_ORGS, SURVEY_LAWS, surveyOrg, surveyItems, surveyL
 // 다기관·연도별 처분 추이 — 기관유형별 이관·폐기·보류를 해마다 세고 CSV·A4 요약 리포트로 묶는다. 페이지도 같은 본문을 돌린다.
 import { TREND_TYPES, TREND_DEFAULT_TYPES, TREND_HORIZON, TREND_MAX_SPAN, TREND_SERIES, TREND_LAWS, trendTypeList,
   trendOf, trendRun, trendCSV, trendDocHTML, trendFileName, trendCSVName } from './trend.js';
+// A4 1장 보존기간·처분 요약 브리핑(KO/EN) — 지금 조건의 판정 결과를 결재용 한 장으로 묶는다. 페이지도 같은 본문을 돌린다.
+import { BRIEF_PERIODS, BRIEF_DISPOSITIONS, BRIEF_LAWS, briefBuild, briefDocHTML, briefFileName } from './brief.js';
 
 export { RANK, rankOf, todayKST, transferSchedule, judgeBatch, judgeRow, parsePeriod, bucketOf, expiryOf, toCSV, toDocHTML, parseRows, PERIOD_BUCKETS, DISPOSITIONS, MAX_ROWS };
 export { rereviewCandidates, rereviewItems, rereviewCounts, buildRereview, rereviewFileName, rereviewDocHTML,
@@ -34,6 +36,7 @@ export { SURVEY_AREAS, SURVEY_ORGS, SURVEY_LAWS, surveyOrg, surveyItems, surveyL
   surveyAreaCounts, buildSurvey, surveyFileName, surveyEvidence, surveyDocHTML };
 export { TREND_TYPES, TREND_DEFAULT_TYPES, TREND_HORIZON, TREND_MAX_SPAN, TREND_SERIES, TREND_LAWS, trendTypeList,
   trendOf, trendRun, trendCSV, trendDocHTML, trendFileName, trendCSVName };
+export { BRIEF_PERIODS, BRIEF_DISPOSITIONS, BRIEF_LAWS, briefBuild, briefDocHTML, briefFileName };
 // 법정 최소 기준표(MIN)를 붙여 부르는 얇은 껍데기 — 호출부는 예전과 같다.
 export const compareMinimum = (rowsIn, minima) => compareMinimumWith(rowsIn, minima || load().MIN);
 

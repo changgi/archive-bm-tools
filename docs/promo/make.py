@@ -6,6 +6,7 @@ template.html에 다음을 넣어 index.html을 쓴다.
   2) docs/promo/demo.json(1클릭 체험 답) → __DEMO__
   3) 규칙 엔진 본문(mcp/lib/rules.js · transfer.js · batch.js · schedule.js · agenda.js · resolution.js · notification.js · matrix.js · rereview.js · precheck.js) → __ENGINE__
      — 브라우저에서 도는 코드가 곧 MCP 서버(bm.js)가 쓰는 코드다. import만 걷어 내고 그대로 넣는다.
+     brief.js도 같은 방식 — 6번 탭의 A4 1장 결재 브리핑(KO/EN)이 서버와 같은 판정 결과를 쓴다.
   4) MCP 도구 수(route.js의 server.tool 수) → __TOOLS__ — 도구를 더하면 배지가 따라온다.
   5) 「기관공통 단위과제 준칙」 CSV 1,329행 → __UNITS__ (행 수 __UNITS_N__ · 지문 __UNITS_SHA__)
      — 검색 탭이 브라우저 안에서 찾고 CSV로 내보내는 자료. 서버에서 받아 오지 않고 페이지에 싣는다.
@@ -37,6 +38,7 @@ ENGINE_FILES = [
     ("mcp/lib/precheck.js", "__PRECHECK_SHA__"),
     ("mcp/lib/survey.js", "__SURVEY_SHA__"),
     ("mcp/lib/trend.js", "__TREND_SHA__"),
+    ("mcp/lib/brief.js", "__BRIEF_SHA__"),
 ]
 
 # 단위과제 검색 탭이 쓰는 자료 — 준칙 CSV를 열 이름 그대로 싣는다(브라우저가 이 순서로 읽는다).
@@ -116,7 +118,7 @@ html = html.replace("__UPDATED__", datetime.datetime.now(datetime.timezone(datet
 for rel, token in ENGINE_FILES:
     digest = hashlib.sha256(open(os.path.join(ROOT, rel), "rb").read()).hexdigest()[:16]
     html = html.replace(token, digest)
-for left in ("__SKILLS__", "__DEMO__", "__ENGINE__", "__TOOLS__", "__RULES_SHA__", "__TRANSFER_SHA__", "__BATCH_SHA__", "__SCHEDULE_SHA__", "__AGENDA_SHA__", "__RESOLUTION_SHA__", "__NOTIFICATION_SHA__", "__MATRIX_SHA__", "__REREVIEW_SHA__", "__PRECHECK_SHA__", "__SURVEY_SHA__", "__TREND_SHA__",
+for left in ("__SKILLS__", "__DEMO__", "__ENGINE__", "__TOOLS__", "__RULES_SHA__", "__TRANSFER_SHA__", "__BATCH_SHA__", "__SCHEDULE_SHA__", "__AGENDA_SHA__", "__RESOLUTION_SHA__", "__NOTIFICATION_SHA__", "__MATRIX_SHA__", "__REREVIEW_SHA__", "__PRECHECK_SHA__", "__SURVEY_SHA__", "__TREND_SHA__", "__BRIEF_SHA__",
              "__UNITS__", "__UNITS_N__", "__UNITS_SHA__", "__VERSION__", "__UPDATED__"):
     if left in html:
         raise SystemExit(f"{left} 자리가 남아 있습니다 — template.html을 확인하세요.")

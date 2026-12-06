@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>records-skills 소개</title>
+<title>records-skills — 기록관리 보존기간·처분 판정 열세 장 체험</title>
+<meta name="description" content="공공기관 기록관리 담당자를 위한 records-skills 1클릭 체험 — 법정 보존기간 10,084행으로 조회·폐기·이관 판정, 단위과제 1,329행 검색, 평가심의 안건서·의결서·통보서·재책정 검토서·감사 점검표·연도별 추이, 그리고 결재용 A4 1장 브리핑(KO/EN)을 브라우저에서 바로.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23c9a46a'/%3E%3Crect x='6' y='9' width='20' height='14' rx='1' fill='%23fffdf8'/%3E%3Crect x='6' y='9' width='20' height='3' fill='%23b8321c'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
@@ -16,7 +17,7 @@
 :root{color-scheme:light dark;
 --bg:light-dark(#efe7da,#16130f);--board:light-dark(#c9a46a,#6f5532);--board2:light-dark(#b68f55,#5a4428);
 --panel:light-dark(#fffdf8,#221d17);--ink:light-dark(#1d1a16,#efe7da);--mute:light-dark(#5b5248,#b3a795);
---line:light-dark(#d8cdbb,#3a3128);--red:light-dark(#b8321c,#e0583f);--ok:light-dark(#2f6b3a,#7bd08a);--shelf:light-dark(#3b2f22,#0b0907)
+--line:light-dark(#d8cdbb,#3a3128);--red:light-dark(#b8321c,#e0583f);--ok:light-dark(#2f6b3a,#7bd08a);--shelf:light-dark(#3b2f22,#0b0907);
 /* 보존기간 분포 — 긴 기간일수록 진한 7단 사다리(영구 → 1년) */
 --z1:light-dark(#2b2118,#f7ecd9);--z2:light-dark(#4a3626,#e0cbaa);--z3:light-dark(#6b4f33,#c3aa83);--z4:light-dark(#8d6b45,#a48d68);
 --z5:light-dark(#ab8a5d,#84704f);--z6:light-dark(#c6a97a,#63543a);--z7:light-dark(#ddc79c,#45392a)}
@@ -406,6 +407,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
     <span class="badge">🗂️ <b>인계인수·처분 사전점검</b> 5문항 마법사 · 적용 조문 즉시 · 권고 처분(이관·폐기·보류·재책정) · 점검표 12항목 A4 .doc</span>
     <span class="badge">🏛️ <b>감사 대비 실태 점검</b> 기관 유형 3종 · 조문별 28항목 · 판정·심의 결과 증빙 연계 · A4 .doc</span>
     <span class="badge">📈 <b>연도별 추이</b> 기관유형 6종 × 연도 10년 · 이관·폐기·보류 건수·비율 · CSV(UTF-8 BOM) · 평가심의 요약 리포트 A4 .doc</span>
+    <span class="badge">🧾 <b>결재용 A4 1장 브리핑</b> 기관유형·생산연도·검색 조건 그대로 · 분포·처분·결재란 · KO/EN .doc</span>
     <span class="badge">데이터 지문 <code id="shashort">sha256 …</code><button id="copysha" type="button">복사</button></span>
   </div>
   <div class="matrix" id="matrix">
@@ -594,6 +596,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
     </div>
     <div class="tabpanel" id="panel-f" role="tabpanel" aria-labelledby="tab-f" hidden>
       <p class="ask">🔍 단위과제 1,329행 전체 검색 — “이 업무, 준칙에 있는 과제인가요?”</p>
+      <p class="small">찾은 결과는 지금 고른 <b>기관유형 · 생산연도 · 검색어 · 보존기간 · 처분구분</b> 그대로 <b>결재·공유용 A4 1장 브리핑(.doc, 한국어/English)</b>으로 내려받습니다 — 결재란과 법령 근거까지 한 장에 담고, 서버로 보내는 바이트는 0입니다.</p>
       <div class="dist" id="u-dist">
         <h3 class="sub">📊 보존기간 분포 — <span id="u-dist-what">전체 1,329행</span></h3>
         <div class="dist-bar" id="u-dist-bar" role="img" aria-label="보존기간 분포"></div>
@@ -624,6 +627,18 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
         <button type="button" id="u-csv" disabled>CSV 내려받기</button>
         <span class="small">브라우저 안에서 찾고 만듭니다 — 서버로 보내는 바이트 0</span>
       </div>
+      <div class="agbar" id="u-briefbar" role="region" aria-label="결재용 A4 1장 보존기간·처분 요약 브리핑 내려받기">
+        <div>
+          <p class="agbar-t" id="u-brieftxt">🧾 결재·공유용 A4 1장 브리핑 — 지금 조건 그대로</p>
+          <p class="small" id="u-briefnote">기관유형 · 생산연도 · 검색어 · 보존기간 · 처분구분을 그대로 담아, 보존기간 분포 · 처분 요약 · 대표 과제 · 확인할 것 · 법령 근거 · 결재란을 <b>A4 한 장</b>에 담습니다. Word·한글에서 열리는 .doc(UTF-8 BOM)이고 모두 이 브라우저 안에서 만듭니다(서버 전송 0바이트).</p>
+        </div>
+        <div class="brow" style="margin:0">
+          <label class="picklbl" for="u-brief-org">기관명<input id="u-brief-org" type="text" value="○○기관" autocomplete="off" style="width:7.5em"></label>
+          <button type="button" id="u-brief" disabled>📄 한국어 .doc</button>
+          <button type="button" class="ghost" id="u-brief-en" disabled>English .doc</button>
+        </div>
+      </div>
+      <p class="small" id="u-brief-status" aria-live="polite">행이 걸리면 브리핑 단추가 열립니다 — 기관명은 문서 머리와 결재란에 쓰입니다.</p>
       <p class="srcs" id="u-src"></p>
     </div>
     <div class="tabpanel" id="panel-g" role="tabpanel" aria-labelledby="tab-g" hidden>
@@ -904,7 +919,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
       <p class="srcs" id="src-t"></p>
     </div>
   </div>
-  <p class="small">답은 저장소에 커밋된 법령 자산으로 계산합니다. MCP 정적 검증 115/115 · 일괄 판정 시험 183/183 · 추이 시험 47/47 · 라이브 엔드포인트 18/18(2026-12-06)도 통과했습니다. 법정 기간은 <b>최소선</b>이라 기관 기준표가 더 길면 그대로 두고, 짧을 때만 늘립니다. 폐기·이관 집행과 심의회 의결은 언제나 담당자가 합니다.</p>
+  <p class="small">답은 저장소에 커밋된 법령 자산으로 계산합니다. MCP 정적 검증 135/135 · 일괄 판정 시험 183/183 · 추이 시험 47/47 · 브리핑 시험 57/57 · 라이브 엔드포인트 18/18(2026-12-06)도 통과했습니다. 법정 기간은 <b>최소선</b>이라 기관 기준표가 더 길면 그대로 두고, 짧을 때만 늘립니다. 폐기·이관 집행과 심의회 의결은 언제나 담당자가 합니다.</p>
   <p class="small">2026-12-18 공공AX 언컨퍼런스 <b>#t/56</b> 「고문서부터 기록물관리기준표까지 — 공무원이 만든 기록관리 MCP 3종 실전 운영기」에서 이 열세 장면으로 설명합니다. <a href="../contest/">발표자료·3D</a> · <a href="https://changgi.archives.ai.kr">포트폴리오</a></p>
   </div>
 </section>
@@ -991,7 +1006,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 
 <script>
 /* 일괄 판정·처분 일정·심의안건서·의결서·통보서·교차 매트릭스·재책정 검토서·사전점검·감사 대비 실태 점검·연도별 추이 엔진 — mcp/lib/{rules,transfer,batch,schedule,agenda,resolution,notification,matrix,rereview,precheck,survey,trend}.js 본문 그대로(빌드 때 make.py가 넣는다).
-   rules.js sha256:__RULES_SHA__ · transfer.js sha256:__TRANSFER_SHA__ · batch.js sha256:__BATCH_SHA__ · schedule.js sha256:__SCHEDULE_SHA__ · agenda.js sha256:__AGENDA_SHA__ · resolution.js sha256:__RESOLUTION_SHA__ · notification.js sha256:__NOTIFICATION_SHA__ · matrix.js sha256:__MATRIX_SHA__ · rereview.js sha256:__REREVIEW_SHA__ · precheck.js sha256:__PRECHECK_SHA__ · survey.js sha256:__SURVEY_SHA__ · trend.js sha256:__TREND_SHA__ */
+   rules.js sha256:__RULES_SHA__ · transfer.js sha256:__TRANSFER_SHA__ · batch.js sha256:__BATCH_SHA__ · schedule.js sha256:__SCHEDULE_SHA__ · agenda.js sha256:__AGENDA_SHA__ · resolution.js sha256:__RESOLUTION_SHA__ · notification.js sha256:__NOTIFICATION_SHA__ · matrix.js sha256:__MATRIX_SHA__ · rereview.js sha256:__REREVIEW_SHA__ · precheck.js sha256:__PRECHECK_SHA__ · survey.js sha256:__SURVEY_SHA__ · trend.js sha256:__TREND_SHA__ · brief.js sha256:__BRIEF_SHA__ */
 window.BM_BATCH=(function(){
 'use strict';
 __ENGINE__
@@ -1008,7 +1023,8 @@ return {judgeBatch, judgeRow, parsePeriod, bucketOf, expiryOf, toCSV, toDocHTML,
   SURVEY_AREAS, SURVEY_ORGS, SURVEY_LAWS, surveyOrg, surveyItems, surveyLink, surveyChecklist, surveyCounts, surveyAreaCounts,
   buildSurvey, surveyFileName, surveyEvidence, surveyDocHTML,
   TREND_TYPES, TREND_DEFAULT_TYPES, TREND_HORIZON, TREND_MAX_SPAN, TREND_SERIES, TREND_LAWS, trendTypeList, trendOf,
-  trendRun, trendCSV, trendDocHTML, trendFileName, trendCSVName};
+  trendRun, trendCSV, trendDocHTML, trendFileName, trendCSVName,
+  BRIEF_PERIODS, BRIEF_DISPOSITIONS, BRIEF_LAWS, briefBuild, briefDocHTML, briefFileName};
 })();
 </script>
 <script>
@@ -2173,6 +2189,12 @@ function uCount(){
   const csv=document.getElementById('u-csv');
   csv.disabled=!n;
   csv.textContent=`CSV 내려받기 (${fmt(n)}행 · UTF-8 BOM)`;
+  // 결재용 A4 1장 브리핑 — 지금 조건(UORG·UMYEAR·UQ·UPERIOD·UDISP) 그대로. 행이 없으면 잠근다.
+  const bb=document.getElementById('u-brief'), be=document.getElementById('u-brief-en');
+  if(bb){bb.disabled=!n;bb.textContent=`📄 한국어 .doc — ${fmt(n)}행`}
+  if(be){be.disabled=!n;be.textContent=`English .doc — ${fmt(n)}행`}
+  const bs=document.getElementById('u-brief-status');
+  if(bs)bs.textContent=n?`담길 조건 — ${bits.join(' · ')} · A4 1장 · Word·한글 호환 .doc(UTF-8 BOM) · 이 브라우저 안에서만 생성(서버 전송 0바이트)`:'0행 — 조건을 바꾸면 브리핑이 열립니다.';
   document.getElementById('call-f').textContent=`이 페이지 안에서 실행 · 단위과제 준칙 ${fmt(t)}행(보존기간 7종)에서 찾기 → ${fmt(n)}행 · 외부 전송 0건`;
 }
 function uRender(){
@@ -2288,6 +2310,24 @@ function initMatrix(){
     mApply(b.dataset.per||'',b.dataset.disp||'');
   });
 }
+// 결재·공유용 A4 1장 브리핑 — 지금 걸러진 행(UROWS)의 판정 결과를 brief.js로 한 장에 묶는다.
+//   판정은 이미 disposeMatrix가 낸 r.disp·r.dispYear·r.dispCheck를 그대로 받는다(다시 판정하지 않는다).
+function uBrief(lang){
+  if(!window.BM_BATCH||!UROWS.length)return;
+  const b=BJ().briefBuild(UROWS,{lang,org:UORG,year:UMYEAR,q:UQ.trim(),per:UPERIOD,disp:UDISP,
+    sourceTotal:UNITS.rows.length,today:todayKST(),lawDate:'2026-11-21'});
+  const orgEl=document.getElementById('u-brief-org');
+  const orgName=((orgEl&&orgEl.value)||'').trim()||'○○기관';
+  const pkgEl=document.getElementById('pkg');
+  const version=(pkgEl&&pkgEl.dataset.version)||'';
+  const opts={lang,orgName,dept:lang==='en'?'Records Center':'기록관',writer:lang==='en'?'Records Manager':'기록관리 담당자',date:todayKST(),version,org:UORG||'전체'};
+  const name=BJ().briefFileName(b,opts);
+  bDownload(name,BJ().briefDocHTML(b,opts),'application/msword');
+  const bs=document.getElementById('u-brief-status');
+  if(bs)bs.textContent=`${name} 내려받음 — ${fmt(b.total)}행 · 이관 ${fmt(b.disp.transfer)} · 평가심의 ${fmt(b.disp.expire)} · 보류 ${fmt(b.disp.hold)} · A4 1장 · 외부 전송 0바이트. Word·한글에서 열어 기관명과 결재란을 채우세요.`;
+  const txt=document.getElementById('u-brieftxt');
+  if(txt)txt.textContent=`🧾 결재·공유용 A4 1장 브리핑 — ${fmt(b.total)}행 · ${lang==='en'?'English':'한국어'} .doc 내려받음`;
+}
 function initUnits(open){
   if(!UNITS||!Array.isArray(UNITS.rows)||!UNITS.rows.length)return;
   openTab=open;
@@ -2319,6 +2359,9 @@ function initUnits(open){
   document.getElementById('u-csv').addEventListener('click',()=>{
     bDownload(`단위과제_준칙검색_${UROWS.length}건_${todayKST()}.csv`,uCSV(),'text/csv;charset=utf-8');
   });
+  const briefKo=document.getElementById('u-brief'), briefEn=document.getElementById('u-brief-en');
+  if(briefKo)briefKo.addEventListener('click',()=>uBrief('ko'));
+  if(briefEn)briefEn.addEventListener('click',()=>uBrief('en'));
   const body=document.getElementById('u-body');
   body.addEventListener('click',e=>{
     const jb=e.target.closest('button.ujump');
@@ -2365,7 +2408,7 @@ function pkgClock(){
   const y=d.getUTCFullYear(),mo=d.getUTCMonth()+1,da=d.getUTCDate(),h=d.getUTCHours(),mi=d.getUTCMinutes(),se=d.getUTCSeconds();
   return {y,mo,da,h,mi,se,stamp:`${y}-${p(mo)}-${p(da)} ${p(h)}:${p(mi)}:${p(se)}`,name:`${y}${p(mo)}${p(da)}`};
 }
-function pkgVersion(){const el=document.getElementById('pkg');return (el&&el.dataset.version)||'v2.26.0'}
+function pkgVersion(){const el=document.getElementById('pkg');return (el&&el.dataset.version)||'v2.28.0'}
 // ZIP 쓰기 — 압축하지 않는 store(0) · 파일 이름 UTF-8(0x0800) · CRC32. 브라우저 Blob으로 돌려준다.
 function pkgZip(entries,clock){
   const dt=(clock.h<<11)|(clock.mi<<5)|(clock.se>>1), dd=((clock.y-1980)<<9)|(clock.mo<<5)|clock.da;

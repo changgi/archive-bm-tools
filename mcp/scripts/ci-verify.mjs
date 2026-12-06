@@ -106,9 +106,9 @@ const pure = [ruleslib, transferlib, batchlib, agendalib, resolutionlib];
 const modImports = [...batchlib.matchAll(/from '([^']+)'/g)].map((m) => m[1]).concat([...bmlib.matchAll(/from '\.\/([^']+)'/g)].map((m) => `./${m[1]}`));
 check('규칙 모듈은 node: 를 쓰지 않음(브라우저에서 돔)', pure.every((s) => !s.includes("from 'node:") && !s.includes('require(')) && modImports.every((p) => p.startsWith('./')), modImports.join(','));
 check('bm.js가 규칙 모듈을 그대로 내보냄', bmlib.includes("from './rules.js'") && bmlib.includes("from './transfer.js'") && bmlib.includes("from './batch.js'") && bmlib.includes('judgeBatch'));
-const staleEngine = [['lib/rules.js', 'rules.js'], ['lib/transfer.js', 'transfer.js'], ['lib/batch.js', 'batch.js'], ['lib/schedule.js', 'schedule.js'], ['lib/agenda.js', 'agenda.js'], ['lib/resolution.js', 'resolution.js'], ['lib/notification.js', 'notification.js'], ['lib/matrix.js', 'matrix.js'], ['lib/rereview.js', 'rereview.js'], ['lib/precheck.js', 'precheck.js'], ['lib/survey.js', 'survey.js']]
+const staleEngine = [['lib/rules.js', 'rules.js'], ['lib/transfer.js', 'transfer.js'], ['lib/batch.js', 'batch.js'], ['lib/schedule.js', 'schedule.js'], ['lib/agenda.js', 'agenda.js'], ['lib/resolution.js', 'resolution.js'], ['lib/notification.js', 'notification.js'], ['lib/matrix.js', 'matrix.js'], ['lib/rereview.js', 'rereview.js'], ['lib/precheck.js', 'precheck.js'], ['lib/survey.js', 'survey.js'], ['lib/trend.js', 'trend.js'], ['lib/brief.js', 'brief.js']]
   .filter(([rel, name]) => !promoHtml.includes(`${name} sha256:${sha16(path.join(ROOT, rel))}`));
-check('소개 페이지 엔진 = 모듈 파일(해시 11종)', staleEngine.length === 0, staleEngine.map((x) => x[0]).join(','));
+check('소개 페이지 엔진 = 모듈 파일(해시 13종)', staleEngine.length === 0, staleEngine.map((x) => x[0]).join(','));
 check('일괄 판정 탭·내려받기 버튼이 페이지에 있음', promoHtml.includes('id="panel-d"') && promoHtml.includes('id="b-doc"') && promoHtml.includes('id="b-csv"') && promoHtml.includes('id="b-paste"'));
 check('소개 페이지 도구 수 = route.js 도구 수', promoHtml.includes(`도구 <b>${found.length}</b>종`), `페이지 ${(promoHtml.match(/도구 <b>(\d+)<\/b>종/) || [])[1] || '없음'}종 vs 라우트 ${found.length}종`);
 check(`일괄 프리셋 ${demoJson.batch ? demoJson.batch.length : 0}종 · 법정 최소 ${demoJson.minima ? demoJson.minima.length : 0}행`, Array.isArray(demoJson.batch) && demoJson.batch.length === 3 && demoJson.batch.every((p) => p.rows.length >= 5 && p.rows.length <= 10 && p.expect && p.expect.totals) && demoJson.minima.length === ret.minimum.length);
@@ -363,6 +363,35 @@ check('진입 페이지(/)·공모전(/contest/)에서 통합 패키지로 한 �
   fs.readFileSync(path.join(ROOT, '..', 'docs/index.html'), 'utf8').includes('promo/?pkg=1#pkg')
   && fs.readFileSync(path.join(ROOT, '..', 'docs/contest/index.html'), 'utf8').includes('../promo/?pkg=1#pkg')
   && pkgSrc.includes("get('pkg')"));
+
+// 17) 🧾 A4 1장 보존기간·처분 요약 브리핑(KO/EN) — 6번 탭의 지금 조건 그대로, 결재·공유용 한 장
+const brieflib = fs.readFileSync(path.join(ROOT, 'lib/brief.js'), 'utf8');
+const briefSrc = (promoHtml.match(/\/\/ ── mcp\/lib\/brief\.js ──[\s\S]*?\n\n\/\/ ──/) || [''])[0];
+check('brief.js — 보존기간 7종·처분 3종·법령 근거 4조를 내보냄',
+  brieflib.includes('export const BRIEF_PERIODS') && brieflib.includes('export const BRIEF_DISPOSITIONS')
+  && brieflib.includes('export const BRIEF_LAWS') && brieflib.includes('export function briefBuild')
+  && brieflib.includes('export function briefDocHTML') && brieflib.includes('export function briefFileName'));
+check('brief.js — 판정을 다시 하지 않고 judgeRow가 낸 disp·dispYear·check만 읽음',
+  brieflib.includes("['disposition', 'disp', '판정']") && brieflib.includes("['actionYear', 'dispYear', '판정연도']")
+  && brieflib.includes("['check', 'dispCheck']") && !brieflib.includes('judgeRow({'));
+check('brief.js — A4 한 장 인쇄(@page A4 · 13mm 여백)와 표 쪽나눔 방지',
+  brieflib.includes('@page{size:A4;margin:13mm 13mm 11mm 13mm}') && brieflib.includes('page-break-inside:avoid'));
+check('brief.js — KO/EN 두 벌(제목·결재란·법령 모두 번역)', brieflib.includes("'기록물 보존기간·처분 요약 브리핑'")
+  && brieflib.includes("'Records Retention &amp; Disposition Brief'") && brieflib.includes("'Approval'") && brieflib.includes("'Legal basis'"));
+check('brief.js — 문서가 바깥으로 보내지 않음(외부 URL·fetch·node 모듈 없음)',
+  !/(?:src|href)="https?:/.test(brieflib) && !brieflib.includes('fetch(') && !brieflib.includes("from 'node:")
+  && !brieflib.includes('@import') && !brieflib.includes('url('));
+check('페이지 — 6번 탭에 한국어/English 브리핑 단추·기관명·상태줄이 있음',
+  promoHtml.includes('id="u-brief"') && promoHtml.includes('id="u-brief-en"') && promoHtml.includes('id="u-brief-org"')
+  && promoHtml.includes('id="u-brief-status"') && promoHtml.includes('A4 1장'));
+check('페이지 — 지금 조건(UORG·UMYEAR·UQ·UPERIOD·UDISP)을 그대로 넘겨 브리핑을 만든다',
+  /function uBrief\(lang\)\{[\s\S]{0,500}briefBuild\(UROWS,\{lang,org:UORG,year:UMYEAR,q:UQ\.trim\(\),per:UPERIOD,disp:UDISP,[\s\S]{0,200}sourceTotal:UNITS\.rows\.length/.test(promoHtml));
+check('페이지 — 브리핑도 UTF-8 BOM으로 내려받고(같은 bDownload), 행이 없으면 단추가 잠긴다',
+  /briefDocHTML\(b,opts\),'application\/msword'\)/.test(promoHtml) && /bb\.disabled=!n/.test(promoHtml));
+check('페이지 엔진에 brief.js가 들어 있고 해시가 파일과 같음(자리표시자 없음)',
+  promoHtml.includes(`brief.js sha256:${sha16(path.join(ROOT, 'lib/brief.js'))}`) && !promoHtml.includes('__BRIEF_SHA__'));
+check('페이지가 briefBuild·briefDocHTML·briefFileName을 엔진에서 받음',
+  ['briefBuild', 'briefDocHTML', 'briefFileName'].every((f) => promoHtml.includes(f)));
 
 let all = true;
 for (const [label, ok, detail] of results) {

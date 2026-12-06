@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>기록관리 법정 기준 커넥터 — 2026 비 마이 에이전트 발표자료</title>
-<meta name="description" content="2026 비 마이 에이전트(Be My Agent) 공모전 출품작 「기록관리 법정 기준 커넥터」 (archive-bm-tools MCP) — 시네마틱 3D 인터랙티브 발표 · PPT 웹덱 · 기획서 · 5분 시연 대본. 법정 보존기간 10,084건 · 위임 추적 11,805행 · 법정 최소 기준 51행 · 도구 11종.">
+<meta name="description" content="2026 비 마이 에이전트(Be My Agent) 공모전 출품작 「기록관리 법정 기준 커넥터」 (archive-bm-tools MCP) — 시네마틱 3D 인터랙티브 발표 · PPT 웹덱 · 기획서 · 5분 시연 대본. 법정 보존기간 10,084건 · 위임 추적 11,805행 · 법정 최소 기준 51행 · 도구 12종.">
 <meta name="author" content="송창기">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
@@ -41,6 +41,7 @@
   .brand i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);
     margin-right:8px;vertical-align:1px;box-shadow:0 0 10px rgba(209,169,78,.85)}
   .topnav{margin-left:auto;display:flex;gap:20px;font-size:13px;color:var(--mute)}
+  .topnav a{display:inline-flex;align-items:center;min-height:24px}
   .topnav a{text-decoration:none}
   .topnav a:hover{color:var(--gold2)}
   @media(max-width:720px){.topnav{display:none}}
@@ -157,6 +158,8 @@
   .tbl td.num{font-family:var(--mono);color:var(--gold2);white-space:nowrap}
   .tbl td.s{color:var(--mute)}
   .tablewrap{border:1px solid var(--line2);border-radius:12px;overflow:hidden;background:rgba(17,27,46,.55)}
+  /* 좁은 화면에서는 표가 잘리지 않고 옆으로 밀리게 — 390에서 534px 표의 오른쪽 열이 사라지던 문제 */
+  @media(max-width:640px){.tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}}
 
   /* ── 실행 확인 ── */
   .live{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}
@@ -239,7 +242,7 @@
       <p class="kicker">2026 비 마이 에이전트 <b>Be My Agent</b> 공모전 · 발표자료</p>
       <h1>기록관리<br><em>법정 기준</em> 커넥터</h1>
       <p class="lead">법이 정한 보존기간을, 대화 한 줄로.</p>
-      <p class="byline"><span>송창기 (개인)</span><span>archive-bm-tools MCP</span><span>도구 11종 · 외부 의존 없음</span></p>
+      <p class="byline"><span>송창기 (개인)</span><span>archive-bm-tools MCP</span><span>도구 12종 · 외부 의존 없음</span></p>
       <div class="cta">
         <a class="btn btn-main" href="archive_bm_tools_3d_presentation.html">3D 발표 바로 열기 <span aria-hidden="true">→</span></a>
         <a class="btn btn-ghost" href="archive_bm_tools_presentation_deck.html">PPT 웹덱 <span aria-hidden="true">→</span></a>
@@ -260,7 +263,7 @@
       <div class="stat"><b>10,084</b><span>법정 보존·보관 기간<br>법령 이름 6,338개</span></div>
       <div class="stat"><b>11,805</b><span>항·호·단서별<br>위임 추적 행</span></div>
       <div class="stat"><b>51</b><span>기관 기준표와 맞출<br>법정 최소 기준(28개 법령)</span></div>
-      <div class="stat"><b>11</b><span>읽기 전용 도구<br>사람이 결정, 도구는 근거</span></div>
+      <div class="stat"><b>12</b><span>읽기 전용 도구<br>사람이 결정, 도구는 근거</span></div>
     </div>
   </div>
 </header>
@@ -357,8 +360,8 @@
             <tr><td>그 기간이 실린 법령 이름</td><td class="num">6,338개</td><td class="s">법령 1,350 · 행정규칙 3,029 · 자치법규 4,684 · 별표·서식 905 · 검색 문구 116</td></tr>
             <tr><td>항·호·단서별 위임 추적</td><td class="num">11,805행</td><td class="s">저장소 <span class="mono">statutory_items.csv</span></td></tr>
             <tr><td>법정 최소 기준 대조표</td><td class="num">51행 · 28개 법령</td><td class="s">저장소 <span class="mono">statutory_minimum.csv</span></td></tr>
-            <tr><td>MCP 도구</td><td class="num">11종</td><td class="s">전 도구 읽기 전용(<span class="mono">readOnlyHint</span>) — 기관 시스템에 쓰지 않음</td></tr>
-            <tr><td>플러그인 스킬</td><td class="num">45종 · 시험 176/176</td><td class="s">저장소 <span class="mono">records-skills</span> v2.22.0</td></tr>
+            <tr><td>MCP 도구</td><td class="num">12종</td><td class="s">전 도구 읽기 전용(<span class="mono">readOnlyHint</span>) — 기관 시스템에 쓰지 않음</td></tr>
+            <tr><td>플러그인 스킬</td><td class="num">45종 · 시험 176/176</td><td class="s">저장소 <span class="mono">records-skills</span> v2.28.0</td></tr>
             <tr><td>운영 점검</td><td class="num">16/16 PASS</td><td class="s">같은 질의 5회 실행 → 응답 바이트 일치 · 응답 0.18~0.21초</td></tr>
           </tbody>
         </table>
@@ -377,7 +380,7 @@
           <div class="url"><a href="https://archive-bm-tools-mcp.vercel.app/api/mcp">https://archive-bm-tools-mcp.vercel.app/api/mcp</a><button class="copy" type="button" data-copy="https://archive-bm-tools-mcp.vercel.app/api/mcp">복사</button></div>
           <ul>
             <li><span class="k">프로토콜</span><span><b>MCP 2025-06-18</b> · Streamable HTTP · stateless(세션 ID 없이 매 요청 독립)</span></li>
-            <li><span class="k">접근</span><span>인증 없이 공개 · 읽기 전용 11종</span></li>
+            <li><span class="k">접근</span><span>인증 없이 공개 · 읽기 전용 12종</span></li>
             <li><span class="k">리전</span><span>서울(icn1)</span></li>
             <li><span class="k">확인</span><span>2026-11-29 <span class="mono">initialize</span> 호출 200 OK — 이 페이지를 만든 시점에도 응답</span></li>
           </ul>
@@ -445,7 +448,7 @@
     </div>
     <p class="foot-legal">
       <span>© 2026 Song Chang-gi</span>
-      <span>archive-bm-tools v2.22.0</span>
+      <span>archive-bm-tools v2.28.0</span>
       <span>최종 갱신 2026-12-05</span>
       <a href="#top">맨 위로 ↑</a>
     </p>

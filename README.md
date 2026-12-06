@@ -7,7 +7,7 @@
 생산현황 통보부터 이관·보존·공개·평가·폐기까지 —<br>
 반복되는 점검과 서식 작성은 스크립트가, 판단과 제출은 사람이.
 
-![version](https://img.shields.io/badge/records--skills-v2.27.0-1f6feb)
+![version](https://img.shields.io/badge/records--skills-v2.28.0-1f6feb)
 ![skills](https://img.shields.io/badge/스킬-45종-2da44e)
 ![tests](https://img.shields.io/badge/시험-176%2F176%20통과-2da44e)
 ![python](https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&logoColor=white)
@@ -35,6 +35,14 @@
 | PDF/A 변환 후 "됐겠지" | veraPDF로 적합·부적합(조항)까지 확인 |
 
 ---
+
+## 🆕 v2.28.0에서 달라진 것
+
+- 🧾 **결재·공유용 A4 1장 보존기간·처분 요약 브리핑(.doc · 한국어/English)** — [1클릭 체험 6번 탭](https://archive-bm-tools-web.archives.ai.kr/promo/#demo). 「기관공통 단위과제 준칙」을 **키워드·기관유형·보존기간·처분구분**으로 거른 뒤, **지금 고른 생산연도 가정**까지 그대로 담아 **A4 한 장**에 묶습니다: 조건(기관유형·생산연도·검색어·보존기간·처분구분·표본) · **보존기간 분포 7종**(건수·비율) · **처분 요약**(이관·평가심의·보류 건수·비율·도래 연도·가장 몰리는 해) · **대표 과제 6행**(보존기간 긴 순) · **확인할 것**(법정 최소 미달·연도 미정·개정 시행령 확인) · **법령 근거 4조** · **결재란**. 행이 걸리지 않으면 단추가 잠기고, 문서는 **UTF-8 BOM**으로 적어 Word·한글에서 바로 열립니다(브라우저 안에서만 생성, 서버 전송 0바이트). 결재자가 종이 한 장으로 조건·분포·처분·근거를 함께 보도록 줄였습니다.
+- 🔗 **brief.js 공유 엔진**: 판정은 `batch.js` `judgeRow`(페이지에서는 `matrix.js` `disposeMatrix`)가 낸 `disp·dispYear·check`를 그대로 받아 세기만 하고 다시 판정하지 않습니다. 문서 서식은 A4(13mm 여백)·표 쪽나눔 방지·8.6pt로 한 장에 맞췄고, **Chromium A4 인쇄 PDF 1쪽**을 KO/EN·전체/조건/빈 결과 여덟 벌에서 확인했습니다.
+- 🧪 **브리핑 시험 신설** `node mcp/scripts/test-brief.mjs` — 분포·처분·연도·대표 과제·KO/EN 문서·BOM·파일 이름·페이지 배선·페이지 엔진 바이트 일치까지 **57/57**.
+- ✅ 일괄 판정 시험 183/183 · 추이 시험 47/47 · 정적 검증 135/135 (기존 시험은 그대로)
+- 🔖 records-skills v2.28.0
 
 ## 🆕 v2.27.0에서 달라진 것
 
