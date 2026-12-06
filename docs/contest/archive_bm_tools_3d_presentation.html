@@ -221,12 +221,16 @@ body.dragging{cursor:grabbing}
   #chapters button{min-height:44px;min-width:44px;padding:0}
   #narr{bottom:clamp(150px,18vh,190px)}
 }
+
+a,button,summary,[role="button"]{touch-action:manipulation}
+:focus-visible{outline:2px solid #E3B36A;outline-offset:2px}
 </style>
+<meta name="theme-color" content="#04060b">
 </head>
 <body>
 <canvas id="gl"></canvas>
 
-<div id="still" class="play"><img id="openimg" alt="명동 곡면 LED 미디어파사드 — 붉은 극장 커튼"><div class="grad"></div></div>
+<div id="still" class="play"><img id="openimg" alt="명동 곡면 LED 미디어파사드 — 붉은 극장 커튼" width="1600" height="900"><div class="grad"></div></div>
 <div id="vig"></div>
 <div id="grain"></div>
 <div id="corners"><i></i><i></i><i></i><i></i></div>
@@ -250,11 +254,11 @@ body.dragging{cursor:grabbing}
 <aside id="tele">
   <div class="h">MEASURED · 실측</div>
   <dl>
-    <dt>SKILLS</dt><dd>51</dd>
+    <dt>SKILLS</dt><dd>45</dd>
     <dt>STATUTES</dt><dd>28</dd>
     <dt>STANDARDS</dt><dd>51행</dd>
-    <dt>TOOLS</dt><dd>11</dd>
-    <dt>VERIFY</dt><dd class="g">16 / 16</dd>
+    <dt>TOOLS</dt><dd>12</dd>
+    <dt>VERIFY</dt><dd class="g">18 / 18</dd>
     <dt>REPEAT</dt><dd class="g">5회 바이트 일치</dd>
     <dt>STANDARDS SET</dt><dd>NAK 33 · KS 12</dd>
     <dt>OVERSEAS STD</dt><dd>해외 134</dd>
