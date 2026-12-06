@@ -18,7 +18,7 @@
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{background:#0b1526;font-family:var(--sans);color:var(--ink);overflow:hidden;-webkit-font-smoothing:antialiased}
-#stage{position:absolute;left:50%;top:50%;width:13.333in;height:7.5in;transform-origin:center center}
+#stage{position:fixed;left:50%;top:50%;width:13.333in;height:7.5in;transform-origin:center center}
 .slide{position:absolute;inset:0;width:13.333in;height:7.5in;background:#fff;display:none;overflow:hidden}
 .slide.on{display:block}
 .s{position:absolute}
@@ -121,7 +121,8 @@ a,button,summary,[role="button"]{touch-action:manipulation}
   var hudN=document.getElementById('n'), bar=document.getElementById('bar');
   var notes=document.getElementById('notes'), grid=document.getElementById('grid'), help=document.getElementById('help');
   function fit(){var st=document.getElementById('stage');
-    var k=Math.min(window.innerWidth/1280, window.innerHeight/720)*0.96;
+    var vw=document.documentElement.clientWidth||window.innerWidth, vh=document.documentElement.clientHeight||window.innerHeight;
+    var k=Math.min(vw/1280, vh/720)*0.96;
     st.style.transform='translate(-50%,-50%) scale('+k+')';}
   function show(n,push){
     i=Math.max(0,Math.min(slides.length-1,n));
