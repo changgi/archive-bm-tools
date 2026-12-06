@@ -195,7 +195,7 @@ export function briefDocHTML(sumIn, opts = {}) {
   // 2. 처분 요약 — 이관·평가심의·보류 건수·비율과 도래 연도.
   const drow = (kind, labelKo, labelEn, n, p, span, extra) => `<tr><th>${ko ? labelKo : labelEn}</th><td class="c"><b>${bFmt(n)}</b></td><td class="c">${p}%</td><td class="c">${bEsc(span || '—')}</td><td class="c">${bEsc(extra || '—')}</td></tr>`;
   const dsum = `<table class="dsum"><thead><tr><th>${t('처분', 'Disposition')}</th><th>${t('건수', 'Rows')}</th><th>${t('비율', 'Share')}</th><th>${t('도래 연도', 'Due years')}</th><th>${t('비고', 'Note')}</th></tr></thead><tbody>
-${drow('transfer', '이관', 'Transfer', b.disp.transfer, b.disp.transferPct, bYearSpan(b.dispYears.transfer, lang), b.flags.overdue ? t(`처리과 기한 지남 ${bFmt(b.flags.overdue)}`, `${bFmt(b.flags.overdue)} overdue`) : '')}
+${drow('transfer', '이관', 'Transfer', b.disp.transfer, b.disp.transferPct, bYearSpan(b.dispYears.transfer, lang), '')}
 ${drow('expire', '평가심의(폐기)', 'Appraisal (disposal)', b.disp.expire, b.disp.expirePct, bYearSpan(b.dispYears.expire, lang), '')}
 ${drow('hold', '보류', 'On hold', b.disp.hold, b.disp.holdPct, b.dispYears.hold ? bYearSpan(b.dispYears.hold, lang) : t('연도 미정', 'Undated'), [b.flags.legalMiss ? t(`법정 최소 미달 ${bFmt(b.flags.legalMiss)}`, `below legal minimum ${bFmt(b.flags.legalMiss)}`) : '', b.flags.confirm ? t(`개정 시행령 확인 ${bFmt(b.flags.confirm)}`, `pending decree ${bFmt(b.flags.confirm)}`) : ''].filter(Boolean).join(' · '))}
 <tr class="tot"><th>${t('계', 'Total')}</th><td class="c">${bFmt(b.total)}</td><td class="c">${b.total ? '100%' : '0%'}</td><td class="c" colspan="2">${b.years.min ? t(`${bYearSpan([b.years.min, b.years.max], 'ko')} · 가장 몰리는 해 ${b.years.peak.year}년 ${bFmt(b.years.peak.n)}건`, `${bYearSpan([b.years.min, b.years.max], 'en')} · busiest ${b.years.peak.year} (${bFmt(b.years.peak.n)})`) : t('도래 연도 없음', 'No due year')}</td></tr>
@@ -250,7 +250,7 @@ ${b.top.map((r) => `<tr><td class="c mono">${bEsc(r.code || '—')}</td><td clas
 body{font-family:'맑은 고딕','Malgun Gothic',sans-serif;font-size:8.6pt;line-height:1.34;color:#111;margin:0}
 h1{font-size:15pt;text-align:center;letter-spacing:.04em;margin:0 0 1pt;font-weight:700}
 .sub2{text-align:center;font-size:8.4pt;color:#333;margin:0 0 6pt}
-.org{font-size:9.4pt;font-weight:700;text-align:right;margin:0 0 3pt}
+.org{font-size:9.4pt;font-weight:700;text-align:right;margin:0 0 3pt;max-width:100%;overflow-wrap:anywhere;line-height:1.25}
 h2{font-size:9.4pt;margin:5.5pt 0 2.5pt;padding-bottom:1pt;border-bottom:.8pt solid #444;page-break-after:avoid}
 p{margin:0 0 2pt}
 table{border-collapse:collapse;width:100%;margin:2pt 0 4pt;page-break-inside:avoid}
