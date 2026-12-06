@@ -58,6 +58,8 @@ const cases = [
   ['법정 최소 미달', { name: '진료기록부', retention: '3년', end_year: 2024 }, '보류', null],
   ['법정 최소와 같음', { name: '근로자 명부', retention: '3년', end_year: 2025 }, '평가심의', 2028],
   ['비밀 영구', { name: '비밀 회의록', retention: '영구', end_year: 2021, classified: true }, '보류', null],
+  ['비밀 10년', { name: '비밀 회의록', retention: '10년', end_year: 2015, classified: true }, '보류', null],
+  ['비밀 5년', { name: '비밀 협조문', retention: '5년', end_year: 2025, classified: true }, '보류', null],
   ['기간 못 읽음', { name: '무엇인가', retention: '보존기간 미정', end_year: 2020 }, '보류', null],
   ['연도 없음', { name: '무엇인가', retention: '5년' }, '보류', null],
   ['이름 없음', { retention: '5년', end_year: 2020 }, '보류', null],
@@ -66,7 +68,7 @@ const bad = cases.filter(([, row, d, y]) => {
   const r = J(row);
   return r.disposition !== d || (y != null ? r.actionYear !== y : (d === '보류' && r.actionYear !== null && row.retention !== '준영구'));
 });
-check('판정 12건(이관·평가심의·보류)', bad.length === 0, bad.map(([l]) => l).join(','));
+check('판정 14건(이관·평가심의·보류)', bad.length === 0, bad.map(([l]) => l).join(','));
 check('판정마다 사유 문장이 있음', cases.every(([, row]) => String(J(row).basis || '').length > 6));
 check('미달 행에 근거 법령이 붙음', (() => { const r = J({ name: '진료기록부', retention: '3년', end_year: 2024 }); return r.check === '법정 최소 미달' && r.legal.law === '의료법 시행규칙' && r.legal.per === '10년'; })());
 check('처리과 기한 지남 표시', J({ name: '2010년 퇴직자 급여 대장', retention: '5년', end_year: 2010 }).check === '처리과 기한 지남');
