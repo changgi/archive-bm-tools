@@ -2325,8 +2325,6 @@ function uBrief(lang){
   bDownload(name,BJ().briefDocHTML(b,opts),'application/msword');
   const bs=document.getElementById('u-brief-status');
   if(bs)bs.textContent=`${name} 내려받음 — ${fmt(b.total)}행 · 이관 ${fmt(b.disp.transfer)} · 평가심의 ${fmt(b.disp.expire)} · 보류 ${fmt(b.disp.hold)} · A4 1장 · 외부 전송 0바이트. Word·한글에서 열어 기관명과 결재란을 채우세요.`;
-  const txt=document.getElementById('u-brieftxt');
-  if(txt)txt.textContent=`🧾 결재·공유용 A4 1장 브리핑 — ${fmt(b.total)}행 · ${lang==='en'?'English':'한국어'} .doc 내려받음`;
 }
 function initUnits(open){
   if(!UNITS||!Array.isArray(UNITS.rows)||!UNITS.rows.length)return;
