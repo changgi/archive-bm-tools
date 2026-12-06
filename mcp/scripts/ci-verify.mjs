@@ -31,6 +31,7 @@ const matrixlib = fs.readFileSync(path.join(ROOT, 'lib/matrix.js'), 'utf8');
 const rereviewlib = fs.readFileSync(path.join(ROOT, 'lib/rereview.js'), 'utf8');
 const prechecklib = fs.readFileSync(path.join(ROOT, 'lib/precheck.js'), 'utf8');
 const schedulelib = fs.readFileSync(path.join(ROOT, 'lib/schedule.js'), 'utf8');
+const surveylib = fs.readFileSync(path.join(ROOT, 'lib/survey.js'), 'utf8');
 const promoHtml = fs.readFileSync(path.join(ROOT, '..', 'docs/promo/index.html'), 'utf8');
 const demoJson = JSON.parse(fs.readFileSync(path.join(ROOT, '..', 'docs/promo/demo.json'), 'utf8'));
 const sha16 = (abs) => crypto.createHash('sha256').update(fs.readFileSync(abs)).digest('hex').slice(0, 16);
@@ -105,9 +106,9 @@ const pure = [ruleslib, transferlib, batchlib, agendalib, resolutionlib];
 const modImports = [...batchlib.matchAll(/from '([^']+)'/g)].map((m) => m[1]).concat([...bmlib.matchAll(/from '\.\/([^']+)'/g)].map((m) => `./${m[1]}`));
 check('규칙 모듈은 node: 를 쓰지 않음(브라우저에서 돔)', pure.every((s) => !s.includes("from 'node:") && !s.includes('require(')) && modImports.every((p) => p.startsWith('./')), modImports.join(','));
 check('bm.js가 규칙 모듈을 그대로 내보냄', bmlib.includes("from './rules.js'") && bmlib.includes("from './transfer.js'") && bmlib.includes("from './batch.js'") && bmlib.includes('judgeBatch'));
-const staleEngine = [['lib/rules.js', 'rules.js'], ['lib/transfer.js', 'transfer.js'], ['lib/batch.js', 'batch.js'], ['lib/schedule.js', 'schedule.js'], ['lib/agenda.js', 'agenda.js'], ['lib/resolution.js', 'resolution.js'], ['lib/notification.js', 'notification.js'], ['lib/matrix.js', 'matrix.js'], ['lib/rereview.js', 'rereview.js'], ['lib/precheck.js', 'precheck.js']]
+const staleEngine = [['lib/rules.js', 'rules.js'], ['lib/transfer.js', 'transfer.js'], ['lib/batch.js', 'batch.js'], ['lib/schedule.js', 'schedule.js'], ['lib/agenda.js', 'agenda.js'], ['lib/resolution.js', 'resolution.js'], ['lib/notification.js', 'notification.js'], ['lib/matrix.js', 'matrix.js'], ['lib/rereview.js', 'rereview.js'], ['lib/precheck.js', 'precheck.js'], ['lib/survey.js', 'survey.js']]
   .filter(([rel, name]) => !promoHtml.includes(`${name} sha256:${sha16(path.join(ROOT, rel))}`));
-check('소개 페이지 엔진 = 모듈 파일(해시 10종)', staleEngine.length === 0, staleEngine.map((x) => x[0]).join(','));
+check('소개 페이지 엔진 = 모듈 파일(해시 11종)', staleEngine.length === 0, staleEngine.map((x) => x[0]).join(','));
 check('일괄 판정 탭·내려받기 버튼이 페이지에 있음', promoHtml.includes('id="panel-d"') && promoHtml.includes('id="b-doc"') && promoHtml.includes('id="b-csv"') && promoHtml.includes('id="b-paste"'));
 check('소개 페이지 도구 수 = route.js 도구 수', promoHtml.includes(`도구 <b>${found.length}</b>종`), `페이지 ${(promoHtml.match(/도구 <b>(\d+)<\/b>종/) || [])[1] || '없음'}종 vs 라우트 ${found.length}종`);
 check(`일괄 프리셋 ${demoJson.batch ? demoJson.batch.length : 0}종 · 법정 최소 ${demoJson.minima ? demoJson.minima.length : 0}행`, Array.isArray(demoJson.batch) && demoJson.batch.length === 3 && demoJson.batch.every((p) => p.rows.length >= 5 && p.rows.length <= 10 && p.expect && p.expect.totals) && demoJson.minima.length === ret.minimum.length);
@@ -300,6 +301,37 @@ check('precheck.js — 문서가 바깥으로 보내지 않음(외부 전송 0)'
 check('페이지가 사전점검 함수를 엔진에서 받음',
   promoHtml.includes('precheckAdvise') && promoHtml.includes('precheckItems') && promoHtml.includes('buildPrecheck')
   && promoHtml.includes('precheckDocHTML') && promoHtml.includes('precheckFileName'));
+
+// 15) 🛡️ 감사 대비 기록물 관리 실태 점검표 & 증빙 요약서(.doc) — 기관 유형 3종 → 조문별 점검표 → 증빙 요약
+check('감사 대비 점검 탭·유형 선택·비교표·점검표·증빙·내려받기·미리보기가 페이지에 있음',
+  promoHtml.includes('id="panel-v"') && promoHtml.includes('id="v-orgs"') && promoHtml.includes('id="v-cmprows"')
+  && promoHtml.includes('id="v-checkrows"') && promoHtml.includes('id="v-evrows"') && promoHtml.includes('id="v-doc"')
+  && promoHtml.includes('id="v-preview"') && promoHtml.includes("if(t.id==='tab-v')vDraw()"));
+check('survey.js — 기관 유형 3종(중앙부처·지자체·공공기관) + 준칙 기관유형 연결',
+  surveylib.includes('export const SURVEY_ORGS') && ['central', 'local', 'public'].every((k) => surveylib.includes(`key: '${k}'`))
+  && ['중앙행정기관', '지방자치단체', '공공기관'].every((u) => surveylib.includes(`unit: '${u}'`)));
+check('survey.js — 영역 5종(보존기간·폐기 심의·인계인수·비밀·비공개·보존환경)',
+  surveylib.includes('export const SURVEY_AREAS') && ['retention', 'disposal', 'transfer', 'access', 'stack'].every((k) => surveylib.includes(`key: '${k}'`))
+  && surveylib.includes('보존기간 책정 적정성') && surveylib.includes('폐기·평가 심의 절차 준수') && surveylib.includes('비밀·비공개 관리'));
+check('survey.js — 조문별 점검 항목 26개 이상 · 증빙 자료 열',
+  /export function surveyItems/.test(surveylib) && (surveylib.match(/\{ id: '/g) || []).length >= 26
+  && surveylib.includes('evidence:') && surveylib.includes('시행령 제25조') && surveylib.includes('법 제34조'));
+check('survey.js — 조문 표기(법 제11조·제13조①·제19조②③·제27조①·제27조의2①·제34조·제35조·제39조 / 시행령 제24조①·제25조·제26조·제31조·제31조의2·제40조④·제42조①·제43조①②⑤·제60조·제68조·제71조·제78조② / 시행규칙 제31조·별표 14·제40조의2)',
+  ['제11조', '제13조①', '제19조②③', '제27조①', '제27조의2①', '제34조', '제35조', '제39조', '제24조①', '제25조', '제26조',
+    '제31조', '제31조의2', '제40조④', '제42조①', '제43조①', '제43조②', '제43조⑤', '제60조', '제68조', '제71조', '제78조②', '제79조⑤', '별표 14', '제40조의2']
+    .every((a) => surveylib.includes(a)));
+check('survey.js — 공공기관은 자체 보존(시행령 제40조④) 항목만, 비밀 이관은 제외',
+  surveylib.includes("only: ['public']") && surveylib.includes("except: ['public']") && surveylib.includes('시행령 제40조④'));
+check('survey.js — 증빙이 없으면 확인 필요로 두고 미작성으로 적음',
+  surveylib.includes("state = '확인 필요'") && surveylib.includes("state: '미작성'") && surveylib.includes('증빙이 화면에 없으면'));
+check('survey.js — A4 공문서(.doc) 개요·판정 요약·점검표·증빙·유형 비교·법령·결재란',
+  surveylib.includes('@page{size:A4') && surveylib.includes('urn:schemas-microsoft-com:office:word')
+  && surveylib.includes('2. 판정 요약') && surveylib.includes('3. 실태 점검표') && surveylib.includes('4. 증빙 연계 요약')
+  && surveylib.includes('5. 기관 유형별 요건 비교') && surveylib.includes('6. 법령 근거') && surveylib.includes('7. 결재란'));
+check('survey.js — 문서가 바깥으로 보내지 않음(외부 전송 0)', !/(?:src|href)="https?:/.test(surveylib) && !surveylib.includes('fetch(') && !surveylib.includes("from 'node:"));
+check('페이지가 감사 대비 점검 함수를 엔진에서 받음',
+  promoHtml.includes('surveyChecklist') && promoHtml.includes('buildSurvey') && promoHtml.includes('surveyDocHTML')
+  && promoHtml.includes('surveyEvidence') && promoHtml.includes('surveyFileName'));
 
 let all = true;
 for (const [label, ok, detail] of results) {

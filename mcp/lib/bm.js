@@ -17,6 +17,9 @@ import { rereviewCandidates, rereviewItems, rereviewCounts, buildRereview, rerev
 import { PRECHECK_STEPS, PRECHECK_ITEMS, PRECHECK_LAWS, PRECHECK_RECS, precheckYearChoices, precheckStepChoices,
   precheckChoice, precheckChoiceLabel, precheckAnswered, precheckAdvise, precheckItems, precheckCounts,
   buildPrecheck, precheckFileName, precheckDocHTML } from './precheck.js';
+// 감사 대비 기록물 관리 실태 점검표·증빙 요약서 — 기관 유형 3종별 조문 점검 항목 + A4 문서. 페이지도 같은 본문을 돌린다.
+import { SURVEY_AREAS, SURVEY_ORGS, SURVEY_LAWS, surveyOrg, surveyItems, surveyLink, surveyChecklist, surveyCounts,
+  surveyAreaCounts, buildSurvey, surveyFileName, surveyEvidence, surveyDocHTML } from './survey.js';
 
 export { RANK, rankOf, todayKST, transferSchedule, judgeBatch, judgeRow, parsePeriod, bucketOf, expiryOf, toCSV, toDocHTML, parseRows, PERIOD_BUCKETS, DISPOSITIONS, MAX_ROWS };
 export { rereviewCandidates, rereviewItems, rereviewCounts, buildRereview, rereviewFileName, rereviewDocHTML,
@@ -24,6 +27,8 @@ export { rereviewCandidates, rereviewItems, rereviewCounts, buildRereview, rerev
 export { PRECHECK_STEPS, PRECHECK_ITEMS, PRECHECK_LAWS, PRECHECK_RECS, precheckYearChoices, precheckStepChoices,
   precheckChoice, precheckChoiceLabel, precheckAnswered, precheckAdvise, precheckItems, precheckCounts,
   buildPrecheck, precheckFileName, precheckDocHTML };
+export { SURVEY_AREAS, SURVEY_ORGS, SURVEY_LAWS, surveyOrg, surveyItems, surveyLink, surveyChecklist, surveyCounts,
+  surveyAreaCounts, buildSurvey, surveyFileName, surveyEvidence, surveyDocHTML };
 // 법정 최소 기준표(MIN)를 붙여 부르는 얇은 껍데기 — 호출부는 예전과 같다.
 export const compareMinimum = (rowsIn, minima) => compareMinimumWith(rowsIn, minima || load().MIN);
 

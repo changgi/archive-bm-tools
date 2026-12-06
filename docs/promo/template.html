@@ -103,7 +103,7 @@ footer{border-top:1px solid var(--line);background:var(--panel)}
 .tabs button{border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;color:var(--mute);min-height:52px;padding:0 6px;font-size:13.5px;letter-spacing:-.01em;box-shadow:none;flex:1 1 0;white-space:nowrap}
 .tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:inset 0 -3px 0 var(--red)}
 @media(max-width:1400px){.tabs button{flex:1 1 auto;white-space:normal;line-height:1.25}}
-/* 탭 11장 — 좁아도 글자를 자르지 않고 두 줄로 접는다(가로 넘침 0) */
+/* 탭 12장 — 좁아도 글자를 자르지 않고 두 줄로 접는다(가로 넘침 0) */
 .tabs button{flex:1 1 auto;white-space:normal;line-height:1.22;padding:4px 7px}
 @media(max-width:640px){.tabs{display:grid;grid-template-columns:1fr 1fr}.tabs button{flex:none;border-right:0;border-bottom:1px solid var(--line);min-height:46px;padding:0 8px;font-size:13.5px;white-space:normal;line-height:1.25}.tabs button:nth-child(odd){border-right:1px solid var(--line)}.tabs button:last-child:nth-child(odd){grid-column:1/-1}.tabs button[aria-selected=true]{box-shadow:inset 3px 0 0 var(--red)}}
 .tabpanel{padding:18px}
@@ -334,7 +334,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 </head>
 <body>
 <section class="band hero"><div class="wrap">
-  <span class="stamp">v2.23.0 · 스킬 45종</span>
+  <span class="stamp">v2.25.0 · 스킬 45종</span>
   <h1>점검과 서식은 스크립트가,<br>판단과 제출은 담당자가.</h1>
   <p class="lead">공공기관 기록관리 담당자를 위한 Claude 플러그인 <b>records-skills</b>. 생산현황 통보부터 이관·보존·공개·평가·폐기까지, 한 해 내내 반복되는 대조와 서식 채우기를 Claude Code에게 말로 맡기고 결과를 확인합니다.</p>
   <div class="cmd">
@@ -359,7 +359,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 
 <section class="band" id="demo">
   <div class="wrap">
-  <h2>기준표를 펴기 전에, 열한 번 눌러 봅니다</h2>
+  <h2>기준표를 펴기 전에, 열두 번 눌러 봅니다</h2>
   <p class="lead">법정 보존기간 조회 → 폐기·이관 판정 → 법령 근거 대조, 여러 건을 한 번에 판정해 공문서로 내보내는 일괄 판정기, 생산연도 창을 바꾸면 <b>올해·내년·5년 내 도래하는 이관·폐기·보존 만료</b>를 연도별로 다시 세는 처분 일정 타임라인, <b>「기관공통 단위과제 준칙」 1,329행 전체를 키워드와 보존기간으로 찾는 검색과 보존기간 분포</b>, 고른 철을 <b>기록물평가심의회 심의안건서(A4 .doc)</b>로, 처분 일정을 <b>연간 이관·폐기 계획서(A4 .doc)</b>로 묶는 문서 생성기, 심의 결과를 건별로 적어 <b>최종 의결서(A4 .doc)</b>로 닫는 의결서 생성기, 그 확정 결과를 <b>생산부서에 알리는 처분 결과 통보서(A4 .doc)</b>, 원안과 법정 최소를 대조해 <b>재책정 권고·사유·결재란</b>을 한 장에 담는 <b>보존기간 재책정 검토서(A4 .doc)</b>, 그리고 <b>다섯 문항</b>(유형·생산연도·보존기간·열람 빈도·분쟁·감사)으로 인계인수·처분을 미리 점검해 <b>적용 조문과 권고 처분</b>을 내고 <b>기록물 인계인수·처분 사전점검 체크리스트(A4 .doc)</b>로 내려받는 <b>사전점검 마법사</b>. 아래 버튼을 누르면 MCP 서버와 같은 코드가 돌려주는 답을 그대로 펼칩니다. 설치 없이, 서버 호출 없이 이 페이지 안에서 돕니다.</p>
   <div class="badges">
     <span class="badge"><span class="tick" aria-hidden="true">✓</span><b>시험 176/176 통과</b> · Python 3.12(LibreOffice 포함)</span>
@@ -403,6 +403,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
       <button type="button" role="tab" id="tab-i" aria-controls="panel-i" aria-selected="false" tabindex="-1">9. 📨 결과 통보서</button>
       <button type="button" role="tab" id="tab-j" aria-controls="panel-j" aria-selected="false" tabindex="-1">10. 📋 재책정 검토서</button>
       <button type="button" role="tab" id="tab-k" aria-controls="panel-k" aria-selected="false" tabindex="-1">11. 🗂️ 인계인수 점검</button>
+      <button type="button" role="tab" id="tab-v" aria-controls="panel-v" aria-selected="false" tabindex="-1">12. 🛡️ 감사 실태 점검</button>
     </div>
     <div class="tabpanel" id="panel-a" role="tabpanel" aria-labelledby="tab-a">
       <p class="ask">“이 기록, 법으로 몇 년 보관해야 하나요?”</p>
@@ -751,9 +752,56 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
       <div class="agprev"><iframe id="k-preview" title="기록물 인계인수·처분 사전점검 체크리스트 A4 미리보기"></iframe></div>
       <p class="srcs" id="src-k"></p>
     </div>
+    <div class="tabpanel" id="panel-v" role="tabpanel" aria-labelledby="tab-v" hidden>
+      <p class="ask">🏛️ 감사 대비 기록물 관리 실태 점검 — “우리 기관 유형에 걸리는 조문 항목과 증빙을 한 장에”</p>
+      <p class="small"><b>중앙부처 · 지자체 · 공공기관·공기업</b> 중 하나를 고르면 그 유형에 걸리는 <b>법령 조문별 점검 항목</b>(보존기간 책정 적정성 · 폐기·평가 심의 절차 · 인계인수 · 비밀·비공개 관리 · 보존환경)을 내고, 이 페이지에서 방금 만든 <b>일괄 판정 결과·심의 의결서·재책정 검토서·처분 일정</b>을 그 항목의 증빙으로 묶어 <b>감사 대비 실태 점검표 &amp; 증빙 요약서(A4 .doc, 결재란 포함)</b>로 내려받습니다. 증빙이 화면에 없으면 ‘확인 필요’로 남기고 ‘적합’으로 적지 않습니다. 고른 유형과 문서는 이 화면 안에만 있습니다(서버 전송 0바이트).</p>
+      <div class="presets" id="v-orgs" role="group" aria-label="기관 유형 고르기"></div>
+      <p class="call" id="call-v"></p>
+      <div class="tiles" id="v-tiles"></div>
+      <div id="v-sum" aria-live="polite"></div>
+      <h3 class="sub">기관 유형별 요건 비교 — 고른 유형을 굵게 표시합니다</h3>
+      <div class="scroll"><table class="stack utable" id="v-cmp" style="table-layout:fixed">
+        <colgroup><col style="width:96px"><col style="width:27%"><col style="width:31%"><col style="width:26%"><col style="width:70px"></colgroup>
+        <thead><tr><th>기관 유형</th><th>관할 영구기록물관리기관</th><th>이관·자체 보존</th><th>평가·감사</th><th>점검 항목</th></tr></thead>
+        <tbody id="v-cmprows"></tbody>
+      </table></div>
+      <h3 class="sub">실태 점검표 — 조문별 항목과 증빙</h3>
+      <table class="stack ktable" id="v-check">
+        <thead><tr><th>연번</th><th>점검 항목</th><th>근거 조문</th><th>증빙 자료</th><th>판정</th></tr></thead>
+        <tbody id="v-checkrows"></tbody>
+      </table>
+      <h3 class="sub">증빙 요약 — 이 페이지에서 만든 산출물</h3>
+      <table class="stack" id="v-ev">
+        <thead><tr><th>증빙</th><th>건수</th><th>상태</th><th>내용</th></tr></thead>
+        <tbody id="v-evrows"></tbody>
+      </table>
+      <h3 class="sub">요약서 문서 — 기관명과 담당자를 적고 내려받습니다</h3>
+      <div class="bform agform">
+        <label for="v-no">문서번호<input id="v-no" type="text" autocomplete="off" placeholder="감사대비-2026-1"></label>
+        <label for="v-name">기관명<input id="v-name" type="text" autocomplete="off" value="○○기관"></label>
+        <label for="v-dept">작성부서<input id="v-dept" type="text" autocomplete="off" value="기록관"></label>
+        <label for="v-subject">점검 대상<input id="v-subject" type="text" autocomplete="off" value="기록물 관리 전반"></label>
+        <label for="v-date">작성일<input id="v-date" type="date"></label>
+        <label for="v-writer">작성자<input id="v-writer" type="text" autocomplete="off" value="기록관리 담당자"></label>
+      </div>
+      <div class="agbar" id="v-agbar">
+        <div>
+          <p class="agbar-t" id="v-status">감사 대비 점검표 — 기관 유형을 고르면 내려받기가 열립니다</p>
+          <p class="small" id="v-note">증빙은 이 페이지에서 만든 판정·의결·검토 결과와 기관 문서를 함께 붙입니다.</p>
+        </div>
+        <button type="button" id="v-doc">🏛️ 실태 점검·증빙 요약서(.doc) 내려받기</button>
+      </div>
+      <div class="brow">
+        <button type="button" class="ghost" id="v-to-k">🗂️ 11. 사전점검으로</button>
+        <button type="button" class="ghost" id="v-to-h">📑 8. 의결서로</button>
+        <span class="small">점검표는 담당자가 증빙을 붙이는 틀입니다 — 감사 지적을 예단하지 않고, 처분·공개의 최종 판단은 사람이 합니다.</span>
+      </div>
+      <div class="agprev"><iframe id="v-preview" title="감사 대비 기록물 관리 실태 점검표 A4 미리보기"></iframe></div>
+      <p class="srcs" id="src-v"></p>
+    </div>
   </div>
-  <p class="small">답은 저장소에 커밋된 법령 자산으로 계산합니다. MCP 정적 검증 105/105 · 일괄 판정 시험 161/161 · 라이브 엔드포인트 18/18(2026-12-06)도 통과했습니다. 법정 기간은 <b>최소선</b>이라 기관 기준표가 더 길면 그대로 두고, 짧을 때만 늘립니다. 폐기·이관 집행과 심의회 의결은 언제나 담당자가 합니다.</p>
-  <p class="small">2026-12-18 공공AX 언컨퍼런스 <b>#t/56</b> 「고문서부터 기록물관리기준표까지 — 공무원이 만든 기록관리 MCP 3종 실전 운영기」에서 이 열한 장면으로 설명합니다. <a href="../contest/">발표자료·3D</a> · <a href="https://changgi.archives.ai.kr">포트폴리오</a></p>
+  <p class="small">답은 저장소에 커밋된 법령 자산으로 계산합니다. MCP 정적 검증 115/115 · 일괄 판정 시험 183/183 · 라이브 엔드포인트 18/18(2026-12-06)도 통과했습니다. 법정 기간은 <b>최소선</b>이라 기관 기준표가 더 길면 그대로 두고, 짧을 때만 늘립니다. 폐기·이관 집행과 심의회 의결은 언제나 담당자가 합니다.</p>
+  <p class="small">2026-12-18 공공AX 언컨퍼런스 <b>#t/56</b> 「고문서부터 기록물관리기준표까지 — 공무원이 만든 기록관리 MCP 3종 실전 운영기」에서 이 열두 장면으로 설명합니다. <a href="../contest/">발표자료·3D</a> · <a href="https://changgi.archives.ai.kr">포트폴리오</a></p>
   </div>
 </section>
 
@@ -837,8 +885,8 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 </div></footer>
 
 <script>
-/* 일괄 판정·처분 일정·심의안건서·의결서·통보서·교차 매트릭스·재책정 검토서 엔진 — mcp/lib/{rules,transfer,batch,schedule,agenda,resolution,notification,matrix,rereview}.js 본문 그대로(빌드 때 make.py가 넣는다).
-   rules.js sha256:__RULES_SHA__ · transfer.js sha256:__TRANSFER_SHA__ · batch.js sha256:__BATCH_SHA__ · schedule.js sha256:__SCHEDULE_SHA__ · agenda.js sha256:__AGENDA_SHA__ · resolution.js sha256:__RESOLUTION_SHA__ · notification.js sha256:__NOTIFICATION_SHA__ · matrix.js sha256:__MATRIX_SHA__ · rereview.js sha256:__REREVIEW_SHA__ · precheck.js sha256:__PRECHECK_SHA__ */
+/* 일괄 판정·처분 일정·심의안건서·의결서·통보서·교차 매트릭스·재책정 검토서·사전점검·감사 대비 실태 점검 엔진 — mcp/lib/{rules,transfer,batch,schedule,agenda,resolution,notification,matrix,rereview,precheck,survey}.js 본문 그대로(빌드 때 make.py가 넣는다).
+   rules.js sha256:__RULES_SHA__ · transfer.js sha256:__TRANSFER_SHA__ · batch.js sha256:__BATCH_SHA__ · schedule.js sha256:__SCHEDULE_SHA__ · agenda.js sha256:__AGENDA_SHA__ · resolution.js sha256:__RESOLUTION_SHA__ · notification.js sha256:__NOTIFICATION_SHA__ · matrix.js sha256:__MATRIX_SHA__ · rereview.js sha256:__REREVIEW_SHA__ · precheck.js sha256:__PRECHECK_SHA__ · survey.js sha256:__SURVEY_SHA__ */
 window.BM_BATCH=(function(){
 'use strict';
 __ENGINE__
@@ -851,7 +899,9 @@ return {judgeBatch, judgeRow, parsePeriod, bucketOf, expiryOf, toCSV, toDocHTML,
   MATRIX_PERIODS, MATRIX_DISPOSITIONS, judgeUnits, disposeMatrix,
   REREVIEW_STANDARDS, REREVIEW_REASONS, REREVIEW_KEEP, rereviewKind, rereviewSuggest, rereviewCeil, rereviewCandidates, rereviewItems, rereviewCounts, buildRereview, rereviewFileName, rereviewDocHTML,
   PRECHECK_STEPS, PRECHECK_ITEMS, PRECHECK_LAWS, PRECHECK_RECS, precheckYearChoices, precheckStepChoices, precheckChoice, precheckChoiceLabel,
-  precheckAnswered, precheckAdvise, precheckItems, precheckCounts, buildPrecheck, precheckFileName, precheckDocHTML};
+  precheckAnswered, precheckAdvise, precheckItems, precheckCounts, buildPrecheck, precheckFileName, precheckDocHTML,
+  SURVEY_AREAS, SURVEY_ORGS, SURVEY_LAWS, surveyOrg, surveyItems, surveyLink, surveyChecklist, surveyCounts, surveyAreaCounts,
+  buildSurvey, surveyFileName, surveyEvidence, surveyDocHTML};
 })();
 </script>
 <script>
@@ -1717,6 +1767,101 @@ function initPrecheck(open){
   document.getElementById('src-k').textContent='근거: 「공공기록물 관리에 관한 법률」 제19조·제27조①·제27조의2①, 같은 법 시행령 제26조②·⑤·제31조·제43조①·②, 시행규칙 제31조·별표 14, 별지 제1호의2. 권고는 점검 결과이고, 확정·기준표 반영·심의회 의결·집행은 사람이 합니다. 문서는 브라우저 안에서만 만들어집니다(서버 전송 0바이트).';
   kDrawWizard();kDrawPrecheck();
 }
+// 12. 감사 대비 실태 점검 — 기관 유형(중앙부처·지자체·공공기관) → 조문별 점검표 → 증빙 요약서(.doc)
+//   판정은 여기서 다시 하지 않는다 — batch.js·resolution.js·rereview.js·schedule.js가 낸 숫자를 받아
+//   '그 증빙이 화면에 있는가'만 본다. 없는 증빙은 '확인 필요'로 남긴다.
+const VSTATE={org:'central'};
+const vVal=id=>{const el=document.getElementById(id);return el?el.value:''};
+function vLinkNow(){
+  const minima=DEMO.minima||[];
+  const bres=BJ().judgeBatch(BROW,{today:todayKST(),minima});
+  const t=bres.totals||{};const bf=bres.flags||{};
+  let rc={계:0,폐기:0,이관:0,재책정:0,보류:0,미정:0},rr={계:0,재책정:0};
+  try{
+    const rows=resRows();
+    rc=BJ().resolutionCounts(BJ().resolutionItems(rows));
+    rr=BJ().rereviewCounts(BJ().rereviewItems(rows,{baseYear:Number(todayKST().slice(0,4))}));
+  }catch(e){/* 안건서를 거치지 않아도 점검표는 열린다 */}
+  const past=(LASTTL&&LASTTL.past)||{};
+  const org=BJ().surveyOrg(VSTATE.org);
+  const units=(UNITS.rows||[]).filter(r=>Array.isArray(r)&&r[0]===org.unit).length;
+  return {
+    batch:{n:(bres.rows||[]).length,'이관':t['이관']||0,'평가심의':t['평가심의']||0,'보류':t['보류']||0,legalMiss:bf.legalMiss||0,overdue:bf.overdue||0,needsCheck:bf.needsCheck||0},
+    resolution:{n:rc.계||0,'폐기':rc.폐기||0,'이관':rc.이관||0,'재책정':rc.재책정||0,'보류':rc.보류||0,'미정':rc.미정||0},
+    rereview:{n:rr.계||0,'재책정':rr.재책정||0},
+    timeline:{past:past.total||0,pastTransfer:past.transfer||0,pastDispose:past.expire||0},
+    units:{n:units},
+  };
+}
+function vBuildRes(){
+  return BJ().buildSurvey({org:VSTATE.org,no:vVal('v-no'),orgName:vVal('v-name'),dept:vVal('v-dept'),subject:vVal('v-subject'),writer:vVal('v-writer'),link:vLinkNow()},
+    {now:BJ().agNow(),date:vVal('v-date')});
+}
+let vPrevTimer=null;
+function vDraw(){
+  if(!window.BM_BATCH)return null;
+  const link=vLinkNow();
+  const res=BJ().buildSurvey({org:VSTATE.org,no:vVal('v-no'),orgName:vVal('v-name'),dept:vVal('v-dept'),subject:vVal('v-subject'),writer:vVal('v-writer'),link},
+    {now:BJ().agNow(),date:vVal('v-date')});
+  const c=res.counts,o=res.org;
+  const tile=(t,n,k,now)=>`<div class="tile${now?' now':''}"><h4>${t}</h4><p class="n">${n}</p><p class="k">${k}</p></div>`;
+  document.getElementById('v-tiles').innerHTML=
+    tile('점검 항목',fmt(c.계),`${esc(o.label)} 기준 · 해당 없음 ${c['해당 없음']}`,false)+
+    tile('적합',fmt(c.적합),`대상 ${c.대상}항목의 ${c.충족률}%`,false)+
+    tile('보완 필요',fmt(c['보완 필요']),'감사 전에 먼저 고칠 항목',c['보완 필요']>0)+
+    tile('확인 필요',fmt(c['확인 필요']),'담당자가 증빙을 확인',false)+
+    tile('증빙 연계',`${fmt(link.batch.n+link.resolution.n)}건`,`일괄 판정 ${link.batch.n} · 의결 ${link.resolution.n}`,link.batch.n+link.resolution.n>0);
+  const need=res.rows.filter(r=>r.state==='보완 필요');
+  document.getElementById('v-sum').innerHTML=`<div class="rec"><p class="big ${c.판정==='적합'?'ok':c['보완 필요']?'bad':''}">종합 ${esc(c.판정)}</p>`+
+    `<p class="small">${esc(o.label)} ${c.계}항목 — 적합 ${c.적합} · 보완 필요 ${c['보완 필요']} · 확인 필요 ${c['확인 필요']} · 해당 없음 ${c['해당 없음']}. 증빙이 화면에 없으면 ‘적합’으로 적지 않습니다.</p>`+
+    (need.length?`<p class="lab">먼저 고칠 항목</p><ul>${need.slice(0,4).map(r=>`<li>${r.no}. ${esc(r.item)} <span class="tag bad">${esc(r.basis)}</span><br><span class="small">${esc(r.note)}</span></li>`).join('')}</ul>`:'')+
+    `</div>`;
+  document.getElementById('v-cmprows').innerHTML=BJ().SURVEY_ORGS.map(x=>
+    `<tr${x.key===VSTATE.org?' aria-selected="true"':''}><td><b>${esc(x.label)}</b></td><td>${esc(x.arch)}</td><td>${esc(x.keep)}</td><td>${esc(x.review)}</td>`+
+    `<td>${BJ().surveyItems(x.key).length}항목</td></tr>`).join('');
+  document.getElementById('v-checkrows').innerHTML=res.rows.map(it=>
+    `<tr><td>${it.no}</td><td><b>${esc(it.item)}</b><span class="small">${esc(it.areaLabel)}${it.note?` · ${esc(it.note)}`:''}</span></td>`+
+    `<td>${esc(it.basis)}</td><td>${esc(it.evidence)}</td>`+
+    `<td>${tag(it.state,it.state==='적합'?'ok':it.state==='보완 필요'?'bad':'')}</td></tr>`).join('');
+  const ev=BJ().surveyEvidence(res);
+  document.getElementById('v-evrows').innerHTML=ev.map(e=>
+    `<tr><td><b>${esc(e.name)}</b></td><td>${esc(e.count)}</td><td>${tag(e.state,e.state==='확인 필요'?'bad':e.state==='있음'||e.state==='확정'?'ok':'')}</td>`+
+    `<td>${esc(e.detail)}${e.file?`<span class="small">${esc(e.file)}</span>`:''}</td></tr>`).join('');
+  document.getElementById('call-v').textContent=`이 페이지 안에서 실행 · mcp/lib/survey.js buildSurvey(기관 유형 ${o.key} · ${o.unit} 준칙 ${link.units.n}과제) → surveyChecklist(${c.계}항목) → surveyDocHTML(.doc, A4) · 기준일 ${todayKST()} (KST)`;
+  document.getElementById('v-status').textContent=`감사 대비 점검표 — ${o.label} ${c.계}항목 · 종합 ${c.판정} · 보완 필요 ${c['보완 필요']} · 확인 필요 ${c['확인 필요']}`;
+  document.getElementById('v-note').textContent=`파일 이름 ${BJ().surveyFileName(res)} · 증빙 ${ev.filter(e=>e.state==='있음'||e.state==='확정').length}건 연계 · 고른 유형과 문서는 이 화면 안에만 있습니다.`;
+  const btn=document.getElementById('v-doc');
+  btn.disabled=false;
+  btn.textContent=`🏛️ 실태 점검·증빙 요약서(.doc) 내려받기 — ${c.계}항목 · ${c.판정}`;
+  clearTimeout(vPrevTimer);
+  vPrevTimer=setTimeout(()=>{const p=document.getElementById('v-preview');if(p)p.srcdoc=BJ().surveyDocHTML(res)},200);
+  return res;
+}
+function initSurvey(open){
+  if(!window.BM_BATCH)return;
+  document.getElementById('v-orgs').innerHTML=BJ().SURVEY_ORGS.map(o=>
+    `<button type="button" data-k="${o.key}" aria-pressed="${o.key===VSTATE.org}">${esc(o.label)}</button>`).join('');
+  document.getElementById('v-orgs').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    VSTATE.org=b.dataset.k;
+    for(const x of document.getElementById('v-orgs').querySelectorAll('button'))x.setAttribute('aria-pressed',String(x===b));
+    vDraw();
+  });
+  const d=document.getElementById('v-date');
+  if(d&&!d.value)d.value=todayKST();
+  const no=document.getElementById('v-no');
+  if(no&&!no.value)no.value=`감사대비-${todayKST().slice(0,4)}-1`;
+  for(const id of ['v-no','v-name','v-dept','v-subject','v-date','v-writer'])document.getElementById(id).addEventListener('input',()=>vDraw());
+  document.getElementById('v-to-k').addEventListener('click',()=>open(document.getElementById('tab-k')));
+  document.getElementById('v-to-h').addEventListener('click',()=>open(document.getElementById('tab-h')));
+  document.getElementById('v-doc').addEventListener('click',()=>{
+    const res=vBuildRes();
+    bDownload(BJ().surveyFileName(res),BJ().surveyDocHTML(res),'application/msword');
+    document.getElementById('v-status').textContent=`${res.org.label} 실태 점검·증빙 요약서 ${res.no}를 내려받았습니다 — ${res.counts.계}항목(적합 ${res.counts.적합} · 보완 ${res.counts['보완 필요']} · 확인 ${res.counts['확인 필요']}). Word에서 열어 기관명과 결재란을 채우고 증빙을 붙이세요.`;
+  });
+  document.getElementById('src-v').textContent='근거: 「공공기록물 관리에 관한 법률」 제11조·제13조①·제19조②③·제27조①·제27조의2①·제34조·제35조·제39조, 같은 법 시행령 제24조①·제25조·제26조·제31조·제31조의2·제32조·제40조·제42조①·제43조·제60조·제68조·제71조·제78조②·제79조⑤, 시행규칙 제31조·별표 14·제40조의2. 점검표는 담당자가 증빙을 붙이는 틀이고, 처분·공개의 최종 판단과 집행은 사람이 합니다. 문서는 브라우저 안에서만 만들어집니다(서버 전송 0바이트).';
+  vDraw();
+}
 // 6. 단위과제 1,329행 전체 검색 — 준칙 CSV를 페이지에 그대로 실어 브라우저에서 찾고, 찾은 행을 기존 판정 탭으로 넘긴다
 const UPER=['영구','준영구','30년','10년','5년','3년','1년'];
 // ── 보존기간 분포 — 검색 탭(준칙 1,329행)과 처분 일정 탭(철 1,200건)이 같은 그리기를 쓴다.
@@ -1996,7 +2141,7 @@ function initDemo(){
   initBatch();
   initTimeline();
   const tabs=[...document.querySelectorAll('[role=tab]')];
-  function open(t){for(const x of tabs){const on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on}if(t.id==='tab-c')drawC();if(t.id==='tab-d')drawBatch();if(t.id==='tab-e')drawTimeline();if(t.id==='tab-g')drawAgenda();if(t.id==='tab-h')drawResolution();if(t.id==='tab-i')drawNotification();if(t.id==='tab-j')drawRereview();if(t.id==='tab-k'){kDrawWizard();kDrawPrecheck()}}
+  function open(t){for(const x of tabs){const on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on}if(t.id==='tab-c')drawC();if(t.id==='tab-d')drawBatch();if(t.id==='tab-e')drawTimeline();if(t.id==='tab-g')drawAgenda();if(t.id==='tab-h')drawResolution();if(t.id==='tab-i')drawNotification();if(t.id==='tab-j')drawRereview();if(t.id==='tab-k'){kDrawWizard();kDrawPrecheck()}if(t.id==='tab-v')vDraw()}
   for(const t of tabs){t.addEventListener('click',()=>open(t));t.addEventListener('keydown',e=>{const i=tabs.indexOf(t);if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();open(n)}})}
   initAgenda(open);
   initUnits(open);
@@ -2005,6 +2150,7 @@ function initDemo(){
   initNotification(open);
   initRereview(open);
   initPrecheck(open);
+  initSurvey(open);
 }
 initDemo();
 }

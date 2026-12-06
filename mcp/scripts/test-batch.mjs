@@ -486,6 +486,72 @@ check('사전점검 — 페이지 엔진이 같은 권고·같은 문서를 만�
 check('bm.js가 사전점검 함수를 그대로 내보냄', typeof bm.precheckAdvise === 'function' && typeof bm.buildPrecheck === 'function' && typeof bm.precheckDocHTML === 'function');
 check('페이지 엔진에 precheck.js 해시', html.includes(`sha256:${sha16(path.join(ROOT, 'mcp/lib/precheck.js'))}`));
 
+// ── 17. 감사 대비 기록물 관리 실태 점검표·증빙 요약서 — 기관 유형 3종 → 조문별 점검 → 증빙 연계 → A4 ──
+const sv = await import(path.join(ROOT, 'mcp/lib/survey.js'));
+const SV_TODAY = '2026-12-06';
+const SV_LINK = {
+  batch: { n: 6, '이관': 2, '평가심의': 3, '보류': 1, legalMiss: 1, overdue: 0, needsCheck: 1 },
+  resolution: { n: 3, '폐기': 2, '이관': 1, '재책정': 0, '보류': 0, '미정': 0 },
+  rereview: { n: 2, '재책정': 1 },
+  timeline: { past: 12, pastTransfer: 4, pastDispose: 8 },
+  units: { n: 258 },
+};
+const svItems = (k) => sv.surveyItems(k);
+check('감사 점검 — 기관 유형 3종(중앙부처·지자체·공공기관)', eq(sv.SURVEY_ORGS.map((o) => o.key), ['central', 'local', 'public'])
+  && sv.SURVEY_ORGS.every((o) => o.unit && o.arch && o.review));
+check('감사 점검 — 영역 5종 · 항목 28개(기관 유형별)', sv.SURVEY_AREAS.length === 5 && svItems('central').length === 28 && svItems('local').length === 28);
+check('감사 점검 — 연번 1..N 연속 · 근거·증빙이 빈 항목 없음',
+  svItems('central').every((it, i) => it.no === i + 1 && it.item && it.basis && it.evidence && it.areaLabel));
+check('감사 점검 — 공공기관은 자체 보존 항목이 있고 비밀 이관 항목은 없음',
+  svItems('public').some((it) => it.basis.includes('시행령 제40조④')) && !svItems('public').some((it) => it.basis.includes('시행령 제68조'))
+  && svItems('central').some((it) => it.basis.includes('시행령 제68조')));
+check('감사 점검 — 조문 표기(법 제27조①·제27조의2①·시행령 제43조①②·시행규칙 제31조·별표 14)',
+  ['제27조①', '제27조의2①', '제43조①·②·⑤', '제31조·별표 14', '제40조①④'].every((a) => sv.SURVEY_LAWS.some((l) => l.art === a))
+  && sv.SURVEY_LAWS.some((l) => l.art.includes('제35조①·②·④')));
+const svRows = sv.surveyChecklist('central', SV_LINK);
+const svCnt = sv.surveyCounts(svRows);
+check('감사 점검 — 상태 합 = 항목 수(28)', svCnt.계 === 28 && svCnt.적합 + svCnt['보완 필요'] + svCnt['확인 필요'] + svCnt['해당 없음'] === 28, JSON.stringify(svCnt));
+check('감사 점검 — 법정 최소 미달 1건 → 법정 최소 항목이 보완 필요',
+  svRows.find((r) => r.auto === 'legal').state === '보완 필요' && /미달 1건/.test(svRows.find((r) => r.auto === 'legal').note));
+check('감사 점검 — 의결 미정 0건 → 의결 항목 적합, 미정 1건이면 보완 필요',
+  svRows.find((r) => r.auto === 'decision').state === '적합'
+  && sv.surveyChecklist('central', { ...SV_LINK, resolution: { n: 3, '폐기': 2, '이관': 1, '재책정': 0, '보류': 0, '미정': 1 } }).find((r) => r.auto === 'decision').state === '보완 필요');
+check('감사 점검 — 이관 기한 경과 4건 → 이관·연장 항목이 보완 필요',
+  svRows.find((r) => r.auto === 'transfer').state === '보완 필요' && svRows.find((r) => r.auto === 'overdue').state === '보완 필요');
+const svEmpty = sv.surveyCounts(sv.surveyChecklist('local', {}));
+check('감사 점검 — 연계 증빙이 없으면 확인 필요로 남김(적합으로 올리지 않음)',
+  svEmpty.적합 === 0 && svEmpty['확인 필요'] === 28 && svEmpty.판정 === '확인 필요', JSON.stringify(svEmpty));
+const svFull = sv.buildSurvey({ org: 'public', link: SV_LINK, orgName: '한국○○공사', dept: '경영지원팀', writer: '김기록', subject: '기록물 관리 전반' },
+  { now: '2026-12-06 10:00', no: '감사대비-2026-3' });
+check('감사 점검 — buildSurvey를 거쳐도 의결 건수가 남음(두 번 정리해도 숫자 유지)',
+  /폐기 2 · 이관 1/.test(svFull.rows.find((r) => r.auto === 'decision').note));
+const svDoc = sv.surveyDocHTML(svFull);
+check('감사 점검 — A4·Word 머리말·8장·결재란·기관 유형', svDoc.includes('@page{size:A4') && svDoc.includes('urn:schemas-microsoft-com:office:word')
+  && ['1. 기관 유형과 적용 기준', '2. 판정 요약', '3. 실태 점검표', '4. 증빙 연계 요약', '5. 기관 유형별 요건 비교', '6. 법령 근거', '7. 결재란', '8. 확인할 사항']
+    .every((h) => svDoc.includes(h))
+  && svDoc.includes('기록관장') && svDoc.includes('공공기관·공기업'));
+check('감사 점검 — 판정 표시 수 = 항목 수(한 항목 한 표시)',
+  (svDoc.match(/[○△□—] (적합|보완 필요|확인 필요|해당 없음)/g) || []).length === 28);
+check('감사 점검 — 증빙 요약에 일괄 판정·의결서·검토서·처분 일정이 들어감',
+  svDoc.includes('다건 일괄 판정 결과') && svDoc.includes('6건') && svDoc.includes('기록물평가심의회 의결서')
+  && svDoc.includes('보존기간 재책정 검토서') && svDoc.includes('기한 경과 12건'));
+check('감사 점검 — 기관 유형 3종 비교표에 세 유형이 모두 나옴',
+  sv.SURVEY_ORGS.every((o) => svDoc.includes(o.arch.slice(0, 8))));
+check('감사 점검 — 문서번호·기관명·담당자·점검일이 그대로 들어감',
+  svDoc.includes('감사대비-2026-3') && svDoc.includes('한국○○공사') && svDoc.includes('김기록') && svDoc.includes('2026-12-06'));
+check('감사 점검 — 바깥으로 보내는 주소가 없음(외부 전송 0)', !/(?:src|href)="https?:/.test(svDoc));
+check('감사 점검 — 파일 이름(.doc)과 UTF-8 BOM 내려받기', sv.surveyFileName(svFull) === '감사대비_기록물관리_실태점검_증빙요약서_2026-12-06.doc'
+  && html.includes("const blob=new Blob(['\\ufeff'+text]"));
+const svEvEmpty = sv.surveyEvidence(sv.buildSurvey({ org: 'central', link: {} }, { date: SV_TODAY }));
+check('감사 점검 — 증빙이 없으면 미작성으로 적음(없는 증빙을 있다고 하지 않음)',
+  svEvEmpty.filter((e) => e.state === '미작성').length === 3 && svEvEmpty.every((e) => !e.count.startsWith('-') && e.name));
+check('감사 점검 — 페이지 엔진이 같은 판정·같은 문서를 만든다',
+  !!page && eq(page.surveyChecklist('central', SV_LINK).map((r) => r.state), svRows.map((r) => r.state))
+  && eq(page.buildSurvey({ org: 'public', link: SV_LINK }, { now: '2026-12-06 10:00' }).counts, sv.buildSurvey({ org: 'public', link: SV_LINK }, { now: '2026-12-06 10:00' }).counts)
+  && page.surveyDocHTML(sv.buildSurvey({ org: 'local', link: SV_LINK }, { now: '2026-12-06 10:00' })).includes('감사 대비 기록물 관리 실태 점검표 및 증빙 요약서'));
+check('bm.js가 감사 점검 함수를 그대로 내보냄', typeof bm.surveyChecklist === 'function' && typeof bm.buildSurvey === 'function' && typeof bm.surveyDocHTML === 'function');
+check('페이지 엔진에 survey.js 해시', html.includes(`sha256:${sha16(path.join(ROOT, 'mcp/lib/survey.js'))}`));
+
 let all = true;
 for (const [label, ok, detail] of results) {
   all = all && ok;
