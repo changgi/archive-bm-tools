@@ -7,7 +7,7 @@
 
 | 항목 | 값 |
 |---|---|
-| 엔드포인트 | `POST https://archive-bm-tools-mcp.vercel.app/api/mcp` (인증 없이 공개) |
+| 엔드포인트 | `POST https://archive-bm-tools.archives.ai.kr/api/mcp` (인증 없이 공개) |
 | 전송 | Streamable HTTP · **stateless**(세션 헤더 없음) · 프로토콜 `2025-06-18` |
 | 실행 리전 | 서울 `icn1` |
 | 도구 | **12종** — 모두 `readOnlyHint`·`idempotentHint`·`openWorldHint: true` |
@@ -70,7 +70,7 @@ node    scripts/ci-verify.mjs                                                   
 ## 클라이언트에 붙이기
 
 ```bash
-claude mcp add --transport http archive-bm-tools https://archive-bm-tools-mcp.vercel.app/api/mcp
+claude mcp add --transport http archive-bm-tools https://archive-bm-tools.archives.ai.kr/api/mcp
 ```
 
 ## 배포

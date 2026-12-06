@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="archive-bm-tools MCP — 법령이 곧 기록의 기준이 됩니다. 명동 곡면 LED 미디어파사드 위로 51종 법정 기준·28법령·11도구가 입체로 솟아오르는 아나모픽 3D 웹 필름. 2026 비 마이 에이전트 공모전 출품작.">
+<meta name="description" content="archive-bm-tools MCP — 법령이 곧 기록의 기준이 됩니다. 명동 곡면 LED 미디어파사드 위로 51종 법정 기준·28법령·12도구가 입체로 솟아오르는 아나모픽 3D 웹 필름. 2026 비 마이 에이전트 공모전 출품작.">
 <title>archive-bm-tools MCP — 법령의 파사드 · ANAMORPHIC 3D</title>
 <link rel="icon" href="data:,">
 <style>
@@ -236,7 +236,7 @@ body.dragging{cursor:grabbing}
     <div class="mark"></div>
     <div><b>ARCHIVE BM TOOLS</b><i>ANAMORPHIC FACADE · 법령의 파사드</i></div>
   </div>
-  <div id="mid"><b>51 SKILLS · 28 STATUTES · 11 TOOLS · 16/16 PASS</b></div>
+  <div id="mid"><b>45 SKILLS · 28 STATUTES · 12 TOOLS · 18/18 PASS</b></div>
   <div id="tc"><span class="dot"></span>REC <b id="tnum">01</b> / 07 &nbsp;·&nbsp; <b id="ttime">00:00</b></div>
 </header>
 
@@ -258,10 +258,10 @@ body.dragging{cursor:grabbing}
     <dt>REPEAT</dt><dd class="g">5회 바이트 일치</dd>
     <dt>STANDARDS SET</dt><dd>NAK 33 · KS 12</dd>
     <dt>OVERSEAS STD</dt><dd>해외 134</dd>
-    <dt>DELEGATION</dt><dd>10,829행</dd>
+    <dt>DELEGATION</dt><dd>11,805행</dd>
     <dt>MCP</dt><dd class="g">LIVE</dd>
   </dl>
-  <div class="ep">ENDPOINT<b>https://archive-bm-tools-mcp.vercel.app/api/mcp</b></div>
+  <div class="ep">ENDPOINT<b>https://archive-bm-tools.archives.ai.kr/api/mcp</b></div>
 </aside>
 
 <div id="cap"><div class="era" id="capl"></div><div class="ln"></div><div class="pl" id="capn"></div></div>
@@ -270,14 +270,14 @@ body.dragging{cursor:grabbing}
   <div id="ticks"></div>
   <div id="row">
     <div id="chapters"></div>
-    <div id="meta"><b>ARCHIVE BM TOOLS MCP</b> · ANAMORPHIC LED FACADE<br>51 SKILLS · 28 STATUTES · 11 TOOLS · 16/16 PASS</div>
+    <div id="meta"><b>ARCHIVE BM TOOLS MCP</b> · ANAMORPHIC LED FACADE<br>45 SKILLS · 28 STATUTES · 12 TOOLS · 18/18 PASS</div>
   </div>
   <div id="keys"><span><kbd>←</kbd><kbd>→</kbd>장면</span><span><kbd>A</kbd>자동</span><span><kbd>G</kbd>인덱스</span><span><kbd>드래그</kbd>시점</span></div>
   <div id="legal">
     <a href="https://archive-bm-tools-web.archives.ai.kr/">소개 페이지</a>
     <a href="https://archive-bm-tools-web.archives.ai.kr/promo/">1클릭 체험</a>
     <a href="https://github.com/changgi/archive-bm-tools">GitHub 저장소</a>
-    <span class="c">© 2026 송창기 · v2.27.0 · 출처: 국가기록원 「기관공통 단위과제 준칙」 · 데이터 10,084행</span>
+    <span class="c">© 2026 송창기 · v2.28.0 · 출처: 국가기록원 「기관공통 단위과제 준칙」 · 데이터 10,084행</span>
   </div>
 </footer>
 
@@ -1712,7 +1712,7 @@ const SCENES = [
     id: 'intro', n: '00', kick: 'PROLOGUE', en: 'SEOUL — MYEONGDONG',
     title: '법이 정한 기준이,<br>빛이 되어<br>거리로 나옵니다',
     lead: '명동의 곡면 LED 벽이 켜집니다. 6,338개 법령에 흩어진 보존기간이 <b>화면 밖으로 입체로 솟아오르는</b> 아나모픽 3D 파사드. 기록관리 법정 기준 커넥터, <b>archive-bm-tools MCP</b>.',
-    chips: ['51종 법정 기준', '28법령', '11도구', '16/16 PASS'],
+    chips: ['51종 법정 기준', '28법령', '12도구', '18/18 PASS'],
     cap: ['ANAMORPHIC LED FACADE', 'MYEONGDONG · SEOUL'],
     shot: { p: [0, 7.6, 68], t: [0, 15.0, 0] }, dur: 11000, vid: { k: 'v4', f: 0.15, t: 4.25, c: [0, 1, 0, 1] }
   },
@@ -1735,8 +1735,8 @@ const SCENES = [
   {
     id: 'delegation', n: '03', kick: 'CHAPTER 03', en: 'DELEGATION · 별표 15',
     title: '법률이 시행규칙으로<br>기간을 넘깁니다',
-    lead: '법률은 "대통령령으로 정하는 바에 따라"라고만 씁니다. 실제 기간은 시행령·시행규칙·별표 15가 정합니다. <b>위임 추적 10,829행</b>이 그 사슬을 따라갑니다.',
-    chips: ['10,829행 위임 추적', '법령 5,634', '위임 못 찾음 1', '별표 15'],
+    lead: '법률은 "대통령령으로 정하는 바에 따라"라고만 씁니다. 실제 기간은 시행령·시행규칙·별표 15가 정합니다. <b>위임 추적 11,805행</b>이 그 사슬을 따라갑니다.',
+    chips: ['11,805행 위임 추적', '법령 5,634', '위임 못 찾음 1', '별표 15'],
     cap: ['CHAPTER 03 · 委任', 'DELEGATION CHAIN'],
     shot: { p: [-9, 8.8, 53], t: [-2, 15.6, 0] }, dur: 11500, vid: { k: 'v3', f: 0.30, t: 9.20, c: [0, 1, 0.01, 0.99] }
   },
@@ -1749,18 +1749,18 @@ const SCENES = [
     shot: { p: [8, 9.2, 55], t: [1.5, 15.8, 0] }, dur: 11500
   },
   {
-    id: 'skills', n: '05', kick: 'CHAPTER 05', en: '51 SKILLS · 11 TOOLS',
-    title: '51종 스킬이<br>한 문장으로<br>답합니다',
-    lead: '대화 한 줄이면 조문 근거·기산·대상까지. 운영 엔드포인트는 <b>16/16 PASS</b>, 같은 질의 5회 바이트 일치. 도구 11종은 전부 <b>읽기 전용</b>입니다.',
-    chips: ['51종 스킬', '11도구', '16/16 PASS', '읽기 전용'],
+    id: 'skills', n: '05', kick: 'CHAPTER 05', en: '45 SKILLS · 12 TOOLS',
+    title: '45종 스킬이<br>한 문장으로<br>답합니다',
+    lead: '대화 한 줄이면 조문 근거·기산·대상까지. 운영 엔드포인트는 <b>18/18 PASS</b>, 같은 질의 5회 바이트 일치. 도구 12종은 전부 <b>읽기 전용</b>입니다.',
+    chips: ['45종 스킬', '12도구', '18/18 PASS', '읽기 전용'],
     cap: ['CHAPTER 05 · MCP', 'AI CONTROL ROOM'],
     shot: { p: [-3.5, 9.4, 52], t: [0, 15.6, 0] }, dur: 11500
   },
   {
     id: 'finale', n: '06', kick: 'FINALE', en: 'ARCHIVE BM TOOLS MCP',
     title: '법령이 곧<br>기록의 기준이<br>됩니다',
-    lead: '<b>51종 스킬 · 28법령 · 11도구 · 16/16 PASS</b>. 표준 대응 NAK 33 · KS 12 · 해외 134. <b>archive-bm-tools-mcp.vercel.app/api/mcp</b>',
-    chips: ['MCP ENDPOINT', 'archive-bm-tools-mcp.vercel.app/api/mcp'],
+    lead: '<b>45종 스킬 · 28법령 · 12도구 · 18/18 PASS</b>. 표준 대응 NAK 33 · KS 12 · 해외 134. <b>archive-bm-tools.archives.ai.kr/api/mcp</b>',
+    chips: ['MCP ENDPOINT', 'archive-bm-tools.archives.ai.kr/api/mcp'],
     cap: ['ARCHIVE BM TOOLS MCP', '법령이 곧 기록의 기준이 됩니다'],
     shot: { p: [0, 9.6, 50], t: [0, 15.7, 0] }, dur: 15000, vid: { k: 'v1', f: 0.15, t: 4.30, c: [0, 1, 0, 1] }
   }
@@ -4556,7 +4556,7 @@ var DOC_B15 = {
 /* ── 3. 위임 조문 (법률 → 시행령·시행규칙·고시) ─────────────────────── */
 var DOC_DELEG = {
   id: 'delegation',
-  source: '공공기록물법 제19조③ · 위임 추적 10,829행',
+  source: '공공기록물법 제19조③ · 위임 추적 11,805행',
   badge: '위임 조문 원문',
   draw: function (x, hm) {
     paperBase(x, DW, DH, 'hanji', 37);
@@ -4608,7 +4608,7 @@ var DOC_DELEG = {
       }
       y += 44;
     }
-    docFooter(x, hm, { src: '위임 추적 10,829행 · 법령 5,634 · 상태: 확정 / 위임 추적 / 위임 못 찾음 1', page: '1 / 1' });
+    docFooter(x, hm, { src: '위임 추적 11,805행 · 법령 5,634 · 상태: 확정 / 위임 추적 / 위임 못 찾음 1', page: '1 / 1' });
   }
 };
 
@@ -4748,7 +4748,7 @@ var DOC_ROWS = {
       bx += 132;
     }
 
-    docFooter(x, hm, { src: 'statutory_minimum.csv 51행 · statutory_items.csv 10,829행 · 2026-11-29 기준', page: '1 / 1' });
+    docFooter(x, hm, { src: 'statutory_minimum.csv 51행 · statutory_items.csv 11,805행 · 2026-11-29 기준', page: '1 / 1' });
   }
 };
 
@@ -5983,7 +5983,7 @@ return API;
 (function () {
 'use strict';
 
-var EP = 'https://archive-bm-tools-mcp.vercel.app/api/mcp';
+var EP = 'https://archive-bm-tools.archives.ai.kr/api/mcp';
 
 /* ── 전시 카드 내용 ─────────────────────────────────────────────────── */
 var CARD = {
@@ -5994,7 +5994,7 @@ var CARD = {
     points: [
       '7장면 · 단일 HTML · 외부 요청 0',
       'Three.js r149 · anime.js v4 타임라인 · Proton 3D 입자 · Ola 스프링 보간',
-      '실측 HUD — 51종 기준 · 28법령 · 11도구 · 16/16 PASS'
+      '실측 HUD — 51종 기준 · 28법령 · 12도구 · 18/18 PASS'
     ],
     calls: [
       { tool: 'bm_stats', args: '{}' },
@@ -6046,9 +6046,9 @@ var CARD = {
   chain: {
     num: '04', kick: 'DELEGATION · 별표 15',
     title: '위임 사슬 기어',
-    lead: '법률은 "대통령령으로 정하는 바에 따라"라고만 씁니다. 실제 기간은 시행령·시행규칙·별표가 정합니다. 위임 추적 10,829행이 그 사슬을 따라 근거 경로를 보여 줍니다.',
+    lead: '법률은 "대통령령으로 정하는 바에 따라"라고만 씁니다. 실제 기간은 시행령·시행규칙·별표가 정합니다. 위임 추적 11,805행이 그 사슬을 따라 근거 경로를 보여 줍니다.',
     points: [
-      '위임 추적 10,829행 · 법령 5,634개',
+      '위임 추적 11,805행 · 법령 5,634개',
       '확정 · 위임 추적 · 위임 못 찾음 상태 구분',
       '산업안전보건법 제164조 → 시행규칙 제241조 → 고시 30년'
     ],
@@ -6073,11 +6073,11 @@ var CARD = {
   },
   rings: {
     num: '06', kick: 'SKILLS · READ-ONLY TOOLS',
-    title: '51종 스킬 링',
+    title: '45종 스킬 링',
     lead: '대화 한 문장이면 조문 근거·기산·대상까지. 11개 도구는 모두 읽기 전용이고 같은 질의는 같은 바이트로 답합니다. 스킬 카탈로그에서 맡길 일을 찾고, 표준 대응표에서 근거 표준을 확인합니다.',
     points: [
-      '11도구 · readOnly · idempotent · openWorld',
-      '16/16 PASS · 같은 질의 5회 바이트 일치',
+      '12도구 · readOnly · idempotent · openWorld',
+      '18/18 PASS · 같은 질의 5회 바이트 일치',
       '스킬 카탈로그 + 업무 시나리오 8종'
     ],
     calls: [

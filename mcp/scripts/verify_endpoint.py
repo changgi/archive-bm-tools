@@ -5,7 +5,7 @@
   24KB 한도 · stateless(세션 헤더 없이 매 요청) · 데이터 지문 표시 확인
 
   python3 mcp/scripts/verify_endpoint.py --url http://127.0.0.1:3121/api/mcp
-  python3 mcp/scripts/verify_endpoint.py --url https://archive-bm-tools-mcp.vercel.app/api/mcp --repeat 5
+  python3 mcp/scripts/verify_endpoint.py --url https://archive-bm-tools.archives.ai.kr/api/mcp --repeat 5
 """
 import argparse
 import hashlib

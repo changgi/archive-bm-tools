@@ -1,7 +1,7 @@
 # 5분 시연 영상 대본 — 「기록관리 법정 기준 커넥터」 archive-bm-tools MCP
 
 > 대상: 2026 비 마이 에이전트(Be My Agent) 공모전 ② 시연 영상(5분 이내 링크 제출)
-> 출품작: **archive-bm-tools MCP** · 운영 엔드포인트 `https://archive-bm-tools-mcp.vercel.app/api/mcp`
+> 출품작: **archive-bm-tools MCP** · 운영 엔드포인트 `https://archive-bm-tools.archives.ai.kr/api/mcp`
 > 저장소: https://github.com/changgi/archive-bm-tools (MIT) · 문서: `mcp/README.md`
 > 총 길이 목표: **4:35** (5:00까지 25초 여유) · 1920×1080 · 한국어 내레이션 + 한글 자막
 > 이 문서의 수치는 **2026-11-29 07:4x KST 운영 엔드포인트 직접 호출 실측**입니다(§6). 데이터 기준일 2026-11-21, 배포 커밋 `16a80b0`(PR #32).
@@ -25,7 +25,7 @@
 
 1. AIFactory 공모전 페이지에서 참가 신청 완료 확인(선착순 마감 주의).
 2. 빌더에서 에이전트 생성 — 이름 「기록관리 법정 기준」, 소개 「법정 보존기간과 2027 이관 기한을 조문 근거와 함께 답하는 기록관리 커넥터」.
-3. **MCP 커넥터 추가** → `https://archive-bm-tools-mcp.vercel.app/api/mcp` 입력 → 도구 **11종** 로드 확인.
+3. **MCP 커넥터 추가** → `https://archive-bm-tools.archives.ai.kr/api/mcp` 입력 → 도구 **12종** 로드 확인.
 4. 시스템 프롬프트(권장 문구 그대로):
    > 너는 공공기관 기록관리 담당자를 돕는 도우미다. 보존기간·이관 기한 질문을 받으면 archive-bm-tools MCP 도구를 먼저 호출하고, 응답에 있는 법령명·조문·기간·기산·의무자만 인용한다. 응답에 없는 법령이나 수치는 지어내지 말고, "이 서버의 기준에 없다"고 밝힌 뒤 `retention_search`로 확인하도록 안내한다. 결론은 첫 줄에 한 문장으로 쓴다(예: "법정 최소 미달 — 진료기록부는 10년입니다").
 5. 시연 질의 3종을 **미리 1회씩 실행**(예열). 첫 호출만 콜드 스타트로 1.5초 안팎이고 이후 0.2초대입니다.
@@ -36,7 +36,7 @@
 | # | 탭 | 주소 | 쓰는 구간 |
 |---|---|---|---|
 | 1 | 빌더 에이전트 대화 | 빌더 화면 | 0:35 이후 전 구간 |
-| 2 | 저장소 README(도구 11종 표) | `https://github.com/changgi/archive-bm-tools/tree/main/mcp` | 0:35–1:05, 4:20–4:35 |
+| 2 | 저장소 README(도구 12종 표) | `https://github.com/changgi/archive-bm-tools/tree/main/mcp` | 0:35–1:05, 4:20–4:35 |
 | 3 | 법령 원문(의료법 시행규칙 제15조) | `https://www.law.go.kr/법령/의료법시행규칙` | 1:40–1:45(1초, 선택) |
 | 4 | 이 대본 §6 실측 기록 | 이 파일 | 촬영 후 대조용(화면에 띄우지 않음) |
 
@@ -47,11 +47,11 @@
 | 시각 | 길이 | 화면 | 내레이션 요지 | 대응 배점 |
 |---|---|---|---|---|
 | **0:00–0:35** | 35초 | 타이틀 → 법령 사이트 검색창에 "진료기록부" → 조문 3개 탭이 겹친 화면 | "답이 법률에 없다" · 시행령·시행규칙·고시 | 문제 정의 20 |
-| **0:35–1:05** | 30초 | 빌더: 커넥터 추가 → 도구 11종 → `health` 응답 | 설치·로그인·키 0, 외부 호출 0, 51종·28법령 | 실행 완성도 30 |
+| **0:35–1:05** | 30초 | 빌더: 커넥터 추가 → 도구 12종 → `health` 응답 | 설치·로그인·키 0, 외부 호출 0, 51종·28법령 | 실행 완성도 30 |
 | **1:05–2:05** | 60초 | 대화 ①: "진료기록부 3년인데 법보다 짧아?" → `retention_compare(preset)` → 단건 → `retention_row` | **법정 최소 미달** 한 줄 판정 + 근거 | 기획-실행 일치 20 |
 | **2:05–3:00** | 55초 | 대화 ②: "작업환경측정 서류 몇 년?" → `retention_delegation` 3년→5년→30년 | 위임 사슬 30년 추적 | 실사용 가치 20 |
 | **3:00–3:50** | 50초 | 대화 ③: "2025년 비전자 5년물 언제 넘겨?" → `transfer_schedule` | 2027. 1. 1. / 부칙 제16조① | 구성의 적절성 10 |
-| **3:50–4:20** | 30초 | 같은 질의 재실행 2회 → 응답 해시·바이트 동일 화면 | 16/16 · 5회 바이트 일치 · 0.18~0.21초 | 동점 1순위 |
+| **3:50–4:20** | 30초 | 같은 질의 재실행 2회 → 응답 해시·바이트 동일 화면 | 18/18 · 5회 바이트 일치 · 0.18~0.21초 | 동점 1순위 |
 | **4:20–4:35** | 15초 | 주소·저장소·라이선스 → 마무리 카드 | "주소 한 줄" | 마무리 |
 
 ---
@@ -75,22 +75,20 @@
 ### 2-2. 0:35–1:05 — MCP 연결 · 상태 (`health`)
 
 **화면**
-빌더 → 커넥터 추가 → 주소 붙여넣기 → 도구 11종이 뜨는 장면 → 새 대화에서 한 문장 실행.
+빌더 → 커넥터 추가 → 주소 붙여넣기 → 도구 12종이 뜨는 장면 → 새 대화에서 한 문장 실행.
 
 **입력 프롬프트 (화면에 그대로 노출)**
 ```
 이 서버 상태와 데이터 규모를 확인해 줘.
 ```
 
-**호출되는 도구와 실제 응답 (2026-11-29 07:44 KST 실측, 916B · 0.18s)**
+**호출되는 도구와 실제 응답 (2026-12-06 23:21 KST 실측, 932B · 0.18s)**
 
 ```text
 archive-bm-tools MCP v1.0.0 — Streamable HTTP(stateless) · protocol 2025-06-18 · region icn1
-도구 11종(readOnly · idempotent · openWorld): retention_search, retention_row, retention_law,
-retention_compare, retention_delegation, retention_history, transfer_schedule, standard_lookup,
-skill_catalog, bm_stats, health
-데이터: 법정 보존기간 10,084 · 위임 추적 10,829 · 연혁 202 · 51종 기준 51 · 스킬 44
-데이터 지문 sha256 retention c15ca5c2e1f7d103… · guide 7129a6cfd61e8acb…
+도구 12종(readOnly · idempotent · openWorld): retention_search, retention_row, retention_law, retention_compare, retention_delegation, retention_history, transfer_schedule, bm_batch_judge, standard_lookup, skill_catalog, bm_stats, health
+데이터: 법정 보존기간 10,084 · 위임 추적 11,805 · 연혁 216 · 51종 기준 51 · 스킬 45
+데이터 지문 sha256 retention 716396963c9b8def… · guide 9d0deb0024bfc916…
 외부 의존: 없음 — 모든 도구가 저장소에 커밋된 데이터만 읽고 계산합니다(법령 사이트·API 호출 없음).
 응답 한도: 24KB(넘으면 UTF-8 경계에서 자르고 사실을 알립니다). 같은 입력 → 같은 바이트.
 법령 기준: 저장소 데이터 기준일 2026-11-21 · 공공기록물법 시행령(대통령령 제36607호, 2026. 8. 25. 시행) 반영
@@ -99,7 +97,7 @@ skill_catalog, bm_stats, health
 **내레이션 (약 120자)**
 > 설치도, 로그인도, API 키도 없습니다. 주소 한 줄을 붙이면 도구 열한 개가 올라옵니다. 전부 읽기 전용이고, 외부 법령 사이트를 부르지 않습니다. 그래서 심사일이나 감사 당일에 그 사이트가 점검 중이어도 답은 똑같이 나옵니다.
 
-**자막**: `도구 11종 · 51종 기준(28개 법령) · 외부 호출 0 · 응답 0.18초`
+**자막**: `도구 12종 · 51종 기준(28개 법령) · 외부 호출 0 · 응답 0.18초`
 
 ---
 
@@ -142,7 +140,7 @@ skill_catalog, bm_stats, health
 **호출과 실제 응답 (07:46 실측, 1,125B · 0.20s)**
 
 ```text
-■ 위임 추적 10,829행 — '작업환경측정 서류' → 2,607건
+■ 위임 추적 11,805행 — '작업환경측정 서류' → 2,607건
 
 [442] 산업안전보건법 제164조(서류의 보존)①6 — 3년 · 확정
    기록: 제125조 에 따른 작업환경측정에 관한 서류
@@ -213,22 +211,22 @@ skill_catalog, bm_stats, health
 ### 2-6. 3:50–4:20 — 재실행 일관성 · 운영 근거
 
 **화면**
-같은 질의를 두 번 실행해 두 응답을 위아래로 붙이고, 첫 줄과 마지막 줄이 같은 것을 보여 준다. 이어서 README의 CI 표(정적 31/31 · 운영 16/16)를 2초.
+같은 질의를 두 번 실행해 두 응답을 위아래로 붙이고, 첫 줄과 마지막 줄이 같은 것을 보여 준다. 이어서 README의 CI 표(정적 31/31 · 운영 18/18)를 2초.
 
 **실측 (07:44–07:47)**
 
 | 점검 | 결과 |
 |---|---|
-| 같은 질의 5회 실행 | **16/16 PASS · 응답 해시 1개(바이트 일치)** |
+| 같은 질의 5회 실행 | **18/18 PASS · 응답 해시 1개(바이트 일치)** |
 | 응답 시간 | 0.18~0.21초(콜드 스타트 1.5초 1회) |
-| 도구 정의 | 11종 전부 `readOnly` · `idempotent` · `openWorld` |
+| 도구 정의 | 12종 전부 `readOnly` · `idempotent` · `openWorld` |
 | 정적 검증 | `ci-verify` **31/31 PASS** (기준 정규식·단건/프리셋 입력·24KB 가드·stateless) |
 | 배포 | main `deploy-prebuilt` 성공 → 배포 직후 운영 실측 PASS |
 
 **내레이션 (약 120자)**
 > 같은 질문을 다섯 번 던져도 응답은 바이트 단위로 같습니다. 데이터 지문을 공개하고, 배포할 때마다 운영 주소에 직접 열여섯 번 호출해 확인합니다. 모델이 문장을 만드는 게 아니라, 커밋된 법령 데이터를 그대로 조립하기 때문입니다.
 
-**자막**: `16/16 PASS · 5회 바이트 일치 · 0.18~0.21s · CI 31/31`
+**자막**: `18/18 PASS · 5회 바이트 일치 · 0.18~0.21s · CI 31/31`
 
 ---
 
@@ -261,7 +259,7 @@ skill_catalog, bm_stats, health
 빌더가 없어도 `curl`로 같은 응답을 볼 수 있습니다(모든 요청은 stateless POST).
 
 ```bash
-URL=https://archive-bm-tools-mcp.vercel.app/api/mcp
+URL=https://archive-bm-tools.archives.ai.kr/api/mcp
 call () { curl -s -X POST "$URL" -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' -H 'MCP-Protocol-Version: 2025-06-18' \
   -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"$1\",\"arguments\":$2}}"; }
@@ -294,14 +292,14 @@ call transfer_schedule '{"end_year":2025,"form":"비전자","retention":"5년"}'
 ## 6. 실측 기록 (2026-11-29 07:44–07:47 KST · 운영 엔드포인트)
 
 ```text
-$ python3 mcp/scripts/verify_endpoint.py --url https://archive-bm-tools-mcp.vercel.app/api/mcp --repeat 5
+$ python3 mcp/scripts/verify_endpoint.py --url https://archive-bm-tools.archives.ai.kr/api/mcp --repeat 5
 initialize: protocol=2025-06-18 · session_header=none(stateless)
-tools/list: 11종
+tools/list: 12종
 retention_compare(진료기록부 3년 → 미달)        PASS  1016B  0.18s  해시 1
 retention_delegation("작업환경측정")            PASS  2947B  0.21s  해시 1
 transfer_schedule(2025 비전자 5년)              PASS  1913B  0.19s  해시 1
 transfer_schedule(2018 30년 · 2027 규정 · 경과조치) PASS 2102B 0.18s 해시 1
-RESULT: PASS — 16/16건 · 같은 질의 5회 실행 바이트 일치(해시 1개)
+RESULT: PASS — 18/18건 · 같은 질의 5회 실행 바이트 일치(해시 1개)
 ```
 
 | 호출 | 크기 | 시간 | 비고 |

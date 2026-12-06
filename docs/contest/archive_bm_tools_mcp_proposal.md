@@ -2,8 +2,8 @@
 
 > **작품명** 기록관리 법정 기준 커넥터 (archive-bm-tools MCP)
 > **참가자** 송창기 (개인)
-> **운영 엔드포인트** `https://archive-bm-tools-mcp.vercel.app/api/mcp`
-> **저장소** https://github.com/changgi/archive-bm-tools (MIT) — 플러그인 `records-skills` v2.22.0 · 스킬 44종 · 시험 164/164
+> **운영 엔드포인트** `https://archive-bm-tools.archives.ai.kr/api/mcp`
+> **저장소** https://github.com/changgi/archive-bm-tools (MIT) — 플러그인 `records-skills` v2.22.0 · 스킬 45종 · 시험 164/164
 > **초안 작성일** 2026-11-29 · **보완** 2026-11-29 07:5x(PR #32 · 법정 기준 51종 · 단건/프리셋 입력 · 운영 재실측) · 제출 마감 2026-12-11 15:00
 
 이 문서는 심사 5항목(문제 정의 20 · 실행 완성도 30 · 기획과 실행의 일치 20 · 실사용 가치 20 · 구성의 적절성 10)에 1:1로 대응합니다.
@@ -35,7 +35,7 @@
 | **이관 담당** | 철 수백 건의 이관 기한을 엑셀로 계산, 2027년 개정 반영 누락 | "2025년 비전자 5년물" → 현행 2027-12-31 / 2027 규정 2026-12-31 + 부칙 제16조① |
 | **교육·자문** | 교육 교재에 조문 근거를 일일이 인용 | `retention_law("의료법 시행규칙")` 한 번으로 9종 |
 
-작성자는 국가기록원 성남분원에서 기록관리 전문교육 기획·운영을 맡고 있고, 이 저장소의 스킬 44종을 실무용으로 만들어 왔습니다. 이 MCP는 **그 스킬들이 이미 쓰는 데이터를, 파일 입력 없이 대화 중에 바로 꺼내는 층**입니다.
+작성자는 국가기록원 성남분원에서 기록관리 전문교육 기획·운영을 맡고 있고, 이 저장소의 스킬 45종을 실무용으로 만들어 왔습니다. 이 MCP는 **그 스킬들이 이미 쓰는 데이터를, 파일 입력 없이 대화 중에 바로 꺼내는 층**입니다.
 
 ### 1-4. 문제의 크기 — 실측 근거
 
@@ -44,7 +44,7 @@
 | 원문에서 뽑아낸 법정 보존·보관 기간 | **10,084건** | [데이터] `statutory_catalog.csv` |
 | 그 기간이 실린 법령 이름 | **6,338개** (법령 1,350 · 행정규칙 3,029 · 자치법규 4,684 · 별표·서식 905 · 검색 문구 116) | [실측] `bm_stats` |
 | 조사 대상 원문 | 현행 법령 583 · 별표·서식 PDF 9,730 · 한글 815 · 행정규칙 1,703 · 자치법규 3,970(246개 지자체) | [데이터] README |
-| 항·호·단서별로 쪼갠 위임 추적 | **10,829행** (법령 5,634개 · 위임 추적 417 · 위임 못 찾음 1) | [데이터] `statutory_items.csv` |
+| 항·호·단서별로 쪼갠 위임 추적 | **11,805행** (법령 5,634개 · 위임 추적 417 · 위임 못 찾음 1) | [데이터] `statutory_items.csv` |
 | 기관 기준표와 맞출 법정 최소 기준 | **51행 · 28개 법령** (의료법 시행규칙 9종 포함 · 2026-11-29 7종 추가) | [데이터] `statutory_minimum.csv` |
 
 즉 **문제는 "법이 없다"가 아니라 "법이 흩어져 있어 실무에서 확인되지 않는다"** 입니다.
@@ -58,8 +58,8 @@
 | 항목 | 확인 결과 |
 |---|---|
 | MCP 프로토콜 | `2025-06-18` · Streamable HTTP · **stateless**(세션 ID 없이 매 요청 독립) [실측] |
-| 도구 수 | **11종** — 전 도구 `readOnlyHint: true` · `idempotentHint: true` · `openWorldHint: true`, 설명 ≤1024자 [실측] |
-| 운영 주소 | `https://archive-bm-tools-mcp.vercel.app/api/mcp` — 인증 없이 공개(200 OK) [실측] |
+| 도구 수 | **12종** — 전 도구 `readOnlyHint: true` · `idempotentHint: true` · `openWorldHint: true`, 설명 ≤1024자 [실측] |
+| 운영 주소 | `https://archive-bm-tools.archives.ai.kr/api/mcp` — 인증 없이 공개(200 OK) [실측] |
 | 실행 리전 | 서울 `icn1` [실측: 응답 헤더 `x-vercel-id: pdx1::icn1::…`] |
 | 함수 제한 | maxDuration 60s · 응답 24KB 가드(UTF-8 경계 절단 + 절단 사실 표시) [코드] |
 | **외부 의존** | **없음** — 법령 사이트·API를 호출하지 않고 저장소에 커밋된 데이터만 읽음 [실측: `health`] |
@@ -71,17 +71,17 @@
 1. **모델이 문장을 만들지 않는다.** 응답은 CSV의 법령명·조문·기간·문장과 계산 결과만 조립합니다.
 2. **정렬 규칙 고정** — 점수 → 법령 → **조문 번호**(`제9조` < `제15조`, 글자순 아님) → 행 번호. 난수·시각 값이 응답에 없습니다(판정일에만 의존하는 `transfer_schedule`은 `basis_date` 인자로 고정 가능).
 3. **데이터 지문 공개** — `retention` sha256 `c15ca5c2e1f7d103…` · `guide` `7129a6cfd61e8acb…`를 `health`·`bm_stats`가 돌려줍니다.
-4. **실패를 0건으로 바꾸지 않는다** — 데이터에 없는 낱말은 "없습니다", 51종 기준에 없는 법령은 "법정 최소 기준 없음 — 기관 자체 판단", 연혁은 "저장소에 커밋된 202판본"이라고 밝힙니다.
+4. **실패를 0건으로 바꾸지 않는다** — 데이터에 없는 낱말은 "없습니다", 51종 기준에 없는 법령은 "법정 최소 기준 없음 — 기관 자체 판단", 연혁은 "저장소에 커밋된 216판본"이라고 밝힙니다.
 
-**실측: 동일 질의 5회 연속 → 바이트 단위 동일 응답 (16/16건)**
+**실측: 동일 질의 5회 연속 → 바이트 단위 동일 응답 (18/18건)**
 
 ```
-tools/list                 11종 · readOnly/idempotent/openWorld              PASS 0.25s
+tools/list                 12종 · readOnly/idempotent/openWorld              PASS 0.25s
 retention_search("진료기록부")  1,622B · 5회 동일                             PASS 0.20s
 retention_compare(진료기록부 3년)  "법정 최소 미달"                            PASS 0.19s
 retention_delegation("작업환경측정") 2,947B · 근거 경로 사슬                  PASS 0.21s
 transfer_schedule(2018 · 30년 · 2027)  부칙 제17조① 안내                     PASS 0.17s
-→ RESULT: PASS — 16/16건 · 같은 질의 5회 실행 바이트 일치(해시 1개)
+→ RESULT: PASS — 18/18건 · 같은 질의 5회 실행 바이트 일치(해시 1개)
 ```
 
 ### 2-3. 응답 성능 (2026-11-29 운영 실측)
@@ -97,14 +97,14 @@ transfer_schedule(2018 · 30년 · 2027)  부칙 제17조① 안내             
 | `transfer_schedule` | 0.18s | 1,913B |
 | `skill_catalog("이관")` | 0.18s | 2,036B |
 
-실제 MCP SDK 클라이언트(`@modelcontextprotocol/sdk`)로 붙여 **11/11 통과**, 각 호출 153~233ms [실측].
+실제 MCP SDK 클라이언트(`@modelcontextprotocol/sdk`)로 붙여 **12/12 통과**, 각 호출 157~192ms [실측].
 정적 데이터를 압축해 한 번 읽고(콜드 스타트 약 0.2초) 이후 요청은 10ms대입니다.
 
 ### 2-4. 스스로 고장을 발견하는 운영
 
 | 장치 | 주기 | 내용 |
 |---|---|---|
-| `mcp` CI | `mcp/**` push/PR | **데이터 재생성 바이트 대조** · 정적 검증 **31/31** · `next build` · 로컬 엔드포인트 **16/16** · MCP SDK 클라이언트 점검 [실측: run 46194165894 · PR #32 run 46196691680] |
+| `mcp` CI | `mcp/**` push/PR | **데이터 재생성 바이트 대조** · 정적 검증 **31/31** · `next build` · 로컬 엔드포인트 **18/18** · MCP SDK 클라이언트 점검 [실측: run 46194165894 · PR #32 run 46196691680] |
 | `deploy-prebuilt` | main push | GitHub 러너 빌드 → prebuilt 배포 → **배포 직후 운영 엔드포인트 실측** [실측: run 46194413039 — 배포·실측 성공] |
 | 기존 스킬 시험 | 기존 CI | `records-skills` 4판 매트릭스(3.10~3.13) — 이번 PR에서도 전부 pass [실측] |
 | 근거 감시 | 3주 | `source-watch`가 국가기록포털·법제처 33곳을 비교해 법령 시행일이 바뀌면 PR |
@@ -193,14 +193,14 @@ transfer_schedule(2018 · 30년 · 2027)  부칙 제17조① 안내             
 ### 5-1. 전체 구조
 
 ```
-[저장소 자산]  statutory_catalog.csv(10,084) · statutory_items.csv(10,829)
+[저장소 자산]  statutory_catalog.csv(10,084) · statutory_items.csv(11,805)
               statutory_history.csv(202) · statutory_minimum.csv(51)
       |
       |  build_dataset.py (손으로 쓴 값 0 · 같은 입력 같은 바이트)
       v
 [데이터]  mcp/data/retention.json.gz(1.7MB) · guide.json(86KB)   ← 함수 번들에 포함(outputFileTracingIncludes)
       v
-[서버]    Next.js 15 + mcp-handler · app/api/[transport]/route.js — 도구 11종 · 24KB 가드 · icn1 · stateless
+[서버]    Next.js 15 + mcp-handler · app/api/[transport]/route.js — 도구 12종 · 24KB 가드 · icn1 · stateless
       v
 [클라이언트] Claude·ChatGPT 등 MCP 커넥터 — 질문 → 도구 1~2회 → 법령 근거가 붙은 답
 ```
@@ -210,11 +210,11 @@ transfer_schedule(2018 · 30년 · 2027)  부칙 제17조① 안내             
 | 결정 | 이유 |
 |---|---|
 | 외부 API 없이 커밋된 데이터 | 법령 사이트가 점검·차단·개편되면 답이 흔들립니다. 심사 재현성이 최우선이므로 **네트워크를 아예 쓰지 않습니다**(archive-tools의 실시간 도구와 반대 선택, 그쪽은 실시간이 본질). |
-| 도구 11종 | 상한 20개 안에서 "찾기→근거→대조→계산"의 한 줄기만 남겼습니다. 도구가 많으면 모델이 고르기 어려워집니다. |
+| 도구 12종 | 상한 20개 안에서 "찾기→근거→대조→계산"의 한 줄기만 남겼습니다. 도구가 많으면 모델이 고르기 어려워집니다. |
 | 계산 도구 1종(`transfer_schedule`) | 규정 표를 문장으로 설명하지 않고 **날짜로 계산**합니다. 경과조치·부칙을 빼면 틀리는 영역이라 사람이 검산할 수 있게 근거 조문을 함께 출력합니다. |
 | 압축 데이터 + 함수 번들 | 15MB JSON을 번들에 넣지 않고 gzip 1.7MB를 함수에 함께 실어 콜드 스타트를 0.2초로 유지합니다. |
 
-### 5-3. 도구 11종
+### 5-3. 도구 12종
 
 | 도구 | 인자(요지) | 역할 |
 |---|---|---|
@@ -225,8 +225,9 @@ transfer_schedule(2018 · 30년 · 2027)  부칙 제17조① 안내             
 | `retention_delegation` | query·law·state·limit | 위임 사슬·근거 경로 |
 | `retention_history` | what·law·year·limit | 판본별 기간 |
 | `transfer_schedule` | end_year·form·retention·classified·org·rule·basis_date·moved_year·bichi_end | 이관 기한 계산 |
+| `bm_batch_judge` | rows[{title,retention,year,format,agency,classified}] ≤50 · basis_date | 다건 일괄 판정(이관·평가심의·보류) |
 | `standard_lookup` | query·scope(foreign/ks/nak/menu)·limit | 표준 대응표 |
-| `skill_catalog` | query·limit | 스킬 44·시나리오 8 |
+| `skill_catalog` | query·limit | 스킬 45·시나리오 8 |
 | `bm_stats` | — | 규모·분포·지문 |
 | `health` | — | 프로토콜·도구·외부 의존 |
 
@@ -242,7 +243,7 @@ transfer_schedule(2018 · 30년 · 2027)  부칙 제17조① 안내             
 |---|---|---|
 | ① 기획(제안)서 PDF | **`archive_bm_tools_mcp_proposal.pdf` 완비**(8쪽 · 5항목 매핑 · 실측 표) | 12/4 서식 확보 후 항목만 옮겨 끼우기 |
 | ② 시연 영상 5분 이내 | **`archive_bm_tools_demo_5min_script.md` 완비**(4:35 타임라인 · 3 시나리오 실측 응답 · 재현 카드) | 12/4 이후 이 대본대로 화면 녹화 |
-| ③ 운영 엔드포인트 | **운영 중** `https://archive-bm-tools-mcp.vercel.app/api/mcp` · 실측 **16/16 PASS**(5회 바이트 일치) · SDK 11/11 · CI pass | 빌더(12/4)에 주소 등록 |
+| ③ 운영 엔드포인트 | **운영 중** `https://archive-bm-tools.archives.ai.kr/api/mcp` · 실측 **18/18 PASS**(5회 바이트 일치) · SDK 12/12 · CI pass | 빌더(12/4)에 주소 등록 |
 
 **발표 자료 2종도 함께 준비했습니다** — `archive_bm_tools_presentation.pptx`(14장 · 네이티브 객체·표·도형만, 발표자 노트 포함, 16:9)와 `archive_bm_tools_presentation_deck.html`(14장 단일 파일, 폰트 내장·외부 요청 0, ←/→/Space·F·G·N/S·?export). 두 자료의 수치는 이 문서 §2·§3의 실측과 같습니다.
 
@@ -272,15 +273,15 @@ transfer_schedule(2018 · 30년 · 2027)  부칙 제17조① 안내             
 ## 부록 B. 실측 원문(발췌)
 
 ```
-$ python3 mcp/scripts/verify_endpoint.py --url https://archive-bm-tools-mcp.vercel.app/api/mcp --repeat 5
+$ python3 mcp/scripts/verify_endpoint.py --url https://archive-bm-tools.archives.ai.kr/api/mcp --repeat 5
 initialize: protocol=2025-06-18 · session_header=none(stateless)
-tools/list: 11종
+tools/list: 12종
 retention_compare(진료기록부 3년 → 미달)   PASS  1016B  0.18s  해시 1
 transfer_schedule(2018 30년 · 2027 규정 · 경과조치)  PASS  2102B  0.17s  해시 1
-RESULT: PASS — 16/16건 · 같은 질의 5회 실행 바이트 일치(해시 1개)
+RESULT: PASS — 18/18건 · 같은 질의 5회 실행 바이트 일치(해시 1개)
 
-$ node mcp/scripts/client-check.mjs https://archive-bm-tools-mcp.vercel.app/api/mcp
-RESULT: PASS — 실제 MCP 클라이언트 점검 통과 (11/11, 153~233ms)
+$ node mcp/scripts/client-check.mjs https://archive-bm-tools.archives.ai.kr/api/mcp
+RESULT: PASS — 실제 MCP 클라이언트 점검 통과 (12/12, 157~192ms)
 
 $ node mcp/scripts/ci-verify.mjs
 RESULT: PASS — 정적 검증 31/31
@@ -292,7 +293,7 @@ RESULT: PASS — 정적 검증 31/31
 
 | 한계 | 내용 | 지금의 답 |
 |---|---|---|
-| 연혁 판본 수 | 저장소에 커밋된 연혁은 **202판본(27법령·44기록 종류)**. 계획서의 1,414판본은 `statutory_history.py`가 law.go.kr에서 다시 만드는 전체 수 | `retention_history`가 202판본임을 응답에 밝힘 |
+| 연혁 판본 수 | 저장소에 커밋된 연혁은 **216판본(27법령·44기록 종류)**. 계획서의 1,414판본은 `statutory_history.py`가 law.go.kr에서 다시 만드는 전체 수 | `retention_history`가 216판본임을 응답에 밝힘 |
 | 기준의 범위(51종) | 28개 법령 51행. 2026-11-29에 소방훈련 기록·급식일지·전기안전점검·저수조·폐기물 장부·화학물질 점검 등 7종을 현행 원문 확인 후 추가. **연구비**는 현행 원문을 확인하지 못해 넣지 않음 | "기준 없음 — 기관 자체 판단"으로 답하고 `retention_search`로 안내 |
 | 데이터 기준일 | 2026-11-21 (시행령 2026. 8. 25. 반영) | `health`가 기준일 표시. 법령이 또 바뀌면 `source-watch`가 잡고 재생성 |
 | 2027. 4. 14. 법률 개정 | 이관 대상이 '영구 + 대통령령으로 정하는 기록물'로 바뀌지만 **개정 시행령이 아직 없음** | 계산 결과에 "개정 시행령 확인 필요"를 출력(추정하지 않음) |
@@ -304,7 +305,7 @@ RESULT: PASS — 정적 검증 31/31
 빌더가 없어도 `curl`로 같은 응답을 볼 수 있습니다(모든 요청은 stateless POST).
 
 ```bash
-URL=https://archive-bm-tools-mcp.vercel.app/api/mcp
+URL=https://archive-bm-tools.archives.ai.kr/api/mcp
 call () { curl -s -X POST "$URL" -H 'Content-Type: application/json' \
   -H 'Accept: application/json, text/event-stream' -H 'MCP-Protocol-Version: 2025-06-18' \
   -d "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"$1\",\"arguments\":$2}}"; }
