@@ -169,7 +169,7 @@ export default function Page() {
             <li>도구 {n}종</li>
             <li>readOnly 12/12</li>
             <li>외부 호출 0</li>
-            <li>0.19–0.25초</li>
+            <li>0.18~0.31초</li>
             <li>인증·세션 없음</li>
           </ul>
           <div className="cta-row">
@@ -197,7 +197,7 @@ export default function Page() {
             <pre><code>{curl('health', {})}</code></pre>
             <p className="kv">
               <b>응답</b>
-              <span>text/event-stream 한 줄(JSON-RPC) · 평균 0.19–0.25초 · 리전 서울 icn1</span>
+              <span>text/event-stream 한 줄(JSON-RPC) · 0.18~0.31초 · 리전 서울 icn1</span>
             </p>
           </div>
         </section>
@@ -276,11 +276,11 @@ export default function Page() {
             <dl className="verify">
               <div>
                 <dt>initialize</dt>
-                <dd>protocol 2025-06-18 · session 헤더 없음(stateless) · 리전 icn1 · 0.77초</dd>
+                <dd>protocol 2025-06-18 · session 헤더 없음(stateless) · 리전 icn1 · 0.77초(콜드 1회 포함)</dd>
               </div>
               <div>
                 <dt>tools/list</dt>
-                <dd>{n}종 · 15,238B · 0.76초 — 도구 이름 순서는 이 페이지와 같습니다</dd>
+                <dd>{n}종 · 15,238B · 0.33~0.76초 — 도구 이름 순서는 이 페이지와 같습니다</dd>
               </div>
               <div>
                 <dt>권한 표시</dt>
@@ -288,7 +288,7 @@ export default function Page() {
               </div>
               <div>
                 <dt>대표 tools/call</dt>
-                <dd>{n}/{n} 성공 · 0.19–0.25초 · 444B–5,547B · 오류 0건 (이 페이지의 12개 예시)</dd>
+                <dd>{n}/{n} 성공 · 0.18~0.31초 · 444B–5,547B · 오류 0건 (이 페이지의 12개 예시)</dd>
               </div>
               <div>
                 <dt>웹 화면</dt>
