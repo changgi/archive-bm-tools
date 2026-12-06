@@ -36,6 +36,7 @@ ENGINE_FILES = [
     ("mcp/lib/rereview.js", "__REREVIEW_SHA__"),
     ("mcp/lib/precheck.js", "__PRECHECK_SHA__"),
     ("mcp/lib/survey.js", "__SURVEY_SHA__"),
+    ("mcp/lib/trend.js", "__TREND_SHA__"),
 ]
 
 # 단위과제 검색 탭이 쓰는 자료 — 준칙 CSV를 열 이름 그대로 싣는다(브라우저가 이 순서로 읽는다).
@@ -115,7 +116,7 @@ html = html.replace("__UPDATED__", datetime.datetime.now(datetime.timezone(datet
 for rel, token in ENGINE_FILES:
     digest = hashlib.sha256(open(os.path.join(ROOT, rel), "rb").read()).hexdigest()[:16]
     html = html.replace(token, digest)
-for left in ("__SKILLS__", "__DEMO__", "__ENGINE__", "__TOOLS__", "__RULES_SHA__", "__TRANSFER_SHA__", "__BATCH_SHA__", "__SCHEDULE_SHA__", "__AGENDA_SHA__", "__RESOLUTION_SHA__", "__NOTIFICATION_SHA__", "__MATRIX_SHA__", "__REREVIEW_SHA__", "__PRECHECK_SHA__", "__SURVEY_SHA__",
+for left in ("__SKILLS__", "__DEMO__", "__ENGINE__", "__TOOLS__", "__RULES_SHA__", "__TRANSFER_SHA__", "__BATCH_SHA__", "__SCHEDULE_SHA__", "__AGENDA_SHA__", "__RESOLUTION_SHA__", "__NOTIFICATION_SHA__", "__MATRIX_SHA__", "__REREVIEW_SHA__", "__PRECHECK_SHA__", "__SURVEY_SHA__", "__TREND_SHA__",
              "__UNITS__", "__UNITS_N__", "__UNITS_SHA__", "__VERSION__", "__UPDATED__"):
     if left in html:
         raise SystemExit(f"{left} 자리가 남아 있습니다 — template.html을 확인하세요.")

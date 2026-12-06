@@ -103,7 +103,7 @@ footer{border-top:1px solid var(--line);background:var(--panel)}
 .tabs button{border:0;border-right:1px solid var(--line);border-radius:0;background:transparent;color:var(--mute);min-height:52px;padding:0 6px;font-size:13.5px;letter-spacing:-.01em;box-shadow:none;flex:1 1 0;white-space:nowrap}
 .tabs button[aria-selected=true]{background:var(--bg);color:var(--ink);box-shadow:inset 0 -3px 0 var(--red)}
 @media(max-width:1400px){.tabs button{flex:1 1 auto;white-space:normal;line-height:1.25}}
-/* 탭 12장 — 좁아도 글자를 자르지 않고 두 줄로 접는다(가로 넘침 0) */
+/* 탭 13장 — 좁아도 글자를 자르지 않고 두 줄로 접는다(가로 넘침 0) */
 .tabs button{flex:1 1 auto;white-space:normal;line-height:1.22;padding:4px 7px}
 @media(max-width:640px){.tabs{display:grid;grid-template-columns:1fr 1fr}.tabs button{flex:none;border-right:0;border-bottom:1px solid var(--line);min-height:46px;padding:0 8px;font-size:13.5px;white-space:normal;line-height:1.25}.tabs button:nth-child(odd){border-right:1px solid var(--line)}.tabs button:last-child:nth-child(odd){grid-column:1/-1}.tabs button[aria-selected=true]{box-shadow:inset 3px 0 0 var(--red)}}
 .tabpanel{padding:18px}
@@ -329,12 +329,22 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 .ktable .small{display:block;margin-top:2px}
 #k-preview{display:block;width:100%;height:660px;border:0;background:#fff}
 @media(max-width:600px){.wiz{padding:12px}.wiz-steps li{flex:1 1 100%}.wiz-prog{order:-1}.kfacts th{width:30%}}
+/* ── 📈 다기관·연도별 처분 추이 ── */
+.trendbar{margin:0 0 10px}
+.trendbar .bar{height:22px}
+.trendbar .tl-legend{margin:6px 0 0}
+.tcmp td,.tcmp th,.ttab td,.ttab th{font-variant-numeric:tabular-nums}
+.ttab td:first-child,.ttab th:first-child{white-space:nowrap}
+.ttab tr.total td,.tcmp tr.total td{border-top:2px solid var(--ink);font-weight:700;background:var(--bg)}
+#t-preview{display:block;width:100%;height:660px;border:0;background:#fff}
+#t-tiles{margin-bottom:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+@media(max-width:600px){#t-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
 <section class="band hero"><div class="wrap">
-  <span class="stamp">v2.25.0 · 스킬 45종</span>
+  <span class="stamp">v2.26.0 · 스킬 45종</span>
   <h1>점검과 서식은 스크립트가,<br>판단과 제출은 담당자가.</h1>
   <p class="lead">공공기관 기록관리 담당자를 위한 Claude 플러그인 <b>records-skills</b>. 생산현황 통보부터 이관·보존·공개·평가·폐기까지, 한 해 내내 반복되는 대조와 서식 채우기를 Claude Code에게 말로 맡기고 결과를 확인합니다.</p>
   <div class="cmd">
@@ -359,8 +369,8 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 
 <section class="band" id="demo">
   <div class="wrap">
-  <h2>기준표를 펴기 전에, 열두 번 눌러 봅니다</h2>
-  <p class="lead">법정 보존기간 조회 → 폐기·이관 판정 → 법령 근거 대조, 여러 건을 한 번에 판정해 공문서로 내보내는 일괄 판정기, 생산연도 창을 바꾸면 <b>올해·내년·5년 내 도래하는 이관·폐기·보존 만료</b>를 연도별로 다시 세는 처분 일정 타임라인, <b>「기관공통 단위과제 준칙」 1,329행 전체를 키워드와 보존기간으로 찾는 검색과 보존기간 분포</b>, 고른 철을 <b>기록물평가심의회 심의안건서(A4 .doc)</b>로, 처분 일정을 <b>연간 이관·폐기 계획서(A4 .doc)</b>로 묶는 문서 생성기, 심의 결과를 건별로 적어 <b>최종 의결서(A4 .doc)</b>로 닫는 의결서 생성기, 그 확정 결과를 <b>생산부서에 알리는 처분 결과 통보서(A4 .doc)</b>, 원안과 법정 최소를 대조해 <b>재책정 권고·사유·결재란</b>을 한 장에 담는 <b>보존기간 재책정 검토서(A4 .doc)</b>, 그리고 <b>다섯 문항</b>(유형·생산연도·보존기간·열람 빈도·분쟁·감사)으로 인계인수·처분을 미리 점검해 <b>적용 조문과 권고 처분</b>을 내고 <b>기록물 인계인수·처분 사전점검 체크리스트(A4 .doc)</b>로 내려받는 <b>사전점검 마법사</b>, 그리고 기관 유형(중앙부처·지자체·공공기관·공기업)을 골라 이 페이지의 판정·심의 결과를 증빙으로 묶는 <b>감사 대비 실태 점검표·증빙 요약서(A4 .doc)</b>. 아래 버튼을 누르면 MCP 서버와 같은 코드가 돌려주는 답을 그대로 펼칩니다. 설치 없이, 서버 호출 없이 이 페이지 안에서 돕니다.</p>
+  <h2>기준표를 펴기 전에, 열세 번 눌러 봅니다</h2>
+  <p class="lead">법정 보존기간 조회 → 폐기·이관 판정 → 법령 근거 대조, 여러 건을 한 번에 판정해 공문서로 내보내는 일괄 판정기, 생산연도 창을 바꾸면 <b>올해·내년·5년 내 도래하는 이관·폐기·보존 만료</b>를 연도별로 다시 세는 처분 일정 타임라인, <b>「기관공통 단위과제 준칙」 1,329행 전체를 키워드와 보존기간으로 찾는 검색과 보존기간 분포</b>, 고른 철을 <b>기록물평가심의회 심의안건서(A4 .doc)</b>로, 처분 일정을 <b>연간 이관·폐기 계획서(A4 .doc)</b>로 묶는 문서 생성기, 심의 결과를 건별로 적어 <b>최종 의결서(A4 .doc)</b>로 닫는 의결서 생성기, 그 확정 결과를 <b>생산부서에 알리는 처분 결과 통보서(A4 .doc)</b>, 원안과 법정 최소를 대조해 <b>재책정 권고·사유·결재란</b>을 한 장에 담는 <b>보존기간 재책정 검토서(A4 .doc)</b>, 그리고 <b>다섯 문항</b>(유형·생산연도·보존기간·열람 빈도·분쟁·감사)으로 인계인수·처분을 미리 점검해 <b>적용 조문과 권고 처분</b>을 내고 <b>기록물 인계인수·처분 사전점검 체크리스트(A4 .doc)</b>로 내려받는 <b>사전점검 마법사</b>, 그리고 기관 유형(중앙부처·지자체·공공기관·공기업)을 골라 이 페이지의 판정·심의 결과를 증빙으로 묶는 <b>감사 대비 실태 점검표·증빙 요약서(A4 .doc)</b>, 그리고 기관 유형(중앙부처·지자체·공공기관·교육청·대학·학교)을 여럿 골라 준칙 과제를 생산연도 창에 걸쳐 펼친 뒤 <b>해마다 이관·폐기·보류가 몇 철씩 몰리는지 건수·비율로 비교</b>하고 <b>평가심의 요약 리포트(A4 .doc)</b>와 <b>비교표(CSV)</b>로 묶는 <b>연도별 추이</b> 탭. 아래 버튼을 누르면 MCP 서버와 같은 코드가 돌려주는 답을 그대로 펼칩니다. 설치 없이, 서버 호출 없이 이 페이지 안에서 돕니다.</p>
   <div class="badges">
     <span class="badge"><span class="tick" aria-hidden="true">✓</span><b>시험 176/176 통과</b> · Python 3.12(LibreOffice 포함)</span>
     <span class="badge">법정 보존기간 <b>10,084</b>행 · 법정 최소 <b>51</b>행(28개 법령) · 도구 <b>12</b>종</span>
@@ -376,6 +386,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
     <span class="badge">📋 <b>보존기간 재책정 검토서</b> A4 .doc · 원안 vs 권고 · 법정 최소 대조 · 사유·결재란 · 정수점검 참조</span>
     <span class="badge">🗂️ <b>인계인수·처분 사전점검</b> 5문항 마법사 · 적용 조문 즉시 · 권고 처분(이관·폐기·보류·재책정) · 점검표 12항목 A4 .doc</span>
     <span class="badge">🏛️ <b>감사 대비 실태 점검</b> 기관 유형 3종 · 조문별 28항목 · 판정·심의 결과 증빙 연계 · A4 .doc</span>
+    <span class="badge">📈 <b>연도별 추이</b> 기관유형 6종 × 연도 10년 · 이관·폐기·보류 건수·비율 · CSV(UTF-8 BOM) · 평가심의 요약 리포트 A4 .doc</span>
     <span class="badge">데이터 지문 <code id="shashort">sha256 …</code><button id="copysha" type="button">복사</button></span>
   </div>
   <div class="matrix" id="matrix">
@@ -405,6 +416,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
       <button type="button" role="tab" id="tab-j" aria-controls="panel-j" aria-selected="false" tabindex="-1">10. 📋 재책정 검토서</button>
       <button type="button" role="tab" id="tab-k" aria-controls="panel-k" aria-selected="false" tabindex="-1">11. 🗂️ 인계인수 점검</button>
       <button type="button" role="tab" id="tab-v" aria-controls="panel-v" aria-selected="false" tabindex="-1">12. 🛡️ 감사 실태 점검</button>
+      <button type="button" role="tab" id="tab-t" aria-controls="panel-t" aria-selected="false" tabindex="-1">13. 📈 연도별 추이</button>
     </div>
     <div class="tabpanel" id="panel-a" role="tabpanel" aria-labelledby="tab-a">
       <p class="ask">“이 기록, 법으로 몇 년 보관해야 하나요?”</p>
@@ -800,9 +812,60 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
       <div class="agprev"><iframe id="v-preview" title="감사 대비 기록물 관리 실태 점검표 A4 미리보기"></iframe></div>
       <p class="srcs" id="src-v"></p>
     </div>
+    <div class="tabpanel" id="panel-t" role="tabpanel" aria-labelledby="tab-t" hidden>
+      <p class="ask">📈 다기관·연도별 처분 추이 — “우리 기관 유형은 해마다 무엇이 몰리나, 한 장으로”</p>
+      <p class="small">「기관공통 단위과제 준칙」 1,329행 가운데 <b>기관 유형</b>을 고르면, 그 유형의 과제를 <b>생산연도 창</b>만큼 펼쳐(과제 하나 × 생산연도 하나 = 철 하나) 4번·5번과 같은 판정 엔진으로 <b>이관·폐기·보류</b>가 도래하는 해를 셉니다. 해마다의 <b>건수와 비율</b>을 기관 유형끼리 나란히 보고, <b>UTF-8 BOM CSV 비교표</b>와 <b>A4 평가심의 요약 리포트(.doc)</b>로 내려받습니다. 기관 유형과 문서는 이 화면 안에만 있습니다(서버 전송 0바이트).</p>
+      <div class="presets" id="t-types" role="group" aria-label="기관 유형 고르기 — 여러 개를 함께 고를 수 있습니다"></div>
+      <div class="bform tlform">
+        <label for="t-base">기준 연도<select id="t-base"></select></label>
+        <label for="t-from">생산 시작<select id="t-from"></select></label>
+        <label for="t-to">생산 끝<select id="t-to"></select></label>
+        <button type="button" class="ghost" id="t-reset">기본값으로</button>
+      </div>
+      <p class="call" id="call-t"></p>
+      <div class="tiles" id="t-tiles"></div>
+      <div class="trendbar" id="t-compo">
+        <div class="bar" id="t-bar" role="img" aria-label="표시 기간 이관·폐기·보류 비율"></div>
+        <p class="tl-legend" id="t-legend"></p>
+      </div>
+      <h3 class="sub">📊 기관 유형 비교 — 고른 유형의 표시 기간 합계</h3>
+      <div class="scroll"><table class="stack tcmp" id="t-cmp">
+        <thead><tr><th>기관 유형</th><th>준칙 과제</th><th>철(표본)</th><th>이관</th><th>이관 비율</th><th>폐기</th><th>폐기 비율</th><th>보류</th><th>보류 비율</th></tr></thead>
+        <tbody id="t-cmpbody"></tbody>
+      </table></div>
+      <h3 class="sub">📅 연도별 추이 — 한 줄이 한 해, 계는 그 해 도래 철 수</h3>
+      <div class="scroll"><table class="stack ttab" id="t-table">
+        <thead><tr><th>연도</th><th>이관</th><th>이관 비율</th><th>폐기</th><th>폐기 비율</th><th>보류</th><th>보류 비율</th><th>계</th></tr></thead>
+        <tbody id="t-body"></tbody>
+      </table></div>
+      <p class="small" id="t-note" aria-live="polite"></p>
+      <h3 class="sub">요약 리포트 — 기관명과 담당자를 적고 내려받습니다</h3>
+      <div class="bform agform">
+        <label for="t-no">문서번호<input id="t-no" type="text" autocomplete="off" placeholder="처분추이-2026-1"></label>
+        <label for="t-name">기관명<input id="t-name" type="text" autocomplete="off" value="○○기관"></label>
+        <label for="t-dept">작성부서<input id="t-dept" type="text" autocomplete="off" value="기록관"></label>
+        <label for="t-date">작성일<input id="t-date" type="date"></label>
+        <label for="t-writer">작성자<input id="t-writer" type="text" autocomplete="off" value="기록관리 담당자"></label>
+      </div>
+      <div class="agbar" id="t-agbar">
+        <div>
+          <p class="agbar-t" id="t-status">요약 리포트 — 기관 유형을 고르면 내려받기가 열립니다</p>
+          <p class="small" id="t-fname">표시 기간 2026~2035년 · 브라우저 안에서 만듭니다(서버 전송 0바이트).</p>
+        </div>
+        <button type="button" id="t-doc">📈 평가심의 요약 리포트(.doc) 내려받기</button>
+      </div>
+      <div class="brow">
+        <button type="button" class="ghost" id="t-csv">📊 비교표 CSV(UTF-8 BOM) 내려받기</button>
+        <button type="button" class="ghost" id="t-to-e">📅 5. 처분 일정으로</button>
+        <button type="button" class="ghost" id="t-to-k">🗂️ 11. 사전점검으로</button>
+        <span class="small">‘폐기’는 보존기간 만료로 평가심의에 가는 철(폐기 또는 재책정)입니다 — 집행과 의결은 담당자와 심의회가 합니다.</span>
+      </div>
+      <div class="agprev"><iframe id="t-preview" title="기록물 처분 추이·평가심의 요약 리포트 A4 미리보기"></iframe></div>
+      <p class="srcs" id="src-t"></p>
+    </div>
   </div>
   <p class="small">답은 저장소에 커밋된 법령 자산으로 계산합니다. MCP 정적 검증 115/115 · 일괄 판정 시험 183/183 · 라이브 엔드포인트 18/18(2026-12-06)도 통과했습니다. 법정 기간은 <b>최소선</b>이라 기관 기준표가 더 길면 그대로 두고, 짧을 때만 늘립니다. 폐기·이관 집행과 심의회 의결은 언제나 담당자가 합니다.</p>
-  <p class="small">2026-12-18 공공AX 언컨퍼런스 <b>#t/56</b> 「고문서부터 기록물관리기준표까지 — 공무원이 만든 기록관리 MCP 3종 실전 운영기」에서 이 열두 장면으로 설명합니다. <a href="../contest/">발표자료·3D</a> · <a href="https://changgi.archives.ai.kr">포트폴리오</a></p>
+  <p class="small">2026-12-18 공공AX 언컨퍼런스 <b>#t/56</b> 「고문서부터 기록물관리기준표까지 — 공무원이 만든 기록관리 MCP 3종 실전 운영기」에서 이 열세 장면으로 설명합니다. <a href="../contest/">발표자료·3D</a> · <a href="https://changgi.archives.ai.kr">포트폴리오</a></p>
   </div>
 </section>
 
@@ -882,12 +945,12 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
       <p class="small foot-note">개인이 만든 업무 보조 도구이며 국가기록원의 공식 서비스가 아닙니다. 코드 MIT, 문서 CC BY 4.0.</p>
     </div>
   </div>
-  <p class="small foot-legal"><span>© 2026 Song Chang-gi</span><span>records-skills v2.25.0</span><span>최종 갱신 <time datetime="2026-12-06">2026-12-06</time></span><a href="https://github.com/changgi/archive-bm-tools/blob/main/LICENSE">라이선스 MIT · 문서 CC BY 4.0</a></p>
+  <p class="small foot-legal"><span>© 2026 Song Chang-gi</span><span>records-skills v2.26.0</span><span>최종 갱신 <time datetime="2026-12-06">2026-12-06</time></span><a href="https://github.com/changgi/archive-bm-tools/blob/main/LICENSE">라이선스 MIT · 문서 CC BY 4.0</a></p>
 </div></footer>
 
 <script>
-/* 일괄 판정·처분 일정·심의안건서·의결서·통보서·교차 매트릭스·재책정 검토서·사전점검·감사 대비 실태 점검 엔진 — mcp/lib/{rules,transfer,batch,schedule,agenda,resolution,notification,matrix,rereview,precheck,survey}.js 본문 그대로(빌드 때 make.py가 넣는다).
-   rules.js sha256:f37e96cd864d99e5 · transfer.js sha256:ce416630783a124b · batch.js sha256:613d1b3ca3c01738 · schedule.js sha256:be79f1ac83592209 · agenda.js sha256:b8b5733d3b1d55a2 · resolution.js sha256:61670520fa45301a · notification.js sha256:bef52c75798f5276 · matrix.js sha256:6ff91af2babbdd49 · rereview.js sha256:d8627bc73483d116 · precheck.js sha256:614e4400c212451e · survey.js sha256:2675793a7d671814 */
+/* 일괄 판정·처분 일정·심의안건서·의결서·통보서·교차 매트릭스·재책정 검토서·사전점검·감사 대비 실태 점검·연도별 추이 엔진 — mcp/lib/{rules,transfer,batch,schedule,agenda,resolution,notification,matrix,rereview,precheck,survey,trend}.js 본문 그대로(빌드 때 make.py가 넣는다).
+   rules.js sha256:f37e96cd864d99e5 · transfer.js sha256:ce416630783a124b · batch.js sha256:613d1b3ca3c01738 · schedule.js sha256:be79f1ac83592209 · agenda.js sha256:b8b5733d3b1d55a2 · resolution.js sha256:61670520fa45301a · notification.js sha256:bef52c75798f5276 · matrix.js sha256:6ff91af2babbdd49 · rereview.js sha256:d8627bc73483d116 · precheck.js sha256:614e4400c212451e · survey.js sha256:2675793a7d671814 · trend.js sha256:d2f4b4cafd022d0f */
 window.BM_BATCH=(function(){
 'use strict';
 // ── mcp/lib/rules.js ──
@@ -4217,6 +4280,394 @@ const SURVEY_LAWS = [
   { law: '같은 법 시행규칙', art: '제31조·별표 14', text: '정수점검은 2년마다 하고 상태검사는 유형·등급별 주기에 따라 한다.' },
   { law: '같은 법 시행규칙', art: '제40조의2', text: '비공개로 재분류한 기록물의 유형별 현황을 별지 제13호의2로 공고한다.' },
 ];
+
+// ── mcp/lib/trend.js ──
+// 다기관·연도별 처분 추이 — 「기관공통 단위과제 준칙」 과제를 기관유형별로 생산연도 창에 걸쳐 판정해
+//   해마다 이관·폐기·보류가 몇 철씩 도래하는지 세고, 비율 비교표(CSV)와 A4 평가심의 요약 리포트(.doc)로 묶는다.
+//   판정은 batch.js judgeRow 하나만 쓴다(그 안에서 transfer.js·rules.js가 돈다) — 여기서 다시 판정하지 않는다.
+//   import 문은 빌드 때 걷어 내고 페이지에 그대로 넣는다(make.py) — 페이지에서 도는 코드가 곧 이 파일이다.
+//
+//   세는 뜻
+//     이관 — 영구·준영구·30년 이상이 영구기록물관리기관으로 가는 해(판정 연도)
+//     폐기 — 30년 미만이 보존기간을 마치고 평가심의로 가는 해(폐기 또는 보존기간 재책정, 법 제27조①·시행령 제43조①)
+//     보류 — 지금 결론을 낼 수 없는 철(개정 시행령 확인·법정 최소 미달·비밀기록물·기간 미확인)
+//   한 철은 한 해에 한 번만 센다(처분은 하나) — 5번 탭의 '도래'(한 철이 이관·만료 두 기한)와 다른 점이다.
+//   기관유형은 준칙 CSV의 기관유형 6종 그대로다(중앙행정기관·지방자치단체·공공기관·교육(행정)기관·대학·학교).
+
+// 준칙 CSV의 기관유형 6종 — key는 CSV 값 그대로, short는 좁은 화면·문서의 열 이름
+const TREND_TYPES = [
+  { key: '중앙행정기관', label: '중앙행정기관', short: '중앙부처' },
+  { key: '지방자치단체', label: '지방자치단체', short: '지자체' },
+  { key: '공공기관', label: '공공기관', short: '공공기관' },
+  { key: '교육(행정)기관', label: '교육(행정)기관', short: '교육청' },
+  { key: '대학', label: '대학', short: '대학' },
+  { key: '학교', label: '학교', short: '학교' },
+];
+
+// 처음 열었을 때 비교하는 세 유형 — 나머지는 눌러서 더한다
+const TREND_DEFAULT_TYPES = ['중앙행정기관', '지방자치단체', '공공기관'];
+
+// 표시 기간(기준 연도부터)과 생산연도 창 한도
+const TREND_HORIZON = 10;
+const TREND_MAX_SPAN = 12;
+
+// 세는 세 가지 — 순서가 곧 표의 열 순서다
+const TREND_SERIES = [
+  ['transfer', '이관'],
+  ['expire', '폐기'],
+  ['hold', '보류'],
+];
+
+// 문서 6장에 그대로 쓰는 조문 — 화면·문서가 같은 문장을 쓴다.
+const TREND_LAWS = [
+  { law: '공공기록물법', art: '제19조③', text: '영구기록물관리기관으로 이관하는 기록물의 범위와 이관 시기는 대통령령으로 정한다(2027. 4. 14. 시행).' },
+  { law: '공공기록물법', art: '제27조①', text: '보존기간이 경과한 기록물은 대통령령으로 정하는 절차와 방법에 따라 평가하여 폐기 또는 보존기간 재책정을 결정한다.' },
+  { law: '공공기록물법 시행령', art: '제26조③', text: '처리과는 보존기간이 끝난 기록물을 기산일(종료 다음 해 1월 1일)부터 정해진 기한 안에 기록관으로 이관한다.' },
+  { law: '공공기록물법 시행령', art: '제43조①', text: '기록관은 보존기간이 경과한 기록물의 평가심의회 심의를 거쳐 폐기 또는 보존기간 재책정을 결정한다.' },
+  { law: '공공기록물법 부칙', art: '제17조①', text: '2027. 4. 14. 시행 전에 생산한 30년 보존 기록물은 종전 규정(종료연도+11)에 따라 영구기록물관리기관으로 이관한다.' },
+  { law: '공공기록물법 시행규칙', art: '제31조', text: '보존기간 책정·평가·폐기 절차의 서식과 정수점검 기준을 정한다.' },
+];
+
+// ── 준칙 CSV 한 줄(배열)과 {name, retention} 객체를 모두 받는다 ─────────────────
+const trendTypeOf = (row) => (Array.isArray(row) ? String(row[0] || '') : String((row && (row.type ?? row.기관유형)) || ''));
+const trendUnitOf = (row) => (Array.isArray(row)
+  ? { name: String(row[4] || '').trim(), retention: String(row[5] || '').trim() }
+  : { name: String((row && (row.name ?? row.단위과제명)) || '').trim(), retention: String((row && (row.retention ?? row.period)) || '').trim() });
+
+// 기관유형 목록 + 그 유형의 준칙 과제 수(화면의 칩이 쓴다)
+function trendTypeList(rowsIn) {
+  const rows = Array.isArray(rowsIn) ? rowsIn : [];
+  return TREND_TYPES.map((t) => ({ ...t, units: rows.filter((r) => trendTypeOf(r) === t.key).length }));
+}
+
+const trZero = () => ({ transfer: 0, expire: 0, hold: 0 });
+const trSum = (line) => line.transfer + line.expire + line.hold;
+const trTotal = (line) => ({ ...line, total: trSum(line) });
+const trPctOf = (n, total) => (total ? Math.round((n / total) * 1000) / 10 : 0);
+const trPctLine = (line) => ({ transfer: trPctOf(line.transfer, trSum(line)), expire: trPctOf(line.expire, trSum(line)), hold: trPctOf(line.hold, trSum(line)) });
+
+// 판정 한 건 → [계열, 연도] — 연도를 읽지 못한 보류는 연도 미정으로 따로 센다.
+function trendOf(row) {
+  const r = row || {};
+  const y = Number(r.actionYear) || null;
+  if (r.disposition === '이관' && y) return ['transfer', y];
+  if (r.disposition === '평가심의' && y) return ['expire', y];
+  if (r.disposition === '보류' && y) return ['hold', y];
+  return ['undated', null];
+}
+
+// ── 본 계산 ──────────────────────────────────────────────────────────────
+//   rowsIn: 준칙 CSV 행 배열, opts: {types, from_year, to_year, base_year, horizon, form, org, today, minima}
+//   과제 하나 × 생산연도 하나 = 철 하나. 그 철을 judgeRow로 판정해 처분 연도에 넣는다.
+function trendRun(rowsIn, opts = {}) {
+  const rows = Array.isArray(rowsIn) ? rowsIn : [];
+  const wanted = (Array.isArray(opts.types) && opts.types.length ? opts.types : TREND_DEFAULT_TYPES)
+    .filter((k) => TREND_TYPES.some((t) => t.key === k));
+  const types = wanted.length ? [...new Set(wanted)] : TREND_DEFAULT_TYPES.slice();
+
+  const base = Math.trunc(Number(opts.base_year)) || 2026;
+  const horizon = Math.min(20, Math.max(3, Math.trunc(Number(opts.horizon)) || TREND_HORIZON));
+  const last = base + horizon - 1;
+  const fromIn = Math.trunc(Number(opts.from_year)) || base - 10;
+  const toIn = Math.trunc(Number(opts.to_year)) || base - 1;
+  const from = Math.min(fromIn, toIn);
+  const toReq = Math.max(fromIn, toIn);
+  const to = Math.min(toReq, from + TREND_MAX_SPAN - 1); // 생산연도 창은 12년까지 — 준칙 1,329과제 × 12년이 한 번에 도는 한도
+  const form = /비전자|종이|서면|비전/.test(String(opts.form || '')) ? '비전자' : '전자';
+  const org = String(opts.org || '').includes('미설치') ? '미설치' : '기록관';
+  const today = String(opts.today || `${base}-01-01`).slice(0, 10);
+  const minima = Array.isArray(opts.minima) ? opts.minima : [];
+
+  // 전체 표시 기간 줄 — 기관유형별 줄을 여기에 더한다
+  const years = [];
+  for (let y = base; y <= last; y += 1) years.push({ year: y, ...trZero() });
+  const at = new Map(years.map((line) => [line.year, line]));
+  const past = trZero();
+  const beyond = trZero();
+  const undated = { ...trZero(), rows: 0 };
+  const flags = { confirm: 0, legalMiss: 0, secret: 0, unreadable: 0, other: 0 };
+  const byType = [];
+  let records = 0;
+  let unitTotal = 0;
+
+  for (const key of types) {
+    const unitRows = rows.filter((r) => trendTypeOf(r) === key);
+    const units = unitRows.map(trendUnitOf).filter((u) => u.name && u.retention);
+    const typeYears = years.map((line) => ({ year: line.year, ...trZero() }));
+    const typeAt = new Map(typeYears.map((line) => [line.year, line]));
+    const typePast = trZero();
+    const typeBeyond = trZero();
+    const typeUndated = { ...trZero(), rows: 0 };
+
+    for (let y = from; y <= to; y += 1) {
+      for (const u of units) {
+        const judged = judgeRow({ name: u.name, retention: u.retention, end_year: y, form, org }, { today, minima });
+        records += 1;
+        if (judged.check === '개정 시행령 확인') flags.confirm += 1;
+        else if (judged.check === '법정 최소 미달') flags.legalMiss += 1;
+        else if (judged.check === '비밀기록물') flags.secret += 1;
+        else if (judged.bucket === '기간 미확인') flags.unreadable += 1;
+        else if (judged.disposition === '보류') flags.other += 1;
+
+        const [kind, year] = trendOf(judged);
+        if (kind === 'undated') {
+          typeUndated.hold += 1;
+          typeUndated.rows += 1;
+          undated.hold += 1;
+          undated.rows += 1;
+          continue;
+        }
+        if (year < base) { typePast[kind] += 1; past[kind] += 1; }
+        else if (year > last) { typeBeyond[kind] += 1; beyond[kind] += 1; }
+        else { typeAt.get(year)[kind] += 1; at.get(year)[kind] += 1; }
+      }
+    }
+
+    unitTotal += unitRows.length;
+    const tTotals = trTotal(typeYears.reduce((a, l) => ({ transfer: a.transfer + l.transfer, expire: a.expire + l.expire, hold: a.hold + l.hold }), trZero()));
+    // 유형별 연도 줄은 계를 붙여 둔다(문서 3번 표가 그대로 쓴다)
+    const peak = typeYears.reduce((best, l) => (trTotal(l).total > trTotal(best).total ? l : best), typeYears[0]);
+    byType.push({
+      key,
+      label: (TREND_TYPES.find((t) => t.key === key) || { label: key }).label,
+      short: (TREND_TYPES.find((t) => t.key === key) || { short: key }).short,
+      units: unitRows.length,
+      used: units.length,
+      records: units.length * (to - from + 1),
+      years: typeYears.map((l) => trTotal(l)),
+      totals: tTotals,
+      pct: trPctLine(tTotals),
+      past: trTotal(typePast),
+      beyond: trTotal(typeBeyond),
+      undated: typeUndated.rows,
+      peak: { year: peak.year, total: trTotal(peak).total },
+    });
+  }
+
+  const sumLine = years.reduce((a, l) => ({ transfer: a.transfer + l.transfer, expire: a.expire + l.expire, hold: a.hold + l.hold }), trZero());
+  const totals = trTotal(sumLine);
+  const peak = years.reduce((best, l) => (trTotal(l).total > trTotal(best).total ? l : best), years[0]);
+
+  return {
+    today, base_year: base, horizon, last_year: last,
+    from_year: from, to_year: to, truncated: to < toReq,
+    form, org,
+    types: types.map((k) => (TREND_TYPES.find((t) => t.key === k) || { key: k, label: k, short: k })),
+    years: years.map((l) => ({ ...trTotal(l), pct: trPctLine(l) })),
+    totals,
+    pct: trPctLine(totals),
+    peak: { year: peak.year, total: trTotal(peak).total },
+    by_type: byType,
+    past: trTotal(past),
+    beyond: trTotal(beyond),
+    undated,
+    flags,
+    sample: { units: unitTotal, used: byType.reduce((a, t) => a + t.used, 0), records },
+  };
+}
+
+// ── 내보내기: CSV (UTF-8 BOM은 페이지가 붙인다) ─────────────────────────────
+const TREND_CSV_HEAD = ['기관유형', '연도', '이관', '이관 비율(%)', '폐기', '폐기 비율(%)', '보류', '보류 비율(%)', '계'];
+
+const trCell = (v) => {
+  const s = String(v == null ? '' : v);
+  return /["\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+const trNum = (n) => String(Number(n) || 0);
+
+function csvLine(typeLabel, year, line) {
+  const p = trPctLine(line);
+  return [typeLabel, year, trNum(line.transfer), p.transfer, trNum(line.expire), p.expire,
+    trNum(line.hold), p.hold, trNum(trSum(line))].map(trCell).join(',');
+}
+
+function trendCSV(res) {
+  const lines = [TREND_CSV_HEAD.map(trCell).join(',')];
+  for (const t of res.by_type) {
+    for (const l of t.years) lines.push(csvLine(t.label, l.year, l));
+    lines.push(csvLine(t.label, '유형 합계', t.totals));
+  }
+  lines.push('');
+  for (const l of res.years) lines.push(csvLine('전체 합계', l.year, l));
+  lines.push(csvLine('전체 합계', '합계', res.totals));
+  lines.push('');
+  const extra = [
+    ['기준 연도 이전 도래', res.past],
+    ['표시 기간 이후 도래', res.beyond],
+    ['연도 미정(보류)', { ...res.undated }],
+  ];
+  for (const [label, line] of extra) lines.push(csvLine('전체 합계', label, line));
+  lines.push('');
+  lines.push(['구분', '값'].map(trCell).join(','));
+  lines.push(['기준 연도', `${res.base_year}년`].map(trCell).join(','));
+  lines.push(['표시 기간', `${res.base_year}~${res.last_year}년`].map(trCell).join(','));
+  lines.push(['생산연도 창', `${res.from_year}~${res.to_year}년`].map(trCell).join(','));
+  lines.push(['형태·기관', `${res.form} · ${res.org === '미설치' ? '기록관 미설치' : '기록관'}`].map(trCell).join(','));
+  lines.push(['기관유형', res.types.map((t) => t.label).join(' · ')].map(trCell).join(','));
+  lines.push(['준칙 과제(표본)', `${res.sample.used}/${res.sample.units}`].map(trCell).join(','));
+  lines.push(['철(표본)', `${res.sample.records}`].map(trCell).join(','));
+  lines.push(['판정 엔진', 'mcp/lib/batch.js judgeRow · 법령 기준일 2026-11-21'].map(trCell).join(','));
+  return lines.join('\r\n');
+}
+
+// ── 내보내기: A4 평가심의 요약 리포트(.doc — Word가 여는 HTML) ────────────────
+const trEsc = (s) => String(s == null ? '' : s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const trFmt = (n) => String(Number(n) || 0).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+const trPct = (n) => `${n}%`;
+
+function trendDocHTML(resIn, opts = {}) {
+  const r = resIn && Array.isArray(resIn.years) ? resIn : trendRun((resIn && resIn.input) || resIn || {}, opts);
+  const no = opts.no || r.no || `처분추이-${r.base_year}-1`;
+  const orgName = opts.orgName || '○○기관';
+  const dept = opts.dept || '기록관';
+  const writer = opts.writer || '기록관리 담당자';
+  const date = opts.date || r.today;
+  const types = r.by_type;
+
+  const info = [
+    ['문서번호', no],
+    ['기관명', orgName],
+    ['작성부서', dept],
+    ['작성일', date],
+    ['작성자', writer],
+    ['기관 유형', types.map((t) => t.label).join(' · ')],
+    ['기준 연도', `${r.base_year}년`],
+    ['표시 기간', `${r.base_year}~${r.last_year}년 (${r.horizon}년)`],
+    ['생산연도 창', `${r.from_year}~${r.to_year}년${r.truncated ? ' (12년 한도로 줄임)' : ''}`],
+    ['형태 · 기관', `${r.form} · ${r.org === '미설치' ? '기록관 미설치' : '기록관'}`],
+    ['표본', `준칙 ${r.sample.used}/${trFmt(r.sample.units)}과제 × ${r.to_year - r.from_year + 1}년 = ${trFmt(r.sample.records)}철`],
+    ['판정 기준일', `${r.today} (KST)`],
+  ].map(([k, v]) => `<tr><th>${k}</th><td>${trEsc(v) || '&nbsp;'}</td></tr>`).join('');
+
+  const cmp = types.map((t) => `<tr><th>${trEsc(t.label)}</th><td class="c">${trFmt(t.units)}</td><td class="c">${trFmt(t.records)}</td>` +
+    `<td class="c">${trFmt(t.totals.transfer)}</td><td class="c">${trPct(t.pct.transfer)}</td>` +
+    `<td class="c">${trFmt(t.totals.expire)}</td><td class="c">${trPct(t.pct.expire)}</td>` +
+    `<td class="c">${trFmt(t.totals.hold)}</td><td class="c">${trPct(t.pct.hold)}</td></tr>`).join('');
+
+  const yearly = r.years.map((l) => `<tr${l.year === r.base_year ? ' class="pick"' : ''}><td class="c"><b>${l.year}</b></td>` +
+    `<td class="c">${trFmt(l.transfer)}</td><td class="c">${trPct(l.pct.transfer)}</td>` +
+    `<td class="c">${trFmt(l.expire)}</td><td class="c">${trPct(l.pct.expire)}</td>` +
+    `<td class="c">${trFmt(l.hold)}</td><td class="c">${trPct(l.pct.hold)}</td>` +
+    `<td class="c"><b>${trFmt(l.total)}</b></td></tr>`).join('');
+
+  const matrix = types.length
+    ? `<table style="table-layout:fixed">
+<colgroup><col style="width:22mm">${types.map(() => '<col>').join('')}<col style="width:18mm"></colgroup>
+<thead><tr><th>연도</th>${types.map((t) => `<th>${trEsc(t.short)}</th>`).join('')}<th>합계</th></tr></thead>
+<tbody>${r.years.map((l) => `<tr><td class="c"><b>${l.year}</b></td>${types.map((t) => {
+    const line = t.years.find((x) => x.year === l.year) || { total: 0 };
+    return `<td class="c">${trFmt(line.total)}</td>`;
+  }).join('')}<td class="c"><b>${trFmt(l.total)}</b></td></tr>`).join('')}
+<tr class="tot"><td class="c">합계</td>${types.map((t) => `<td class="c">${trFmt(t.totals.total)}</td>`).join('')}<td class="c">${trFmt(r.totals.total)}</td></tr>
+</tbody></table>
+<p class="small">칸은 그 해에 처분(이관·폐기·보류)이 도래하는 철 수입니다. 연도별 이관·폐기·보류의 갈래와 비율은 위 3번 표에 있습니다.</p>`
+    : '<p>고른 기관 유형이 없습니다.</p>';
+
+  const notes = [];
+  notes.push(`표시 기간 ${r.base_year}~${r.last_year}년에 이관 ${trFmt(r.totals.transfer)}철(${trPct(r.pct.transfer)}) · 폐기 ${trFmt(r.totals.expire)}철(${trPct(r.pct.expire)}) · 보류 ${trFmt(r.totals.hold)}철(${trPct(r.pct.hold)})입니다.`);
+  if (r.peak.total) notes.push(`가장 많이 몰리는 해는 ${r.peak.year}년(${trFmt(r.peak.total)}철)입니다 — 그 해 심의·이관 인력과 서고 공간을 먼저 봅니다.`);
+  if (r.past.total) notes.push(`기준 연도(${r.base_year}년) 이전에 이미 도래한 철이 ${trFmt(r.past.total)}철 있습니다(이관 ${trFmt(r.past.transfer)} · 폐기 ${trFmt(r.past.expire)} · 보류 ${trFmt(r.past.hold)}) — 처리과 이관기한이 지난 철은 별지 제1호의2로 정리합니다.`);
+  if (r.beyond.total) notes.push(`표시 기간 뒤(${r.last_year + 1}년 이후)에 도래하는 철이 ${trFmt(r.beyond.total)}철 있습니다 — 다음 계획서에서 이어 봅니다.`);
+  if (r.undated.rows) notes.push(`처분 연도를 읽지 못한 보류가 ${trFmt(r.undated.rows)}철 있습니다(법정 최소 미달·기간 미확인·비밀기록물). 근거를 확인하기 전에는 연도를 확정하지 않습니다.`);
+  if (r.flags.confirm) notes.push(`개정 시행령 확인이 필요한 보류 ${trFmt(r.flags.confirm)}철 — 2027. 4. 14. 시행 법 제19조③의 개정 시행령을 확인한 뒤 확정합니다(준영구·30년).`);
+  if (r.flags.legalMiss) notes.push(`법정 최소 미달 ${trFmt(r.flags.legalMiss)}철 — 기관 기록관리기준표를 법정 기간 이상으로 먼저 고친 뒤 다시 판정합니다.`);
+  if (r.flags.unreadable) notes.push(`보존기간을 읽지 못한 철 ${trFmt(r.flags.unreadable)}철 — 영구·준영구·30년·10년·5년·3년·1년으로 기준표를 정리합니다.`);
+  if (r.truncated) notes.push(`생산연도 창은 한 번에 12년까지 계산합니다 — 더 넓히려면 창을 나눠 두 번 돌리세요.`);
+  notes.push('이 리포트는 준칙(기관공통 단위과제) 과제를 그 기관 유형의 기준표로 놓고 센 추정입니다. 실제 기관의 보유량·처분 실적과는 다를 수 있으니, 기관 기록관리기준표와 보유현황으로 다시 대조하세요.');
+  notes.push('처분·이관 집행과 심의회 의결은 언제나 담당자와 심의회가 합니다. 이 문서는 그 판단을 돕는 요약입니다.');
+
+  const laws = TREND_LAWS.map((x, i) => `<p class="law">${i + 1}. ${trEsc(x.law)} ${trEsc(x.art)} — ${trEsc(x.text)}</p>`).join('');
+
+  return `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40" lang="ko">
+<head>
+<meta charset="utf-8">
+<title>기록물 처분 연도별 추이 및 평가심의 요약 리포트 ${trEsc(no)}</title>
+<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom></w:WordDocument></xml><![endif]-->
+<style>
+@page{size:A4;margin:18mm 18mm 16mm 18mm}
+body{font-family:'맑은 고딕','Malgun Gothic',sans-serif;font-size:10pt;line-height:1.5;color:#111}
+h1{font-size:16pt;text-align:center;letter-spacing:.05em;margin:0 0 2pt}
+.sub2{text-align:center;font-size:9pt;color:#333;margin:0 0 10pt}
+.org{font-size:10pt;font-weight:700;text-align:right;margin:0 0 5pt}
+h2{font-size:11pt;margin:13pt 0 5pt;padding-bottom:2pt;border-bottom:1pt solid #333}
+p{margin:0 0 3pt}
+table{border-collapse:collapse;width:100%;margin:3pt 0 7pt}
+th,td{border:.5pt solid #666;padding:3.5pt 4.5pt;font-size:9pt;vertical-align:top}
+th{background:#eee;font-weight:700;text-align:center;white-space:nowrap}
+td.c{text-align:center;white-space:nowrap}
+table.info th{width:28mm;text-align:left;white-space:normal}
+table.info td{font-weight:600}
+table.cmp th{width:34mm;text-align:left;white-space:normal;background:#eee}
+table.cmp td:first-of-type{font-weight:700}
+tr.pick th,tr.pick td{background:#fdf3f0}
+.tr{background:#f2f2f2;font-weight:700}
+p.law{font-size:8.5pt;color:#222;margin:0 0 2pt;text-indent:-9pt;padding-left:9pt;line-height:1.45}
+.small{font-size:8pt;color:#555;line-height:1.45}
+.tot{background:#f2f2f2;font-weight:700}
+table.sign th,table.sign td{height:12mm}
+table.sign td{text-align:center}
+.foot{margin-top:8pt;border-top:.5pt solid #999;padding-top:4pt}
+</style>
+</head>
+<body>
+<p class="org">${trEsc(orgName)}</p>
+<h1>기록물 처분 연도별 추이 및 평가심의 요약 리포트</h1>
+<p class="sub2">${trEsc(no)} · ${trEsc(dept)} · ${r.base_year}~${r.last_year}년</p>
+
+<table class="info"><tbody>${info}</tbody></table>
+
+<h2>1. 기관 유형별 비교</h2>
+<table>
+<thead><tr><th>기관 유형</th><th>준칙 과제</th><th>철(표본)</th><th>이관</th><th>이관 비율</th><th>폐기</th><th>폐기 비율</th><th>보류</th><th>보류 비율</th></tr></thead>
+<tbody>${cmp}
+<tr class="tot"><td class="c">합계</td><td class="c">${trFmt(r.sample.units)}</td><td class="c">${trFmt(r.sample.records)}</td><td class="c">${trFmt(r.totals.transfer)}</td><td class="c">${trPct(r.pct.transfer)}</td><td class="c">${trFmt(r.totals.expire)}</td><td class="c">${trPct(r.pct.expire)}</td><td class="c">${trFmt(r.totals.hold)}</td><td class="c">${trPct(r.pct.hold)}</td></tr>
+</tbody></table>
+<p class="small">‘폐기’는 보존기간 만료로 평가심의에 가는 철(폐기 또는 보존기간 재책정)입니다. 비율은 그 유형의 표시 기간 도래 철 가운데 몫입니다.</p>
+
+<h2>2. 연도별 처분 추이 (${r.base_year}~${r.last_year})</h2>
+<table>
+<thead><tr><th>연도</th><th>이관</th><th>이관 비율</th><th>폐기</th><th>폐기 비율</th><th>보류</th><th>보류 비율</th><th>계</th></tr></thead>
+<tbody>${yearly}
+<tr class="tot"><td class="c">합계</td><td class="c">${trFmt(r.totals.transfer)}</td><td class="c">${trPct(r.pct.transfer)}</td><td class="c">${trFmt(r.totals.expire)}</td><td class="c">${trPct(r.pct.expire)}</td><td class="c">${trFmt(r.totals.hold)}</td><td class="c">${trPct(r.pct.hold)}</td><td class="c">${trFmt(r.totals.total)}</td></tr>
+</tbody></table>
+
+<h2>3. 기관 유형 × 연도 (도래 철 수)</h2>
+${matrix}
+
+<h2>4. 확인할 것 · 읽는 법</h2>
+${notes.map((n) => `<p>○ ${trEsc(n)}</p>`).join('\n')}
+
+<h2>5. 법령 근거</h2>
+${laws}
+
+<h2>6. 결재란</h2>
+<table class="sign">
+<thead><tr><th style="width:22mm">구분</th><th style="width:40mm">직위</th><th style="width:42mm">성명</th><th>서명</th><th style="width:30mm">일자</th></tr></thead>
+<tbody>
+<tr><td>작성</td><td>${trEsc(dept)} 담당</td><td>${trEsc(writer)}</td><td></td><td></td></tr>
+<tr><td>검토</td><td>기록관장</td><td></td><td></td><td></td></tr>
+<tr><td>결재</td><td>기관장</td><td></td><td></td><td></td></tr>
+</tbody>
+</table>
+
+<div class="foot">
+<p class="small">붙임: 1. 연도별 추이 비교표 CSV 1부 2. 기관 기록관리기준표 사본 1부 3. 처분 일정·평가심의 안건서 1부(해당 시)</p>
+<p class="small">산출 도구: archive-bm-tools records-skills · 체험 페이지 #demo · 판정 엔진 mcp/lib/batch.js · 추이 집계 mcp/lib/trend.js · 법령 기준일 2026-11-21 · 이 문서는 브라우저 안에서만 만들어졌습니다(외부 전송 0바이트).</p>
+</div>
+</body>
+</html>`;
+}
+
+function trendFileName(res) {
+  const r = res || {};
+  return `기록물_처분추이_평가심의요약리포트_${r.base_year || 2026}-${r.last_year || 2035}.doc`;
+}
+
+function trendCSVName(res) {
+  const r = res || {};
+  return `기록물_처분추이_비교표_${r.base_year || 2026}-${r.last_year || 2035}.csv`;
+}
 return {judgeBatch, judgeRow, parsePeriod, bucketOf, expiryOf, toCSV, toDocHTML, parseRows, rankOf, PERIOD_BUCKETS, DISPOSITIONS, MAX_ROWS,
   disposeTimeline, arrivalsOf, accrue, timelineCSV, timelineDocHTML, transferSchedule, TRANSFER_RULES,
   annualPlanGroups, annualPlanDocHTML, annualPlanFileName, PLAN_GROUPS,
@@ -4228,7 +4679,9 @@ return {judgeBatch, judgeRow, parsePeriod, bucketOf, expiryOf, toCSV, toDocHTML,
   PRECHECK_STEPS, PRECHECK_ITEMS, PRECHECK_LAWS, PRECHECK_RECS, precheckYearChoices, precheckStepChoices, precheckChoice, precheckChoiceLabel,
   precheckAnswered, precheckAdvise, precheckItems, precheckCounts, buildPrecheck, precheckFileName, precheckDocHTML,
   SURVEY_AREAS, SURVEY_ORGS, SURVEY_LAWS, surveyOrg, surveyItems, surveyLink, surveyChecklist, surveyCounts, surveyAreaCounts,
-  buildSurvey, surveyFileName, surveyEvidence, surveyDocHTML};
+  buildSurvey, surveyFileName, surveyEvidence, surveyDocHTML,
+  TREND_TYPES, TREND_DEFAULT_TYPES, TREND_HORIZON, TREND_MAX_SPAN, TREND_SERIES, TREND_LAWS, trendTypeList, trendOf,
+  trendRun, trendCSV, trendDocHTML, trendFileName, trendCSVName};
 })();
 </script>
 <script>
@@ -5189,6 +5642,113 @@ function initSurvey(open){
   document.getElementById('src-v').textContent='근거: 「공공기록물 관리에 관한 법률」 제11조·제13조①·제19조②③·제27조①·제27조의2①·제34조·제35조·제39조, 같은 법 시행령 제24조①·제25조·제26조·제31조·제31조의2·제32조·제40조·제42조①·제43조·제60조·제68조·제71조·제78조②·제79조⑤, 시행규칙 제31조·별표 14·제40조의2. 점검표는 담당자가 증빙을 붙이는 틀이고, 처분·공개의 최종 판단과 집행은 사람이 합니다. 문서는 브라우저 안에서만 만들어집니다(서버 전송 0바이트).';
   vDraw();
 }
+// 13. 📈 다기관·연도별 처분 추이 & 요약 리포트 — 준칙 1,329행을 기관유형별로 생산연도 창에 걸쳐 판정해
+//    해마다 이관·폐기·보류 건수와 비율을 센다. 판정은 4번·5번과 같은 엔진(batch.js judgeRow)이 하고,
+//    여기서는 그 답을 연도·기관유형으로 묶기만 한다(trend.js).
+const TSTATE={types:['중앙행정기관','지방자치단체','공공기관']};
+let TREND=null,TRENDKEY='';
+const tVal=id=>{const el=document.getElementById(id);return el?el.value:''};
+function tCfg(){
+  // 형태·기관은 처분 연도(영구 이관·보존기간 만료)를 바꾸지 않는다 — 처리과→기록관 기한만 바꾸므로 5번 탭이 맡는다.
+  return {types:TSTATE.types.slice(),base_year:Number(tVal('t-base'))||2026,from_year:Number(tVal('t-from'))||2016,
+    to_year:Number(tVal('t-to'))||2025,horizon:BJ().TREND_HORIZON,form:'전자',org:'기록관',
+    today:todayKST(),minima:DEMO.minima||[]};
+}
+function tRun(){
+  const c=tCfg();const k=JSON.stringify(c);
+  if(TREND&&TRENDKEY===k)return TREND;
+  TREND=BJ().trendRun(UNITS.rows,c);TRENDKEY=k;return TREND;
+}
+function tDocOpts(){
+  return {no:tVal('t-no'),orgName:tVal('t-name'),dept:tVal('t-dept'),writer:tVal('t-writer'),date:tVal('t-date')};
+}
+let tPrevTimer=null;
+function tDraw(){
+  if(!window.BM_BATCH)return null;
+  const res=tRun(),t=res.totals,p=res.pct;
+  const tile=(ti,n,k,now)=>`<div class="tile${now?' now':''}"><h4>${ti}</h4><p class="n">${n}</p><p class="k">${k}</p></div>`;
+  document.getElementById('t-tiles').innerHTML=
+    tile('철(표본)',fmt(res.sample.records),`준칙 ${fmt(res.sample.used)}과제 × ${res.to_year-res.from_year+1}년`,false)+
+    tile('이관',fmt(t.transfer),`${p.transfer}% · 영구기관 이관 연도`,false)+
+    tile('폐기',fmt(t.expire),`${p.expire}% · 평가심의(폐기·재책정)`,false)+
+    tile('보류',fmt(t.hold),`${p.hold}% · 확인 뒤 확정`,false)+
+    tile('가장 몰리는 해',res.peak.total?String(res.peak.year):'—',res.peak.total?`${fmt(res.peak.total)}철 도래`:'표시 기간에 도래 없음',false);
+  const barW=k=>`width:${p[k]}%`;
+  document.getElementById('t-bar').innerHTML=[['s1','transfer'],['s2','expire'],['s4','hold']]
+    .map(([cls,k])=>`<i class="${cls}" style="${barW(k)}" title="${cls==='s1'?'이관':cls==='s2'?'폐기':'보류'} ${p[k]}%"></i>`).join('');
+  document.getElementById('t-bar').setAttribute('aria-label',`표시 기간 이관 ${p.transfer}% · 폐기 ${p.expire}% · 보류 ${p.hold}%`);
+  document.getElementById('t-legend').innerHTML=[['s1','이관',t.transfer],['s2','폐기',t.expire],['s4','보류',t.hold]]
+    .map(([cls,label,n])=>`<span><i class="${cls}"></i>${label} ${fmt(n)} · ${p[label==='이관'?'transfer':label==='폐기'?'expire':'hold']}%</span>`).join('');
+  document.getElementById('t-cmpbody').innerHTML=res.by_type.map(x=>
+    `<tr><td><b>${esc(x.label)}</b></td><td>${fmt(x.units)}</td><td>${fmt(x.records)}</td>`+
+    `<td>${fmt(x.totals.transfer)}</td><td>${x.pct.transfer}%</td><td>${fmt(x.totals.expire)}</td><td>${x.pct.expire}%</td>`+
+    `<td>${fmt(x.totals.hold)}</td><td>${x.pct.hold}%</td></tr>`).join('')+
+    `<tr class="total"><td><b>합계</b></td><td>${fmt(res.sample.units)}</td><td>${fmt(res.sample.records)}</td>`+
+    `<td>${fmt(t.transfer)}</td><td>${p.transfer}%</td><td>${fmt(t.expire)}</td><td>${p.expire}%</td><td>${fmt(t.hold)}</td><td>${p.hold}%</td></tr>`;
+  document.getElementById('t-body').innerHTML=res.years.map(l=>
+    `<tr${l.year===res.base_year?' style="background:var(--bg)"':''}><td><b>${l.year}</b>${l.year===res.base_year?' (기준)':''}</td>`+
+    `<td>${fmt(l.transfer)}</td><td>${l.pct.transfer}%</td><td>${fmt(l.expire)}</td><td>${l.pct.expire}%</td>`+
+    `<td>${fmt(l.hold)}</td><td>${l.pct.hold}%</td><td><b>${fmt(l.total)}</b></td></tr>`).join('')+
+    `<tr class="total"><td><b>합계</b></td><td>${fmt(t.transfer)}</td><td>${p.transfer}%</td><td>${fmt(t.expire)}</td><td>${p.expire}%</td>`+
+    `<td>${fmt(t.hold)}</td><td>${p.hold}%</td><td>${fmt(t.total)}</td></tr>`;
+  const rest=[['기준 연도 이전',res.past.total],['표시 기간 이후',res.beyond.total],['연도 미정',res.undated.rows]]
+    .filter(([,n])=>n).map(([k,n])=>`${k} ${fmt(n)}철`).join(' · ');
+  document.getElementById('t-note').textContent=`표시 기간 ${res.base_year}~${res.last_year}년 · 가장 몰리는 해 ${res.peak.total?`${res.peak.year}년 ${fmt(res.peak.total)}철`:'없음'}`+
+    (rest?` · ${rest}`:'')+` · 보류 사유 — 개정 시행령 확인 ${fmt(res.flags.confirm)} · 법정 최소 미달 ${fmt(res.flags.legalMiss)} · 기간 미확인 ${fmt(res.flags.unreadable)}철.`+
+    ` 과제 하나 × 생산연도 하나 = 철 하나이고, 한 철은 한 해에 한 번만 셉니다(5번 탭의 ‘도래’는 한 철이 두 기한을 가질 수 있어 숫자가 다릅니다).`;
+  document.getElementById('call-t').textContent=`이 페이지 안에서 실행 · mcp/lib/trend.js trendRun(기관유형 ${res.types.length}종 · 준칙 ${fmt(res.sample.used)}과제 × 생산연도 ${res.from_year}~${res.to_year} = ${fmt(res.sample.records)}철) → ${res.base_year}~${res.last_year}년 · 판정은 batch.js judgeRow 그대로 · 기준일 ${res.today} (KST)`;
+  document.getElementById('t-status').textContent=`요약 리포트 — ${res.base_year}~${res.last_year}년 이관 ${fmt(t.transfer)}(${p.transfer}%) · 폐기 ${fmt(t.expire)}(${p.expire}%) · 보류 ${fmt(t.hold)}(${p.hold}%)`;
+  document.getElementById('t-fname').textContent=`파일 이름 ${BJ().trendFileName(res)} · 비교표 ${BJ().trendCSVName(res)} · 브라우저 안에서 만듭니다(서버 전송 0바이트).`;
+  document.getElementById('t-doc').textContent=`📈 평가심의 요약 리포트(.doc) 내려받기 — ${res.base_year}~${res.last_year}년 ${fmt(t.total)}철`;
+  document.getElementById('t-csv').disabled=!res.sample.records;
+  clearTimeout(tPrevTimer);
+  tPrevTimer=setTimeout(()=>{const pv=document.getElementById('t-preview');if(pv)pv.srcdoc=BJ().trendDocHTML(res,tDocOpts())},200);
+  return res;
+}
+function initTrend(open){
+  if(!window.BM_BATCH)return;
+  const chips=document.getElementById('t-types');
+  chips.innerHTML=BJ().trendTypeList(UNITS.rows).map(x=>
+    `<button type="button" data-k="${esc(x.key)}" aria-pressed="${TSTATE.types.includes(x.key)}">${esc(x.label)} ${fmt(x.units)}</button>`).join('');
+  chips.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    const k=b.dataset.k;
+    if(TSTATE.types.includes(k)){
+      if(TSTATE.types.length===1){b.setAttribute('aria-pressed','true');return} // 마지막 한 유형은 남긴다
+      TSTATE.types=TSTATE.types.filter(x=>x!==k);
+    }else TSTATE.types=TSTATE.types.concat(k);
+    for(const x of chips.querySelectorAll('button'))x.setAttribute('aria-pressed',String(TSTATE.types.includes(x.dataset.k)));
+    tDraw();
+  });
+  const fill=(id,a,b,v)=>{document.getElementById(id).innerHTML=Array.from({length:b-a+1},(_,i)=>`<option value="${a+i}"${a+i===v?' selected':''}>${a+i}</option>`).join('')};
+  fill('t-base',2020,2035,2026);fill('t-from',2000,2035,2016);fill('t-to',2000,2035,2025);
+  const d=document.getElementById('t-date');
+  if(d&&!d.value)d.value=todayKST();
+  const no=document.getElementById('t-no');
+  if(no&&!no.value)no.value=`처분추이-${todayKST().slice(0,4)}-1`;
+  for(const id of ['t-base','t-from','t-to'])document.getElementById(id).addEventListener('change',()=>tDraw());
+  for(const id of ['t-no','t-name','t-dept','t-date','t-writer'])document.getElementById(id).addEventListener('input',()=>tDraw());
+  document.getElementById('t-reset').addEventListener('click',()=>{
+    TSTATE.types=['중앙행정기관','지방자치단체','공공기관'];
+    for(const x of chips.querySelectorAll('button'))x.setAttribute('aria-pressed',String(TSTATE.types.includes(x.dataset.k)));
+    fill('t-base',2020,2035,2026);fill('t-from',2000,2035,2016);fill('t-to',2000,2035,2025);
+    tDraw();
+  });
+  document.getElementById('t-to-e').addEventListener('click',()=>open(document.getElementById('tab-e')));
+  document.getElementById('t-to-k').addEventListener('click',()=>open(document.getElementById('tab-k')));
+  document.getElementById('t-csv').addEventListener('click',()=>{
+    const res=tRun();
+    bDownload(BJ().trendCSVName(res),BJ().trendCSV(res),'text/csv;charset=utf-8');
+    document.getElementById('t-status').textContent=`비교표 ${BJ().trendCSVName(res)}를 내려받았습니다 — 기관유형 ${res.types.length}종 × ${res.horizon}년, UTF-8 BOM이라 엑셀에서 바로 열립니다.`;
+  });
+  document.getElementById('t-doc').addEventListener('click',()=>{
+    const res=tRun();
+    bDownload(BJ().trendFileName(res),BJ().trendDocHTML(res,tDocOpts()),'application/msword');
+    document.getElementById('t-status').textContent=`평가심의 요약 리포트 ${BJ().trendFileName(res)}를 내려받았습니다 — 이관 ${fmt(res.totals.transfer)} · 폐기 ${fmt(res.totals.expire)} · 보류 ${fmt(res.totals.hold)}철. Word에서 열어 기관명과 결재란을 채우세요.`;
+  });
+  document.getElementById('src-t').textContent='근거: 「공공기록물 관리에 관한 법률」 제19조③·제27조①, 같은 법 시행령 제26조③·제43조①, 부칙 제17조①, 시행규칙 제31조. 수치는 「기관공통 단위과제 준칙」 과제를 그 기관 유형의 기준표로 놓고 센 추정이고, 실제 보유량·처분 실적과는 다를 수 있습니다 — 기관 기록관리기준표와 보유현황으로 다시 대조하세요. 처분·이관 집행과 심의회 의결은 담당자와 심의회가 합니다. 문서는 브라우저 안에서만 만들어집니다(서버 전송 0바이트).';
+  tDraw();
+}
 // 6. 단위과제 1,329행 전체 검색 — 준칙 CSV를 페이지에 그대로 실어 브라우저에서 찾고, 찾은 행을 기존 판정 탭으로 넘긴다
 const UPER=['영구','준영구','30년','10년','5년','3년','1년'];
 // ── 보존기간 분포 — 검색 탭(준칙 1,329행)과 처분 일정 탭(철 1,200건)이 같은 그리기를 쓴다.
@@ -5468,7 +6028,7 @@ function initDemo(){
   initBatch();
   initTimeline();
   const tabs=[...document.querySelectorAll('[role=tab]')];
-  function open(t){for(const x of tabs){const on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on}if(t.id==='tab-c')drawC();if(t.id==='tab-d')drawBatch();if(t.id==='tab-e')drawTimeline();if(t.id==='tab-g')drawAgenda();if(t.id==='tab-h')drawResolution();if(t.id==='tab-i')drawNotification();if(t.id==='tab-j')drawRereview();if(t.id==='tab-k'){kDrawWizard();kDrawPrecheck()}if(t.id==='tab-v')vDraw()}
+  function open(t){for(const x of tabs){const on=x===t;x.setAttribute('aria-selected',String(on));x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on}if(t.id==='tab-c')drawC();if(t.id==='tab-d')drawBatch();if(t.id==='tab-e')drawTimeline();if(t.id==='tab-g')drawAgenda();if(t.id==='tab-h')drawResolution();if(t.id==='tab-i')drawNotification();if(t.id==='tab-j')drawRereview();if(t.id==='tab-k'){kDrawWizard();kDrawPrecheck()}if(t.id==='tab-v')vDraw();if(t.id==='tab-t')tDraw()}
   for(const t of tabs){t.addEventListener('click',()=>open(t));t.addEventListener('keydown',e=>{const i=tabs.indexOf(t);if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();const n=tabs[(i+(e.key==='ArrowRight'?1:tabs.length-1))%tabs.length];n.focus();open(n)}})}
   initAgenda(open);
   initUnits(open);
@@ -5478,6 +6038,7 @@ function initDemo(){
   initRereview(open);
   initPrecheck(open);
   initSurvey(open);
+  initTrend(open);
 }
 initDemo();
 }
