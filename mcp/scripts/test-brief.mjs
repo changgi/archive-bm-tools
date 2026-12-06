@@ -93,7 +93,7 @@ const filtered = ALL.filter((r) => r[0] === '중앙행정기관' && r[5] === '5�
   && (r[4] + ' ' + r[6] + ' ' + r[7]).toLowerCase().includes('감사'));
 const gov = build(filtered, { org: '중앙행정기관', year: 2022, q: '감사', per: '5년', disp: '' });
 check('중앙행정기관 · 5년 · “감사” = 8행', gov.total === 8, `${gov.total}`);
-check('조건 결과는 모두 평가심의', gov.disp.expire === 8 && gov.disp.transfer === 0 && gov.disp.hold === 0);
+check('조건 결과는 모두 평가심의 — 보류 0이면 ‘연도 미정’을 적지 않는다', gov.disp.expire === 8 && gov.disp.transfer === 0 && gov.disp.hold === 0 && !ko(gov).includes('연도 미정'));
 check('조건이 요약에 그대로 남는다', gov.cond.org === '중앙행정기관' && gov.cond.year === 2022 && gov.cond.q === '감사' && gov.cond.per === '5년');
 const school = build(ALL.filter((r) => r[0] === '학교'), { org: '학교', year: 2022 });
 check('학교 유형 = 130행', school.total === 130, `${school.total}`);

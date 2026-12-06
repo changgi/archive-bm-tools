@@ -1006,7 +1006,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 
 <script>
 /* 일괄 판정·처분 일정·심의안건서·의결서·통보서·교차 매트릭스·재책정 검토서·사전점검·감사 대비 실태 점검·연도별 추이 엔진 — mcp/lib/{rules,transfer,batch,schedule,agenda,resolution,notification,matrix,rereview,precheck,survey,trend}.js 본문 그대로(빌드 때 make.py가 넣는다).
-   rules.js sha256:f37e96cd864d99e5 · transfer.js sha256:ce416630783a124b · batch.js sha256:613d1b3ca3c01738 · schedule.js sha256:be79f1ac83592209 · agenda.js sha256:b8b5733d3b1d55a2 · resolution.js sha256:61670520fa45301a · notification.js sha256:bef52c75798f5276 · matrix.js sha256:6ff91af2babbdd49 · rereview.js sha256:d8627bc73483d116 · precheck.js sha256:614e4400c212451e · survey.js sha256:2675793a7d671814 · trend.js sha256:29efc32a5f5f8f16 · brief.js sha256:be9ef1f26041c7f3 */
+   rules.js sha256:f37e96cd864d99e5 · transfer.js sha256:ce416630783a124b · batch.js sha256:613d1b3ca3c01738 · schedule.js sha256:be79f1ac83592209 · agenda.js sha256:b8b5733d3b1d55a2 · resolution.js sha256:61670520fa45301a · notification.js sha256:bef52c75798f5276 · matrix.js sha256:6ff91af2babbdd49 · rereview.js sha256:d8627bc73483d116 · precheck.js sha256:614e4400c212451e · survey.js sha256:2675793a7d671814 · trend.js sha256:29efc32a5f5f8f16 · brief.js sha256:f85eb18b61027c4e */
 window.BM_BATCH=(function(){
 'use strict';
 // ── mcp/lib/rules.js ──
@@ -4929,7 +4929,7 @@ function briefDocHTML(sumIn, opts = {}) {
   const dsum = `<table class="dsum"><thead><tr><th>${t('처분', 'Disposition')}</th><th>${t('건수', 'Rows')}</th><th>${t('비율', 'Share')}</th><th>${t('도래 연도', 'Due years')}</th><th>${t('비고', 'Note')}</th></tr></thead><tbody>
 ${drow('transfer', '이관', 'Transfer', b.disp.transfer, b.disp.transferPct, bYearSpan(b.dispYears.transfer, lang), '')}
 ${drow('expire', '평가심의(폐기)', 'Appraisal (disposal)', b.disp.expire, b.disp.expirePct, bYearSpan(b.dispYears.expire, lang), '')}
-${drow('hold', '보류', 'On hold', b.disp.hold, b.disp.holdPct, b.dispYears.hold ? bYearSpan(b.dispYears.hold, lang) : t('연도 미정', 'Undated'), [b.flags.legalMiss ? t(`법정 최소 미달 ${bFmt(b.flags.legalMiss)}`, `below legal minimum ${bFmt(b.flags.legalMiss)}`) : '', b.flags.confirm ? t(`개정 시행령 확인 ${bFmt(b.flags.confirm)}`, `pending decree ${bFmt(b.flags.confirm)}`) : ''].filter(Boolean).join(' · '))}
+${drow('hold', '보류', 'On hold', b.disp.hold, b.disp.holdPct, b.disp.hold ? (b.dispYears.hold ? bYearSpan(b.dispYears.hold, lang) : t('연도 미정', 'Undated')) : '—', [b.flags.legalMiss ? t(`법정 최소 미달 ${bFmt(b.flags.legalMiss)}`, `below legal minimum ${bFmt(b.flags.legalMiss)}`) : '', b.flags.confirm ? t(`개정 시행령 확인 ${bFmt(b.flags.confirm)}`, `pending decree ${bFmt(b.flags.confirm)}`) : ''].filter(Boolean).join(' · '))}
 <tr class="tot"><th>${t('계', 'Total')}</th><td class="c">${bFmt(b.total)}</td><td class="c">${b.total ? '100%' : '0%'}</td><td class="c" colspan="2">${b.years.min ? t(`${bYearSpan([b.years.min, b.years.max], 'ko')} · 가장 몰리는 해 ${b.years.peak.year}년 ${bFmt(b.years.peak.n)}건`, `${bYearSpan([b.years.min, b.years.max], 'en')} · busiest ${b.years.peak.year} (${bFmt(b.years.peak.n)})`) : t('도래 연도 없음', 'No due year')}</td></tr>
 </tbody></table>`;
 

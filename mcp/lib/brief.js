@@ -197,7 +197,7 @@ export function briefDocHTML(sumIn, opts = {}) {
   const dsum = `<table class="dsum"><thead><tr><th>${t('처분', 'Disposition')}</th><th>${t('건수', 'Rows')}</th><th>${t('비율', 'Share')}</th><th>${t('도래 연도', 'Due years')}</th><th>${t('비고', 'Note')}</th></tr></thead><tbody>
 ${drow('transfer', '이관', 'Transfer', b.disp.transfer, b.disp.transferPct, bYearSpan(b.dispYears.transfer, lang), '')}
 ${drow('expire', '평가심의(폐기)', 'Appraisal (disposal)', b.disp.expire, b.disp.expirePct, bYearSpan(b.dispYears.expire, lang), '')}
-${drow('hold', '보류', 'On hold', b.disp.hold, b.disp.holdPct, b.dispYears.hold ? bYearSpan(b.dispYears.hold, lang) : t('연도 미정', 'Undated'), [b.flags.legalMiss ? t(`법정 최소 미달 ${bFmt(b.flags.legalMiss)}`, `below legal minimum ${bFmt(b.flags.legalMiss)}`) : '', b.flags.confirm ? t(`개정 시행령 확인 ${bFmt(b.flags.confirm)}`, `pending decree ${bFmt(b.flags.confirm)}`) : ''].filter(Boolean).join(' · '))}
+${drow('hold', '보류', 'On hold', b.disp.hold, b.disp.holdPct, b.disp.hold ? (b.dispYears.hold ? bYearSpan(b.dispYears.hold, lang) : t('연도 미정', 'Undated')) : '—', [b.flags.legalMiss ? t(`법정 최소 미달 ${bFmt(b.flags.legalMiss)}`, `below legal minimum ${bFmt(b.flags.legalMiss)}`) : '', b.flags.confirm ? t(`개정 시행령 확인 ${bFmt(b.flags.confirm)}`, `pending decree ${bFmt(b.flags.confirm)}`) : ''].filter(Boolean).join(' · '))}
 <tr class="tot"><th>${t('계', 'Total')}</th><td class="c">${bFmt(b.total)}</td><td class="c">${b.total ? '100%' : '0%'}</td><td class="c" colspan="2">${b.years.min ? t(`${bYearSpan([b.years.min, b.years.max], 'ko')} · 가장 몰리는 해 ${b.years.peak.year}년 ${bFmt(b.years.peak.n)}건`, `${bYearSpan([b.years.min, b.years.max], 'en')} · busiest ${b.years.peak.year} (${bFmt(b.years.peak.n)})`) : t('도래 연도 없음', 'No due year')}</td></tr>
 </tbody></table>`;
 
