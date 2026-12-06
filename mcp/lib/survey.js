@@ -164,7 +164,7 @@ export function surveyChecklist(orgKey, linkIn) {
   const items = surveyItems(orgKey);
   return items.map((it) => {
     let state = '확인 필요';
-    let note = '증빙을 붙이고 담당자가 확인합니다.';
+    let note = '';
     if (it.auto === 'legal') {
       if (link.batch.n) {
         state = link.batch.legalMiss ? '보완 필요' : '적합';

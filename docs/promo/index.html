@@ -886,7 +886,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 
 <script>
 /* 일괄 판정·처분 일정·심의안건서·의결서·통보서·교차 매트릭스·재책정 검토서·사전점검·감사 대비 실태 점검 엔진 — mcp/lib/{rules,transfer,batch,schedule,agenda,resolution,notification,matrix,rereview,precheck,survey}.js 본문 그대로(빌드 때 make.py가 넣는다).
-   rules.js sha256:f37e96cd864d99e5 · transfer.js sha256:ce416630783a124b · batch.js sha256:613d1b3ca3c01738 · schedule.js sha256:be79f1ac83592209 · agenda.js sha256:b8b5733d3b1d55a2 · resolution.js sha256:61670520fa45301a · notification.js sha256:bef52c75798f5276 · matrix.js sha256:6ff91af2babbdd49 · rereview.js sha256:d8627bc73483d116 · precheck.js sha256:614e4400c212451e · survey.js sha256:0d8be8aa28137c53 */
+   rules.js sha256:f37e96cd864d99e5 · transfer.js sha256:ce416630783a124b · batch.js sha256:613d1b3ca3c01738 · schedule.js sha256:be79f1ac83592209 · agenda.js sha256:b8b5733d3b1d55a2 · resolution.js sha256:61670520fa45301a · notification.js sha256:bef52c75798f5276 · matrix.js sha256:6ff91af2babbdd49 · rereview.js sha256:d8627bc73483d116 · precheck.js sha256:614e4400c212451e · survey.js sha256:2675793a7d671814 */
 window.BM_BATCH=(function(){
 'use strict';
 // ── mcp/lib/rules.js ──
@@ -3889,7 +3889,7 @@ function surveyChecklist(orgKey, linkIn) {
   const items = surveyItems(orgKey);
   return items.map((it) => {
     let state = '확인 필요';
-    let note = '증빙을 붙이고 담당자가 확인합니다.';
+    let note = '';
     if (it.auto === 'legal') {
       if (link.batch.n) {
         state = link.batch.legalMiss ? '보완 필요' : '적합';
