@@ -21,7 +21,15 @@ export const BRIEF_TYPE_EN = {
   '교육(행정)기관': 'Education office', '대학': 'University', '학교': 'School',
 };
 // 대표 과제를 고를 때 쓰는 보존기간 순위 — 긴 기간을 먼저 보여 준다(짧은 기간은 수가 많아 표를 덮는다).
-const BRIEF_RANK = { 영구: 7, 준영구: 6, '30년': 5, '10년': 4, '5년': 3, '3년': 2, '1년': 1 };
+//   기준 기간 7종 밖(20년·25년·40년…)도 같은 척도로 줄을 세운다 — 예전에는 표에 없는 기간이 0으로
+//   떨어져 1년짜리보다 뒤로 밀렸다.
+const BRIEF_RANK = { 영구: 1e6, 준영구: 1e5, '30년': 30, '20년': 20, '10년': 10, '5년': 5, '3년': 3, '1년': 1 };
+const briefRank = (per) => {
+  const p = String(per == null ? '' : per);
+  if (Object.prototype.hasOwnProperty.call(BRIEF_RANK, p)) return BRIEF_RANK[p];
+  const m = p.match(/(\d{1,3})\s*년/);
+  return m ? Number(m[1]) : 0;
+};
 // 법령 근거 — 화면·문서가 같은 문장을 쓴다(trend.js의 6장 가운데 브리핑에 필요한 넷).
 export const BRIEF_LAWS = [
   { law: '공공기록물법', art: '제19조③', en: 'Public Records Act Art. 19③', text: '영구기록물관리기관으로 이관하는 기록물의 범위와 이관 시기는 대통령령으로 정한다.', enText: 'The scope and timing of transfers to a permanent records repository are set by Presidential Decree.' },
@@ -111,7 +119,7 @@ export function briefBuild(rowsIn, opts = {}) {
   // 대표 과제 — 보존기간이 긴 순(영구 → 1년), 같은 기간이면 도래가 빠른 순. 6행까지만 싣는다.
   //   도래 연도만으로 줄 세우면 1년짜리 짧은 과제가 여섯 줄을 다 차지해 결재자가 볼 것이 사라진다.
   picks.sort((a, b) => {
-    const ar = BRIEF_RANK[a.per] || 0, br = BRIEF_RANK[b.per] || 0;
+    const ar = briefRank(a.per), br = briefRank(b.per);
     if (ar !== br) return br - ar;
     const ay = a.year == null ? 9999 : a.year, by = b.year == null ? 9999 : b.year;
     if (ay !== by) return ay - by;

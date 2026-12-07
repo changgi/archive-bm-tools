@@ -7,6 +7,7 @@
 //     폐기     — 보존기간 만료로 평가심의에 가는 건(폐기 또는 보존기간 재책정, 법 제27조①·시행령 제43조①)
 //     보류     — 지금 결론을 낼 수 없는 건(개정 시행령 확인·법정 최소 미달·기간 미확인)
 import { judgeRow } from './batch.js';
+import { rankOf } from './rules.js';
 
 // 매트릭스 세로축 — 준칙 CSV의 보존기간 7종 그대로
 export const MATRIX_PERIODS = ['영구', '준영구', '30년', '10년', '5년', '3년', '1년'];
@@ -61,7 +62,8 @@ export function disposeMatrix(rowsIn, opts = {}) {
     periods: MATRIX_PERIODS,
     columns: MATRIX_DISPOSITIONS,
     cells,
-    extras: [...extras.values()],
+    // 7종 밖의 기간(25년·40년…)도 긴 기간부터 — 그냥 둔 삽입 순서는 입력 순서에 따라 흔들린다
+    extras: [...extras.values()].sort((a, b) => (rankOf(b.bucket) ?? -1) - (rankOf(a.bucket) ?? -1)),
     totals: { ...totals, 이관: columns.이관, 평가심의: columns.평가심의, 보류: columns.보류 },
     judged,
   };

@@ -3,18 +3,27 @@
 //   import 문이 없다 — 페이지에는 이 파일 본문을 그대로 넣어 돌린다(make.py).
 
 // ── 보존기간 순위 (기준표 대조용) ─────────────────────────────────────────
-export const RANK = { 영구: 9, 준영구: 8, '30년': 7, '20년': 6, '10년': 5, '5년': 4, '3년': 3, '2년': 2.5, '1년': 2 };
+//   한 척도로 줄을 세운다 — 영구 > 준영구 > 연수(숫자 그대로) > 월 > 일 > 시.
+//   예전에는 영구=9·준영구=8·30년=7인데 40년=40·25년=25가 되어 40년·25년이 영구보다
+//   위로 올라갔다(요약표 정렬이 [40년, 25년, 영구], 6개월이 1년보다 김). 그래서 연수는
+//   연수 그대로 쓰고 영구·준영구는 그 위의 자리로 둔다.
+export const RANK = { 영구: 1e6, 준영구: 1e5, '30년': 30, '20년': 20, '10년': 10, '5년': 5, '3년': 3, '2년': 2, '1년': 1 };
 
 export function rankOf(period) {
-  const p = String(period == null ? '' : period).replace(/\s+/g, '').replace(/이상|이내|미만|이하|정도/g, '');
-  if (/^영구/.test(p)) return 9;
-  if (/^준영구/.test(p)) return 8;
+  const raw = String(period == null ? '' : period).replace(/\s+/g, '');
+  const p = raw.replace(/이상|이내|이하|정도|까지/g, '');
+  if (/^영구/.test(p)) return RANK.영구;
+  if (/^준영구/.test(p)) return RANK.준영구;
+  // '1년 미만'은 1년보다 짧다 — 같은 자리로 보지 않는다
+  const under = /미만/.test(raw) ? 0.1 : 0;
   const m = p.match(/^(\d{1,3})년/);
-  if (m) return RANK[`${m[1]}년`] ?? Number(m[1]);
-  const d = p.match(/^(\d{1,4})일/);
-  if (d) return 1.5;
+  if (m) return Math.max(0, (RANK[`${m[1]}년`] ?? Number(m[1])) - under);
   const mo = p.match(/^(\d{1,3})개월/);
-  if (mo) return 1.2 + Number(mo[1]) / 100;
+  if (mo) return Number(mo[1]) / 12;
+  const d = p.match(/^(\d{1,4})일/);
+  if (d) return Number(d[1]) / 365;
+  const h = p.match(/^(\d{1,4})시/);
+  if (h) return Number(h[1]) / 8766;
   return null;
 }
 

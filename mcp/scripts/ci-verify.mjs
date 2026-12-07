@@ -390,6 +390,13 @@ check('페이지 — 브리핑도 UTF-8 BOM으로 내려받고(같은 bDownload)
   /briefDocHTML\(b,opts\),'application\/msword'\)/.test(promoHtml) && /bb\.disabled=!n/.test(promoHtml));
 check('페이지 엔진에 brief.js가 들어 있고 해시가 파일과 같음(자리표시자 없음)',
   promoHtml.includes(`brief.js sha256:${sha16(path.join(ROOT, 'lib/brief.js'))}`) && !promoHtml.includes('__BRIEF_SHA__'));
+
+// 페이지 엔진의 모든 lib 해시 — lib/*.js를 고치고 페이지를 다시 만들지 않으면 서버와 화면의 판정이 갈라진다
+const ENGINE_LIBS = ['rules', 'transfer', 'batch', 'schedule', 'agenda', 'resolution', 'notification',
+  'matrix', 'rereview', 'precheck', 'survey', 'trend', 'brief'];
+const staleLibs = ENGINE_LIBS.filter((n) => !promoHtml.includes(`${n}.js sha256:${sha16(path.join(ROOT, 'lib', `${n}.js`))}`));
+check('페이지 엔진이 mcp/lib/*.js 와 같은 상태(13종 해시 일치 — npm run promo)',
+  staleLibs.length === 0, staleLibs.length ? `다시 만들어야 함: ${staleLibs.join(', ')}` : `${ENGINE_LIBS.length}종 일치`);
 check('페이지가 briefBuild·briefDocHTML·briefFileName을 엔진에서 받음',
   ['briefBuild', 'briefDocHTML', 'briefFileName'].every((f) => promoHtml.includes(f)));
 
