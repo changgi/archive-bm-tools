@@ -79,9 +79,10 @@ nav a:hover{background:var(--bg2)}
 @media(max-width:880px){
   .topin{flex-wrap:wrap;padding-block:2px}
   .brand{margin-right:auto}
-  nav{order:3;width:100%;margin-left:0;overflow-x:auto;border-top:1px solid var(--line);padding-top:2px;scrollbar-width:none}
+  nav{order:3;width:100%;margin-left:0;overflow-x:auto;border-top:1px solid var(--line);padding-top:2px;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(to right,#000 88%,transparent);mask-image:linear-gradient(to right,#000 88%,transparent)}
   nav::-webkit-scrollbar{display:none}
-  nav a{padding:0 10px}
+  nav a{padding:0 10px;flex:0 0 auto;white-space:nowrap}
   html{scroll-padding-top:132px}
 }
 
@@ -233,6 +234,43 @@ footer{border-top:1px solid var(--line);background:var(--panel);padding-block:cl
 }
 
 a,button,summary,[role="button"]{touch-action:manipulation}
+
+/* ── 45종 스킬 찾기 (색인카드) ───────────────────────────── */
+.finder{margin:0 0 8px}
+.fr-label{display:block;font:600 13px/1.4 var(--mono);letter-spacing:.04em;color:var(--mute2);margin-bottom:8px}
+.fr-box{display:flex;gap:8px;align-items:center}
+#skillQ{flex:1;min-height:52px;padding:14px 16px;font:16px/1.4 var(--font);color:var(--ink);
+  background:var(--panel);border:1.5px solid var(--line2);border-radius:var(--radius);
+  box-shadow:var(--shadow-s);appearance:none}
+#skillQ::placeholder{color:var(--mute2)}
+#skillQ:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.fr-clear{min-height:52px;min-width:88px;padding:0 16px;border:1.5px solid var(--line2);border-radius:var(--radius);
+  background:var(--panel2);color:var(--ink2);font:600 15px/1 var(--font);cursor:pointer}
+.fr-clear:hover{background:var(--bg2)}
+.fr-count{margin:12px 0 6px;font:600 13px/1.4 var(--mono);color:var(--mute2)}
+.fr-count b{color:var(--red-ink)}
+.fr-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.fr-chip{min-height:44px;padding:10px 14px;border:1.5px dashed var(--line2);border-radius:999px;
+  background:transparent;color:var(--ink2);font:600 14px/1 var(--font);cursor:pointer}
+.fr-chip:hover{border-style:solid;border-color:var(--board2);background:var(--panel2)}
+.fr-list{list-style:none;margin:0;padding:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.fr-item{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px 16px 12px;
+  box-shadow:var(--shadow-s);break-inside:avoid}
+.fr-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.fr-h code{font:600 13.5px/1.3 var(--mono);color:var(--red-ink);background:var(--panel2);
+  border:1px solid var(--line);border-radius:var(--radius-s);padding:4px 8px}
+.fr-open{margin-left:auto;min-height:44px;display:inline-flex;align-items:center;font-size:13px;color:var(--mute);text-decoration:none}
+.fr-open:hover{color:var(--red-ink)}
+.fr-item p{margin:0 0 10px;font-size:14.5px;line-height:1.6;color:var(--ink2);max-width:52ch}
+.fr-trigs{display:flex;flex-wrap:wrap;gap:6px}
+.fr-trig{min-height:44px;padding:8px 12px;border:1px solid var(--line2);border-radius:999px;background:var(--panel2);
+  color:var(--mute);font:500 12.5px/1.2 var(--font);cursor:pointer}
+.fr-trig:hover{color:var(--ink);border-color:var(--board2)}
+.fr-empty{margin:18px 0;padding:18px;background:var(--panel2);border:1px dashed var(--line2);border-radius:var(--radius);font-size:15px;color:var(--mute)}
+@media (max-width:560px){
+  .fr-list{grid-template-columns:1fr}
+  .fr-clear{min-width:64px;padding:0 12px}
+}
 </style>
 </head>
 <body>
@@ -247,6 +285,7 @@ a,button,summary,[role="button"]{touch-action:manipulation}
     </a>
     <nav aria-label="주요">
       <a href="#what">무엇을 하나</a>
+      <a href="#find">스킬 찾기</a>
       <a href="#scenes">장면</a>
       <a href="#start">시작하기</a>
       <a href="#sources">근거</a>
@@ -348,9 +387,577 @@ a,button,summary,[role="button"]{touch-action:manipulation}
   </div>
 </section>
 
+
+<section class="sec" id="find">
+  <div class="wrap">
+    <div class="sechead"><span class="no">02</span><h2>45종 스킬 찾기</h2><span class="note">하려는 일로 찾기 · 설치 없이 확인</span></div>
+    <p class="sub">하려는 일을 적으면 그 일을 맡는 스킬과 Claude에게 시킬 문장을 보여 줍니다. 회색 문장을 누르면 복사됩니다.</p>
+    <div class="finder">
+      <label class="fr-label" for="skillQ">무슨 일을 하시나요?</label>
+      <div class="fr-box">
+        <input id="skillQ" type="search" inputmode="search" autocomplete="off" placeholder="예: 이관 대조, 보존기간, 정보공개 기한, 폐기 심의…" aria-describedby="skillCount">
+        <button class="fr-clear" type="button" id="skillClear" hidden>지우기</button>
+      </div>
+      <p class="fr-count" id="skillCount" role="status" aria-live="polite"><b>45</b>종 스킬</p>
+      <div class="fr-chips" id="skillChips" aria-label="자주 찾는 상황">
+        <button class="fr-chip" type="button">생산현황 통보서</button>
+        <button class="fr-chip" type="button">이관 대조</button>
+        <button class="fr-chip" type="button">보존기간</button>
+        <button class="fr-chip" type="button">평가·폐기</button>
+        <button class="fr-chip" type="button">정보공개 기한</button>
+        <button class="fr-chip" type="button">점검</button>
+      </div>
+      <ul class="fr-list" id="skillList"></ul>
+      <p class="fr-empty" id="skillEmpty" hidden>해당하는 스킬을 찾지 못했습니다. <a href="skills.md">스킬 목록 문서</a>를 보거나 다른 낱말로 찾아보세요.</p>
+      <p class="small" id="skillCopied" aria-live="polite" style="margin:14px 0 0"></p>
+    </div>
+  </div>
+</section>
+
+<script>
+const SKILLS = [
+{
+"id": "access-request",
+"short": "정보공개 청구 목록에서 결정기한(10일·연장 10일)·공개실시기한·이의신청 기한(7일)을 공휴일 반영해 계산…",
+"trig": [
+"정보공개 기한",
+"정보공개 처리현황",
+"청구 마감 언제야",
+"비공개 사유 점검",
+"이의신청 기한"
+]
+},
+{
+"id": "admin-artifacts-check",
+"short": "행정박물(관인·견본·상징·기념·상장상패·사무집기·공직자선물) 목록의 관리카드 11항목·등록번호·유형·재질·관…",
+"trig": [
+"행정박물",
+"관리카드",
+"공직자선물",
+"서식 5",
+"서식 6"
+]
+},
+{
+"id": "agency-closure",
+"short": "기관이 통합·폐지되거나 한시기관 활동이 끝나거나 민간·공공기관으로 전환될 때 NAK 15 기준으로 기록물 관…",
+"trig": [
+"기관 폐지",
+"한시기관",
+"기관 통합",
+"인계인수",
+"승계기관",
+"NAK 15"
+]
+},
+{
+"id": "agency-mandates",
+"short": "법령 원문에서 기관(부·처·청·위원회·지자체·교육청·공공기관)별로 법이 맡긴 업무(의무·권한), 기관이 존재…",
+"trig": [
+"기관별 법정 업무",
+"우리 기관이 법적으로 해야 하는 일",
+"업무 중복",
+"부처 간 겹치는 업무",
+"중앙-지방 업무 중복",
+"직제 분장 사무"
+]
+},
+{
+"id": "archival-description",
+"short": "기록물군·계열·철·건 기술(記述) 목록을 NAK 13 영구기록물 기술규칙으로 점검",
+"trig": [
+"기술 점검",
+"기록물 기술",
+"검색도구",
+"컬렉션 기술",
+"NAK 13"
+]
+},
+{
+"id": "box-labels",
+"short": "비전자 기록물철 목록을 생산연도·보존기간·단위과제별로 보존상자에 나눠 담는 편성안을 만들고, 시행규칙 별표…",
+"trig": [
+"보존상자 표지",
+"상자 라벨",
+"상자 편성",
+"보존상자 정리",
+"100매 분권"
+]
+},
+{
+"id": "classified-records-check",
+"short": "비밀기록물 관리정보 목록(비밀관리기록부 내보내기)으로 예고문·보호기간·보존기간·이관 시기(시행령 제68조)를…",
+"trig": [
+"비밀기록물",
+"서식 10",
+"서식 11",
+"비밀 생산현황",
+"예고문",
+"비밀 이관"
+]
+},
+{
+"id": "dataset-schedule",
+"short": "행정정보시스템의 테이블·컬럼 정의(스키마 csv 또는 SQLite)로 국가기록원 「행정정보 데이터세트 관리기…",
+"trig": [
+"데이터세트 관리기준표",
+"행정정보 데이터세트 기록관리",
+"DB 기록관리 대상"
+]
+},
+{
+"id": "disaster-recovery",
+"short": "수해·화재로 피해를 입은 종이기록물 목록으로 응급복구 순서와 48시간 기한(곰팡이 발아)을 계산하고, 즉시…",
+"trig": [
+"재난 피해 기록물",
+"침수 기록물",
+"화재 기록물",
+"응급복구",
+"냉동동결",
+"대피 우선순위"
+]
+},
+{
+"id": "disclosure-reclass",
+"short": "비공개·부분공개 기록물 목록에서 올해 공개 재분류 심의 후보(30년 경과·5년 주기·6호 유예·이력 없음)를…",
+"trig": [
+"공개 재분류",
+"30년 경과 기록",
+"5년 주기 재분류 대상",
+"공개심의회 자료",
+"비공개 사유 점검",
+"비공개 유형별 현황"
+]
+},
+{
+"id": "disposal-dossier",
+"short": "보존기간이 끝난 기록물로 기록물평가심의서(엑셀)·생산부서별 의견조회표·심의 안건(HWPX)을 만들 ",
+"trig": [
+"폐기 심의자료",
+"평가심의서 만들어줘",
+"의견조회 보내야 해",
+"평가심의회 안건"
+]
+},
+{
+"id": "docno-extract",
+"short": "기록물 목록 엑셀의 문서번호 열에서 문서번호를 추출하고 '기획행정담당관-351-92~94' 같은 물결표 범위…",
+"trig": [
+"문서번호 추출",
+"범위 펼쳐줘",
+"문서번호 전체"
+]
+},
+{
+"id": "email-appraisal",
+"short": "MBOX 파일이나 EML 폴더로 받은 이메일 기록을 평가할 때 메시지 목록·주고받은 상대·첨부 목록·개인정보…",
+"trig": [
+"이메일 기록 정리",
+"메일함 평가",
+"MBOX 분석",
+"퇴직자 메일 인수",
+"이메일 기증 자료"
+]
+},
+{
+"id": "evaluation-readiness",
+"short": "기관의 증빙 문서 목록을 2026년('25년 실적) 국가기록원 기록관리 평가지표(정부산하 공공기관, 교육(지…",
+"trig": [
+"기록관리 평가 준비",
+"평가 증빙 점검",
+"평가지표 실적 정리"
+]
+},
+{
+"id": "fixity-check",
+"short": "보존 파일의 SHA-256 기준선을 만들고 정기적으로 대조해 변경·사라짐·새 파일을 찾을 ",
+"trig": [
+"무결성 검사",
+"해시 대조",
+"기준선 만들어줘",
+"변조 확인"
+]
+},
+{
+"id": "format-identify",
+"short": "기록물 파일의 실제 포맷을 내용으로 식별하고 확장자 불일치·실행 파일·0바이트·보존포맷 검토 대상을 표시",
+"trig": [
+"포맷 식별",
+"파일 형식 확인",
+"PRONOM",
+"이 파일 진짜 PDF야?"
+]
+},
+{
+"id": "hwpx-report",
+"short": "마크다운 보고서를 한글 HWPX 문서로 만들거나, 기관 공문·보고 서식(.hwpx)의 {{자리표시}}와 표…",
+"trig": [
+"한글로 만들어줘",
+"hwpx로",
+"공문 서식 채워줘",
+"보고서 한글 파일"
+]
+},
+{
+"id": "listing-qa",
+"short": "기록물 정리·색인목록 등록·디지털화(DB 구축) 사업 결과를 NAK 23 기준으로 검수",
+"trig": [
+"목록 검수",
+"DB 구축 검수",
+"색인목록 검증",
+"면표시 점검",
+"표본검사",
+"NAK 23"
+]
+},
+{
+"id": "media-check",
+"short": "광디스크·하드디스크·SSD·USB·자기테이프·플로피 등 기록매체 관리대장을 NAK 12 기준으로 점검(다시…",
+"trig": [
+"기록매체 점검",
+"DVD 검사",
+"외장하드 점검",
+"매체 수명",
+"마이그레이션 대상",
+"NAK 12"
+]
+},
+{
+"id": "metadata-autofill",
+"short": "문서 본문(txt·docx·hwpx·pdf)에서 제목·생산기관·생산일자·문서번호·수신자 후보를 근거 위치와…",
+"trig": [
+"메타데이터 채워줘",
+"빈칸 채우기",
+"목록 정비",
+"기술 메타데이터 보완",
+"제목·생산일자 확인"
+]
+},
+{
+"id": "office-relocation",
+"short": "공공기관이 청사를 옮기거나(지방이전·자체 청사이전) 부서 사무실·문서고를 옮길 때, 기록물 보유현황 목록으로…",
+"trig": [
+"청사 이전",
+"사무실 이사",
+"지방이전",
+"문서고 이전",
+"기록물 이송",
+"이송 박스"
+]
+},
+{
+"id": "official-doc-check",
+"short": "기안문·보고서·공문(txt·docx·hwpx)의 표기를 「행정업무의 운영 및 혁신에 관한 규정」 제7조와 시…",
+"trig": [
+"공문 점검",
+"기안문 검토",
+"공문서 작성법",
+"끝 표시",
+"금액 한글",
+"항목 기호"
+]
+},
+{
+"id": "pii-redact",
+"short": "기록물(txt·csv·xlsx·pdf·hwpx)에서 주민등록번호·전화번호·이메일·카드번호·계좌번호 등 개인정…",
+"trig": [
+"개인정보 찾아줘",
+"주민번호 있나",
+"부분공개 준비",
+"마스킹 대상"
+]
+},
+{
+"id": "preservation-convert",
+"short": "문서·표·발표 파일을 PDF/A-1b 보존포맷으로 변환하고 PDF/A 선언·글꼴 임베딩·암호화·veraPDF…",
+"trig": [
+"보존포맷 변환",
+"PDF/A로 바꿔줘",
+"장기보존 준비",
+"PDF/A 맞는지 확인"
+]
+},
+{
+"id": "preservation-inspection",
+"short": "보존 중인 기록물의 정수점검(2년)·상태검사(유형·등급별 2~30년) 다음 연도를 시행규칙 별표 14로 계산…",
+"trig": [
+"정수점검",
+"상태검사 주기",
+"서고 점검 일정",
+"보존기록물 점검 계획"
+]
+},
+{
+"id": "production-status-report",
+"short": "등록정보 목록으로 전년도 기록물 생산현황을 부서×보존기간·형태·유형별로 집계하고, 통보 전에 고칠 것(등록번…",
+"trig": [
+"생산현황 통보",
+"생산현황 집계",
+"기록물 정리 점검",
+"등록정보 점검"
+]
+},
+{
+"id": "publications-check",
+"short": "기관 간행물 목록의 발간등록번호 형식·발간주기(단행본 01, 연속간행물 02~15)·번호 중복·생략대상 여부…",
+"trig": [
+"간행물 점검",
+"발간등록번호",
+"간행물 송부",
+"서식 7"
+]
+},
+{
+"id": "record-by-design",
+"short": "업무 파일을 만드는 그 순간에 맥락(단위과제·생산자·업무활동·생산목적·관계)과 증거성(SHA-256·사건 이…",
+"trig": [
+"생산 시점 기록화",
+"기록 패키지",
+"맥락 붙여 등록",
+"증거성 있게 남겨",
+"데이터로 바꿔 퍼뜨리기",
+"BagIt"
+]
+},
+{
+"id": "records-forms",
+"short": "공공기록물법 시행규칙 별지 서식을 칸 구성 그대로 엑셀로 채울 ",
+"trig": [
+"색인목록",
+"반출 반입서",
+"보존처리서",
+"복원처리서",
+"폐기 금지 요청서",
+"부기 정정 요청"
+]
+},
+{
+"id": "records-qa-gate",
+"short": "기록물 산출 목록·메타데이터·이관 패키지를 내보내기 직전에 기록의 4대 속성(진본성·무결성·신뢰성·이용가능성…",
+"trig": [
+"검수해줘",
+"내보내도 돼?",
+"공개구분 확인",
+"비공개 사유 점검",
+"최종 점검"
+]
+},
+{
+"id": "records-register-audit",
+"short": "기록물 정리 기간에 등록정보와 실물 점검표를 대조해 시행규칙 제14조 확인 사항(미등록 실물, 실물 없음·쪽…",
+"trig": [
+"기록물 정리 점검",
+"등록정보 실물 대조",
+"정수 대조",
+"상자 정리 점검"
+]
+},
+{
+"id": "records-schedule-check",
+"short": "기관 기록관리기준표(기록관리표)의 단위과제별 관리항목(업무설명·보존기간과 책정 사유·비치·보존장소·보존방법…",
+"trig": [
+"기준표 점검",
+"기록관리표 점검",
+"단위과제 고시",
+"보존기간 책정 사유 점검"
+]
+},
+{
+"id": "retention-review",
+"short": "기록물 목록의 보존기간을 기관 기록관리기준표와 대조하고, 만료 지남·올해·내년 만료 목록과 보존기간 30년…",
+"trig": [
+"보존기간 검토",
+"기준표 대조",
+"만료 예정 기록",
+"폐기 대상 목록 준비",
+"이관 대상 연도"
+]
+},
+{
+"id": "scan-qc",
+"short": "비전자 기록물 스캔 이미지의 DPI·기울기·빈 면·밝기·화소 수를 점검해 재스캔 후보를 표시",
+"trig": [
+"스캔 품질 점검",
+"재스캔 대상",
+"기울어진 면 찾기",
+"빈 페이지",
+"DPI 확인"
+]
+},
+{
+"id": "school-records",
+"short": "유치원·초·중·고·특수학교의 K-에듀파인 등록 목록으로 「2025년 학교기록물 관리 지침」의 사안별 관리(졸…",
+"trig": [
+"학교기록물",
+"학교 기록관리",
+"졸업대장",
+"답안지",
+"학교폭력 기록물",
+"학교 문서고"
+]
+},
+{
+"id": "security-disaster-plan",
+"short": "기록물관리기관의 보안대책·재난관리계획을 NAK 2-1 기준으로 점검",
+"trig": [
+"보안대책",
+"재난관리계획",
+"위험평가",
+"임무카드",
+"비상용품",
+"RTO"
+]
+},
+{
+"id": "stack-environment",
+"short": "서고 온습도 기록계 자료(CSV·xlsx)를 시행령 별표 6 「시설ㆍ장비 및 보존환경 기준」(종이 20±2℃…",
+"trig": [
+"서고 온습도",
+"보존환경 점검",
+"항온항습",
+"서고 면적",
+"시설 장비 기준"
+]
+},
+{
+"id": "system-requirements",
+"short": "기록관리시스템(RMS)·영구기록관리시스템·정부산하 기록관리시스템·전자기록생산시스템(전자문서·업무관리)의 기능…",
+"trig": [
+"기록관리시스템 기능요건",
+"RMS 점검",
+"시스템 고도화 요건",
+"과업지시서 요건",
+"감리 점검표",
+"NAK 6"
+]
+},
+{
+"id": "task-suggest",
+"short": "기록물 제목 목록을 국가기록원 공통업무 보존기간 준칙(중앙행정기관·지방자치단체·공공기관·교육(행정)기관·학교…",
+"trig": [
+"단위과제 찾아줘",
+"보존기간 뭐로 해야 해",
+"분류 추천",
+"공통업무 준칙 대조"
+]
+},
+{
+"id": "transfer-reconcile",
+"short": "이관 목록(엑셀)과 실제 파일·상자 목록을 대조해 빠진 것·남는 것·중복을 보고하고, 일치할 때 BagIt…",
+"trig": [
+"이관 목록 대조",
+"실물 일치 검사",
+"이관 준비",
+"패키지 만들어줘"
+]
+},
+{
+"id": "transfer-schedule",
+"short": "기록물철 목록으로 처리과→기록관, 기록관→영구기록물관리기관 이관 연도를 계산하고(현행 규정과 2027",
+"trig": [
+"이관 시기",
+"이관 기한",
+"이관 연장",
+"별지 1의2",
+"비치기록물 기간",
+"암호화 기록물 이관"
+]
+},
+{
+"id": "transfer-triage",
+"short": "인수·기증·이관받은 폴더를 처음 훑어볼 때 포맷 분포·위험 파일·중복·개인정보 후보를 한 장 보고서로 만들 ",
+"trig": [
+"일단 뭐가 들었는지 봐줘",
+"인수 점검",
+"폴더 훑어봐",
+"기증 자료 점검",
+"triage"
+]
+},
+{
+"id": "typed-records-check",
+"short": "유형별 기록물 점검 — 회의록 파일의 필수 구성 요소 8가지와 생산의무 회의별 회의록 유무, 시청각기록물 등…",
+"trig": [
+"회의록 점검",
+"속기록 생산의무",
+"시청각 등록 점검",
+"사진 등록 정보 확인"
+]
+},
+{
+"id": "vital-records",
+"short": "단위과제(또는 단위업무·기록물철)별 필수기록물 필수성 평가표(기능성·고유성·증거성 0·1·3·5점)를 만들고…",
+"trig": [
+"필수기록물",
+"필수성 평가",
+"기능연속성",
+"재난 대비 기록물",
+"이중보호",
+"분산보호"
+]
+},
+{
+"id": "web-records-check",
+"short": "기관 누리집·블로그·SNS가 국가기록원 웹기록물 원격 수집에 잘 수집·재현될지 점검하고(robots.txt…",
+"trig": [
+"웹기록물",
+"웹 아카이빙",
+"누리집 수집",
+"WARC",
+"robots.txt",
+"SNS 기록"
+]
+}
+];
+const GH = "https://github.com/changgi/archive-bm-tools/tree/main/plugins/records-skills/skills/";
+(function(){
+  const q = document.getElementById('skillQ');
+  const list = document.getElementById('skillList');
+  const cnt = document.getElementById('skillCount');
+  const empty = document.getElementById('skillEmpty');
+  const clearBtn = document.getElementById('skillClear');
+  const copied = document.getElementById('skillCopied');
+  const norm = (t) => (t || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  function say(msg){ copied.textContent = msg; setTimeout(()=>{ if(copied.textContent===msg) copied.textContent=''; }, 2200); }
+  function copy(t){
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(()=>say('복사했습니다: “'+t+'”')).catch(()=>say('복사하지 못했습니다. 문장을 직접 선택해 주세요.'));
+    } else { say('이 브라우저에서는 자동 복사가 되지 않습니다. 문장을 직접 선택해 주세요.'); }
+  }
+  function render() {
+    const term = norm(q.value);
+    const words = term.split(' ').filter(Boolean);
+    const hits = SKILLS.filter(s => {
+      if (!words.length) return true;
+      const hay = norm(s.id + ' ' + s.short + ' ' + s.trig.join(' '));
+      return words.every(w => hay.includes(w));
+    });
+    list.innerHTML = hits.map(s => {
+      const trigs = s.trig.slice(0,4).map(t => '<button class="fr-trig" type="button" data-copy="'+t.replace(/"/g,'&quot;')+'">'+t+'</button>').join('');
+      return '<li class="fr-item"><div class="fr-h"><code>'+s.id+'</code>'+
+        '<a class="fr-open" href="'+GH+s.id+'" target="_blank" rel="noopener">SKILL.md ↗</a></div>'+
+        '<p>'+s.short+'</p><div class="fr-trigs">'+trigs+'</div></li>';
+    }).join('');
+    cnt.innerHTML = '<b>'+hits.length+'</b>종 스킬' + (term ? ' · “'+q.value.trim()+'”' : '');
+    empty.hidden = hits.length > 0;
+    clearBtn.hidden = !q.value;
+  }
+  q.addEventListener('input', render);
+  clearBtn.addEventListener('click', () => { q.value=''; q.focus(); render(); });
+  document.getElementById('skillChips').addEventListener('click', (e) => {
+    const b = e.target.closest('.fr-chip'); if (!b) return;
+    q.value = b.textContent.trim(); render(); q.focus();
+  });
+  list.addEventListener('click', (e) => {
+    const b = e.target.closest('.fr-trig'); if (!b) return; copy(b.dataset.copy || '');
+  });
+  render();
+})();
+</script>
+
 <section class="sec" id="scenes">
   <div class="wrap">
-    <div class="sechead"><span class="no">02</span><h2>실제로 이렇게 시킵니다</h2><span class="note">Claude Code에 그대로 말하면 됩니다</span></div>
+    <div class="sechead"><span class="no">03</span><h2>실제로 이렇게 시킵니다</h2><span class="note">Claude Code에 그대로 말하면 됩니다</span></div>
     <p class="sub">명령어를 외울 필요는 없습니다. 폴더를 가리키고, 무엇을 확인할지만 말하면 됩니다.</p>
     <div class="scenes">
       <figure class="scene" style="margin:0">
@@ -374,7 +981,7 @@ a,button,summary,[role="button"]{touch-action:manipulation}
 
 <section class="sec" id="start">
   <div class="wrap">
-    <div class="sechead"><span class="no">03</span><h2>30분이면 첫 결과</h2><span class="note">Claude Code · Python 3.10+</span></div>
+    <div class="sechead"><span class="no">04</span><h2>30분이면 첫 결과</h2><span class="note">Claude Code · Python 3.10+</span></div>
     <p class="sub">설치 명령 두 줄을 Claude Code 안에서 입력하면 끝입니다. 공개 저장소라 따로 권한을 받지 않습니다.</p>
     <div class="start">
       <div class="startsteps">
@@ -398,7 +1005,7 @@ a,button,summary,[role="button"]{touch-action:manipulation}
 
 <section class="sec" id="sources">
   <div class="wrap">
-    <div class="sechead"><span class="no">04</span><h2>근거와 한계</h2><span class="note">숫자는 원문에서, 판단은 담당자가</span></div>
+    <div class="sechead"><span class="no">05</span><h2>근거와 한계</h2><span class="note">숫자는 원문에서, 판단은 담당자가</span></div>
     <p class="sub">보존기간은 기억이 아니라 조문에서 가져옵니다. 다만 이 도구는 초안과 후보를 만들 뿐, 법적 판단을 대신하지 않습니다.</p>
     <div class="two">
       <div class="panel">
