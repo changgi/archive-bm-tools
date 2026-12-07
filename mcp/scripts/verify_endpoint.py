@@ -150,6 +150,48 @@ def main():
     p.check('bm_batch_judge(1건 — 평가심의 연도)',
             lambda: p.tool('bm_batch_judge', {'basis_date': '2026-12-04', 'rows': [{'title': '근로자 명부', 'retention': '5년', 'year': 2025}]}), N,
             expect=['→ 평가심의 (2030년)', '법정 최소보다 김'])
+
+    # ── 경계 사례 — 영구/준영구/40년/30년/10년/5년/3년/1년의 정렬과 판정 ──
+    BOUND_ROWS = [
+        {'title': '영구 기록', 'retention': '영구', 'year': 2020},
+        {'title': '준영구 기록', 'retention': '준영구', 'year': 2020},
+        {'title': '40년 기록', 'retention': '40년', 'year': 2015},
+        {'title': '30년 기록', 'retention': '30년', 'year': 2021},
+        {'title': '10년 기록', 'retention': '10년', 'year': 2020},
+        {'title': '5년 기록', 'retention': '5년', 'year': 2025},
+        {'title': '3년 기록', 'retention': '3년', 'year': 2024},
+        {'title': '1년 기록', 'retention': '1년', 'year': 2025},
+    ]
+    LADDER = ('영구', '준영구', '40년', '30년', '10년', '5년', '3년', '1년')
+
+    def judge_ladder():
+        """요약표가 긴 기간부터 한 줄로 서는지 — 글자 위치로 순서를 확인한다."""
+        t, dt, h, iserr = p.tool('bm_batch_judge', {'basis_date': '2026-12-07', 'rows': BOUND_ROWS})
+        if iserr:
+            raise RuntimeError('isError=true: ' + t[:200])
+        pos = [t.find(f'{b} — ') for b in LADDER]
+        if any(i < 0 for i in pos):
+            raise RuntimeError('요약표에 빠진 기간: ' + str(dict(zip(LADDER, pos))))
+        if pos != sorted(pos):
+            raise RuntimeError('요약표 순서가 영구→1년이 아님: ' + str(dict(zip(LADDER, pos))))
+        return t, dt, h, iserr
+
+    p.check('bm_batch_judge(8건 — 영구/준영구/40/30/10/5/3/1 정렬·판정)', judge_ladder, N,
+            expect=['■ 다건 일괄 판정 — 8건', '이관 2 · 평가심의 4 · 보류 2',
+                    '영구 — 이관 1 · 평가심의 0 · 보류 0 · 계 1',
+                    '30년 — 이관 0 · 평가심의 0 · 보류 1 · 계 1',
+                    '1년 — 이관 0 · 평가심의 1 · 보류 0 · 계 1'])
+    p.check('bm_batch_judge(읽지 못한 기간·비밀기록물 — 둘 다 보류)',
+            lambda: p.tool('bm_batch_judge', {'basis_date': '2026-12-07', 'rows': [
+                {'title': '수시 기록', 'retention': '수시', 'year': 2025},
+                {'title': '비밀 회의록', 'retention': '영구', 'year': 2020, 'classified': True},
+            ]}), N, expect=['이관 0 · 평가심의 0 · 보류 2', '기간 미확인 1', '기간 미확인 — 이관 0 · 평가심의 0 · 보류 1', '확인: 비밀기록물'])
+    p.check('transfer_schedule(2021 30년 — 30년 경계, 개정 시행령 확인)',
+            lambda: p.tool('transfer_schedule', {'end_year': 2021, 'retention': '30년', 'basis_date': '2026-12-07'}), N,
+            expect=['영구 이관 연도: 2027', '개정 시행령에 따라 달라질 수 있음'])
+    p.check('retention_compare(진료기록부 10년 — 법정 최소와 같음)',
+            lambda: p.tool('retention_compare', {'items': [{'name': '진료기록부', 'period': '10년'}]}), N,
+            expect=['미달 0 · 같음 1', '법정 최소와 같음'])
     p.check('standard_lookup("PDF/A")', lambda: p.tool('standard_lookup', {'query': 'PDF/A'}), N, expect='해외표준')
     p.check('skill_catalog("이관")', lambda: p.tool('skill_catalog', {'query': '이관', 'limit': 3}), N, expect='스킬')
     p.check('bm_stats()', lambda: p.tool('bm_stats'), N, expect='sha256')
