@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://archive-bm-tools-web.archives.ai.kr/sitemap.xml
