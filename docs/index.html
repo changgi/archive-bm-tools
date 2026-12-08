@@ -15,6 +15,8 @@
 <meta property="og:url" content="https://archive-bm-tools-web.archives.ai.kr/">
 <meta property="og:site_name" content="archive-bm-tools">
 <meta property="og:image" content="https://archive-bm-tools-web.archives.ai.kr/contest/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23c9a46a'/%3E%3Crect x='6' y='9' width='20' height='14' rx='1' fill='%23fffdf8'/%3E%3Crect x='6' y='9' width='20' height='3' fill='%23b8321c'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="./apple-touch-icon.png">
@@ -266,6 +268,17 @@ a,button,summary,[role="button"]{touch-action:manipulation}
   color:var(--mute);font:500 12.5px/1.2 var(--font);cursor:pointer}
 .fr-trig:hover{color:var(--ink);border-color:var(--board2)}
 .fr-empty{margin:18px 0;padding:18px;background:var(--panel2);border:1px dashed var(--line2);border-radius:var(--radius);font-size:15px;color:var(--mute)}
+/* 🔗 다른 기록관리 도구에서 ?q= 로 넘어온 질의 — 없으면 hidden */
+.recv{border:1px solid var(--red);border-radius:var(--radius);background:var(--panel);padding:16px 18px;margin:0 0 18px}
+.recv .k{display:block;font:700 12px/1.4 var(--mono);letter-spacing:.06em;color:var(--red)}
+.recv .q{display:block;margin:4px 0 6px;font-size:20px;font-weight:700;letter-spacing:-.02em;overflow-wrap:anywhere}
+.recv p{margin:0 0 4px;font-size:14.5px;line-height:1.6;color:var(--mute);max-width:66ch}
+.recv .go{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.recv .go a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:1px solid var(--ink);border-radius:var(--radius-s);
+  background:var(--ink);color:var(--bg);font-weight:700;font-size:14px;text-decoration:none}
+.recv .go a:hover{background:var(--red);border-color:var(--red);color:var(--bg)}
+.recv .go a.alt{background:var(--panel);color:var(--ink);border-color:var(--line2)}
+.recv .go a.alt:hover{background:var(--bg2);color:var(--ink);border-color:var(--board2)}
 @media (max-width:560px){
   .fr-list{grid-template-columns:1fr}
   .fr-clear{min-width:64px;padding:0 12px}
@@ -393,6 +406,7 @@ a,button,summary,[role="button"]{touch-action:manipulation}
   <div class="wrap">
     <div class="sechead"><span class="no">02</span><h2>45종 스킬 찾기</h2><span class="note">하려는 일로 찾기 · 설치 없이 확인</span></div>
     <p class="sub">하려는 일을 적으면 그 일을 맡는 스킬과 Claude에게 시킬 문장을 보여 줍니다. 회색 문장을 누르면 복사됩니다.</p>
+    <div class="recv" id="recvFind" hidden></div>
     <div class="finder">
       <label class="fr-label" for="skillQ">무슨 일을 하시나요?</label>
       <div class="fr-box">
@@ -411,6 +425,7 @@ a,button,summary,[role="button"]{touch-action:manipulation}
       <ul class="fr-list" id="skillList"></ul>
       <p class="fr-empty" id="skillEmpty" hidden>해당하는 스킬을 찾지 못했습니다. <a href="skills.md">스킬 목록 문서</a>를 보거나 다른 낱말로 찾아보세요.</p>
       <p class="small" id="skillCopied" aria-live="polite" style="margin:14px 0 0"></p>
+      <p class="small" style="margin:14px 0 0">법령 조문이 궁금하면 <a href="https://archives-law-chatbot.onrender.com/">기록이 법령 챗봇</a> · 사례가 궁금하면 <a href="https://nara-ai-project.archives.ai.kr/">NARA-AI 사례 검색</a> — 세 도구는 같은 <code>?q=</code> 로 이어집니다.</p>
     </div>
   </div>
 </section>
@@ -943,6 +958,36 @@ const GH = "https://github.com/changgi/archive-bm-tools/tree/main/plugins/record
     empty.hidden = hits.length > 0;
     clearBtn.hidden = !q.value;
   }
+  /* 🔗 ?q= — 법령 챗봇 · NARA-AI에서 넘어온 질의로 바로 찾는다 (없으면 아무 일도 없다) */
+  const LAW='https://archives-law-chatbot.onrender.com/', NARA='https://nara-ai-project.archives.ai.kr/';
+  function hlink(base, query){ try{ const u=new URL(base, location.href); u.searchParams.set('q', String(query).slice(0,120)); return u.href; }catch(e){ return base; } }
+  let inq='';
+  try{ inq=((new URLSearchParams(location.search).get('q')||'').replace(/\s+/g,' ').trim()).slice(0,120); }catch(e){}
+  if (inq){
+    q.value=inq; render();
+    let n=document.querySelectorAll('#skillList .fr-item').length, used='';
+    if (!n){            /* 문장으로 넘어오면 낱말 단위로 한 번 더 (계약: ?q= 는 문장도 받는다) */
+      const toks=inq.split(/\s+/).filter(function(t){return t.length>=2;}).sort(function(a,b){return b.length-a.length;});
+      for (const raw of toks){ const t=raw.replace(/(으로|에서|에게|은|는|이|가|을|를|의|에|로|도)$/,'')||raw; q.value=t; render(); if(document.querySelectorAll('#skillList .fr-item').length){ n=document.querySelectorAll('#skillList .fr-item').length; used=t; break; } }
+      if (!n){ q.value=inq; render(); }
+    }
+    const bar=document.getElementById('recvFind');
+    if (bar){
+      bar.hidden=false;
+      bar.innerHTML='<span class="k">🔗 이어받은 질의</span><span class="q"></span>'+
+        '<p>'+(n
+          ? (used? '전체 문장으로는 0종이라 <b>“'+used.replace(/[&<>"]/g,'')+'”</b>로 다시 찾았습니다 — 스킬 <b>'+n+'종</b>.'
+                 : '다른 기록관리 도구에서 넘어온 질의로 스킬 <b>'+n+'종</b>을 찾았습니다.')
+          : '이 낱말에 바로 맞는 스킬은 없습니다. 보존기간·처분 판정은 아래 판정기에서 같은 질의로 이어집니다.')+
+        ' 판정기는 단위과제 준칙 1,329행과 51종 법정 최소로 답합니다.</p>'+
+        '<div class="go"><a href="'+hlink('./promo/',inq)+'">보존기간 판정기에서 이어서 보기 ↗</a>'+
+        '<a class="alt" href="'+hlink(LAW,inq)+'" target="_blank" rel="noopener">법령 챗봇 ↗</a>'+
+        '<a class="alt" href="'+hlink(NARA,inq)+'" target="_blank" rel="noopener">NARA 사례 ↗</a></div>';
+      bar.querySelector('.q').textContent='“'+inq+'”';
+      const sec=document.getElementById('find');
+      if(sec) requestAnimationFrame(function(){ sec.scrollIntoView({block:'start'}); });
+    }
+  }
   q.addEventListener('input', render);
   clearBtn.addEventListener('click', () => { q.value=''; q.focus(); render(); });
   document.getElementById('skillChips').addEventListener('click', (e) => {
@@ -1105,5 +1150,6 @@ const GH = "https://github.com/changgi/archive-bm-tools/tree/main/plugins/record
   });
 })();
 </script>
+<script src="https://changgi.archives.ai.kr/hub/hub-nav.js" data-group="g2" defer></script>
 </body>
 </html>

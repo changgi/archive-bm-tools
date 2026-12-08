@@ -6,6 +6,16 @@
 <title>records-skills — 기록관리 보존기간·처분 판정 열세 장 체험</title>
 <meta name="description" content="공공기관 기록관리 담당자를 위한 records-skills 1클릭 체험 — 법정 보존기간 10,084행으로 조회·폐기·이관 판정, 단위과제 1,329행 검색, 평가심의 안건서·의결서·통보서·재책정 검토서·감사 점검표·연도별 추이, 그리고 결재용 A4 1장 브리핑(KO/EN)을 브라우저에서 바로.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23c9a46a'/%3E%3Crect x='6' y='9' width='20' height='14' rx='1' fill='%23fffdf8'/%3E%3Crect x='6' y='9' width='20' height='3' fill='%23b8321c'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://archive-bm-tools-web.archives.ai.kr/promo/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="records-skills — 기록관리 보존기간·처분 판정 열세 장 체험">
+<meta property="og:description" content="법정 보존기간 10,084행으로 조회·폐기·이관 판정, 단위과제 1,329행 검색, 결재용 A4 1장 브리핑까지 브라우저에서. 설치 없이 13개 탭으로 확인하세요.">
+<meta property="og:url" content="https://archive-bm-tools-web.archives.ai.kr/promo/">
+<meta property="og:site_name" content="archive-bm-tools">
+<meta property="og:image" content="https://archive-bm-tools-web.archives.ai.kr/contest/assets/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="../apple-touch-icon.png">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <style>
@@ -53,8 +63,8 @@ nav.scroll a:hover{background:var(--bg)}
 @media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
 html{scroll-padding-top:72px}
 /* 접근성 — 키보드 첫 탭에서 체험으로 바로 */
-.skip{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-.skip:focus{position:fixed;width:auto;height:auto;clip:auto;clip-path:none;left:12px;top:12px;z-index:99;
+.skip{position:absolute;left:0;top:-96px;width:44px;height:44px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.skip:focus{position:fixed;width:auto;height:auto;min-width:44px;min-height:44px;clip:auto;clip-path:none;left:12px;top:12px;z-index:99;
   background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;font-weight:700;text-decoration:none}
 
 table{border-collapse:collapse;width:100%;background:var(--panel)}
@@ -140,6 +150,19 @@ footer{border-top:1px solid var(--line);background:var(--panel)}
 .empty{color:var(--mute);font-size:14px;margin:0}
 .srcs{font-size:12.5px;color:var(--mute);margin:10px 0 0}
 .srcs a{overflow-wrap:anywhere}
+/* 🔗 이어서 보기 — 다른 기록관리 도구로 ?q= 질의를 넘긴다 (파라미터가 없으면 아무 일도 없다) */
+.xhand{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0;padding-top:12px;border-top:1px dashed var(--line)}
+.xhand b{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--mute)}
+.xhand a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--ink);border-radius:6px;
+  background:var(--panel);color:var(--ink);font-size:13.5px;font-weight:700;text-decoration:none}
+.xhand a:hover{background:var(--ink);color:var(--bg)}
+.xhand a.alt{border-color:var(--line);font-weight:600}
+.recv{border:1px solid var(--red);border-radius:6px;background:var(--panel);padding:12px 14px;margin:0 0 14px}
+.recv .k{display:block;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--red)}
+.recv .q{display:block;margin:4px 0 0;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:15px;font-weight:700;overflow-wrap:anywhere}
+.recv p{margin:6px 0 0;font-size:14px;color:var(--mute);max-width:none}
+.recv p b{color:var(--ink)}
+.recv .xhand{margin-top:10px}
 /* ── 다건 일괄 판정 ── */
 .bform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;align-items:end;margin:0 0 14px}
 .bform label{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
@@ -584,6 +607,7 @@ a,button,summary,[role="button"]{touch-action:manipulation}
     <div class="tabpanel" id="panel-f" role="tabpanel" aria-labelledby="tab-f" hidden>
       <p class="ask">🔍 단위과제 1,329행 전체 검색 — “이 업무, 준칙에 있는 과제인가요?”</p>
       <p class="small">찾은 결과는 지금 고른 <b>기관유형 · 생산연도 · 검색어 · 보존기간 · 처분구분</b> 그대로 <b>결재·공유용 A4 1장 브리핑(.doc, 한국어/English)</b>으로 내려받습니다 — 결재란과 법령 근거까지 한 장에 담고, 서버로 보내는 바이트는 0입니다.</p>
+      <div class="recv" id="recv-f" hidden></div>
       <div class="dist" id="u-dist">
         <h3 class="sub">📊 보존기간 분포 — <span id="u-dist-what">전체 1,329행</span></h3>
         <div class="dist-bar" id="u-dist-bar" role="img" aria-label="보존기간 분포"></div>
@@ -940,7 +964,7 @@ a,button,summary,[role="button"]{touch-action:manipulation}
       <li><b>06-감사-대비-실태점검표.doc</b><span>기관 유형별 조문 점검·증빙(A4)</span><i class="pkg-sz"></i></li>
     </ol>
   </div>
-  <p class="small">답은 저장소에 커밋된 법령 자산으로 계산합니다. MCP 정적 검증 135/135 · 일괄 판정 시험 183/183 · 추이 시험 47/47 · 브리핑 시험 57/57 · 라이브 엔드포인트 18/18(2026-12-06)도 통과했습니다. 법정 기간은 <b>최소선</b>이라 기관 기준표가 더 길면 그대로 두고, 짧을 때만 늘립니다. 폐기·이관 집행과 심의회 의결은 언제나 담당자가 합니다.</p>
+  <p class="small">답은 저장소에 커밋된 법령 자산으로 계산합니다. MCP 정적 검증 136/136 · 순위 시험 16/16 · 경계 판정 시험 35/35 · 일괄 판정 시험 183/183 · 추이 시험 47/47 · 브리핑 시험 57/57 · 라이브 엔드포인트 22/22(2026-12-07)도 통과했습니다. 법정 기간은 <b>최소선</b>이라 기관 기준표가 더 길면 그대로 두고, 짧을 때만 늘립니다. 폐기·이관 집행과 심의회 의결은 언제나 담당자가 합니다.</p>
   <p class="small">2026-12-18 공공AX 언컨퍼런스 <b>#t/56</b> 「고문서부터 기록물관리기준표까지 — 공무원이 만든 기록관리 MCP 3종 실전 운영기」에서 이 열세 장면으로 설명합니다. <a href="../contest/">발표자료·3D</a> · <a href="https://changgi.archives.ai.kr">포트폴리오</a></p>
   </div>
 </section>
@@ -1131,10 +1155,11 @@ function drawA(key){
   call('a').textContent=`POST /api/mcp · tools/call retention_search { query: "${p.query}", law: "${p.law}" } → ${fmt(p.total)}행 찾음`;
   out('a').innerHTML=p.rows.map(r=>`<div class="hit"><div class="top"><span class="law">${esc(r.law)}</span><span class="per">${esc(r.per||'기간 없음')}</span>${r.vd?tag(r.vd,r.vd==='의무'?'ok':''):''}${r.nat&&r.nat!=='최소 보존'?tag(r.nat):''}</div><p><b>${esc(r.art)}</b></p>${note(r.txt||r.what)}${r.org?`<p>기관: ${esc(r.org)}</p>`:''}</div>`).join('');
   src('a').innerHTML=`낱말 '${esc(p.query)}' — ${fmt(p.total)}행을 찾았습니다${p.fullCount<p.total?` · 낱말이 모두 든 ${fmt(p.fullCount)}행을 먼저`:''} · 원문은 행마다 law.go.kr로 연결 · 기간이 정해지지 않은 행은 기관 기준표에서 정합니다`;
+  out('a').innerHTML+=xhandHTML(p.query);
 }
 // 2. 폐기·이관 판정
 // 2. 폐기·이관 판정 — 답 그리기는 한 곳에서: 예시(DEMO.transfer)와 단위과제 검색에서 넘어온 즉석 계산이 같은 표를 쓴다
-function renderB(p,head){
+function renderB(p,head,kw){
   const st=stateOf(p.office.applied);
   const perm=p.permanent.target?`<span class="per">${p.permanent.year}년</span>`:tag('대상 아님');
   const notes=p.notes.filter(n=>!(p.permanent.target===false&&n.startsWith('30년 미만 보존기간')));
@@ -1142,12 +1167,13 @@ function renderB(p,head){
   `<div class="hit"><div class="top"><span class="law">처리과 → 기록관</span><span class="per">${esc(p.office.applied)}까지</span>${st?tag(st,st.includes('지남')?'bad':'ok'):''}</div><p>기산일 ${esc(p.base)} (종료된 다음 해 1월 1일) · 연장 한도 ${esc(p.office.limit)}</p><p>2027. 1. 1. 시행 규정으로 계산하면 ${esc(p.office.next)}까지(연장 ${esc(p.office.nextMax)}) — 지금은 현행 규정을 적용합니다.</p></div>`+
   `<div class="hit"><div class="top"><span class="law">기록관 → 영구기록물관리기관</span>${perm}</div><p>${p.permanent.target?`보존기간 ${esc(p.retention)} — 영구 이관 대상입니다.`:'30년 미만은 영구 이관 대상이 아닙니다. 기록관 보존기간이 끝나면 평가심의를 거쳐 폐기 또는 보존 재책정합니다(공공기록물법 제27조①·시행령 제43조①).'}</p></div>`+
   (notes.length?`<div class="hit"><div class="top"><span class="law">확인할 것</span></div>${notes.map(n=>`<p>· ${esc(n)}</p>`).join('')}</div>`:'')+
-  `<div class="hit"><p>근거: 공공기록물법 시행령 제26조③·제31조·제32조·제40조(대통령령 제36607호, 2026. 8. 25. 시행) · 시행규칙 별지 제1호의2 · 부칙 제16조①·제17조①</p></div>`;
+  `<div class="hit"><p>근거: 공공기록물법 시행령 제26조③·제31조·제32조·제40조(대통령령 제36607호, 2026. 8. 25. 시행) · 시행규칙 별지 제1호의2 · 부칙 제16조①·제17조①</p></div>`+
+  xhandHTML(kw||'');
 }
 function drawB(key){
   const p=DEMO.transfer.find(x=>x.key===key)||DEMO.transfer[0]; press('b',p.key);
   call('b').textContent=`POST /api/mcp · tools/call transfer_schedule { end_year: ${p.end_year}, form: "${p.form}", retention: "${p.retention}" } → 기준일 ${todayKST()}`;
-  out('b').innerHTML=renderB(p);
+  out('b').innerHTML=renderB(p,null,p.form+'기록물 '+p.retention+' 보존기간 이관 기한');
   src('b').innerHTML='여러 철을 한 번에 계산하고 별지 제1호의2 목록까지 만들려면 저장소의 <code>transfer-schedule</code> 스킬을 씁니다';
 }
 // 단위과제 검색에서 한 과제를 골라 그 보존기간으로 바로 판정 — 같은 transfer.js를 페이지 안에서 돌린다
@@ -1156,7 +1182,7 @@ function drawBFor(u){
   for(const b of document.getElementById('presets-b').querySelectorAll('button'))b.setAttribute('aria-pressed','false');
   call('b').textContent=`이 페이지 안에서 실행 · mcp/lib/transfer.js transferSchedule({ end_year: ${Number(u.year)}, form: "${u.form}", retention: "${u.retention}" }) → 기준일 ${todayKST()}`;
   if(r.error){out('b').innerHTML=`<p class="empty">${esc(r.error)}</p>`;return}
-  out('b').innerHTML=renderB({...r,end_year:Number(u.year),form:u.form,retention:u.retention},{name:u.name,org:u.org,code:u.code});
+  out('b').innerHTML=renderB({...r,end_year:Number(u.year),form:u.form,retention:u.retention},{name:u.name,org:u.org,code:u.code},u.name);
   src('b').innerHTML=`「기관공통 단위과제 준칙」 ${esc(u.org)} · <code>${esc(u.code)}</code> 과제의 보존기간 <b>${esc(u.retention)}</b>으로 계산했습니다. 6번 탭의 다른 과제도 같은 방식으로 넘어옵니다.`;
 }
 // 3. 법령 근거 대조
@@ -2269,7 +2295,7 @@ function uDetail(r){
     `<label>형태<select class="u-form"><option>전자</option><option>비전자</option></select></label>`+
     `<button type="button" id="u-go-b">2. 폐기·이관 판정으로 →</button>`+
     `<button type="button" class="ghost" id="u-go-d">4. 다건 일괄 판정에 넣기</button>`+
-    `<button type="button" class="ghost" id="u-close">닫기</button></div></div></td></tr>`;
+    `<button type="button" class="ghost" id="u-close">닫기</button></div>${xhandHTML(r[4])}</div></td></tr>`;
 }
 // ── 📊 보존기간 × 처분구분 교차 매트릭스 — 판정 엔진(matrix.js disposeMatrix)을 그대로 돌려 칸을 채운다.
 //    칸을 누르면 6번 탭의 보존기간 칩·처분구분 셀이 그 조건으로 서고, 단위과제 표가 그 조건으로 걸러진다.
@@ -2346,6 +2372,91 @@ function uBrief(lang){
   bDownload(name,BJ().briefDocHTML(b,opts),'application/msword');
   const bs=document.getElementById('u-brief-status');
   if(bs)bs.textContent=`${name} 내려받음 — ${fmt(b.total)}행 · 이관 ${fmt(b.disp.transfer)} · 평가심의 ${fmt(b.disp.expire)} · 보류 ${fmt(b.disp.hold)} · A4 1장 · 외부 전송 0바이트. Word·한글에서 열어 기관명과 결재란을 채우세요.`;
+}
+/* ── 🔗 다른 기록관리 도구에서 ?q= 로 넘어온 질의 ──────────────────────────
+   계약(H2-b): ?q=<질의> · 파라미터가 없거나 깨져도 화면은 그대로 동작한다.
+   법령 챗봇(archives-law-chatbot) · NARA-AI(nara-ai-project)에서 「보존기간 판정기」를 눌러 오면
+   그 질의를 6번 탭(단위과제 검색)에 넣어 바로 찾고, 51종 법정 최소와도 맞대어 보여 준다. */
+const HANDOFF={law:'https://archives-law-chatbot.onrender.com/',nara:'https://nara-ai-project.archives.ai.kr/'};
+function handoffQ(){try{return ((new URLSearchParams(location.search).get('q')||'').replace(/\s+/g,' ').trim()).slice(0,120)}catch(e){return ''}}
+function handoffHref(base,q){try{const u=new URL(base);u.searchParams.set('q',String(q||'').slice(0,120));return u.href}catch(e){return base}}
+function xhandHTML(q){
+  const v=String(q||'').slice(0,120);
+  return `<div class="xhand"><b>이어서 보기</b>`+
+    `<a href="${esc(handoffHref(HANDOFF.law,v))}" target="_blank" rel="noopener">⚖️ 관련 법령 챗봇에서 확인 ↗</a>`+
+    `<a class="alt" href="${esc(handoffHref(HANDOFF.nara,v))}" target="_blank" rel="noopener">🏛️ NARA 사례 검색 ↗</a></div>`;
+}
+/* 51종 법정 최소에서 질의와 맞는 조문 — 정규식(word)과 기록물명(what) 두 길로 찾는다 */
+function minimaHits(q,limit){
+  const t=String(q||'').toLowerCase(), tn=t.replace(/[\s·ㆍ,.'"“”()\[\]-]/g,'');
+  const out=[];
+  for(const m of (DEMO.minima||[])){
+    let hit=false;
+    try{if(m.word&&new RegExp(m.word,'i').test(t))hit=true}catch(e){}
+    if(!hit){
+      const wn=String(m.what||'').toLowerCase().replace(/[\s·ㆍ,.'"“”()\[\]-]/g,'');
+      if(wn.length>=3&&tn&&(tn.indexOf(wn)>=0||(wn.indexOf(tn)>=0&&tn.length>=3)))hit=true;
+    }
+    if(!hit)continue;
+    if(m.skip){try{if(new RegExp(m.skip,'i').test(t))continue}catch(e){}}
+    if(out.some(x=>x.law===m.law&&x.art===m.art))continue;
+    out.push(m); if(out.length>=(limit||2))break;
+  }
+  return out;
+}
+function initHandoff(open){
+  const q=handoffQ(); if(!q)return;
+  const box=document.getElementById('recv-f'); if(!box)return;
+  const inp=document.getElementById('u-q'); if(inp)inp.value=q;
+  UQ=q; uApply();
+  let n=UROWS.length, used='';
+  if(!n){            /* 문장으로 넘어와도 낱말 단위로 한 번 더 찾는다 (계약: ?q= 는 문장도 받는다) */
+    const toks=q.split(/\s+/).filter(t=>t.length>=2).sort((a,b)=>b.length-a.length);
+    for(const raw of toks){ const t=raw.replace(/(으로|에서|에게|은|는|이|가|을|를|의|에|로|도)$/,'') || raw; UQ=t; uApply(); if(UROWS.length){ n=UROWS.length; used=t; break } }
+    if(!n){ UQ=q; uApply(); }
+  }
+  const total=UNITS.rows.length, hits=minimaHits(q,2);
+  const hitLine=hits.length
+    ? `<div class="hit"><div class="top"><span class="law">${esc(hits[0].what||q)}</span><span class="per">${esc(hits[0].per||'')}</span>${tag('법정 최소','ok')}</div>`+
+      `<p><b>${esc(hits[0].law||'')} ${esc(hits[0].art||'')}</b>${hits[0].bas?` · 기산 ${esc(hits[0].bas)}`:''}${hits[0].who?` · 대상 ${esc(hits[0].who)}`:''}</p>`+
+      (hits[1]?`<p>다른 후보: ${esc(hits[1].law||'')} ${esc(hits[1].art||'')} ${esc(hits[1].per||'')}</p>`:'')+
+      (hits[0].note?`<p>${esc(hits[0].note)}</p>`:'')+
+      `<p class="small">기간은 <b>최소선</b>입니다 — 기관 기록관리기준표가 더 길면 그대로 두고, 짧을 때만 늘립니다.</p>`+
+      `<div class="brow" style="margin:8px 0 0"><button type="button" id="recv-judge">이 보존기간(${esc(hits[0].per||'')})으로 폐기·이관 판정 →</button></div></div>`
+    : (n ? '' : `<div class="hit"><p>법정 최소 51종(28개 법령)에는 이 질의에 바로 맞는 기록물명이 없습니다. 아래 표의 과제를 고르거나 법령 챗봇에 조문을 물어보세요.</p></div>`);
+  box.hidden=false;
+  box.innerHTML=`<span class="k">🔗 이어받은 질의</span><span class="q">“${esc(q)}”</span>`+
+    `<p>${used
+      ? `전체 문장으로는 0행이라 <b>“${esc(used)}”</b>로 다시 찾았습니다 — <b>${fmt(n)}행</b>. 표에서 <b>판정 →</b>을 누르면 그 과제의 보존기간으로 폐기·이관 일정을 계산합니다.`
+      : (n
+        ? `다른 기록관리 도구에서 넘어온 질의로 <b>단위과제 준칙 ${fmt(total)}행</b> 중 <b>${fmt(n)}행</b>을 찾았습니다. 표에서 <b>판정 →</b>을 누르면 그 과제의 보존기간으로 폐기·이관 일정을 계산합니다.`
+        : (hits.length
+          ? `질의에 바로 맞는 단위과제는 없습니다. 대신 <b>51종 법정 최소</b>에서 <b>“${esc(hits[0].what||q)}” ${esc(hits[0].per||'')}</b>를 찾았습니다 — 아래 단추로 그 기간으로 폐기·이관 판정을 이어갑니다.`
+          : `단위과제 준칙 ${fmt(total)}행과 51종 법정 최소 어디에서도 바로 맞는 항목을 찾지 못했습니다 — 아래 낱말을 골라 다시 찾거나, 법령 챗봇에 조문을 물어보세요.`))}</p>`+
+    hitLine+
+    `<p class="small" style="margin-top:10px">낱말 고르기 — <span class="chips" id="recv-chips" role="group" aria-label="추천 낱말">`+
+      ['회의록','감사','개인정보','이관','폐기'].map(t=>`<button type="button" class="chip" style="min-height:44px">${t}</button>`).join('')+
+    `</span></p>`+
+    `<p class="small">질의는 위 <b>키워드</b> 칸에서 직접 고쳐 쓸 수 있습니다.</p>`+
+    xhandHTML(q);
+  const note=document.getElementById('tab-link-note');
+  if(note)note.innerHTML=`🔗 이어받은 질의 <b>“${esc(q)}”</b> — 6번 탭에서 ${fmt(n)}행을 찾았습니다.`;
+  const jb=document.getElementById('recv-judge');
+  if(jb&&hits.length)jb.addEventListener('click',()=>{
+    const h=hits[0];
+    drawBFor({name:h.what||q,retention:h.per||'',year:Number(todayKST().slice(0,4)),form:'전자',org:'기관공통 단위과제',code:h.art||''});
+    open(document.getElementById('tab-b'),{hash:false,scroll:false});
+    const ob=document.getElementById('out-b'); if(ob)ob.scrollIntoView({block:'center'});
+  });
+  const chips=document.getElementById('recv-chips');
+  if(chips)chips.addEventListener('click',e=>{
+    const b=e.target.closest('button'); if(!b)return;
+    UQ=b.textContent.trim(); if(inp)inp.value=UQ; uApply();
+    const rs=document.getElementById('recv-f'); if(rs)rs.scrollIntoView({block:'start'});
+  });
+  open(document.getElementById('tab-f'),{hash:false,scroll:false});
+  const tb=document.getElementById('try');
+  if(tb)requestAnimationFrame(()=>tb.scrollIntoView({block:'start'}));
 }
 function initUnits(open){
   if(!UNITS||!Array.isArray(UNITS.rows)||!UNITS.rows.length)return;
@@ -2670,10 +2781,12 @@ function initDemo(){
   initPrecheck(open);
   initSurvey(open);
   initTrend(open);
+  initHandoff(open);
   initPkg();
 }
 initDemo();
 }
 </script>
+<script src="https://changgi.archives.ai.kr/hub/hub-nav.js" data-group="g2" defer></script>
 </body>
 </html>
