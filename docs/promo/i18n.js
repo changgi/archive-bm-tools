@@ -390,12 +390,15 @@
 };
   var RULES = [["^(.+?) — 심의 대상으로 고르기$", "g", "$1 — select for appraisal"], ["^(.+?) 지우기$", "g", "Remove $1"], ["^(\\d+)년$", "g", "$1 years"], ["^(\\d+)건$", "g", "$1 items"], ["^(\\d+)행$", "g", "$1 rows"]];
   var TITLE_EN = "records-skills — retention rules and disposition, checked thirteen ways";
-  var SITE_CSS = "";
+  var SITE_CSS = "\nhtml[lang=\"en\"] .mtx thead th{font-size:12px}\nhtml[lang=\"en\"] .mtx tbody th,html[lang=\"en\"] .mtx tfoot th{white-space:nowrap}\nhtml[lang=\"en\"] .mcell{min-width:44px}\n";
 
   var KO = /[\uac00-\ud7af]/;
   var script = document.currentScript || document.querySelector('script[src*="i18n.js"]');
   var theme = (script && script.dataset && script.dataset.theme) || 'dark';
   var useBlocks = !(script && script.dataset && script.dataset.blocks === 'off');
+  // Server-rendered React (Next.js) hydrates on load; touching the DOM before that
+  // makes React throw removeChild errors. Sites set data-when="load" to translate after it.
+  var whenLoad = !!(script && script.dataset && script.dataset.when === 'load') || window.__I18N_WHEN__ === 'load';
 
   var params;
   try { params = new URLSearchParams(location.search); } catch (e) { params = null; }
@@ -540,6 +543,13 @@
     obs.observe(document.body, { childList: true, subtree: true, characterData: true });
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);
-  else start();
+  function boot() {
+    var delay = (script && script.dataset && script.dataset.delay) || window.__I18N_DELAY__ || 0;
+    if (whenLoad) setTimeout(start, Number(delay) || 150);
+    else start();
+  }
+  if (document.readyState === 'complete') boot();
+  else if (whenLoad) window.addEventListener('load', boot);
+  else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
