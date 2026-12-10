@@ -411,10 +411,11 @@
     "브라우저 안에서 찾고 만듭니다 — 서버로 보내는 바이트 0": "Searched and built inside the browser — zero bytes sent to a server",
     "맞는 과제가 없습니다 — 다른 낱말로 찾거나 보존기간 칩을 ‘전체’로 두세요.": "No matching task — try another word, or set the retention chip to “All”.",
     "지금 조건에 맞는 행이 없습니다 — 조건을 풀면 분포가 다시 나옵니다.": "No rows match the current filters — clear them and the distribution returns.",
-    "기관명": "Agency name"
+    "기관명": "Agency name",
+    "보존기간 분포 —": "Retention distribution —"
   });
 
-  var RULES = [["^(.+?) — 심의 대상으로 고르기$", "g", "$1 — select for appraisal"], ["^(.+?) 지우기$", "g", "Remove $1"], ["^(\\d+)년$", "g", "$1 years"], ["^(\\d+)건$", "g", "$1 items"], ["^(\\d+)행$", "g", "$1 rows"]];
+  var RULES = [["^(.+?) — 심의 대상으로 고르기$", "g", "$1 — select for appraisal"], ["^(.+?) 지우기$", "g", "Remove $1"], ["^(\\d+)년$", "g", "$1 years"], ["^(\\d+)건$", "g", "$1 items"], ["^(\\d+)행$", "g", "$1 rows"], ["^전체 ([\\d,]+)행$", "g", "all $1 rows"], ["^([\\d,]+)행 / 전체 ([\\d,]+)행$", "g", "$1 of $2 rows"]];
   var TITLE_EN = "records-skills — retention rules and disposition, checked thirteen ways";
   var SITE_CSS = "\nhtml[lang=\"en\"] .mtx thead th{font-size:12px}\nhtml[lang=\"en\"] .mtx tbody th,html[lang=\"en\"] .mtx tfoot th{white-space:nowrap}\nhtml[lang=\"en\"] .mcell{min-width:44px}\n";
 
