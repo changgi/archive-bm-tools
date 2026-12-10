@@ -397,6 +397,23 @@
     "전시장 218점 — 제품군 허브": "Gallery of 218 works — suite hub"
   });
 
+  /* 2026-12-11 — 6번 탭(단위과제 검색) 정적 라벨·빈 상태 문구 */
+  Object.assign(DICT, {
+    "단위과제 1,329행 전체 검색 — “이 업무, 준칙에 있는 과제인가요?”": "Search all 1,329 business tasks — “is this task in the rules?”",
+    "찾은 결과는 지금 고른 기관유형 · 생산연도 · 검색어 · 보존기간 · 처분구분 그대로 결재·공유용 A4 1장 브리핑(.doc, 한국어/English)으로 내려받습니다 — 결재란과 법령 근거까지 한 장에 담고, 서버로 보내는 바이트는 0입니다.": "Download the result exactly as filtered — <b>agency type · production year · keyword · retention period · disposition</b> — as a <b>one-page A4 briefing for approval (.doc, Korean/English)</b>, approval line and legal basis on one sheet, with zero bytes sent to a server.",
+    "키워드 — 과제명 · 업무설명 · 비고(보존기간 책정사유·기록물유형)": "Keyword — task name · description · note (reason for the period · record type)",
+    "기관유형": "Agency type",
+    "처분구분": "Disposition",
+    "전체": "All",
+    "전체 6종": "All 6 types",
+    "전체 1,329": "All 1,329",
+    "결재·공유용 A4 1장 브리핑 — 지금 조건 그대로": "One-page A4 briefing for approval — exactly as filtered",
+    "브라우저 안에서 찾고 만듭니다 — 서버로 보내는 바이트 0": "Searched and built inside the browser — zero bytes sent to a server",
+    "맞는 과제가 없습니다 — 다른 낱말로 찾거나 보존기간 칩을 ‘전체’로 두세요.": "No matching task — try another word, or set the retention chip to “All”.",
+    "지금 조건에 맞는 행이 없습니다 — 조건을 풀면 분포가 다시 나옵니다.": "No rows match the current filters — clear them and the distribution returns.",
+    "기관명": "Agency name"
+  });
+
   var RULES = [["^(.+?) — 심의 대상으로 고르기$", "g", "$1 — select for appraisal"], ["^(.+?) 지우기$", "g", "Remove $1"], ["^(\\d+)년$", "g", "$1 years"], ["^(\\d+)건$", "g", "$1 items"], ["^(\\d+)행$", "g", "$1 rows"]];
   var TITLE_EN = "records-skills — retention rules and disposition, checked thirteen ways";
   var SITE_CSS = "\nhtml[lang=\"en\"] .mtx thead th{font-size:12px}\nhtml[lang=\"en\"] .mtx tbody th,html[lang=\"en\"] .mtx tfoot th{white-space:nowrap}\nhtml[lang=\"en\"] .mcell{min-width:44px}\n";
