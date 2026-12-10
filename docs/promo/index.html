@@ -6477,6 +6477,9 @@ function minimaHits(q,limit){
   return out;
 }
 function initHandoff(open){
+  /* KO/EN — ?q= 로 넘어온 화면은 동적 문장이라 사전이 아니라 여기서 언어를 고른다 */
+  const EN=()=>document.documentElement.lang==='en';
+  const K=(ko,en)=>EN()?en:ko;
   const q=handoffQ(); if(!q)return;
   const box=document.getElementById('recv-f'); if(!box)return;
   const inp=document.getElementById('u-q'); if(inp)inp.value=q;
@@ -6495,24 +6498,24 @@ function initHandoff(open){
       (hits[0].note?`<p>${esc(hits[0].note)}</p>`:'')+
       `<p class="small">기간은 <b>최소선</b>입니다 — 기관 기록관리기준표가 더 길면 그대로 두고, 짧을 때만 늘립니다.</p>`+
       `<div class="brow" style="margin:8px 0 0"><button type="button" id="recv-judge">이 보존기간(${esc(hits[0].per||'')})으로 폐기·이관 판정 →</button></div></div>`
-    : (n ? '' : `<div class="hit"><p>법정 최소 51종(28개 법령)에는 이 질의에 바로 맞는 기록물명이 없습니다. 아래 표의 과제를 고르거나 법령 챗봇에 조문을 물어보세요.</p></div>`);
+    : (n ? '' : `<div class="hit"><p>${K('법정 최소 51종(28개 법령)에는 이 질의에 바로 맞는 기록물명이 없습니다. 아래 표의 과제를 고르거나 법령 챗봇에 조문을 물어보세요.','No record name in the 51 statutory minima (28 statutes) matches this query directly. Pick a task in the table below, or ask the statute chatbot for the provision.')}</p></div>`);
   box.hidden=false;
-  box.innerHTML=`<span class="k">이어받은 질의</span><span class="q">“${esc(q)}”</span>`+
+  box.innerHTML=`<span class="k">${K('이어받은 질의','Query received')}</span><span class="q">“${esc(q)}”</span>`+
     `<p>${used
-      ? `전체 문장으로는 0행이라 <b>“${esc(used)}”</b>로 다시 찾았습니다 — <b>${fmt(n)}행</b>. 표에서 <b>판정 →</b>을 누르면 그 과제의 보존기간으로 폐기·이관 일정을 계산합니다.`
+      ? K(`전체 문장으로는 0행이라 <b>“${esc(used)}”</b>로 다시 찾았습니다 — <b>${fmt(n)}행</b>. 표에서 <b>판정 →</b>을 누르면 그 과제의 보존기간으로 폐기·이관 일정을 계산합니다.`, `The whole sentence matched nothing, so it was searched again as <b>“${esc(used)}”</b> — <b>${fmt(n)} rows</b>. Press <b>Judge →</b> in the table to compute the disposal and transfer schedule from that task's retention period.`)
       : (n
-        ? `다른 기록관리 도구에서 넘어온 질의로 <b>단위과제 준칙 ${fmt(total)}행</b> 중 <b>${fmt(n)}행</b>을 찾았습니다. 표에서 <b>판정 →</b>을 누르면 그 과제의 보존기간으로 폐기·이관 일정을 계산합니다.`
+        ? K(`다른 기록관리 도구에서 넘어온 질의로 <b>단위과제 준칙 ${fmt(total)}행</b> 중 <b>${fmt(n)}행</b>을 찾았습니다. 표에서 <b>판정 →</b>을 누르면 그 과제의 보존기간으로 폐기·이관 일정을 계산합니다.`, `The query arrived from another records tool: <b>${fmt(n)} of ${fmt(total)} rows</b> of the Common Business Task Rules match. Press <b>Judge →</b> in the table to compute the disposal and transfer schedule from that task's retention period.`)
         : (hits.length
-          ? `질의에 바로 맞는 단위과제는 없습니다. 대신 <b>51종 법정 최소</b>에서 <b>“${esc(hits[0].what||q)}” ${esc(hits[0].per||'')}</b>를 찾았습니다 — 아래 단추로 그 기간으로 폐기·이관 판정을 이어갑니다.`
-          : `단위과제 준칙 ${fmt(total)}행과 51종 법정 최소 어디에서도 바로 맞는 항목을 찾지 못했습니다 — 아래 낱말을 골라 다시 찾거나, 법령 챗봇에 조문을 물어보세요.`))}</p>`+
+          ? K(`질의에 바로 맞는 단위과제는 없습니다. 대신 <b>51종 법정 최소</b>에서 <b>“${esc(hits[0].what||q)}” ${esc(hits[0].per||'')}</b>를 찾았습니다 — 아래 단추로 그 기간으로 폐기·이관 판정을 이어갑니다.`, `No business task matches the query directly, but the <b>51 statutory minima</b> hold <b>“${esc(hits[0].what||q)}” ${esc(hits[0].per||'')}</b> — the button below continues to the disposal and transfer decision with that period.`)
+          : K(`단위과제 준칙 ${fmt(total)}행과 51종 법정 최소 어디에서도 바로 맞는 항목을 찾지 못했습니다 — 아래 낱말을 골라 다시 찾거나, 법령 챗봇에 조문을 물어보세요.`, `No direct match in the ${fmt(total)} rule rows or the 51 statutory minima — pick one of the words below and search again, or ask the statute chatbot for the provision.`)))}</p>`+
     hitLine+
-    `<p class="small" style="margin-top:10px">낱말 고르기 — <span class="chips" id="recv-chips" role="group" aria-label="추천 낱말">`+
-      ['회의록','감사','개인정보','이관','폐기'].map(t=>`<button type="button" class="chip" style="min-height:44px">${t}</button>`).join('')+
+    `<p class="small" style="margin-top:10px">${K('낱말 고르기','Pick a word')} — <span class="chips" id="recv-chips" role="group" aria-label="${K('추천 낱말','Suggested words')}">`+
+      (EN()?['minutes','audit','personal data','transfer','disposal']:['회의록','감사','개인정보','이관','폐기']).map(t=>`<button type="button" class="chip" style="min-height:44px">${t}</button>`).join('')+
     `</span></p>`+
-    `<p class="small">질의는 위 <b>키워드</b> 칸에서 직접 고쳐 쓸 수 있습니다.</p>`+
+    `<p class="small">${K('질의는 위 <b>키워드</b> 칸에서 직접 고쳐 쓸 수 있습니다.','You can edit the query in the <b>keyword</b> field above.')}</p>`+
     xhandHTML(q);
   const note=document.getElementById('tab-link-note');
-  if(note)note.innerHTML=`이어받은 질의 <b>“${esc(q)}”</b> — 6번 탭에서 ${fmt(n)}행을 찾았습니다.`;
+  if(note)note.innerHTML=K(`이어받은 질의 <b>“${esc(q)}”</b> — 6번 탭에서 ${fmt(n)}행을 찾았습니다.`, `Query received <b>“${esc(q)}”</b> — tab 6 found ${fmt(n)} rows.`);
   const jb=document.getElementById('recv-judge');
   if(jb&&hits.length)jb.addEventListener('click',()=>{
     const h=hits[0];
