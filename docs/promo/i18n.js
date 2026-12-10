@@ -20,13 +20,13 @@
 ". 생산현황 통보부터 이관·보존·공개·평가·폐기까지, 한 해 내내 반복되는 대조와 서식 채우기를 Claude Code에게 말로 맡기고 결과를 확인합니다.": ". From production-status notification through transfer, preservation, access, appraisal and disposal, the year-round cycle of cross-checking and form-filling is handed to Claude Code in plain words — and you check the result.",
 "1,329행 = 이관 153 · 폐기(평가심의) 981 · 보류 195 · 생산연도 2025년 가정(준칙 행에는 생산연도가 없어 같은 해에 생긴 기록으로 봅니다) · 폐기 칸은 보존기간이 끝나 평가심의로 가는 건(폐기 또는 재책정) · 준영구·30년 193건이 보류인 까닭은 2027. 1. 1. 개정 시행령에서 이관 대상을 확인해야 해서입니다(법 제19조③) · 법정 최소 미달 2건은 기간과 무관하게 보류 · 0건 칸은 누를 수 없습니다": "1,329 rows = 153 transfer · 981 dispose (appraisal) · 195 hold · production year assumed 2025 (rule rows carry no year, so they are treated as created that year) · the dispose cells are items whose retention has ended and that go to appraisal (dispose or re-appraise) · the 193 semi-permanent and 30-year items are on hold because the amended decree effective 1 January 2027 must first confirm what is transferable (Act art. 19③) · two items below the statutory minimum are held regardless of period · zero-count cells cannot be pressed",
 "1. 보존기간 조회": "1. Retention lookup",
-"10. 📋 재책정 검토서": "10. 📋 Re-appraisal review",
+"10. 재책정 검토서": "10. Re-appraisal review",
 "100% 누적 막대 · 건수·비율 카드 · 필터 바꾸면 즉시 재계산": "100% stacked bar · count and share cards · recalculated the moment a filter changes",
 "10년": "10 years",
 "10년 550행 45.8%": "10 years 550 rows 45.8%",
-"11. 🗂️ 인계인수 점검": "11. 🗂️ Accession check",
-"12. 🛡️ 감사 실태 점검": "12. 🛡️ Audit readiness",
-"13. 📈 연도별 추이": "13. 📈 Yearly trends",
+"11. 인계인수 점검": "11. Accession check",
+"12. 감사 실태 점검": "12. Audit readiness",
+"13. 연도별 추이": "13. Yearly trends",
 "13개": "13",
 "13월 등록일자, 건 일련번호 중복, 철 쪽수 9 ≠ 건 합계 10, 건 없는 철, 00000002.TIF 빠짐, 0바이트 이미지 등 9건을 규격 문구로": "Nine findings in the spec's own wording: a registration date of month 13, duplicate item serial numbers, file sheet count 9 ≠ item total 10, a file with no items, 00000002.TIF missing, a zero-byte image",
 "1년": "1 year",
@@ -49,17 +49,17 @@
 "4. 다건 일괄 판정": "4. Batch decision",
 "45종": "45 skills",
 "48시간 기한·재질별 순서·포장 라벨·체크리스트를 한 번에": "The 48-hour deadline, material-by-material order, box labels and checklist in one go",
-"5. 📅 처분 일정": "5. 📅 Disposition schedule",
+"5. 처분 일정": "5. Disposition schedule",
 "50건": "50 items",
 "5년": "5 years",
 "5년 220행 18.3%": "5 years 220 rows 18.3%",
 "5문항 마법사 · 적용 조문 즉시 · 권고 처분(이관·폐기·보류·재책정) · 점검표 12항목 A4 .doc": "Five-question wizard · applicable provisions instantly · recommended disposition (transfer, disposal, hold, re-appraise) · 12-item checklist (A4 .doc)",
-"6. 🔍 단위과제 검색": "6. 🔍 Business-task search",
+"6. 단위과제 검색": "6. Business-task search",
 "6과제 중 5과제를 가이드 201과제와 맞추고, 학생증발급 3년(가이드 5년)·자격증관리대장 10년(준영구)·전산시스템구축 10년(준영구) 3건을 ‘짧음’으로 표시": "Five of six tasks matched against the 201 guide tasks, with three flagged as “short”: student ID issuance at 3 years (guide 5), certificate register at 10 (semi-permanent) and IT system build at 10 (semi-permanent)",
-"7. 🏛️ 심의안건서": "7. 🏛️ Committee agenda",
+"7. 심의안건서": "7. Committee agenda",
 "7종": "seven",
-"8. 📑 심의 의결서": "8. 📑 Committee resolution",
-"9. 📨 결과 통보서": "9. 📨 Result notice",
+"8. 심의 의결서": "8. Committee resolution",
+"9. 결과 통보서": "9. Result notice",
 "A4 .doc · 건별 의결(폐기·이관·재책정·보류) · 처분 결정 요약 · 미정이면 내려받기 잠금": "A4 .doc · per-item decision (dispose, transfer, re-appraise, hold) · disposition summary · download locked until every item is decided",
 "A4 .doc · 법 제27조①·시행령 제43조① · 기산일·만료·법령 근거 · 의결·서명란": "A4 .doc · Act art. 27①, Decree art. 43① · start date, expiry, legal basis · decision and signature lines",
 "A4 .doc · 부서별 이관·폐기·재책정·보류 건수 · 근거 조문 · 후속 조치 기한 · 확정 결과만": "A4 .doc · transfer, disposal, re-appraisal and hold counts by team · legal basis · follow-up deadline · confirmed results only",
@@ -92,7 +92,7 @@
 "“우리 학교 등록 목록 점검하고, 내년 2월 폐교 인계 계획 만들어줘”": "“Check our school's registration list and draft the handover plan for closing next February.”",
 "“이 기록, 법으로 몇 년 보관해야 하나요?”": "“How many years does the law require me to keep this record?”",
 "① 개인정보처리자는 개인정보처리시스템에 접속한 자(다만, 정보주체는 제외한다)의 접속기록을 1년 이상 보관ㆍ관리하여야 한다.": "① A personal-data controller shall retain and manage the access logs of anyone who accessed the personal-data processing system (excluding data subjects) for at least one year.",
-"⚖️ 관련 법령 챗봇에서 확인 ↗": "⚖️ Check in the statute chatbot ↗",
+"관련 법령 챗봇에서 확인 ↗": "Check in the statute chatbot ↗",
 "「고문서부터 기록물관리기준표까지 — 공무원이 만든 기록관리 MCP 3종 실전 운영기」에서 이 열세 장면으로 설명합니다.": "“From old documents to the records management standard table — running three records-management MCPs built by a public servant” walks through these thirteen scenes.",
 "「기관공통 단위과제 준칙」 1,329행 전체를 키워드와 보존기간으로 찾는 검색과 보존기간 분포": "a search of all 1,329 rows of the Common Business Task Rules by keyword and retention period, plus the retention distribution",
 "「기관공통 단위과제 준칙」 1,329행을 판정 엔진에 그대로 넣은 교차표 — 칸을 누르면 6번 탭 표가 그 조건으로 걸러집니다.": "A cross-tab of all 1,329 rows of the Common Business Task Rules run through the decision engine — press a cell and the tab 6 table filters to it.",
@@ -376,18 +376,27 @@
 "행정정보 데이터세트 A·B①~④·C 유형 후보, 선정 협의 서식": "Administrative dataset candidates by type A, B①–④ and C, with selection-consultation forms",
 "행정정보DB구축 일괄등록 점검": "Batch-registration check for an administrative DB build",
 "회의록 구성 요소 8가지, 시청각 생산정보, 사진 등록대상 선정(연사 대표·노출·흑백 변환·저해상도) — 시청각기록물 관리지침 2024": "The eight elements of minutes, audiovisual production data, and selecting photographs for registration (representative frames, exposure, black-and-white conversion, low resolution) — Audiovisual Records Management Guidelines 2024",
-"🏛️ NARA 사례 검색 ↗": "🏛️ Search NARA cases ↗",
-"🏛️ 기록물평가심의회": "🏛️ Appraisal committee",
-"📅 처분 일정": "📅 Disposition schedule",
-"📊 보존기간 × 처분구분 교차 매트릭스": "📊 Retention × disposition cross matrix",
-"📊 보존기간 분포": "📊 Retention distribution",
-"📋 연간 이관·폐기": "📋 Annual transfer · disposal",
-"📦 처분·감사 통합 패키지": "📦 Disposition and audit bundle",
-"📦 처분·감사 통합 패키지 ZIP · 무압축(store)": "📦 Disposition and audit bundle — ZIP · stored",
-"📦 통합 패키지 내려받기(.zip)": "📦 Download the bundle (.zip)",
-"🔍 단위과제 검색": "🔍 Business-task search",
-"🔗 이 탭 링크 복사": "🔗 Copy this tab's link"
+"NARA 사례 검색 ↗": "Search NARA cases ↗",
+"기록물평가심의회": "Appraisal committee",
+"처분 일정": "Disposition schedule",
+"보존기간 × 처분구분 교차 매트릭스": "Retention × disposition cross matrix",
+"보존기간 분포": "Retention distribution",
+"연간 이관·폐기": "Annual transfer · disposal",
+"처분·감사 통합 패키지": "Disposition and audit bundle",
+"처분·감사 통합 패키지 ZIP · 무압축(store)": "Disposition and audit bundle — ZIP · stored",
+"통합 패키지 내려받기(.zip)": "Download the bundle (.zip)",
+"단위과제 검색": "Business-task search",
+"이 탭 링크 복사": "Copy this tab's link"
 };
+  /* 2026-12-11 — 기록관리 도구 크로스링크(푸터 4번째 열) */
+  Object.assign(DICT, {
+    "기록관리 도구": "Records tools",
+    "archive-tools — 고문서 조사 MCP": "archive-tools — old-document research MCP",
+    "korea-archive-mcp — 43채널 통합 검색": "korea-archive-mcp — 43-channel unified search",
+    "세 하네스 구조도 — 도판 3장": "Architecture of the three harnesses — three plates",
+    "전시장 218점 — 제품군 허브": "Gallery of 218 works — suite hub"
+  });
+
   var RULES = [["^(.+?) — 심의 대상으로 고르기$", "g", "$1 — select for appraisal"], ["^(.+?) 지우기$", "g", "Remove $1"], ["^(\\d+)년$", "g", "$1 years"], ["^(\\d+)건$", "g", "$1 items"], ["^(\\d+)행$", "g", "$1 rows"]];
   var TITLE_EN = "records-skills — retention rules and disposition, checked thirteen ways";
   var SITE_CSS = "\nhtml[lang=\"en\"] .mtx thead th{font-size:12px}\nhtml[lang=\"en\"] .mtx tbody th,html[lang=\"en\"] .mtx tfoot th{white-space:nowrap}\nhtml[lang=\"en\"] .mcell{min-width:44px}\n";
@@ -521,10 +530,24 @@
     }
   }
 
+  /* 다른 기록관리 도구로 갈 때도 언어를 들고 간다 — data-xl 이 있는 링크의 ?lang= */
+  function applyLinks() {
+    var links = document.querySelectorAll('a[data-xl]');
+    for (var i = 0; i < links.length; i++) {
+      var a = links[i];
+      try {
+        var u = new URL(a.getAttribute('data-xl'), location.href);
+        u.searchParams.set('lang', isEN ? 'en' : 'ko');
+        a.setAttribute('href', u.href);
+      } catch (e) { /* noop */ }
+    }
+  }
+
   function applyAll() {
     if (useBlocks) applyBlocks(document.body);
     applyTextNodes(document.body);
     applyAttrs(document.body);
+    applyLinks();
     if (TITLE_EN && document.title !== TITLE_EN) document.title = TITLE_EN;
     document.documentElement.lang = 'en';
   }

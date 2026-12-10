@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script id="lang-boot">/* KO/EN — 접속 환경(시간대+브라우저 언어) 자동 판별, 그리기 전에 정한다. */
+(function(){try{var m=location.search.match(/[?&]lang=(en|ko)\b/),q=m?m[1]:'';var KEY='ls-lang:'+(location.pathname.split('/')[1]||'root'),s='';try{s=(localStorage.getItem(KEY)||'').toLowerCase();}catch(e){}var L=q||((s==='en'||s==='ko')?s:(function(){try{var tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';var nl=((navigator.languages&&navigator.languages[0])||navigator.language||'').toLowerCase();if(tz==='Asia/Seoul'||nl.indexOf('ko')===0)return 'ko';}catch(e){}return 'en';})());var r=document.documentElement;r.setAttribute('lang',L);r.setAttribute('data-lang',L);if(!q&&L==='en'){try{var u=new URL(location.href);u.searchParams.set('lang',L);history.replaceState(null,'',u.pathname+(u.search||'')+u.hash);}catch(e){}}}catch(e){}})();</script>
 <title>records-skills — 기록관리 보존기간·처분 판정 열세 장 체험</title>
 <meta name="description" content="공공기관 기록관리 담당자를 위한 records-skills 1클릭 체험 — 법정 보존기간 10,084행으로 조회·폐기·이관 판정, 단위과제 1,329행 검색, 평가심의 안건서·의결서·통보서·재책정 검토서·감사 점검표·연도별 추이, 그리고 결재용 A4 1장 브리핑(KO/EN)을 브라우저에서 바로.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23c9a46a'/%3E%3Crect x='6' y='9' width='20' height='14' rx='1' fill='%23fffdf8'/%3E%3Crect x='6' y='9' width='20' height='3' fill='%23b8321c'/%3E%3C/svg%3E">
@@ -91,7 +93,8 @@ input[type=search]{font:inherit;font-size:16px;min-height:44px;padding:0 14px;bo
 .safe{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
 footer{border-top:1px solid var(--line);background:var(--panel)}
 /* 푸터 3열 — 서비스 / 자료 출처 / 만든 사람, 아래 한 줄에 ©·버전·갱신일 */
-.foot3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px clamp(18px,4vw,44px)}
+.foot3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px clamp(18px,3vw,36px)}
+@media(max-width:980px){.foot3{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px clamp(18px,4vw,44px)}}
 .foot-h{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mute);margin:0 0 2px}
 .foot-links{list-style:none;margin:0;padding:0}
 .foot-links a{display:inline-flex;align-items:center;min-height:36px;min-width:44px;text-decoration:none;color:var(--ink);border-bottom:1px solid transparent}
@@ -107,11 +110,11 @@ footer{border-top:1px solid var(--line);background:var(--panel)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 /* ── 1클릭 체험 ── */
 .badges{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:18px 0 22px}
-.badge{display:inline-block;padding:7px 13px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-size:13.5px;color:var(--mute);line-height:1.5}
+.badge{display:inline-block;padding:7px 13px;border:1px solid var(--line);border-radius:3px;background:var(--bg);font-size:13.5px;color:var(--mute);line-height:1.5}
 .badge b{color:var(--ink);white-space:nowrap}
 .badge .tick{color:var(--ok);font-weight:700;margin-right:5px}
 .badge code{font-size:12.5px;color:var(--ink)}
-.badge button{min-height:28px;padding:0 9px;font-size:12px;border-width:1px;border-radius:999px;margin-left:6px;vertical-align:middle}
+.badge button{min-height:28px;padding:0 9px;font-size:12px;border-width:1px;border-radius:3px;margin-left:6px;vertical-align:middle}
 /* 손가락으로 누르는 화면에서는 배지 안 복사 버튼도 44px */
 @media(max-width:700px){.badge button{min-width:44px;min-height:44px;padding:0 12px;margin-left:8px}}
 .demo-box{border:1px solid var(--line);border-radius:8px;background:var(--bg);overflow:hidden}
@@ -144,13 +147,13 @@ footer{border-top:1px solid var(--line);background:var(--panel)}
 .hit .per{font-family:ui-monospace,Consolas,monospace;font-weight:700;color:var(--red);white-space:nowrap}
 .hit p{margin:6px 0 0;font-size:14px;color:var(--mute);max-width:none}
 .hit p:first-child{margin-top:0}
-.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:3px;padding:1px 9px;font-size:12px;font-weight:700;white-space:nowrap}
 .tag.bad{color:var(--red);border-color:var(--red)}
 .tag.ok{color:var(--ok);border-color:var(--ok)}
 .empty{color:var(--mute);font-size:14px;margin:0}
 .srcs{font-size:12.5px;color:var(--mute);margin:10px 0 0}
 .srcs a{overflow-wrap:anywhere}
-/* 🔗 이어서 보기 — 다른 기록관리 도구로 ?q= 질의를 넘긴다 (파라미터가 없으면 아무 일도 없다) */
+/* 이어서 보기 — 다른 기록관리 도구로 ?q= 질의를 넘긴다 (파라미터가 없으면 아무 일도 없다) */
 .xhand{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0;padding-top:12px;border-top:1px dashed var(--line)}
 .xhand b{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--mute)}
 .xhand a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid var(--ink);border-radius:6px;
@@ -170,7 +173,7 @@ footer{border-top:1px solid var(--line);background:var(--panel)}
 textarea#b-paste{font:inherit;font-size:15px;width:100%;min-height:82px;padding:10px 12px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);resize:vertical;margin:6px 0 8px}
 .brow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 12px}
 .brow .small{margin:0}
-.pill{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:700;white-space:nowrap;border:1px solid var(--line)}
+.pill{display:inline-block;border-radius:3px;padding:2px 10px;font-size:12.5px;font-weight:700;white-space:nowrap;border:1px solid var(--line)}
 .pill.keep{color:var(--ok);border-color:var(--ok)}
 .pill.review{color:var(--ink);border-color:var(--ink)}
 .pill.hold{color:var(--red);border-color:var(--red)}
@@ -300,18 +303,18 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 .rtable select,.rtable input{font:inherit;font-size:15px;width:100%;min-height:44px;padding:0 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink)}
 .rtable input:disabled{opacity:.45;background:var(--bg)}
 .rtable select.undecided{border-color:var(--red);color:var(--red);font-weight:700}
-/* 📊 보존기간 × 처분구분 교차 매트릭스 — 칸 하나가 곧 필터다 */
+/* 보존기간 × 처분구분 교차 매트릭스 — 칸 하나가 곧 필터다 */
 .matrix{margin:16px 0 0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
 .matrix .mhead{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;margin:0 0 6px}
 .matrix h3{margin:0;font-size:16px}
 .matrix .picklbl{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
 .matrix select{font:inherit;font-size:14px;min-height:44px;padding:0 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
-/* ── 📦 처분·감사 통합 패키지(.zip) — 체험 탭 바로 위 툴바 ── */
+/* ── 처분·감사 통합 패키지(.zip) — 체험 탭 바로 위 툴바 ── */
 .pkgbar{margin:14px 0 0;border:1px solid var(--line);border-left:4px solid var(--board);background:var(--panel);border-radius:8px;padding:14px 16px}
 .pkgbar[data-state=done]{border-left-color:var(--ok)}
 .pkgbar[data-state=err]{border-left-color:var(--red)}
 .pkgbar-h h3{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:16px;margin:0 0 4px}
-.pkg-tag{font:600 11.5px/1.6 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:999px;padding:2px 9px;color:var(--mute);white-space:nowrap}
+.pkg-tag{font:600 11.5px/1.6 ui-monospace,Consolas,monospace;border:1px solid var(--line);border-radius:3px;padding:2px 9px;color:var(--mute);white-space:nowrap}
 .pkgbar-top{display:flex;flex-wrap:wrap;gap:10px 24px;align-items:flex-start;justify-content:space-between}
 .pkgbar-top>div:first-child{flex:1 1 420px;min-width:0}
 .pkgbar-h p{max-width:76ch;margin:0}
@@ -353,7 +356,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 #r-tiles{margin-bottom:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
 @media(max-width:600px){#r-tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .pill.rebook{color:var(--ink);border-color:var(--board)}
-/* 🗂️ 기록물 인계인수·처분 사전점검 마법사 — 다섯 문항이 곧 조문과 권고다 */
+/* 기록물 인계인수·처분 사전점검 마법사 — 다섯 문항이 곧 조문과 권고다 */
 .wiz{border:1px solid var(--line);border-radius:8px;background:var(--panel);padding:14px 16px;margin:0 0 12px}
 .wiz-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:0 0 10px}
 .wiz-steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:0;padding:0;flex:1 1 520px}
@@ -385,7 +388,7 @@ input.pickbox{width:20px;height:20px;min-height:0;margin:2px 0;padding:0;accent-
 .ktable .small{display:block;margin-top:2px}
 #k-preview{display:block;width:100%;height:660px;border:0;background:#fff}
 @media(max-width:600px){.wiz{padding:12px}.wiz-steps li{flex:1 1 100%}.wiz-prog{order:-1}.kfacts th{width:30%}}
-/* ── 📈 다기관·연도별 처분 추이 ── */
+/* ── 다기관·연도별 처분 추이 ── */
 .trendbar{margin:0 0 10px}
 .trendbar .bar{height:22px}
 .trendbar .tl-legend{margin:6px 0 0}
@@ -435,40 +438,40 @@ a,button,summary,[role="button"]{touch-action:manipulation}
     <span class="badge"><span class="tick" aria-hidden="true">✓</span><b>시험 176/176 통과</b> · Python 3.12(LibreOffice 포함)</span>
     <span class="badge">법정 보존기간 <b>10,084</b>행 · 법정 최소 <b>51</b>행(28개 법령) · 도구 <b>__TOOLS__</b>종</span>
     <span class="badge">일괄 판정 <b>50건</b>까지 · 공문서(.doc)·CSV 내려받기 · MCP <code>bm_batch_judge</code> · 서버 전송 0바이트</span>
-    <span class="badge">📅 처분 일정 <b>10년</b> 타임라인 · 단위과제 <b>120</b>과제 × 생산연도 = <b>1,200</b>철 · 만료 목록 .doc·CSV</span>
-    <span class="badge">🔍 단위과제 검색 <b>1,329</b>행 · 보존기간 칩 7종 · 검색 결과 CSV(UTF-8 BOM) · 외부 전송 0건</span>
-    <span class="badge">📊 보존기간 분포 <b>7종</b> 100% 누적 막대 · 건수·비율 카드 · 필터 바꾸면 즉시 재계산</span>
-    <span class="badge">📋 연간 이관·폐기 <b>계획서</b> A4 .doc · 이관·폐기·보류 세 묶음 · 법 제27조①·시행령 제26조·제43조①</span>
-    <span class="badge">🏛️ 기록물평가심의회 <b>심의안건서</b> A4 .doc · 법 제27조①·시행령 제43조① · 기산일·만료·법령 근거 · 의결·서명란</span>
-    <span class="badge">📑 <b>심의 의결서</b> A4 .doc · 건별 의결(폐기·이관·재책정·보류) · 처분 결정 요약 · 미정이면 내려받기 잠금</span>
-    <span class="badge">📊 <b>교차 매트릭스</b> 보존기간 7종 × 처분구분 3종 · 1,329행 · 칸을 누르면 6번 탭 표가 그 조건으로</span>
-    <span class="badge">📨 <b>처분 결과 통보서</b> A4 .doc · 부서별 이관·폐기·재책정·보류 건수 · 근거 조문 · 후속 조치 기한 · 확정 결과만</span>
-    <span class="badge">📋 <b>보존기간 재책정 검토서</b> A4 .doc · 원안 vs 권고 · 법정 최소 대조 · 사유·결재란 · 정수점검 참조</span>
-    <span class="badge">🗂️ <b>인계인수·처분 사전점검</b> 5문항 마법사 · 적용 조문 즉시 · 권고 처분(이관·폐기·보류·재책정) · 점검표 12항목 A4 .doc</span>
-    <span class="badge">🏛️ <b>감사 대비 실태 점검</b> 기관 유형 3종 · 조문별 28항목 · 판정·심의 결과 증빙 연계 · A4 .doc</span>
-    <span class="badge">📈 <b>연도별 추이</b> 기관유형 6종 × 연도 10년 · 이관·폐기·보류 건수·비율 · CSV(UTF-8 BOM) · 평가심의 요약 리포트 A4 .doc</span>
-    <span class="badge">🧾 <b>결재용 A4 1장 브리핑</b> 기관유형·생산연도·검색 조건 그대로 · 분포·처분·결재란 · KO/EN .doc</span>
+    <span class="badge">처분 일정 <b>10년</b> 타임라인 · 단위과제 <b>120</b>과제 × 생산연도 = <b>1,200</b>철 · 만료 목록 .doc·CSV</span>
+    <span class="badge">단위과제 검색 <b>1,329</b>행 · 보존기간 칩 7종 · 검색 결과 CSV(UTF-8 BOM) · 외부 전송 0건</span>
+    <span class="badge">보존기간 분포 <b>7종</b> 100% 누적 막대 · 건수·비율 카드 · 필터 바꾸면 즉시 재계산</span>
+    <span class="badge">연간 이관·폐기 <b>계획서</b> A4 .doc · 이관·폐기·보류 세 묶음 · 법 제27조①·시행령 제26조·제43조①</span>
+    <span class="badge">기록물평가심의회 <b>심의안건서</b> A4 .doc · 법 제27조①·시행령 제43조① · 기산일·만료·법령 근거 · 의결·서명란</span>
+    <span class="badge"><b>심의 의결서</b> A4 .doc · 건별 의결(폐기·이관·재책정·보류) · 처분 결정 요약 · 미정이면 내려받기 잠금</span>
+    <span class="badge"><b>교차 매트릭스</b> 보존기간 7종 × 처분구분 3종 · 1,329행 · 칸을 누르면 6번 탭 표가 그 조건으로</span>
+    <span class="badge"><b>처분 결과 통보서</b> A4 .doc · 부서별 이관·폐기·재책정·보류 건수 · 근거 조문 · 후속 조치 기한 · 확정 결과만</span>
+    <span class="badge"><b>보존기간 재책정 검토서</b> A4 .doc · 원안 vs 권고 · 법정 최소 대조 · 사유·결재란 · 정수점검 참조</span>
+    <span class="badge"><b>인계인수·처분 사전점검</b> 5문항 마법사 · 적용 조문 즉시 · 권고 처분(이관·폐기·보류·재책정) · 점검표 12항목 A4 .doc</span>
+    <span class="badge"><b>감사 대비 실태 점검</b> 기관 유형 3종 · 조문별 28항목 · 판정·심의 결과 증빙 연계 · A4 .doc</span>
+    <span class="badge"><b>연도별 추이</b> 기관유형 6종 × 연도 10년 · 이관·폐기·보류 건수·비율 · CSV(UTF-8 BOM) · 평가심의 요약 리포트 A4 .doc</span>
+    <span class="badge"><b>결재용 A4 1장 브리핑</b> 기관유형·생산연도·검색 조건 그대로 · 분포·처분·결재란 · KO/EN .doc</span>
     <span class="badge">데이터 지문 <code id="shashort">sha256 …</code><button id="copysha" type="button">복사</button></span>
   </div>
   <div class="demo-box" id="try">
     <div class="trybar">
       <p class="small" id="tab-link-note" aria-live="polite">탭 <b>13개</b> — 지금 보고 있는 탭의 주소를 그대로 보낼 수 있습니다.</p>
-      <button type="button" class="ghost" id="tab-link">🔗 이 탭 링크 복사</button>
+      <button type="button" class="ghost" id="tab-link">이 탭 링크 복사</button>
     </div>
     <div class="tabs" role="tablist" aria-label="1클릭 체험 고르기" aria-keyshortcuts="ArrowLeft ArrowRight Home End">
       <button type="button" role="tab" id="tab-a" aria-controls="panel-a" aria-selected="true">1. 보존기간 조회</button>
       <button type="button" role="tab" id="tab-b" aria-controls="panel-b" aria-selected="false" tabindex="-1">2. 폐기·이관 판정</button>
       <button type="button" role="tab" id="tab-c" aria-controls="panel-c" aria-selected="false" tabindex="-1">3. 법령 근거 대조</button>
       <button type="button" role="tab" id="tab-d" aria-controls="panel-d" aria-selected="false" tabindex="-1">4. 다건 일괄 판정</button>
-      <button type="button" role="tab" id="tab-e" aria-controls="panel-e" aria-selected="false" tabindex="-1">5. 📅 처분 일정</button>
-      <button type="button" role="tab" id="tab-f" aria-controls="panel-f" aria-selected="false" tabindex="-1">6. 🔍 단위과제 검색</button>
-      <button type="button" role="tab" id="tab-g" aria-controls="panel-g" aria-selected="false" tabindex="-1">7. 🏛️ 심의안건서</button>
-      <button type="button" role="tab" id="tab-h" aria-controls="panel-h" aria-selected="false" tabindex="-1">8. 📑 심의 의결서</button>
-      <button type="button" role="tab" id="tab-i" aria-controls="panel-i" aria-selected="false" tabindex="-1">9. 📨 결과 통보서</button>
-      <button type="button" role="tab" id="tab-j" aria-controls="panel-j" aria-selected="false" tabindex="-1">10. 📋 재책정 검토서</button>
-      <button type="button" role="tab" id="tab-k" aria-controls="panel-k" aria-selected="false" tabindex="-1">11. 🗂️ 인계인수 점검</button>
-      <button type="button" role="tab" id="tab-v" aria-controls="panel-v" aria-selected="false" tabindex="-1">12. 🛡️ 감사 실태 점검</button>
-      <button type="button" role="tab" id="tab-t" aria-controls="panel-t" aria-selected="false" tabindex="-1">13. 📈 연도별 추이</button>
+      <button type="button" role="tab" id="tab-e" aria-controls="panel-e" aria-selected="false" tabindex="-1">5. 처분 일정</button>
+      <button type="button" role="tab" id="tab-f" aria-controls="panel-f" aria-selected="false" tabindex="-1">6. 단위과제 검색</button>
+      <button type="button" role="tab" id="tab-g" aria-controls="panel-g" aria-selected="false" tabindex="-1">7. 심의안건서</button>
+      <button type="button" role="tab" id="tab-h" aria-controls="panel-h" aria-selected="false" tabindex="-1">8. 심의 의결서</button>
+      <button type="button" role="tab" id="tab-i" aria-controls="panel-i" aria-selected="false" tabindex="-1">9. 결과 통보서</button>
+      <button type="button" role="tab" id="tab-j" aria-controls="panel-j" aria-selected="false" tabindex="-1">10. 재책정 검토서</button>
+      <button type="button" role="tab" id="tab-k" aria-controls="panel-k" aria-selected="false" tabindex="-1">11. 인계인수 점검</button>
+      <button type="button" role="tab" id="tab-v" aria-controls="panel-v" aria-selected="false" tabindex="-1">12. 감사 실태 점검</button>
+      <button type="button" role="tab" id="tab-t" aria-controls="panel-t" aria-selected="false" tabindex="-1">13. 연도별 추이</button>
     </div>
     <div class="tabpanel" id="panel-a" role="tabpanel" aria-labelledby="tab-a">
       <p class="ask">“이 기록, 법으로 몇 년 보관해야 하나요?”</p>
@@ -537,9 +540,9 @@ a,button,summary,[role="button"]{touch-action:manipulation}
       <div class="agbar" id="b-agbar">
         <div>
           <p class="agbar-t" id="b-agtxt">심의안건서 — 심의할 철을 고르세요</p>
-          <p class="small" id="b-agnote">🏛️ 버튼은 고른 철을 법 제27조·시행령 제43조 절차의 A4 안건서(.doc)로 만듭니다. 기관명·회의 일시는 7번 탭에서 채웁니다.</p>
+          <p class="small" id="b-agnote">버튼은 고른 철을 법 제27조·시행령 제43조 절차의 A4 안건서(.doc)로 만듭니다. 기관명·회의 일시는 7번 탭에서 채웁니다.</p>
         </div>
-        <button type="button" id="b-agenda" disabled>🏛️ 기록물평가심의회 심의안건서(.doc) 생성</button>
+        <button type="button" id="b-agenda" disabled>기록물평가심의회 심의안건서(.doc) 생성</button>
       </div>
       <div class="brow">
         <button type="button" id="b-doc" disabled>공문서(.doc) 내려받기</button>
@@ -563,12 +566,12 @@ a,button,summary,[role="button"]{touch-action:manipulation}
       <p class="call" id="call-e"></p>
       <div class="tiles" id="e-tiles"></div>
       <div class="dist" id="e-dist">
-        <h3 class="sub">📊 철 보존기간 분포 — <span id="e-dist-what">1,200철</span></h3>
+        <h3 class="sub">철 보존기간 분포 — <span id="e-dist-what">1,200철</span></h3>
         <div class="dist-bar" id="e-dist-bar" role="img" aria-label="철 보존기간 분포"></div>
         <ul class="dist-cards" id="e-dist-cards" aria-hidden="true"></ul>
         <p class="dist-note" id="e-dist-note"></p>
       </div>
-      <h3 class="sub">📅 연도별 처분 도래 — 막대 하나가 한 해입니다</h3>
+      <h3 class="sub">연도별 처분 도래 — 막대 하나가 한 해입니다</h3>
       <p class="tl-past" id="e-past" hidden></p>
       <p class="tl-legend" id="e-legend"></p>
       <div class="tl" id="e-tl" role="table" aria-label="연도별 처분 도래 건수"></div>
@@ -592,12 +595,12 @@ a,button,summary,[role="button"]{touch-action:manipulation}
       <div class="agbar" id="e-agbar">
         <div>
           <p class="agbar-t" id="e-agtxt">심의안건서 — 심의할 철을 고르세요</p>
-          <p class="small" id="e-agnote">🏛️ 버튼은 표에 보이는 철 중 고른 것을 A4 안건서(.doc)로 만듭니다. 기관명·회의 일시는 7번 탭에서 채웁니다.</p>
+          <p class="small" id="e-agnote">버튼은 표에 보이는 철 중 고른 것을 A4 안건서(.doc)로 만듭니다. 기관명·회의 일시는 7번 탭에서 채웁니다.</p>
         </div>
-        <button type="button" id="e-agenda" disabled>🏛️ 기록물평가심의회 심의안건서(.doc) 생성</button>
+        <button type="button" id="e-agenda" disabled>기록물평가심의회 심의안건서(.doc) 생성</button>
       </div>
       <div class="brow">
-        <button type="button" id="e-plan">📋 연간 이관·폐기 계획서(.doc)</button>
+        <button type="button" id="e-plan">연간 이관·폐기 계획서(.doc)</button>
         <button type="button" id="e-doc" disabled>공문서(.doc) 내려받기</button>
         <button type="button" class="ghost" id="e-csv" disabled>CSV 내려받기</button>
         <span class="small">브라우저 안에서 만듭니다 — 서버로 보내는 바이트 0</span>
@@ -605,11 +608,11 @@ a,button,summary,[role="button"]{touch-action:manipulation}
       <p class="srcs" id="src-e"></p>
     </div>
     <div class="tabpanel" id="panel-f" role="tabpanel" aria-labelledby="tab-f" hidden>
-      <p class="ask">🔍 단위과제 1,329행 전체 검색 — “이 업무, 준칙에 있는 과제인가요?”</p>
+      <p class="ask">단위과제 1,329행 전체 검색 — “이 업무, 준칙에 있는 과제인가요?”</p>
       <p class="small">찾은 결과는 지금 고른 <b>기관유형 · 생산연도 · 검색어 · 보존기간 · 처분구분</b> 그대로 <b>결재·공유용 A4 1장 브리핑(.doc, 한국어/English)</b>으로 내려받습니다 — 결재란과 법령 근거까지 한 장에 담고, 서버로 보내는 바이트는 0입니다.</p>
       <div class="recv" id="recv-f" hidden></div>
       <div class="dist" id="u-dist">
-        <h3 class="sub">📊 보존기간 분포 — <span id="u-dist-what">전체 1,329행</span></h3>
+        <h3 class="sub">보존기간 분포 — <span id="u-dist-what">전체 1,329행</span></h3>
         <div class="dist-bar" id="u-dist-bar" role="img" aria-label="보존기간 분포"></div>
         <!-- 카드는 막대의 aria-label과 같은 값을 눈으로 읽는 표 — 화면 낭독기는 막대 하나만 읽는다 -->
         <ul class="dist-cards" id="u-dist-cards" aria-hidden="true"></ul>
@@ -631,12 +634,12 @@ a,button,summary,[role="button"]{touch-action:manipulation}
       <p class="small" id="u-count" aria-live="polite"></p>
       <div class="agbar" id="u-briefbar" role="region" aria-label="결재용 A4 1장 보존기간·처분 요약 브리핑 내려받기">
         <div>
-          <p class="agbar-t" id="u-brieftxt">🧾 결재·공유용 A4 1장 브리핑 — 지금 조건 그대로</p>
+          <p class="agbar-t" id="u-brieftxt">결재·공유용 A4 1장 브리핑 — 지금 조건 그대로</p>
           <p class="small" id="u-briefnote">기관유형 · 생산연도 · 검색어 · 보존기간 · 처분구분을 그대로 담아, 보존기간 분포 · 처분 요약 · 대표 과제 · 확인할 것 · 법령 근거 · 결재란을 <b>A4 한 장</b>에 담습니다. Word·한글에서 열리는 .doc(UTF-8 BOM)이고 모두 이 브라우저 안에서 만듭니다(서버 전송 0바이트).</p>
         </div>
         <div class="brow" style="margin:0">
           <label class="picklbl" for="u-brief-org">기관명<input id="u-brief-org" type="text" value="○○기관" autocomplete="off" style="width:7.5em"></label>
-          <button type="button" id="u-brief" disabled>📄 한국어 .doc</button>
+          <button type="button" id="u-brief" disabled>한국어 .doc</button>
           <button type="button" class="ghost" id="u-brief-en" disabled>English .doc</button>
         </div>
       </div>
@@ -653,7 +656,7 @@ a,button,summary,[role="button"]{touch-action:manipulation}
       <p class="srcs" id="u-src"></p>
     </div>
     <div class="tabpanel" id="panel-g" role="tabpanel" aria-labelledby="tab-g" hidden>
-      <p class="ask">🏛️ 기록물평가심의회 심의안건서 — “고른 철로 안건서 한 부”</p>
+      <p class="ask">기록물평가심의회 심의안건서 — “고른 철로 안건서 한 부”</p>
       <p class="small">4번(다건 일괄 판정)·5번(처분 일정)에서 심의할 철을 고르면 여기로 옵니다. 기관명과 회의 일시를 채우고 미리보기로 확인한 뒤 내려받으세요. 판정은 4·5번과 같은 엔진(<code>mcp/lib/batch.js</code> · <code>mcp/lib/agenda.js</code>)이 하고, 만든 문서는 서버로 보내지 않습니다. 심의 결과까지 닫으려면 <b>8번 의결서</b>로 넘여갑니다.</p>
       <div class="presets" id="g-src" role="group" aria-label="안건서로 만들 결과 고르기"></div>
       <div class="bform agform">
@@ -671,19 +674,19 @@ a,button,summary,[role="button"]{touch-action:manipulation}
         <tbody id="g-body"></tbody>
       </table>
       <div class="brow">
-        <button type="button" id="g-doc" disabled>🏛️ 심의안건서(.doc) 내려받기</button>
+        <button type="button" id="g-doc" disabled>심의안건서(.doc) 내려받기</button>
         <button type="button" class="ghost" id="g-back">대상 고르러 가기</button>
         <span class="small" id="g-note">의견·의결·서명 칸은 비워 둡니다 — 심의위원이 직접 적습니다.</span>
       </div>
       <div class="agprev"><iframe id="g-prev" title="심의안건서 A4 미리보기"></iframe></div>
       <p class="srcs" id="src-g"></p>
       <div class="brow" style="margin-top:12px">
-        <button type="button" class="ghost" id="g-to-h">📑 8. 심의 의결서로 →</button>
+        <button type="button" class="ghost" id="g-to-h">8. 심의 의결서로 →</button>
         <span class="small">안건서에 담은 목록을 그대로 넘겨, 건별 의결 결과를 적고 최종 의결서를 만듭니다.</span>
       </div>
     </div>
     <div class="tabpanel" id="panel-h" role="tabpanel" aria-labelledby="tab-h" hidden>
-      <p class="ask">📑 심의 의결서 — “심의 결과를 사람이 적어, 최종 의결서 한 부로”</p>
+      <p class="ask">심의 의결서 — “심의 결과를 사람이 적어, 최종 의결서 한 부로”</p>
       <p class="small">7번 안건서에 담은 대상을 그대로 받아, 건별로 <b>의결 결과(폐기 · 이관 · 보존기간 재책정(보존) · 보류)</b>를 고릅니다. 결과는 도구가 정하지 않습니다 — 고르지 않은 건은 <b>미정</b>으로 남고, 미정이 하나라도 있으면 내려받기가 잠깁니다. 채운 뒤 A4 의결서(.doc)로 내려받아 서명·결재에 씁니다(서버 전송 0바이트).</p>
       <div class="bform agform">
         <label for="h-no">안건번호<input id="h-no" type="text" autocomplete="off" placeholder="제2026-1호"></label>
@@ -705,11 +708,11 @@ a,button,summary,[role="button"]{touch-action:manipulation}
           <p class="agbar-t" id="h-status">의결서 — 대상이 없습니다</p>
           <p class="small" id="h-note">7번 안건서의 목록을 그대로 씁니다.</p>
         </div>
-        <button type="button" id="h-doc" disabled>📑 심의 의결서(.doc) 내려받기</button>
+        <button type="button" id="h-doc" disabled>심의 의결서(.doc) 내려받기</button>
       </div>
       <div class="brow">
-        <button type="button" class="ghost" id="h-back">🏛️ 7. 안건서로 돌아가기</button>
-        <button type="button" class="ghost" id="h-to-i">📨 9. 처분 결과 통보서로 →</button>
+        <button type="button" class="ghost" id="h-back">7. 안건서로 돌아가기</button>
+        <button type="button" class="ghost" id="h-to-i">9. 처분 결과 통보서로 →</button>
         <button type="button" class="ghost" id="h-clear">의결 결과 비우기</button>
         <span class="small">집행(폐기·이관·기준표 반영)은 의결 뒤 담당자가 기록관리시스템에서 합니다.</span>
       </div>
@@ -717,7 +720,7 @@ a,button,summary,[role="button"]{touch-action:manipulation}
       <p class="srcs" id="src-h"></p>
     </div>
     <div class="tabpanel" id="panel-i" role="tabpanel" aria-labelledby="tab-i" hidden>
-      <p class="ask">📨 심의 결과 통보서 — “확정된 처분 결과를 생산부서에 한 장으로”</p>
+      <p class="ask">심의 결과 통보서 — “확정된 처분 결과를 생산부서에 한 장으로”</p>
       <p class="small">8번 의결서에 적은 결과를 그대로 받아, 각 생산부서에 알릴 <b>처분 결과 통보서(A4 .doc)</b>를 만듭니다. 이관·폐기·재책정·보류 <b>건수</b>, <b>보존기간</b>, <b>근거 조문</b>, <b>후속 조치 기한</b>(이관은 처리과→기록관 기한을 법령대로 계산, 나머지는 법정 기한이 없음을 그대로 적음)이 들어가고, 생산부서 칸을 채우면 4. 부서별 내역이 부서마다 한 절로 나뉩니다. 결과를 고르지 않은 건이 있으면 <b>내려받기가 잠깁니다</b> — 확정된 결과만 통보합니다. 문서는 브라우저 안에서만 만듭니다(서버 전송 0바이트).</p>
       <div class="bform agform">
         <label for="i-no">문서번호<input id="i-no" type="text" autocomplete="off" placeholder="기록관-2026-1"></label>
@@ -739,17 +742,17 @@ a,button,summary,[role="button"]{touch-action:manipulation}
           <p class="agbar-t" id="i-status">통보서 — 대상이 없습니다</p>
           <p class="small" id="i-note">7번 안건서·8번 의결서의 목록을 그대로 씁니다.</p>
         </div>
-        <button type="button" id="i-doc" disabled>📨 결과 통보서(.doc) 내려받기</button>
+        <button type="button" id="i-doc" disabled>결과 통보서(.doc) 내려받기</button>
       </div>
       <div class="brow">
-        <button type="button" class="ghost" id="i-back">📑 8. 의결서로 돌아가기</button>
+        <button type="button" class="ghost" id="i-back">8. 의결서로 돌아가기</button>
         <span class="small">통보 뒤 집행(폐기·이관·기준표 반영)은 담당자가 기록관리시스템에서 합니다.</span>
       </div>
       <div class="agprev"><iframe id="i-prev" title="처분 결과 통보서 A4 미리보기"></iframe></div>
       <p class="srcs" id="src-i"></p>
     </div>
     <div class="tabpanel" id="panel-j" role="tabpanel" aria-labelledby="tab-j" hidden>
-      <p class="ask">📋 보존기간 재책정 검토서 — “원안을 몇 년으로 고칠지, 근거와 사유를 한 장에”</p>
+      <p class="ask">보존기간 재책정 검토서 — “원안을 몇 년으로 고칠지, 근거와 사유를 한 장에”</p>
       <p class="small">4번(다건 일괄 판정) 표에서 <b>법정 최소 미달 · 보존기간 만료 · 준영구 70년 경과</b> 철만 후보로 추립니다. 후보별로 <b>원안 보존기간</b>과 <b>법정 최소</b>를 나란히 보고, 담당자가 <b>재책정 권고 기간과 사유</b>를 골라 A4 검토서(.doc)로 내려받습니다. 법정 최소보다 짧은 권고는 내려받기가 잠깁니다 — 법정 최소는 하한입니다. 문서는 브라우저 안에서만 만듭니다(서버 전송 0바이트).</p>
       <div class="bform agform">
         <label for="r-no">문서번호<input id="r-no" type="text" autocomplete="off" placeholder="기록관-2026-1"></label>
@@ -770,7 +773,7 @@ a,button,summary,[role="button"]{touch-action:manipulation}
           <p class="agbar-t" id="r-status">검토서 — 후보가 없습니다</p>
           <p class="small" id="r-note">4번 표에서 법정 최소 미달·보존기간 만료 철을 먼저 만드세요.</p>
         </div>
-        <button type="button" id="r-doc" disabled>📋 재책정 검토서(.doc) 내려받기</button>
+        <button type="button" id="r-doc" disabled>재책정 검토서(.doc) 내려받기</button>
       </div>
       <div class="brow">
         <button type="button" class="ghost" id="r-auto">법정 최소 미달은 법정 기간으로 채우기</button>
@@ -782,7 +785,7 @@ a,button,summary,[role="button"]{touch-action:manipulation}
       <p class="srcs" id="src-r"></p>
     </div>
     <div class="tabpanel" id="panel-k" role="tabpanel" aria-labelledby="tab-k" hidden>
-      <p class="ask">🗂️ 기록물 인계인수·처분 사전점검 — “이 철, 지금 이관인가 폐기인가, 다섯 가지만 고르면”</p>
+      <p class="ask">기록물 인계인수·처분 사전점검 — “이 철, 지금 이관인가 폐기인가, 다섯 가지만 고르면”</p>
       <p class="small">기록물 유형 · 생산연도 · 보존기간 · 열람 빈도 · 분쟁·감사 여부를 <b>다섯 단계</b>로 고르면 곧바로 <b>적용 조문</b>(법 제27조·시행령 제26조·제43조①·②)과 <b>권고 처분</b>(이관·폐기·보류·재책정)을 내리고, <b>점검표 12항목 + 법령 근거 + 결재란</b>을 담은 <b>기록물 인계인수·처분 사전점검 체크리스트(A4 .doc)</b>로 내려받습니다. 판정은 이 페이지의 다른 탭과 같은 엔진(batch.js·transfer.js·rules.js)이 하고, 철 이름을 적으면 51종 법정 최소와도 대조합니다. 고른 답과 문서는 이 화면 안에만 있습니다(서버 전송 0바이트).</p>
       <div class="wiz" id="k-wiz">
         <div class="wiz-top">
@@ -822,17 +825,17 @@ a,button,summary,[role="button"]{touch-action:manipulation}
           <p class="agbar-t" id="k-status">체크리스트 — 다섯 문항을 고르면 내려받기가 열립니다</p>
           <p class="small" id="k-note">점검 대상 철 이름을 적으면 51종 법정 최소와도 대조합니다.</p>
         </div>
-        <button type="button" id="k-doc" disabled>🗂️ 사전점검 체크리스트(.doc) 내려받기</button>
+        <button type="button" id="k-doc" disabled>사전점검 체크리스트(.doc) 내려받기</button>
       </div>
       <div class="brow">
-        <button type="button" class="ghost" id="k-to-j">📋 10. 재책정 검토서로</button>
+        <button type="button" class="ghost" id="k-to-j">10. 재책정 검토서로</button>
         <span class="small">권고는 점검 결과입니다 — 폐기·이관 집행, 기록관리기준표 반영, 심의회 의결은 담당자가 합니다.</span>
       </div>
       <div class="agprev"><iframe id="k-preview" title="기록물 인계인수·처분 사전점검 체크리스트 A4 미리보기"></iframe></div>
       <p class="srcs" id="src-k"></p>
     </div>
     <div class="tabpanel" id="panel-v" role="tabpanel" aria-labelledby="tab-v" hidden>
-      <p class="ask">🏛️ 감사 대비 기록물 관리 실태 점검 — “우리 기관 유형에 걸리는 조문 항목과 증빙을 한 장에”</p>
+      <p class="ask">감사 대비 기록물 관리 실태 점검 — “우리 기관 유형에 걸리는 조문 항목과 증빙을 한 장에”</p>
       <p class="small"><b>중앙부처 · 지자체 · 공공기관·공기업</b> 중 하나를 고르면 그 유형에 걸리는 <b>법령 조문별 점검 항목</b>(보존기간 책정 적정성 · 폐기·평가 심의 절차 · 인계인수 · 비밀·비공개 관리 · 보존환경)을 내고, 이 페이지에서 방금 만든 <b>일괄 판정 결과·심의 의결서·재책정 검토서·처분 일정</b>을 그 항목의 증빙으로 묶어 <b>감사 대비 실태 점검표 &amp; 증빙 요약서(A4 .doc, 결재란 포함)</b>로 내려받습니다. 증빙이 화면에 없으면 ‘확인 필요’로 남기고 ‘적합’으로 적지 않습니다. 고른 유형과 문서는 이 화면 안에만 있습니다(서버 전송 0바이트).</p>
       <div class="presets" id="v-orgs" role="group" aria-label="기관 유형 고르기"></div>
       <p class="call" id="call-v"></p>
@@ -868,18 +871,18 @@ a,button,summary,[role="button"]{touch-action:manipulation}
           <p class="agbar-t" id="v-status">감사 대비 점검표 — 기관 유형을 고르면 내려받기가 열립니다</p>
           <p class="small" id="v-note">증빙은 이 페이지에서 만든 판정·의결·검토 결과와 기관 문서를 함께 붙입니다.</p>
         </div>
-        <button type="button" id="v-doc">🏛️ 실태 점검·증빙 요약서(.doc) 내려받기</button>
+        <button type="button" id="v-doc">실태 점검·증빙 요약서(.doc) 내려받기</button>
       </div>
       <div class="brow">
-        <button type="button" class="ghost" id="v-to-k">🗂️ 11. 사전점검으로</button>
-        <button type="button" class="ghost" id="v-to-h">📑 8. 의결서로</button>
+        <button type="button" class="ghost" id="v-to-k">11. 사전점검으로</button>
+        <button type="button" class="ghost" id="v-to-h">8. 의결서로</button>
         <span class="small">점검표는 담당자가 증빙을 붙이는 틀입니다 — 감사 지적을 예단하지 않고, 처분·공개의 최종 판단은 사람이 합니다.</span>
       </div>
       <div class="agprev"><iframe id="v-preview" title="감사 대비 기록물 관리 실태 점검표 A4 미리보기"></iframe></div>
       <p class="srcs" id="src-v"></p>
     </div>
     <div class="tabpanel" id="panel-t" role="tabpanel" aria-labelledby="tab-t" hidden>
-      <p class="ask">📈 다기관·연도별 처분 추이 — “우리 기관 유형은 해마다 무엇이 몰리나, 한 장으로”</p>
+      <p class="ask">다기관·연도별 처분 추이 — “우리 기관 유형은 해마다 무엇이 몰리나, 한 장으로”</p>
       <p class="small">「기관공통 단위과제 준칙」 1,329행 가운데 <b>기관 유형</b>을 고르면, 그 유형의 과제를 <b>생산연도 창</b>만큼 펼쳐(과제 하나 × 생산연도 하나 = 철 하나) 4번·5번과 같은 판정 엔진으로 <b>이관·폐기·보류</b>가 도래하는 해를 셉니다. 해마다의 <b>건수와 비율</b>을 기관 유형끼리 나란히 보고, <b>UTF-8 BOM CSV 비교표</b>와 <b>A4 평가심의 요약 리포트(.doc)</b>로 내려받습니다. 기관 유형과 문서는 이 화면 안에만 있습니다(서버 전송 0바이트).</p>
       <div class="presets" id="t-types" role="group" aria-label="기관 유형 고르기 — 여러 개를 함께 고를 수 있습니다"></div>
       <div class="bform tlform">
@@ -894,12 +897,12 @@ a,button,summary,[role="button"]{touch-action:manipulation}
         <div class="bar" id="t-bar" role="img" aria-label="표시 기간 이관·폐기·보류 비율"></div>
         <p class="tl-legend" id="t-legend"></p>
       </div>
-      <h3 class="sub">📊 기관 유형 비교 — 고른 유형의 표시 기간 합계</h3>
+      <h3 class="sub">기관 유형 비교 — 고른 유형의 표시 기간 합계</h3>
       <div class="scroll"><table class="stack tcmp" id="t-cmp">
         <thead><tr><th>기관 유형</th><th>준칙 과제</th><th>철(표본)</th><th>이관</th><th>이관 비율</th><th>폐기</th><th>폐기 비율</th><th>보류</th><th>보류 비율</th></tr></thead>
         <tbody id="t-cmpbody"></tbody>
       </table></div>
-      <h3 class="sub">📅 연도별 추이 — 한 줄이 한 해, 계는 그 해 도래 철 수</h3>
+      <h3 class="sub">연도별 추이 — 한 줄이 한 해, 계는 그 해 도래 철 수</h3>
       <div class="scroll"><table class="stack ttab" id="t-table">
         <thead><tr><th>연도</th><th>이관</th><th>이관 비율</th><th>폐기</th><th>폐기 비율</th><th>보류</th><th>보류 비율</th><th>계</th></tr></thead>
         <tbody id="t-body"></tbody>
@@ -918,12 +921,12 @@ a,button,summary,[role="button"]{touch-action:manipulation}
           <p class="agbar-t" id="t-status">요약 리포트 — 기관 유형을 고르면 내려받기가 열립니다</p>
           <p class="small" id="t-fname">표시 기간 2026~2035년 · 브라우저 안에서 만듭니다(서버 전송 0바이트).</p>
         </div>
-        <button type="button" id="t-doc">📈 평가심의 요약 리포트(.doc) 내려받기</button>
+        <button type="button" id="t-doc">평가심의 요약 리포트(.doc) 내려받기</button>
       </div>
       <div class="brow">
-        <button type="button" class="ghost" id="t-csv">📊 비교표 CSV(UTF-8 BOM) 내려받기</button>
-        <button type="button" class="ghost" id="t-to-e">📅 5. 처분 일정으로</button>
-        <button type="button" class="ghost" id="t-to-k">🗂️ 11. 사전점검으로</button>
+        <button type="button" class="ghost" id="t-csv">비교표 CSV(UTF-8 BOM) 내려받기</button>
+        <button type="button" class="ghost" id="t-to-e">5. 처분 일정으로</button>
+        <button type="button" class="ghost" id="t-to-k">11. 사전점검으로</button>
         <span class="small">‘폐기’는 보존기간 만료로 평가심의에 가는 철(폐기 또는 재책정)입니다 — 집행과 의결은 담당자와 심의회가 합니다.</span>
       </div>
       <div class="agprev"><iframe id="t-preview" title="기록물 처분 추이·평가심의 요약 리포트 A4 미리보기"></iframe></div>
@@ -932,7 +935,7 @@ a,button,summary,[role="button"]{touch-action:manipulation}
   </div>
   <div class="matrix" id="matrix">
     <div class="mhead">
-      <h3>📊 보존기간 × 처분구분 교차 매트릭스</h3>
+      <h3>보존기간 × 처분구분 교차 매트릭스</h3>
       <label class="picklbl" for="m-year">생산연도 가정<select id="m-year"></select></label>
     </div>
     <div class="scroll"><table class="mtx" id="m-table">
@@ -946,11 +949,11 @@ a,button,summary,[role="button"]{touch-action:manipulation}
   <div class="pkgbar" id="pkg" role="region" aria-label="처분·감사 통합 패키지(.zip) 내려받기" data-version="__VERSION__">
     <div class="pkgbar-top">
       <div class="pkgbar-h">
-        <h3>📦 처분·감사 통합 패키지 <span class="pkg-tag">ZIP · 무압축(store)</span></h3>
+        <h3>처분·감사 통합 패키지 <span class="pkg-tag">ZIP · 무압축(store)</span></h3>
         <p class="small">지금 화면의 조건 그대로 — 교차표·추이(CSV)와 통보서·재책정·사전점검·감사 점검표(A4 .doc)를 <b>파일 일곱 개</b>로 묶어 한 번에. 압축하지 않고(store) 파일 이름을 UTF-8로 적어 한글이 깨지지 않으며, 모두 이 브라우저 안에서 만들어 서버로 보내지 않습니다.</p>
       </div>
       <div class="pkgbar-a">
-        <button type="button" id="pkg-dl">📦 통합 패키지 내려받기(.zip)</button>
+        <button type="button" id="pkg-dl">통합 패키지 내려받기(.zip)</button>
       </div>
     </div>
     <p class="small" id="pkg-status" aria-live="polite">누르면 이 브라우저 안에서 만듭니다 — 서버로 보내는 바이트 0. 파일 일곱 개를 한 번에 묶습니다.</p>
@@ -1026,6 +1029,15 @@ a,button,summary,[role="button"]{touch-action:manipulation}
         <li><a href="https://github.com/changgi/archive-bm-tools">GitHub 저장소</a></li>
         <li><a href="https://github.com/changgi/archive-bm-tools/blob/main/docs/getting-started.md">처음 시작하기 문서</a></li>
         <li><a href="https://github.com/changgi/archive-bm-tools/blob/main/docs/faq.md">자주 묻는 질문</a></li>
+      </ul>
+    </div>
+    <div>
+      <p class="foot-h">기록관리 도구</p>
+      <ul class="foot-links">
+        <li><a href="https://archive-tools.archives.ai.kr/">archive-tools — 고문서 조사 MCP</a></li>
+        <li><a href="https://korea.archives.ai.kr/" data-xl="https://korea.archives.ai.kr/">korea-archive-mcp — 43채널 통합 검색</a></li>
+        <li><a href="https://changgi.archives.ai.kr/architecture.html" data-xl="https://changgi.archives.ai.kr/architecture.html">세 하네스 구조도 — 도판 3장</a></li>
+        <li><a href="https://changgi.archives.ai.kr/hub/" data-xl="https://changgi.archives.ai.kr/hub/">전시장 218점 — 제품군 허브</a></li>
       </ul>
     </div>
     <div>
@@ -1216,11 +1228,11 @@ function agBar(prefix,rows,sel){
   const sum=document.getElementById(prefix+'-pick-sum');
   if(sum)sum.textContent=`선택 ${n}건 / ${prefix==='b'?'전체':'표시'} ${rows.length}건`;
   document.getElementById(prefix+'-agtxt').textContent=n
-    ?`🏛️ 심의안건서 — ${n}건 (폐기·재책정 ${c.expire} · 이관 ${c.transfer} · 보류 ${c.hold})`
-    :'🏛️ 심의안건서 — 심의할 철을 고르세요';
+    ?`심의안건서 — ${n}건 (폐기·재책정 ${c.expire} · 이관 ${c.transfer} · 보류 ${c.hold})`
+    :'심의안건서 — 심의할 철을 고르세요';
   const btn=document.getElementById(prefix+'-agenda');
   btn.disabled=!n;
-  btn.textContent=n?`🏛️ 기록물평가심의회 심의안건서(.doc) 생성 — ${n}건`:'🏛️ 기록물평가심의회 심의안건서(.doc) 생성';
+  btn.textContent=n?`기록물평가심의회 심의안건서(.doc) 생성 — ${n}건`:'기록물평가심의회 심의안건서(.doc) 생성';
 }
 const pillCls=d=>d==='이관'?'keep':d==='평가심의'?'review':'hold';
 function bJudge(){return BJ().judgeBatch(BROW,{minima:DEMO.minima||[]})}
@@ -1417,12 +1429,12 @@ function initTimeline(){
     const r=drawTimeline();
     bDownload(`${name(r)}.doc`,BJ().timelineDocHTML(r,{date:r.today,org:'○○기관'}),'application/msword');
   });
-  // 📋 연간 기록물 이관·폐기 계획서 — 지금 화면의 처분 일정(이관·폐기·보류)과 법령 근거를 A4 .doc 한 부로
+  // 연간 기록물 이관·폐기 계획서 — 지금 화면의 처분 일정(이관·폐기·보류)과 법령 근거를 A4 .doc 한 부로
   document.getElementById('e-plan').addEventListener('click',()=>{
     const r=drawTimeline();
     const g=BJ().annualPlanGroups(r);
     bDownload(BJ().annualPlanFileName(r),BJ().annualPlanDocHTML(r,{date:todayKST(),org:AG.info.org,writer:AG.info.writer}),'application/msword');
-    document.getElementById('e-note').textContent+=` · 📋 연간 이관·폐기 계획서를 내려받았습니다 — 이관 ${fmt(g.transfer.length)} · 폐기 ${fmt(g.expire.length)} · 보류·연장 ${fmt(g.hold.length)}건. Word에서 기관명·결재란을 채우세요.`;
+    document.getElementById('e-note').textContent+=` · 연간 이관·폐기 계획서를 내려받았습니다 — 이관 ${fmt(g.transfer.length)} · 폐기 ${fmt(g.expire.length)} · 보류·연장 ${fmt(g.hold.length)}건. Word에서 기관명·결재란을 채우세요.`;
   });
   document.getElementById('e-csv').addEventListener('click',()=>{
     const r=drawTimeline();
@@ -1554,9 +1566,9 @@ function resStatus(res){
     :`파일 이름 ${BJ().resolutionFileName(res)} · 의결은 심의회의 것이고, 이 문서는 적은 결과를 옮겨 적은 초안입니다.`;
   const btn=document.getElementById('h-doc');
   btn.disabled=!res.complete;
-  btn.textContent=!c.계?'📑 심의 의결서(.doc) 내려받기'
-    :res.complete?`📑 심의 의결서(.doc) 내려받기 — ${c.계}건`
-    :`📑 심의 의결서(.doc) — 미정 ${c.미정}건을 먼저 고르세요`;
+  btn.textContent=!c.계?'심의 의결서(.doc) 내려받기'
+    :res.complete?`심의 의결서(.doc) 내려받기 — ${c.계}건`
+    :`심의 의결서(.doc) — 미정 ${c.미정}건을 먼저 고르세요`;
 }
 function drawResolution(){
   if(!window.BM_BATCH)return null;
@@ -1659,9 +1671,9 @@ function notStatus(n){
     :`파일 이름 ${BJ().notificationFileName(n)} · 확정된 결과만 담고, 집행은 통보 뒤 담당자가 합니다.`;
   const btn=document.getElementById('i-doc');
   btn.disabled=!n.complete;
-  btn.textContent=!c.계?'📨 결과 통보서(.doc) 내려받기'
-    :n.complete?`📨 결과 통보서(.doc) 내려받기 — ${c.계}건 · 부서 ${n.byDept.length}곳`
-    :`📨 결과 통보서(.doc) — 미정 ${c.미정}건을 먼저 고르세요`;
+  btn.textContent=!c.계?'결과 통보서(.doc) 내려받기'
+    :n.complete?`결과 통보서(.doc) 내려받기 — ${c.계}건 · 부서 ${n.byDept.length}곳`
+    :`결과 통보서(.doc) — 미정 ${c.미정}건을 먼저 고르세요`;
 }
 function drawNotification(){
   if(!window.BM_BATCH)return null;
@@ -1753,10 +1765,10 @@ function reStatus(res){
     :`파일 이름 ${BJ().rereviewFileName(res)} · 권고는 담당자 검토안이고, 결재·기준표 반영·심의회 의결은 사람이 합니다.`;
   const btn=document.getElementById('r-doc');
   btn.disabled=!res.complete;
-  btn.textContent=!c.계?'📋 재책정 검토서(.doc) 내려받기'
-    :res.complete?`📋 재책정 검토서(.doc) 내려받기 — 재책정 ${c.재책정}건`
-    :c.미달?`📋 재책정 검토서(.doc) — 법정 최소 미달 ${c.미달}건`
-    :`📋 재책정 검토서(.doc) — 사유 ${c.사유없음+c.비고없음}건을 먼저 고르세요`;
+  btn.textContent=!c.계?'재책정 검토서(.doc) 내려받기'
+    :res.complete?`재책정 검토서(.doc) 내려받기 — 재책정 ${c.재책정}건`
+    :c.미달?`재책정 검토서(.doc) — 법정 최소 미달 ${c.미달}건`
+    :`재책정 검토서(.doc) — 사유 ${c.사유없음+c.비고없음}건을 먼저 고르세요`;
 }
 function drawRereview(){
   if(!window.BM_BATCH)return null;
@@ -1907,8 +1919,8 @@ function kDrawPrecheck(){
     :`파일 이름 ${BJ().precheckFileName({date:todayKST()})} · 고른 답과 철 이름은 이 화면 안에만 있습니다.`;
   const btn=document.getElementById('k-doc');
   btn.disabled=!adv.answered;
-  btn.textContent=!adv.answered?'🗂️ 사전점검 체크리스트(.doc) — 문항을 먼저 고르세요'
-    :`🗂️ 사전점검 체크리스트(.doc) 내려받기 — 권고 ${adv.recommend}`;
+  btn.textContent=!adv.answered?'사전점검 체크리스트(.doc) — 문항을 먼저 고르세요'
+    :`사전점검 체크리스트(.doc) 내려받기 — 권고 ${adv.recommend}`;
   clearTimeout(KPrevTimer);
   KPrevTimer=setTimeout(()=>{const p=document.getElementById('k-preview');if(p)p.srcdoc=BJ().precheckDocHTML(kBuildRes())},200);
   return adv;
@@ -2002,7 +2014,7 @@ function vDraw(){
   document.getElementById('v-note').textContent=`파일 이름 ${BJ().surveyFileName(res)} · 증빙 ${ev.filter(e=>e.state==='있음'||e.state==='확정').length}건 연계 · 고른 유형과 문서는 이 화면 안에만 있습니다.`;
   const btn=document.getElementById('v-doc');
   btn.disabled=false;
-  btn.textContent=`🏛️ 실태 점검·증빙 요약서(.doc) 내려받기 — ${c.계}항목 · ${c.판정}`;
+  btn.textContent=`실태 점검·증빙 요약서(.doc) 내려받기 — ${c.계}항목 · ${c.판정}`;
   clearTimeout(vPrevTimer);
   vPrevTimer=setTimeout(()=>{const p=document.getElementById('v-preview');if(p)p.srcdoc=BJ().surveyDocHTML(res)},200);
   return res;
@@ -2032,7 +2044,7 @@ function initSurvey(open){
   document.getElementById('src-v').textContent='근거: 「공공기록물 관리에 관한 법률」 제11조·제13조①·제19조②③·제27조①·제27조의2①·제34조·제35조·제39조, 같은 법 시행령 제24조①·제25조·제26조·제31조·제31조의2·제32조·제40조·제42조①·제43조·제60조·제68조·제71조·제78조②·제79조⑤, 시행규칙 제31조·별표 14·제40조의2. 점검표는 담당자가 증빙을 붙이는 틀이고, 처분·공개의 최종 판단과 집행은 사람이 합니다. 문서는 브라우저 안에서만 만들어집니다(서버 전송 0바이트).';
   vDraw();
 }
-// 13. 📈 다기관·연도별 처분 추이 & 요약 리포트 — 준칙 1,329행을 기관유형별로 생산연도 창에 걸쳐 판정해
+// 13. 다기관·연도별 처분 추이 & 요약 리포트 — 준칙 1,329행을 기관유형별로 생산연도 창에 걸쳐 판정해
 //    해마다 이관·폐기·보류 건수와 비율을 센다. 판정은 4번·5번과 같은 엔진(batch.js judgeRow)이 하고,
 //    여기서는 그 답을 연도·기관유형으로 묶기만 한다(trend.js).
 const TSTATE={types:['중앙행정기관','지방자치단체','공공기관']};
@@ -2090,7 +2102,7 @@ function tDraw(){
   document.getElementById('call-t').textContent=`이 페이지 안에서 실행 · mcp/lib/trend.js trendRun(기관유형 ${res.types.length}종 · 준칙 ${fmt(res.sample.used)}과제 × 생산연도 ${res.from_year}~${res.to_year} = ${fmt(res.sample.records)}철) → ${res.base_year}~${res.last_year}년 · 판정은 batch.js judgeRow 그대로 · 기준일 ${res.today} (KST)`;
   document.getElementById('t-status').textContent=`요약 리포트 — ${res.base_year}~${res.last_year}년 이관 ${fmt(t.transfer)}(${p.transfer}%) · 폐기 ${fmt(t.expire)}(${p.expire}%) · 보류 ${fmt(t.hold)}(${p.hold}%)`;
   document.getElementById('t-fname').textContent=`파일 이름 ${BJ().trendFileName(res)} · 비교표 ${BJ().trendCSVName(res)} · 브라우저 안에서 만듭니다(서버 전송 0바이트).`;
-  document.getElementById('t-doc').textContent=`📈 평가심의 요약 리포트(.doc) 내려받기 — ${res.base_year}~${res.last_year}년 ${fmt(t.total)}철`;
+  document.getElementById('t-doc').textContent=`평가심의 요약 리포트(.doc) 내려받기 — ${res.base_year}~${res.last_year}년 ${fmt(t.total)}철`;
   document.getElementById('t-csv').disabled=!res.sample.records;
   clearTimeout(tPrevTimer);
   tPrevTimer=setTimeout(()=>{const pv=document.getElementById('t-preview');if(pv)pv.srcdoc=BJ().trendDocHTML(res,tDocOpts())},200);
@@ -2238,7 +2250,7 @@ function uCount(){
   csv.textContent=`CSV 내려받기 (${fmt(n)}행 · UTF-8 BOM)`;
   // 결재용 A4 1장 브리핑 — 지금 조건(UORG·UMYEAR·UQ·UPERIOD·UDISP) 그대로. 행이 없으면 잠근다.
   const bb=document.getElementById('u-brief'), be=document.getElementById('u-brief-en');
-  if(bb){bb.disabled=!n;bb.textContent='📄 한국어 .doc'}
+  if(bb){bb.disabled=!n;bb.textContent='한국어 .doc'}
   if(be){be.disabled=!n;be.textContent='English .doc'}
   const bs=document.getElementById('u-brief-status');
   if(bs)bs.textContent=n?`담길 조건 — ${bits.join(' · ')} · A4 1장 · Word·한글 호환 .doc(UTF-8 BOM) · 이 브라우저 안에서만 생성(서버 전송 0바이트)`:'0행 — 조건을 바꾸면 브리핑이 열립니다.';
@@ -2297,7 +2309,7 @@ function uDetail(r){
     `<button type="button" class="ghost" id="u-go-d">4. 다건 일괄 판정에 넣기</button>`+
     `<button type="button" class="ghost" id="u-close">닫기</button></div>${xhandHTML(r[4])}</div></td></tr>`;
 }
-// ── 📊 보존기간 × 처분구분 교차 매트릭스 — 판정 엔진(matrix.js disposeMatrix)을 그대로 돌려 칸을 채운다.
+// ── 보존기간 × 처분구분 교차 매트릭스 — 판정 엔진(matrix.js disposeMatrix)을 그대로 돌려 칸을 채운다.
 //    칸을 누르면 6번 탭의 보존기간 칩·처분구분 셀이 그 조건으로 서고, 단위과제 표가 그 조건으로 걸러진다.
 let MSEL={per:'',disp:''};
 function uRecompute(){
@@ -2373,18 +2385,18 @@ function uBrief(lang){
   const bs=document.getElementById('u-brief-status');
   if(bs)bs.textContent=`${name} 내려받음 — ${fmt(b.total)}행 · 이관 ${fmt(b.disp.transfer)} · 평가심의 ${fmt(b.disp.expire)} · 보류 ${fmt(b.disp.hold)} · A4 1장 · 외부 전송 0바이트. Word·한글에서 열어 기관명과 결재란을 채우세요.`;
 }
-/* ── 🔗 다른 기록관리 도구에서 ?q= 로 넘어온 질의 ──────────────────────────
+/* ── 다른 기록관리 도구에서 ?q= 로 넘어온 질의 ──────────────────────────
    계약(H2-b): ?q=<질의> · 파라미터가 없거나 깨져도 화면은 그대로 동작한다.
    법령 챗봇(archives-law-chatbot) · NARA-AI(nara-ai-project)에서 「보존기간 판정기」를 눌러 오면
    그 질의를 6번 탭(단위과제 검색)에 넣어 바로 찾고, 51종 법정 최소와도 맞대어 보여 준다. */
 const HANDOFF={law:'https://archives-law-chatbot.onrender.com/',nara:'https://nara-ai-project.archives.ai.kr/'};
 function handoffQ(){try{return ((new URLSearchParams(location.search).get('q')||'').replace(/\s+/g,' ').trim()).slice(0,120)}catch(e){return ''}}
-function handoffHref(base,q){try{const u=new URL(base);u.searchParams.set('q',String(q||'').slice(0,120));return u.href}catch(e){return base}}
+function handoffHref(base,q){try{const u=new URL(base);u.searchParams.set('q',String(q||'').slice(0,120));if(document.documentElement.lang==='en')u.searchParams.set('lang','en');return u.href}catch(e){return base}}
 function xhandHTML(q){
   const v=String(q||'').slice(0,120);
   return `<div class="xhand"><b>이어서 보기</b>`+
-    `<a href="${esc(handoffHref(HANDOFF.law,v))}" target="_blank" rel="noopener">⚖️ 관련 법령 챗봇에서 확인 ↗</a>`+
-    `<a class="alt" href="${esc(handoffHref(HANDOFF.nara,v))}" target="_blank" rel="noopener">🏛️ NARA 사례 검색 ↗</a></div>`;
+    `<a href="${esc(handoffHref(HANDOFF.law,v))}" target="_blank" rel="noopener">관련 법령 챗봇에서 확인 ↗</a>`+
+    `<a class="alt" href="${esc(handoffHref(HANDOFF.nara,v))}" target="_blank" rel="noopener">NARA 사례 검색 ↗</a></div>`;
 }
 /* 51종 법정 최소에서 질의와 맞는 조문 — 정규식(word)과 기록물명(what) 두 길로 찾는다 */
 function minimaHits(q,limit){
@@ -2425,7 +2437,7 @@ function initHandoff(open){
       `<div class="brow" style="margin:8px 0 0"><button type="button" id="recv-judge">이 보존기간(${esc(hits[0].per||'')})으로 폐기·이관 판정 →</button></div></div>`
     : (n ? '' : `<div class="hit"><p>법정 최소 51종(28개 법령)에는 이 질의에 바로 맞는 기록물명이 없습니다. 아래 표의 과제를 고르거나 법령 챗봇에 조문을 물어보세요.</p></div>`);
   box.hidden=false;
-  box.innerHTML=`<span class="k">🔗 이어받은 질의</span><span class="q">“${esc(q)}”</span>`+
+  box.innerHTML=`<span class="k">이어받은 질의</span><span class="q">“${esc(q)}”</span>`+
     `<p>${used
       ? `전체 문장으로는 0행이라 <b>“${esc(used)}”</b>로 다시 찾았습니다 — <b>${fmt(n)}행</b>. 표에서 <b>판정 →</b>을 누르면 그 과제의 보존기간으로 폐기·이관 일정을 계산합니다.`
       : (n
@@ -2440,7 +2452,7 @@ function initHandoff(open){
     `<p class="small">질의는 위 <b>키워드</b> 칸에서 직접 고쳐 쓸 수 있습니다.</p>`+
     xhandHTML(q);
   const note=document.getElementById('tab-link-note');
-  if(note)note.innerHTML=`🔗 이어받은 질의 <b>“${esc(q)}”</b> — 6번 탭에서 ${fmt(n)}행을 찾았습니다.`;
+  if(note)note.innerHTML=`이어받은 질의 <b>“${esc(q)}”</b> — 6번 탭에서 ${fmt(n)}행을 찾았습니다.`;
   const jb=document.getElementById('recv-judge');
   if(jb&&hits.length)jb.addEventListener('click',()=>{
     const h=hits[0];
@@ -2515,7 +2527,7 @@ function initUnits(open){
     `지문 sha256 <code>${esc(UNITS.sha)}</code> · 출처 국가기록원 기록물분류기준 공통업무 보존기간 준칙 · 후보이지 지정이 아니므로 단위과제 지정·보존기간 책정은 처리과와 기록관이 합니다(시행령 제26조②③)`;
   uApply();
 }
-// ── 📦 처분·감사 통합 패키지(.zip) — 무압축(store) ZIP을 브라우저 안에서 만든다 ──────────
+// ── 처분·감사 통합 패키지(.zip) — 무압축(store) ZIP을 브라우저 안에서 만든다 ──────────
 //   파일 7개: 00-안내.txt · 01 교차표 CSV · 02 연도별 추이 CSV · 03~06 A4 공문서(.doc).
 //   모두 UTF-8 BOM으로 적고, ZIP 항목 이름에는 UTF-8 플래그(0x0800)를 세운다 — 한글 파일명이 깨지지 않게.
 //   서버 호출 없음: 담는 값은 이 화면의 엔진(batch·matrix·trend·notification·rereview·precheck·survey)이 낸 답 그대로다.
@@ -2687,7 +2699,7 @@ async function pkgRun(){
   PKG_BUSY=true;
   const bar=document.getElementById('pkg'), btn=document.getElementById('pkg-dl'), st=document.getElementById('pkg-status');
   const label=btn.textContent;
-  bar.dataset.state='';btn.disabled=true;btn.textContent='📦 만드는 중…';
+  bar.dataset.state='';btn.disabled=true;btn.textContent='만드는 중…';
   st.textContent='교차표·추이·A4 문서 네 부를 브라우저 안에서 만듭니다 — 잠시만 기다려 주세요.';
   await new Promise(r=>setTimeout(r,40));
   try{
@@ -2787,6 +2799,7 @@ function initDemo(){
 initDemo();
 }
 </script>
+<script src="i18n.js" defer data-theme="dark"></script>
 <script src="https://changgi.archives.ai.kr/hub/hub-nav.js" data-group="g2" defer></script>
 </body>
 </html>
