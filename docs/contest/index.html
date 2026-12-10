@@ -12,22 +12,27 @@
 <meta property="og:description" content="법이 정한 보존기간을, 대화 한 줄로. 3D 인터랙티브 발표 · PPT 웹덱 · 기획서 · 5분 시연 대본.">
 <meta property="og:url" content="https://archive-bm-tools-web.archives.ai.kr/contest/">
 <meta property="og:image" content="https://archive-bm-tools-web.archives.ai.kr/contest/assets/og.jpg">
+<link rel="canonical" href="https://archive-bm-tools-web.archives.ai.kr/contest/">
+<meta property="og:site_name" content="archive-bm-tools">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230D1524'/%3E%3Ccircle cx='16' cy='16' r='6.5' fill='none' stroke='%23D1A94E' stroke-width='2.2'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" sizes="180x180" type="image/png" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
 <style>
   :root{
     --navy:#0D1524; --navy2:#111B2E; --navy3:#16233A;
     --cream:#F3EFE6; --mute:rgba(243,239,230,.72); --mute2:rgba(243,239,230,.62);
     --gold:#D1A94E; --gold2:#E8C87C; --red:#B4483C;
     --line:rgba(209,169,78,.24); --line2:rgba(243,239,230,.10);
-    --kr:"Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
+    --kr:"IBM Plex Sans KR","Pretendard","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,-apple-system,sans-serif;
     --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Noto Sans KR",monospace;
     --max:1120px;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
-  body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--kr);
+  body{margin:0;background:var(--navy);color:var(--cream);font-family:var(--kr);overflow-x:clip;
     -webkit-font-smoothing:antialiased;line-height:1.6;letter-spacing:-.01em}
   a{color:inherit}
   ::selection{background:rgba(209,169,78,.32)}
@@ -73,7 +78,7 @@
   .hero-copy{min-width:0}
   .kicker{display:inline-flex;align-items:center;gap:8px;margin:0 0 22px;
     font:500 11.5px/1 var(--mono);letter-spacing:.1em;color:var(--gold2);
-    border:1px solid var(--line);border-radius:999px;padding:9px 15px;background:rgba(13,21,36,.6)}
+    border:1px solid var(--line);border-radius:3px;padding:9px 15px;background:rgba(13,21,36,.6)}
   .kicker b{color:var(--cream);font-weight:600}
   h1{margin:0;font-size:clamp(32px,4.3vw,52px);line-height:1.12;letter-spacing:-.04em;font-weight:800;
     word-break:keep-all;overflow-wrap:break-word}
@@ -422,12 +427,12 @@ a,button,summary,[role="button"]{touch-action:manipulation}
       <p class="sub">발표자료와 별개로, 실제로 설치해 쓰는 분을 위한 안내 문서는 같은 저장소에 그대로 있습니다.</p>
       <div class="rule"></div>
       <div class="doclist">
-        <a href="../README.md"><b>📖 사용 안내 (목차)</b><span>처음 시작하기부터 순서대로</span></a>
-        <a href="../getting-started.md"><b>🚀 처음 시작하기</b><span>Python·Claude Code 설치 → 첫 결과 (30분)</span></a>
-        <a href="../skills.md"><b>🧰 스킬 45종 사용법</b><span>무엇을 시킬 수 있는지 찾아 읽기</span></a>
-        <a href="../calendar.md"><b>📅 연간 업무 달력</b><span>언제 무엇을 시키면 되는지</span></a>
-        <a href="../safety.md"><b>🔒 안전장치</b><span>무엇을 어떻게 막는지</span></a>
-        <a href="../faq.md"><b>❓ 자주 묻는 질문</b><span>막혔을 때</span></a>
+        <a href="../README.md"><b>사용 안내 (목차)</b><span>처음 시작하기부터 순서대로</span></a>
+        <a href="../getting-started.md"><b>처음 시작하기</b><span>Python·Claude Code 설치 → 첫 결과 (30분)</span></a>
+        <a href="../skills.md"><b>스킬 45종 사용법</b><span>무엇을 시킬 수 있는지 찾아 읽기</span></a>
+        <a href="../calendar.md"><b>연간 업무 달력</b><span>언제 무엇을 시키면 되는지</span></a>
+        <a href="../safety.md"><b>안전장치</b><span>무엇을 어떻게 막는지</span></a>
+        <a href="../faq.md"><b>자주 묻는 질문</b><span>막혔을 때</span></a>
       </div>
     </div>
   </section>
@@ -443,6 +448,8 @@ a,button,summary,[role="button"]{touch-action:manipulation}
           <li><a href="archive_bm_tools_3d_presentation.html">3D 발표</a></li>
           <li><a href="archive_bm_tools_presentation_deck.html">PPT 웹덱</a></li>
           <li><a href="https://github.com/changgi/archive-bm-tools">GitHub 저장소</a></li>
+          <li><a href="https://archive-tools.archives.ai.kr/">archive-tools — 고문서 조사 MCP</a></li>
+          <li><a href="https://korea.archives.ai.kr/">korea-archive-mcp — 43채널 검색</a></li>
         </ul>
       </div>
       <div>
@@ -460,6 +467,8 @@ a,button,summary,[role="button"]{touch-action:manipulation}
           <li><a href="mailto:chgsong@naver.com">chgsong@naver.com</a></li>
           <li><a href="https://github.com/changgi">github.com/changgi</a></li>
           <li><a href="https://changgi.archives.ai.kr">포트폴리오</a></li>
+          <li><a href="https://changgi.archives.ai.kr/architecture.html">세 하네스 구조도</a></li>
+          <li><a href="https://changgi.archives.ai.kr/hub/">전시장 218점</a></li>
         </ul>
         <p class="foot-note">2026 비 마이 에이전트(Be My Agent) 공모전 출품 · 참가자 송창기. 개인이 만든 도구이며 국가기록원의 공식 서비스가 아닙니다.</p>
       </div>

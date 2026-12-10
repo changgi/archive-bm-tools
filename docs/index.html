@@ -213,7 +213,8 @@ nav a:hover{background:var(--bg2)}
 
 /* ── 푸터 ─────────────────────────────────────────────── */
 footer{border-top:1px solid var(--line);background:var(--panel);padding-block:clamp(30px,4vw,48px) 22px}
-.foot3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px clamp(18px,4vw,44px)}
+.foot3{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px clamp(18px,3vw,36px)}
+  @media(max-width:980px){.foot3{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px clamp(18px,4vw,44px)}}
 .foot-h{margin:0 0 2px;font:700 12.5px/1.4 var(--font);letter-spacing:.06em;color:var(--mute)}
 .foot-links{list-style:none;margin:0;padding:0}
 .foot-links a{display:inline-flex;align-items:center;min-height:36px;min-width:44px;text-decoration:none;font-size:14px;
@@ -305,6 +306,7 @@ a,button,summary,[role="button"]{touch-action:manipulation}
       <a href="#sources">근거</a>
       <a href="promo/?pkg=1#pkg">통합 패키지</a>
       <a href="https://github.com/changgi/archive-bm-tools">GitHub ↗</a>
+      <a href="promo/?lang=en" hreflang="en" lang="en" title="English edition — one-click demo, 13 tabs">EN</a>
     </nav>
     <a class="topcta" href="promo/#demo">1클릭 체험</a>
   </div>
@@ -974,7 +976,7 @@ const GH = "https://github.com/changgi/archive-bm-tools/tree/main/plugins/record
     const bar=document.getElementById('recvFind');
     if (bar){
       bar.hidden=false;
-      bar.innerHTML='<span class="k">🔗 이어받은 질의</span><span class="q"></span>'+
+      bar.innerHTML='<span class="k">이어받은 질의</span><span class="q"></span>'+
         '<p>'+(n
           ? (used? '전체 문장으로는 0종이라 <b>“'+used.replace(/[&<>"]/g,'')+'”</b>로 다시 찾았습니다 — 스킬 <b>'+n+'종</b>.'
                  : '다른 기록관리 도구에서 넘어온 질의로 스킬 <b>'+n+'종</b>을 찾았습니다.')
@@ -1090,6 +1092,15 @@ const GH = "https://github.com/changgi/archive-bm-tools/tree/main/plugins/record
         </ul>
       </div>
       <div>
+        <p class="foot-h">기록관리 도구</p>
+        <ul class="foot-links">
+          <li><a href="https://archive-tools.archives.ai.kr/">archive-tools — 고문서 조사 MCP (도구 13종)</a></li>
+          <li><a href="https://korea.archives.ai.kr/">korea-archive-mcp — 43채널 통합 검색</a></li>
+          <li><a href="https://changgi.archives.ai.kr/architecture.html">세 하네스 구조도 — 도판 3장</a></li>
+          <li><a href="https://changgi.archives.ai.kr/hub/">전시장 218점 — 제품군 허브</a></li>
+        </ul>
+      </div>
+      <div>
         <p class="foot-h">자료 출처</p>
         <ul class="foot-links">
           <li><a href="https://www.law.go.kr/">법령정보센터 — 공공기록물법·시행령</a></li>
@@ -1111,7 +1122,7 @@ const GH = "https://github.com/changgi/archive-bm-tools/tree/main/plugins/record
     <p class="legal">
       <span>© 2026 Song Chang-gi</span>
       <span>records-skills v2.28.0</span>
-      <span>최종 갱신 2026-12-06</span>
+      <span>최종 갱신 2026-12-11</span>
       <a href="https://github.com/changgi/archive-bm-tools/blob/main/LICENSE">라이선스 MIT · 문서 CC BY 4.0</a>
     </p>
   </div>
