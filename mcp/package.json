@@ -15,7 +15,10 @@
     "test:brief": "node scripts/test-brief.mjs",
     "test:rules": "node scripts/test-rules.mjs",
     "promo": "node scripts/sync-promo-engine.mjs",
-    "promo:check": "node scripts/sync-promo-engine.mjs --check"
+    "promo:check": "node scripts/sync-promo-engine.mjs --check",
+    "semantic": "python3 scripts/z3_semantic_diff.py --all --artifact data/semantic-diff.json",
+    "graph": "python3 scripts/build_law_graph.py",
+    "test:semantic": "node scripts/test-semantic.mjs"
   },
   "dependencies": {
     "mcp-handler": "1.1.0",

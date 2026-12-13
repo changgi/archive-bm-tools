@@ -9,6 +9,7 @@ import {
   judgeBatch, MAX_ROWS,
 } from '../../../lib/bm.js';
 import { text, clamp, cut, oneLine, excerpt } from '../../../lib/text.js';
+import { report as semanticReport, presets as semanticPresets, ruleLabel } from '../../../lib/semantic.js';
 
 export const maxDuration = 60;
 export const preferredRegion = 'icn1';
@@ -21,7 +22,8 @@ const MINIMA = load().MIN;
 
 const TOOLS = [
   'retention_search', 'retention_row', 'retention_law', 'retention_compare', 'retention_delegation',
-  'retention_history', 'transfer_schedule', 'bm_batch_judge', 'standard_lookup', 'skill_catalog', 'bm_stats', 'health',
+  'retention_history', 'transfer_schedule', 'bm_batch_judge', 'standard_lookup', 'skill_catalog', 'bm_stats',
+  'law_semantic_diff', 'health',
 ];
 
 const nfmt = (n) => Number(n).toLocaleString('en-US');
@@ -446,6 +448,49 @@ const handler = createMcpHandler(
           + `※ 연혁은 저장소에 커밋된 ${nfmt(C.history)}판본입니다. 전체 1,414판본은 statutory_history.py로 law.go.kr에서 다시 만듭니다.`);
       });
 
+    // ── 13. 법령·기준표 개정 시 처분 판정 변화 ─────────────────────────
+    server.tool('law_semantic_diff',
+      '기록물관리법령·기준표가 바뀌면 어떤 기록물의 처분(이관·평가심의·보류)이 뒤집히는지 Z3로 증명한 결과를 보여 준다. 예: 이관 대상 기준 30년→20년이면 20년 보존 기록이 평가심의에서 이관으로 옮겨 간다. 가상 개정 실험이며 외부 전송 0바이트.',
+      {
+        preset: z.string().default('long_20y').describe('개정안 id. 예: long_20y(이관 30→20년) · legal_min_up(법정 최소 하한 10년) · classified_release(비밀 자동 보류 해제) · no_change(대조군)'),
+        rule: z.string().default('').describe('판정 갈래만 볼 때: D1_TRANSFER·D2_HOLD·D3_REVIEW 또는 이관·보류·평가심의'),
+        examples: z.number().int().min(0).max(3).default(2).describe('갈래마다 보여 줄 반례 수'),
+      },
+      async ({ preset, rule, examples }) => {
+        const r = semanticReport({ preset, rule, examples });
+        if (r.error) {
+          const list = semanticPresets().map((p) => `- ${p.id}: ${p.title}`).join('\n');
+          return text(`${r.error}\n\n${list}`);
+        }
+        const lines = [
+          `처분 판정 개정 영향 — ${r.preset}${r.title ? ` (${r.title})` : ''}`,
+          r.changes.length
+            ? `변경: ${r.changes.map((c) => `${c.key} ${c.from} → ${c.to}`).join(' · ')}`
+            : '변경: 없음(대조군 — 전 판정이 명세상 동등이어야 합니다)',
+          `결과: 판정 변화 ${r.counts['판정 변화'] || 0} · 명세상 동등 ${r.counts['명세상 동등'] || 0} · 검토 필요 ${r.counts['검토 필요'] || 0}`,
+          '',
+        ];
+        for (const x of r.rules) {
+          lines.push(`[${x.verdict}] ${x.decision} (${x.id})`);
+          if (x.verdict === '판정 변화') {
+            x.examples.forEach((e, i) => {
+              lines.push(`  ${i + 1}. ${Object.values(e.values).join(' · ')}`);
+              lines.push(`     개정 전 ${e.old} → 개정 후 ${e.new}  (${e.direction})`);
+            });
+          } else {
+            lines.push(`  ${x.note}`);
+          }
+          if (x.laws && x.laws.length) lines.push(`  근거: ${x.laws.join(' · ')}`);
+          lines.push('');
+        }
+        lines.push(
+          `■ 의존성 지도: 법령 ${r.graph.laws} · 조문·기준 ${r.graph.nodes}노드/${r.graph.edges}간선 · 판정 도구 ${r.graph.judging_tools}/${r.graph.tools}`,
+          `■ 증명: 로컬 Z3(z3-solver) · 외부 전송 0 bytes · sha256 ${r.sha256.slice(0, 16)}…`,
+          '※ 가상 개정 실험이며 실제 발의·시행을 전제하지 않습니다. 실제 처분 판정은 bm_batch_judge로 하고, 기준표 대조는 retention_compare로 먼저 확인하세요.',
+        );
+        return text(lines.join('\n'));
+      });
+
     // ── 12. 헬스체크 ───────────────────────────────────────────────────
     server.tool('health',
       '이 서버의 상태 — 프로토콜 · 도구 목록 · 데이터 지문 · 외부 의존 여부. 심사위원·모니터링용이며 언제나 같은 값이 나온다(외부 접속을 하지 않음).',
@@ -464,7 +509,7 @@ const handler = createMcpHandler(
       });
   },
   {
-    instructions: '공공기관 기록관리 담당자를 돕는 읽기 전용 커넥터입니다. (1) 법정 보존기간을 찾을 때는 retention_search → retention_row, 법령 하나를 통째로 볼 때는 retention_law를 씁니다. (2) 기관 기준표가 법보다 짧은지 볼 때는 retention_compare에 기록 이름과 기준표 기간을 넘깁니다 — 배열(items) 없이 name+period 한 건으로도 되고, preset="sample"은 예시 4행을 바로 대조합니다. (3) 항·호·단서와 아래 법령(시행령·시행규칙·고시)으로 넘어간 기간은 retention_delegation으로 근거 경로를 확인합니다. (4) 옛 기록의 생산 당시 기간은 retention_history를 씁니다. (5) 이관 기한은 transfer_schedule로 계산하고, 여러 철을 한 번에 다룰 때는 저장소의 transfer-schedule 스킬을 안내합니다. (6) 여러 건을 한 번에 판정할 때는 bm_batch_judge에 rows=[{title, retention, year, format?, agency?}]를 넘깁니다(최대 50건 — 요약 통계와 건별 판정·법령 근거·이관 기한). (7) 표준·지침·해외표준·KS는 standard_lookup, 스킬 45종은 skill_catalog로 찾습니다. (8) 답할 때는 데이터에 있는 법령명·조문·기간만 인용하고 새로 지어내지 마세요. 이 서버의 기준에 없는 법령은 "이 서버의 기준에 없다"고 밝히고 retention_search로 확인하라고 안내하세요. (9) 이 서버는 데이터만 읽고 기관 시스템에 쓰지 않습니다 — 실제 이관·폐기·공개 결정은 사람이 합니다.',
+    instructions: '공공기관 기록관리 담당자를 돕는 읽기 전용 커넥터입니다. (1) 법정 보존기간을 찾을 때는 retention_search → retention_row, 법령 하나를 통째로 볼 때는 retention_law를 씁니다. (2) 기관 기준표가 법보다 짧은지 볼 때는 retention_compare에 기록 이름과 기준표 기간을 넘깁니다 — 배열(items) 없이 name+period 한 건으로도 되고, preset="sample"은 예시 4행을 바로 대조합니다. (3) 항·호·단서와 아래 법령(시행령·시행규칙·고시)으로 넘어간 기간은 retention_delegation으로 근거 경로를 확인합니다. (4) 옛 기록의 생산 당시 기간은 retention_history를 씁니다. (5) 이관 기한은 transfer_schedule로 계산하고, 여러 철을 한 번에 다룰 때는 저장소의 transfer-schedule 스킬을 안내합니다. (6) 여러 건을 한 번에 판정할 때는 bm_batch_judge에 rows=[{title, retention, year, format?, agency?}]를 넘깁니다(최대 50건 — 요약 통계와 건별 판정·법령 근거·이관 기한). (7) 표준·지침·해외표준·KS는 standard_lookup, 스킬 45종은 skill_catalog로 찾습니다. (8) 법령·기준표를 바꾸면 어떤 기록물의 처분이 뒤집히는지 볼 때는 law_semantic_diff를 씁니다(개정안 id·판정 갈래·반례 수) — Z3 오프라인 증명 결과이며 실제 판정은 bm_batch_judge가 합니다. (9) 답할 때는 데이터에 있는 법령명·조문·기간만 인용하고 새로 지어내지 마세요. 이 서버의 기준에 없는 법령은 "이 서버의 기준에 없다"고 밝히고 retention_search로 확인하라고 안내하세요. (10) 이 서버는 데이터만 읽고 기관 시스템에 쓰지 않습니다 — 실제 이관·폐기·공개 결정은 사람이 합니다.',
   },
   { basePath: '/api' },
 );

@@ -19,7 +19,7 @@ const caps = client.getServerCapabilities();
 ok(`capabilities — tools=${!!caps?.tools}`);
 
 const { tools } = await client.listTools();
-tools.length === 12 ? ok(`tools/list ${tools.length}종`) : bad(`tools/list ${tools.length}종`);
+tools.length === 13 ? ok(`tools/list ${tools.length}종`) : bad(`tools/list ${tools.length}종`);
 
 const calls = [
   ['retention_search', { query: '진료기록부', limit: 3 }, '법정 보존기간 목록'],
@@ -36,6 +36,7 @@ const calls = [
   ] }, '■ 다건 일괄 판정'],
   ['standard_lookup', { query: 'OAIS', limit: 2 }, '해외표준'],
   ['skill_catalog', { query: '보존기간', limit: 2 }, '스킬'],
+  ['law_semantic_diff', { preset: 'long_20y', examples: 1 }, '이관'],
   ['bm_stats', {}, 'sha256'],
   ['health', {}, '데이터 지문'],
 ];

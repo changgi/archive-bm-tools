@@ -1,0 +1,8 @@
+{
+  "id": "no_change",
+  "title": "기준선 그대로 (동등성 증명 대조군)",
+  "kind": "control",
+  "why": "아무 값도 바꾸지 않은 대조군이다. 모든 판정이 '명세상 동등'이어야 한다.",
+  "basis": [],
+  "defaults": { "long_retention_years": 30, "classified_force_hold": 1, "legal_min_enforced": 1 }
+}

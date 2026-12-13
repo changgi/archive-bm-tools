@@ -10,7 +10,7 @@
 | 엔드포인트 | `POST https://archive-bm-tools.archives.ai.kr/api/mcp` (인증 없이 공개) |
 | 전송 | Streamable HTTP · **stateless**(세션 헤더 없음) · 프로토콜 `2025-06-18` |
 | 실행 리전 | 서울 `icn1` |
-| 도구 | **12종** — 모두 `readOnlyHint`·`idempotentHint`·`openWorldHint: true` |
+| 도구 | **13종** — 모두 `readOnlyHint`·`idempotentHint`·`openWorldHint: true` |
 | 응답 한도 | 24KB(UTF-8 경계에서 자르고 자른 사실을 알림) |
 | 외부 의존 | **없음** — 법령 사이트·API를 호출하지 않고 저장소에 커밋된 데이터만 읽는다 |
 | 재현성 | 같은 입력 → 같은 바이트 (데이터 생성물은 `build_dataset.py` 재실행 시 바이트 일치) |
@@ -30,6 +30,7 @@
 | `standard_lookup` | 국가기록포털 표준·지침·매뉴얼·KS·해외표준 대응표 | 해외표준 134 · KS 12 · NAK 33 |
 | `skill_catalog` | 기록관리 스킬 45종 · 업무 시나리오 8종 안내 | 스킬 45 · 시나리오 8 |
 | `bm_stats` | 데이터 규모·분포·sha256 지문 | — |
+| `law_semantic_diff` | 법령·기준표가 바뀌면 어떤 기록물의 처분이 뒤집히는지 **Z3 오프라인 증명** 결과(개정안·판정 갈래·반례) | `semantic-diff.json` · `law-graph.json` |
 | `health` | 프로토콜·도구 목록·외부 의존 여부 | — |
 
 > **이 서버가 하지 않는 일**: 기관 시스템에 쓰기, 실제 이관·폐기·공개 결정. 판단은 담당자가 합니다.

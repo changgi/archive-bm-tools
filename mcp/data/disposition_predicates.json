@@ -1,0 +1,62 @@
+{
+  "meta": {
+    "name": "처분 판정 형식 명세 — 보존기간·법정 최소·비밀기록물",
+    "version": "1.0.0",
+    "kind": "formal-spec",
+    "purpose": "archive-bm-tools 의 처분 판정(이관·평가심의·보류)을 Z3 가 다룰 수 있는 1차 논리 술어로 옮긴다. 기록물관리법령·기준표·시행령 부칙이 바뀌면 두 판본의 판정 차이를 SMT 로 비교해 '같은 기록물이 어느 처분으로 옮겨가는지'를 반례로 보여 준다.",
+    "granularity": "판정 결정(decision) 수준 — mcp/lib/batch.js judgeRow 의 판정 갈래(이관·평가심의·보류)와 같은 세 갈래를 쓴다. 기산일·연도 계산은 transfer.js 가 계속 담당한다.",
+    "basis": [
+      "공공기록물 관리에 관한 법률 제19조③(영구기록물관리기관 이관 대상) · 제27조①(평가심의)",
+      "같은 법 시행령 제26조③(기산일) · 제31조⑥(비치기록물) · 제43조①(평가심의)",
+      "같은 법 부칙 제16조①(비전자 2년) · 제17조①(종료연도+11) · 제19조(비밀기록물)",
+      "mcp/data/retention.json.gz — 법정 최소 기준 51종(28개 법령)",
+      "mcp/lib/batch.js · mcp/lib/rules.js — 실제 판정 갈래와 순위 대조"
+    ],
+    "note": "defaults·assumptions 는 개정안으로 덮어쓸 수 있다. 이 명세는 검증용이며, 화면·MCP 도구의 실제 판정은 계속 batch.js 가 한다.",
+    "external_send": "0 bytes — z3-solver 는 로컬 프로세스 안에서만 돈다."
+  },
+  "defaults": {
+    "long_retention_years": 30,
+    "legal_min_floor": 1,
+    "permanent_transfer_gap": 6,
+    "classified_force_hold": 1,
+    "legal_min_enforced": 1
+  },
+  "assumptions": {
+    "review_is_default": 1
+  },
+  "vars": {
+    "ret_years": { "type": "int", "min": 1, "max": 50, "unit": "년", "label": "보존기간" },
+    "legal_min": { "type": "int", "min": 1, "max": 50, "unit": "년", "label": "법정최소" },
+    "legal_none": { "type": "int", "min": 0, "max": 1, "unit": "0/1", "label": "최소기준없음" },
+    "permanent": { "type": "int", "min": 0, "max": 1, "unit": "0/1", "label": "영구" },
+    "quasi": { "type": "int", "min": 0, "max": 1, "unit": "0/1", "label": "준영구" },
+    "classified": { "type": "int", "min": 0, "max": 1, "unit": "0/1", "label": "비밀기록물" }
+  },
+  "rules": [
+    {
+      "id": "D1_TRANSFER",
+      "name": "이관 — 영구기록물관리기관으로",
+      "vars": ["ret_years", "legal_min", "legal_none", "permanent", "quasi", "classified"],
+      "predicate": "classified == 0 and legal_min_enforced == 1 and (legal_none == 1 or (ret_years >= legal_min and ret_years >= legal_min_floor)) and (permanent == 1 or quasi == 1 or ret_years >= long_retention_years)",
+      "laws": ["공공기록물법 제19조③", "시행령 제26조③", "부칙 제17조①"],
+      "amendment_hint": "이관 대상 기준(30년)을 20년으로 내리면 종전 평가심의로 가던 20년 기록이 이관으로 옮겨 간다."
+    },
+    {
+      "id": "D2_HOLD",
+      "name": "보류 — 비밀기록물·법정 최소 미달",
+      "vars": ["ret_years", "legal_min", "legal_none", "classified"],
+      "predicate": "(classified == 1 and classified_force_hold == 1) or (legal_min_enforced == 1 and legal_none == 0 and ret_years < legal_min) or (legal_min_enforced == 1 and legal_none == 0 and ret_years < legal_min_floor)",
+      "laws": ["공공기록물법 부칙 제19조", "시행령 제43조①"],
+      "amendment_hint": "법정 최소 기준을 강화하면 종전에 통과하던 기준표가 '미달'로 보류된다."
+    },
+    {
+      "id": "D3_REVIEW",
+      "name": "평가심의 — 폐기 또는 보존 재책정",
+      "vars": ["ret_years", "legal_min", "legal_none", "permanent", "quasi", "classified"],
+      "predicate": "classified == 0 and legal_min_enforced == 1 and (legal_none == 1 or (ret_years >= legal_min and ret_years >= legal_min_floor)) and not (permanent == 1 or quasi == 1 or ret_years >= long_retention_years)",
+      "laws": ["공공기록물법 제27조①", "시행령 제43조①"],
+      "amendment_hint": "이관 기준이 바뀌면 평가심의로 가던 기록이 통째로 이관으로 이동한다(판정 반전)."
+    }
+  ]
+}

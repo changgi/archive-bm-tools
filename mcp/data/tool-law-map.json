@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "name": "12개 도구 ↔ 기록물관리법령 의존성 지도",
+    "version": "1.0.0",
+    "note": "도구가 어떤 법령 조문에 매달려 판정하는지, 그리고 그 조문이 어떤 법정 최소 기준(51종)을 낳는지의 연결. 자료 조회 도구(standard_lookup·skill_catalog·bm_stats·health)는 법령 판정을 하지 않으므로 근거를 비워 둔다 — 없는 연결을 만들지 않는다.",
+    "source": "mcp/data/retention.json.gz 의 minimum 51행(28개 법령) · mcp/lib/batch.js·transfer.js 판정 갈래 · 공공기록물법 조문"
+  },
+  "tools": [
+    {
+      "id": "retention_search",
+      "role": "법정 보존기간 10,084건 검색",
+      "judges": false,
+      "laws": [],
+      "note": "검색 결과의 근거 법령·조문은 행마다 함께 돌려준다(자료 자체가 조문을 달고 있다)."
+    },
+    {
+      "id": "retention_row",
+      "role": "기준표 51종 중 한 행의 법정 최소 기준",
+      "judges": true,
+      "laws": ["공공기록물법 제27조①", "시행령 제43조①"],
+      "note": "51종 기준은 개별 법령(근로기준법·산업안전보건법 등 28개)에서 왔고, 대조 자체의 근거는 평가심의 조항이다."
+    },
+    {
+      "id": "retention_law",
+      "role": "법령별 조문 묶음 보기",
+      "judges": false,
+      "laws": [],
+      "note": "법령 원문 묶음 조회 — 판정 없음."
+    },
+    {
+      "id": "retention_compare",
+      "role": "기관 기준표 ↔ 법정 최소 대조",
+      "judges": true,
+      "laws": ["공공기록물법 제27조①", "시행령 제43조①"],
+      "note": "미달이면 '기준표를 먼저 고친 뒤 판정' — 처분 판정의 선행 조건이다."
+    },
+    {
+      "id": "retention_delegation",
+      "role": "위임 추적(법 → 시행령·고시)",
+      "judges": false,
+      "laws": ["공공기록물법 제19조③", "시행령 제26조③"],
+      "note": "기간을 법이 정하는지 시행령에 위임했는지 추적한다."
+    },
+    {
+      "id": "retention_history",
+      "role": "기준 연혁 216건",
+      "judges": false,
+      "laws": [],
+      "note": "연혁 비교 — 판정 없음."
+    },
+    {
+      "id": "transfer_schedule",
+      "role": "이관 일정 계산(기한·연장)",
+      "judges": true,
+      "laws": ["시행령 제26조③", "시행령 제31조⑥", "부칙 제16조①", "부칙 제17조①", "법 제14조의2"],
+      "note": "기산일·비전자 2년·영구 이관(종료연도+6/+11)·준기록관 미설치 연장."
+    },
+    {
+      "id": "bm_batch_judge",
+      "role": "다건 처분 판정(이관·평가심의·보류)",
+      "judges": true,
+      "laws": ["법 제19조③", "법 제27조①", "시행령 제43조①", "부칙 제19조"],
+      "note": "비밀기록물은 보존기간과 무관하게 보류 — 보호기간 말일 확인 전 확정하지 않는다."
+    },
+    {
+      "id": "standard_lookup",
+      "role": "표준 대응표 조회",
+      "judges": false,
+      "laws": [],
+      "note": "자료 조회 — 판정 없음."
+    },
+    {
+      "id": "skill_catalog",
+      "role": "기록관리 스킬 45종",
+      "judges": false,
+      "laws": [],
+      "note": "자료 조회 — 판정 없음."
+    },
+    {
+      "id": "bm_stats",
+      "role": "데이터 규모 통계",
+      "judges": false,
+      "laws": [],
+      "note": "자료 조회 — 판정 없음."
+    },
+    {
+      "id": "health",
+      "role": "서버 상태",
+      "judges": false,
+      "laws": [],
+      "note": "운영 확인 — 판정 없음."
+    },
+    {
+      "id": "law_semantic_diff",
+      "role": "법령·기준표 개정 시 처분 판정 변화·반례",
+      "judges": true,
+      "laws": ["법 제19조③", "법 제27조①", "부칙 제19조"],
+      "note": "Z3 로 오프라인 증명한 결과를 읽기 전용으로 제공한다(서버에서 z3 를 돌리지 않는다)."
+    }
+  ]
+}

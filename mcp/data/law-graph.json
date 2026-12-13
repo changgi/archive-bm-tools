@@ -1,0 +1,2194 @@
+{
+ "meta": {
+  "name": "기록물관리법령 ↔ 도구 의존성 그래프",
+  "version": "1.0.0",
+  "source": [
+   "data/retention.json.gz:minimum",
+   "data/tool-law-map.json"
+  ],
+  "tools": 13,
+  "standards": 51,
+  "laws": 30,
+  "articles": 43,
+  "external_send": "0 bytes"
+ },
+ "stats": {
+  "nodes": 137,
+  "edges": 130,
+  "cites": 15,
+  "yields": 63,
+  "judging_tools": 5
+ },
+ "nodes": [
+  {
+   "id": "LAW:개인정보의안전성확보조치기준(개인정보보호위원회고시)",
+   "kind": "law",
+   "label": "개인정보의 안전성 확보조치 기준(개인정보보호위원회고시)",
+   "article": null
+  },
+  {
+   "id": "LAW:개인정보의안전성확보조치기준(개인정보보호위원회고시):제5조",
+   "kind": "article",
+   "label": "제5조",
+   "law": "개인정보의 안전성 확보조치 기준(개인정보보호위원회고시)",
+   "article": "제5조"
+  },
+  {
+   "id": "LAW:개인정보의안전성확보조치기준(개인정보보호위원회고시):제8조",
+   "kind": "article",
+   "label": "제8조",
+   "law": "개인정보의 안전성 확보조치 기준(개인정보보호위원회고시)",
+   "article": "제8조"
+  },
+  {
+   "id": "LAW:공공기관의소방안전관리에관한규정",
+   "kind": "law",
+   "label": "공공기관의 소방안전관리에 관한 규정",
+   "article": null
+  },
+  {
+   "id": "LAW:공공기관의소방안전관리에관한규정:제14조",
+   "kind": "article",
+   "label": "제14조",
+   "law": "공공기관의 소방안전관리에 관한 규정",
+   "article": "제14조"
+  },
+  {
+   "id": "LAW:공공기록물법",
+   "kind": "law",
+   "label": "공공기록물 관리에 관한 법률",
+   "article": null
+  },
+  {
+   "id": "LAW:공공기록물법:부칙제16조①",
+   "kind": "article",
+   "label": "부칙제16조①",
+   "law": "공공기록물 관리에 관한 법률",
+   "article": "부칙제16조①"
+  },
+  {
+   "id": "LAW:공공기록물법:부칙제17조①",
+   "kind": "article",
+   "label": "부칙제17조①",
+   "law": "공공기록물 관리에 관한 법률",
+   "article": "부칙제17조①"
+  },
+  {
+   "id": "LAW:공공기록물법:부칙제19조",
+   "kind": "article",
+   "label": "부칙제19조",
+   "law": "공공기록물 관리에 관한 법률",
+   "article": "부칙제19조"
+  },
+  {
+   "id": "LAW:공공기록물법:제14조의2",
+   "kind": "article",
+   "label": "제14조의2",
+   "law": "공공기록물법",
+   "article": "제14조의2"
+  },
+  {
+   "id": "LAW:공공기록물법:제19조③",
+   "kind": "article",
+   "label": "제19조③",
+   "law": "공공기록물법",
+   "article": "제19조③"
+  },
+  {
+   "id": "LAW:공공기록물법:제27조①",
+   "kind": "article",
+   "label": "제27조①",
+   "law": "공공기록물법",
+   "article": "제27조①"
+  },
+  {
+   "id": "LAW:공공기록물법시행령",
+   "kind": "law",
+   "label": "공공기록물 관리에 관한 법률 시행령",
+   "article": null
+  },
+  {
+   "id": "LAW:공공기록물법시행령:제26조③",
+   "kind": "article",
+   "label": "제26조③",
+   "law": "공공기록물법시행령",
+   "article": "제26조③"
+  },
+  {
+   "id": "LAW:공공기록물법시행령:제31조⑥",
+   "kind": "article",
+   "label": "제31조⑥",
+   "law": "공공기록물법시행령",
+   "article": "제31조⑥"
+  },
+  {
+   "id": "LAW:공공기록물법시행령:제43조①",
+   "kind": "article",
+   "label": "제43조①",
+   "law": "공공기록물법시행령",
+   "article": "제43조①"
+  },
+  {
+   "id": "LAW:공무원제안규정",
+   "kind": "law",
+   "label": "공무원 제안 규정",
+   "article": null
+  },
+  {
+   "id": "LAW:공무원제안규정:제23조",
+   "kind": "article",
+   "label": "제23조",
+   "law": "공무원 제안 규정",
+   "article": "제23조"
+  },
+  {
+   "id": "LAW:공직자윤리법시행령",
+   "kind": "law",
+   "label": "공직자윤리법 시행령",
+   "article": null
+  },
+  {
+   "id": "LAW:공직자윤리법시행령:제36조의3",
+   "kind": "article",
+   "label": "제36조의3",
+   "law": "공직자윤리법 시행령",
+   "article": "제36조의3"
+  },
+  {
+   "id": "LAW:국세기본법",
+   "kind": "law",
+   "label": "국세기본법",
+   "article": null
+  },
+  {
+   "id": "LAW:국세기본법:제85조의3",
+   "kind": "article",
+   "label": "제85조의3",
+   "law": "국세기본법",
+   "article": "제85조의3"
+  },
+  {
+   "id": "LAW:근로기준법",
+   "kind": "law",
+   "label": "근로기준법",
+   "article": null
+  },
+  {
+   "id": "LAW:근로기준법:시행령 제22조",
+   "kind": "article",
+   "label": "시행령 제22조",
+   "law": "근로기준법",
+   "article": "시행령 제22조"
+  },
+  {
+   "id": "LAW:근로기준법:제42조",
+   "kind": "article",
+   "label": "제42조",
+   "law": "근로기준법",
+   "article": "제42조"
+  },
+  {
+   "id": "LAW:보조금관리에관한법률",
+   "kind": "law",
+   "label": "보조금 관리에 관한 법률",
+   "article": null
+  },
+  {
+   "id": "LAW:보조금관리에관한법률:제26조의5",
+   "kind": "article",
+   "label": "제26조의5",
+   "law": "보조금 관리에 관한 법률",
+   "article": "제26조의5"
+  },
+  {
+   "id": "LAW:보조금관리에관한법률시행령",
+   "kind": "law",
+   "label": "보조금 관리에 관한 법률 시행령",
+   "article": null
+  },
+  {
+   "id": "LAW:보조금관리에관한법률시행령:제10조의2",
+   "kind": "article",
+   "label": "제10조의2",
+   "law": "보조금 관리에 관한 법률 시행령",
+   "article": "제10조의2"
+  },
+  {
+   "id": "LAW:보조금관리에관한법률시행령:제25조",
+   "kind": "article",
+   "label": "제25조",
+   "law": "보조금 관리에 관한 법률 시행령",
+   "article": "제25조"
+  },
+  {
+   "id": "LAW:사학기관재무ㆍ회계규칙",
+   "kind": "law",
+   "label": "사학기관 재무ㆍ회계 규칙",
+   "article": null
+  },
+  {
+   "id": "LAW:사학기관재무ㆍ회계규칙:제53조의2",
+   "kind": "article",
+   "label": "제53조의2",
+   "law": "사학기관 재무ㆍ회계 규칙",
+   "article": "제53조의2"
+  },
+  {
+   "id": "LAW:사회보장급여의이용ㆍ제공및수급권자발굴에관한법률",
+   "kind": "law",
+   "label": "사회보장급여의 이용ㆍ제공 및 수급권자 발굴에 관한 법률",
+   "article": null
+  },
+  {
+   "id": "LAW:사회보장급여의이용ㆍ제공및수급권자발굴에관한법률:제34조",
+   "kind": "article",
+   "label": "제34조",
+   "law": "사회보장급여의 이용ㆍ제공 및 수급권자 발굴에 관한 법률",
+   "article": "제34조"
+  },
+  {
+   "id": "LAW:산업안전보건법",
+   "kind": "law",
+   "label": "산업안전보건법",
+   "article": null
+  },
+  {
+   "id": "LAW:산업안전보건법:제164조",
+   "kind": "article",
+   "label": "제164조",
+   "law": "산업안전보건법",
+   "article": "제164조"
+  },
+  {
+   "id": "LAW:산업안전보건법:제241조",
+   "kind": "article",
+   "label": "제241조",
+   "law": "산업안전보건법",
+   "article": "제241조"
+  },
+  {
+   "id": "LAW:소방시설설치및관리에관한법률시행규칙",
+   "kind": "law",
+   "label": "소방시설 설치 및 관리에 관한 법률 시행규칙",
+   "article": null
+  },
+  {
+   "id": "LAW:소방시설설치및관리에관한법률시행규칙:제23조",
+   "kind": "article",
+   "label": "제23조",
+   "law": "소방시설 설치 및 관리에 관한 법률 시행규칙",
+   "article": "제23조"
+  },
+  {
+   "id": "LAW:수도법시행규칙",
+   "kind": "law",
+   "label": "수도법 시행규칙",
+   "article": null
+  },
+  {
+   "id": "LAW:수도법시행규칙:제22조의6",
+   "kind": "article",
+   "label": "제22조의6",
+   "law": "수도법 시행규칙",
+   "article": "제22조의6"
+  },
+  {
+   "id": "LAW:실내공기질관리법",
+   "kind": "law",
+   "label": "실내공기질 관리법",
+   "article": null
+  },
+  {
+   "id": "LAW:실내공기질관리법:제11조",
+   "kind": "article",
+   "label": "제11조",
+   "law": "실내공기질 관리법",
+   "article": "제11조"
+  },
+  {
+   "id": "LAW:실내공기질관리법:제12조",
+   "kind": "article",
+   "label": "제12조",
+   "law": "실내공기질 관리법",
+   "article": "제12조"
+  },
+  {
+   "id": "LAW:영유아보육법",
+   "kind": "law",
+   "label": "영유아보육법",
+   "article": null
+  },
+  {
+   "id": "LAW:영유아보육법:제15조의4",
+   "kind": "article",
+   "label": "제15조의4",
+   "law": "영유아보육법",
+   "article": "제15조의4"
+  },
+  {
+   "id": "LAW:영유아보육법시행규칙",
+   "kind": "law",
+   "label": "영유아보육법 시행규칙",
+   "article": null
+  },
+  {
+   "id": "LAW:영유아보육법시행규칙:제9조의7",
+   "kind": "article",
+   "label": "제9조의7",
+   "law": "영유아보육법 시행규칙",
+   "article": "제9조의7"
+  },
+  {
+   "id": "LAW:의료법시행규칙",
+   "kind": "law",
+   "label": "의료법 시행규칙",
+   "article": null
+  },
+  {
+   "id": "LAW:의료법시행규칙:제15조",
+   "kind": "article",
+   "label": "제15조",
+   "law": "의료법 시행규칙",
+   "article": "제15조"
+  },
+  {
+   "id": "LAW:자연재해대책법시행령",
+   "kind": "law",
+   "label": "자연재해대책법 시행령",
+   "article": null
+  },
+  {
+   "id": "LAW:자연재해대책법시행령:제33조의3",
+   "kind": "article",
+   "label": "제33조의3",
+   "law": "자연재해대책법 시행령",
+   "article": "제33조의3"
+  },
+  {
+   "id": "LAW:장애인고용촉진및직업재활법",
+   "kind": "law",
+   "label": "장애인고용촉진 및 직업재활법",
+   "article": null
+  },
+  {
+   "id": "LAW:장애인고용촉진및직업재활법:제5조의2",
+   "kind": "article",
+   "label": "제5조의2",
+   "law": "장애인고용촉진 및 직업재활법",
+   "article": "제5조의2"
+  },
+  {
+   "id": "LAW:장애인복지법",
+   "kind": "law",
+   "label": "장애인복지법",
+   "article": null
+  },
+  {
+   "id": "LAW:장애인복지법:제25조의2",
+   "kind": "article",
+   "label": "제25조의2",
+   "law": "장애인복지법",
+   "article": "제25조의2"
+  },
+  {
+   "id": "LAW:재난및안전관리기본법시행령",
+   "kind": "law",
+   "label": "재난 및 안전관리 기본법 시행령",
+   "article": null
+  },
+  {
+   "id": "LAW:재난및안전관리기본법시행령:제76조",
+   "kind": "article",
+   "label": "제76조",
+   "law": "재난 및 안전관리 기본법 시행령",
+   "article": "제76조"
+  },
+  {
+   "id": "LAW:전기안전관리법시행규칙",
+   "kind": "law",
+   "label": "전기안전관리법 시행규칙",
+   "article": null
+  },
+  {
+   "id": "LAW:전기안전관리법시행규칙:제19조",
+   "kind": "article",
+   "label": "제19조",
+   "law": "전기안전관리법 시행규칙",
+   "article": "제19조"
+  },
+  {
+   "id": "LAW:지방자치단체보조금관리에관한법률",
+   "kind": "law",
+   "label": "지방자치단체 보조금 관리에 관한 법률",
+   "article": null
+  },
+  {
+   "id": "LAW:지방자치단체보조금관리에관한법률:제16조",
+   "kind": "article",
+   "label": "제16조",
+   "law": "지방자치단체 보조금 관리에 관한 법률",
+   "article": "제16조"
+  },
+  {
+   "id": "LAW:지방자치단체보조금관리에관한법률:제28조의5",
+   "kind": "article",
+   "label": "제28조의5",
+   "law": "지방자치단체 보조금 관리에 관한 법률",
+   "article": "제28조의5"
+  },
+  {
+   "id": "LAW:지역보건법",
+   "kind": "law",
+   "label": "지역보건법",
+   "article": null
+  },
+  {
+   "id": "LAW:지역보건법:제22조",
+   "kind": "article",
+   "label": "제22조",
+   "law": "지역보건법",
+   "article": "제22조"
+  },
+  {
+   "id": "LAW:폐기물관리법",
+   "kind": "law",
+   "label": "폐기물관리법",
+   "article": null
+  },
+  {
+   "id": "LAW:폐기물관리법:제36조",
+   "kind": "article",
+   "label": "제36조",
+   "law": "폐기물관리법",
+   "article": "제36조"
+  },
+  {
+   "id": "LAW:학교급식법시행규칙",
+   "kind": "law",
+   "label": "학교급식법 시행규칙",
+   "article": null
+  },
+  {
+   "id": "LAW:학교급식법시행규칙:제7조",
+   "kind": "article",
+   "label": "제7조",
+   "law": "학교급식법 시행규칙",
+   "article": "제7조"
+  },
+  {
+   "id": "LAW:화재의예방및안전관리에관한법률시행규칙",
+   "kind": "law",
+   "label": "화재의 예방 및 안전관리에 관한 법률 시행규칙",
+   "article": null
+  },
+  {
+   "id": "LAW:화재의예방및안전관리에관한법률시행규칙:제36조",
+   "kind": "article",
+   "label": "제36조",
+   "law": "화재의 예방 및 안전관리에 관한 법률 시행규칙",
+   "article": "제36조"
+  },
+  {
+   "id": "LAW:화학물질관리법",
+   "kind": "law",
+   "label": "화학물질관리법",
+   "article": null
+  },
+  {
+   "id": "LAW:화학물질관리법:제26조",
+   "kind": "article",
+   "label": "제26조",
+   "law": "화학물질관리법",
+   "article": "제26조"
+  },
+  {
+   "id": "STD:01",
+   "kind": "standard",
+   "label": "근로자 명부",
+   "article": null,
+   "period": "3년",
+   "law": "근로기준법",
+   "art": "제42조·시행령 제22조②1호",
+   "effective": "2026. 10. 8.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:02",
+   "kind": "standard",
+   "label": "근로계약서",
+   "article": null,
+   "period": "3년",
+   "law": "근로기준법",
+   "art": "제42조·시행령 제22조①1호",
+   "effective": "2026. 10. 8.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:03",
+   "kind": "standard",
+   "label": "임금대장",
+   "article": null,
+   "period": "3년",
+   "law": "근로기준법",
+   "art": "제42조·시행령 제22조①2호",
+   "effective": "2026. 10. 8.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:04",
+   "kind": "standard",
+   "label": "임금의 결정·지급방법과 임금계산 기초 서류",
+   "article": null,
+   "period": "3년",
+   "law": "근로기준법",
+   "art": "제42조·시행령 제22조①3호",
+   "effective": "2026. 10. 8.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:05",
+   "kind": "standard",
+   "label": "고용·해고·퇴직 서류",
+   "article": null,
+   "period": "3년",
+   "law": "근로기준법",
+   "art": "제42조·시행령 제22조①4호",
+   "effective": "2026. 10. 8.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:06",
+   "kind": "standard",
+   "label": "승급·감급 서류",
+   "article": null,
+   "period": "3년",
+   "law": "근로기준법",
+   "art": "제42조·시행령 제22조①5호",
+   "effective": "2026. 10. 8.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:07",
+   "kind": "standard",
+   "label": "휴가 서류",
+   "article": null,
+   "period": "3년",
+   "law": "근로기준법",
+   "art": "제42조·시행령 제22조①6호",
+   "effective": "2026. 10. 8.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:08",
+   "kind": "standard",
+   "label": "근로시간·휴일 등 서면 합의 서류",
+   "article": null,
+   "period": "3년",
+   "law": "근로기준법",
+   "art": "제42조·시행령 제22조①8호",
+   "effective": "2026. 10. 8.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:09",
+   "kind": "standard",
+   "label": "안전보건관리책임자·안전관리자·보건관리자·산업보건의 선임 서류",
+   "article": null,
+   "period": "3년",
+   "law": "산업안전보건법",
+   "art": "제164조①1호",
+   "effective": "2026. 10. 27.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:10",
+   "kind": "standard",
+   "label": "산업안전보건위원회·노사협의체 회의록",
+   "article": null,
+   "period": "2년",
+   "law": "산업안전보건법",
+   "art": "제164조①2호",
+   "effective": "2026. 10. 27.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:11",
+   "kind": "standard",
+   "label": "산업재해 발생 원인 등 기록",
+   "article": null,
+   "period": "3년",
+   "law": "산업안전보건법",
+   "art": "제164조①4호",
+   "effective": "2026. 10. 27.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:12",
+   "kind": "standard",
+   "label": "화학물질 유해성·위험성 조사 서류",
+   "article": null,
+   "period": "3년",
+   "law": "산업안전보건법",
+   "art": "제164조①5호",
+   "effective": "2026. 10. 27.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:13",
+   "kind": "standard",
+   "label": "작업환경측정 결과",
+   "article": null,
+   "period": "5년",
+   "law": "산업안전보건법",
+   "art": "제164조①6호·시행규칙 제241조①",
+   "effective": "2026. 8. 1.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:14",
+   "kind": "standard",
+   "label": "건강진단 결과표",
+   "article": null,
+   "period": "5년",
+   "law": "산업안전보건법",
+   "art": "제164조①7호·시행규칙 제241조②",
+   "effective": "2026. 8. 1.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:15",
+   "kind": "standard",
+   "label": "기관석면조사 결과",
+   "article": null,
+   "period": "3년",
+   "law": "산업안전보건법",
+   "art": "제164조③",
+   "effective": "2026. 10. 27.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:16",
+   "kind": "standard",
+   "label": "거래 장부와 증거서류",
+   "article": null,
+   "period": "5년",
+   "law": "국세기본법",
+   "art": "제85조의3②",
+   "effective": "2026. 10. 2.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:17",
+   "kind": "standard",
+   "label": "소방시설등 자체점검 실시결과 보고서(점검표 포함)",
+   "article": null,
+   "period": "2년",
+   "law": "소방시설 설치 및 관리에 관한 법률 시행규칙",
+   "art": "제23조④",
+   "effective": "2026. 10. 19.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:18",
+   "kind": "standard",
+   "label": "환자 명부",
+   "article": null,
+   "period": "5년",
+   "law": "의료법 시행규칙",
+   "art": "제15조①1호",
+   "effective": "2026. 6. 12.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:19",
+   "kind": "standard",
+   "label": "진료기록부",
+   "article": null,
+   "period": "10년",
+   "law": "의료법 시행규칙",
+   "art": "제15조①2호",
+   "effective": "2026. 6. 12.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:20",
+   "kind": "standard",
+   "label": "처방전",
+   "article": null,
+   "period": "2년",
+   "law": "의료법 시행규칙",
+   "art": "제15조①3호",
+   "effective": "2026. 6. 12.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:21",
+   "kind": "standard",
+   "label": "수술기록",
+   "article": null,
+   "period": "10년",
+   "law": "의료법 시행규칙",
+   "art": "제15조①4호",
+   "effective": "2026. 6. 12.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:22",
+   "kind": "standard",
+   "label": "검사내용 및 검사소견기록",
+   "article": null,
+   "period": "5년",
+   "law": "의료법 시행규칙",
+   "art": "제15조①5호",
+   "effective": "2026. 6. 12.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:23",
+   "kind": "standard",
+   "label": "방사선 사진(영상물 포함) 및 그 소견서",
+   "article": null,
+   "period": "5년",
+   "law": "의료법 시행규칙",
+   "art": "제15조①6호",
+   "effective": "2026. 6. 12.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:24",
+   "kind": "standard",
+   "label": "간호기록부",
+   "article": null,
+   "period": "5년",
+   "law": "의료법 시행규칙",
+   "art": "제15조①7호",
+   "effective": "2026. 6. 12.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:25",
+   "kind": "standard",
+   "label": "조산기록부",
+   "article": null,
+   "period": "5년",
+   "law": "의료법 시행규칙",
+   "art": "제15조①8호",
+   "effective": "2026. 6. 12.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:26",
+   "kind": "standard",
+   "label": "진단서 등의 부본(진단서·사망진단서·시체검안서)",
+   "article": null,
+   "period": "3년",
+   "law": "의료법 시행규칙",
+   "art": "제15조①9호",
+   "effective": "2026. 6. 12.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:27",
+   "kind": "standard",
+   "label": "장애인 인식개선교육 실시 관련 자료",
+   "article": null,
+   "period": "3년",
+   "law": "장애인복지법",
+   "art": "제25조의2②",
+   "effective": "2026. 10. 2.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:28",
+   "kind": "standard",
+   "label": "직장 내 장애인 인식개선 교육 실시 관련 자료",
+   "article": null,
+   "period": "3년",
+   "law": "장애인고용촉진 및 직업재활법",
+   "art": "제5조의2③",
+   "effective": "2026. 5. 12.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:29",
+   "kind": "standard",
+   "label": "개인정보처리시스템 접속기록",
+   "article": null,
+   "period": "1년",
+   "law": "개인정보의 안전성 확보조치 기준(개인정보보호위원회고시)",
+   "art": "제8조①",
+   "effective": "2026. 7. 1.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:30",
+   "kind": "standard",
+   "label": "접근 권한 부여·변경·말소 내역",
+   "article": null,
+   "period": "3년",
+   "law": "개인정보의 안전성 확보조치 기준(개인정보보호위원회고시)",
+   "art": "제5조③",
+   "effective": "2026. 7. 1.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:31",
+   "kind": "standard",
+   "label": "재난상황의 기록",
+   "article": null,
+   "period": "5년",
+   "law": "재난 및 안전관리 기본법 시행령",
+   "art": "제76조②",
+   "effective": "2026. 11. 12.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:32",
+   "kind": "standard",
+   "label": "재해대장",
+   "article": null,
+   "period": "5년",
+   "law": "자연재해대책법 시행령",
+   "art": "제33조의3②",
+   "effective": "2026. 2. 1.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:33",
+   "kind": "standard",
+   "label": "재산등록·변동신고·심사 관련 제출 자료",
+   "article": null,
+   "period": "10년",
+   "law": "공직자윤리법 시행령",
+   "art": "제36조의3",
+   "effective": "2026. 10. 2.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:34",
+   "kind": "standard",
+   "label": "채택되지 않은 공무원제안",
+   "article": null,
+   "period": "2년",
+   "law": "공무원 제안 규정",
+   "art": "제23조",
+   "effective": "2025. 10. 1.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:35",
+   "kind": "standard",
+   "label": "다중이용시설 실내공기질 측정결과",
+   "article": null,
+   "period": "10년",
+   "law": "실내공기질 관리법",
+   "art": "제12조①·시행규칙 제11조⑥",
+   "effective": "2026. 3. 26.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:36",
+   "kind": "standard",
+   "label": "어린이집 폐쇄회로 텔레비전 영상정보",
+   "article": null,
+   "period": "60일",
+   "law": "영유아보육법",
+   "art": "제15조의4③",
+   "effective": "2026. 11. 20.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:37",
+   "kind": "standard",
+   "label": "영상정보 열람대장",
+   "article": null,
+   "period": "3년",
+   "law": "영유아보육법 시행규칙",
+   "art": "제9조의7②",
+   "effective": "2026. 11. 20.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:38",
+   "kind": "standard",
+   "label": "학교법인·사립학교 장부와 증빙서류",
+   "article": null,
+   "period": "5년",
+   "law": "사학기관 재무ㆍ회계 규칙",
+   "art": "제53조의2①",
+   "effective": "2025. 7. 19.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:39",
+   "kind": "standard",
+   "label": "국고보조사업 수행 관련 자료(계산서·증거서류·설명 서류)",
+   "article": null,
+   "period": "5년",
+   "law": "보조금 관리에 관한 법률 시행령",
+   "art": "제10조의2(법 제25조③)",
+   "effective": "2026. 8. 25.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:40",
+   "kind": "standard",
+   "label": "지방보조사업 수행 관련 자료",
+   "article": null,
+   "period": "5년",
+   "law": "지방자치단체 보조금 관리에 관한 법률",
+   "art": "제16조③",
+   "effective": "2026. 10. 20.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:41",
+   "kind": "standard",
+   "label": "사회보장정보(보장기관이 처리한 정보)",
+   "article": null,
+   "period": "5년",
+   "law": "사회보장급여의 이용ㆍ제공 및 수급권자 발굴에 관한 법률",
+   "art": "제34조",
+   "effective": "2026. 10. 8.",
+   "nature": "지나면 파기(상한)"
+  },
+  {
+   "id": "STD:42",
+   "kind": "standard",
+   "label": "보조금관리정보",
+   "article": null,
+   "period": "5년",
+   "law": "보조금 관리에 관한 법률",
+   "art": "제26조의5①",
+   "effective": "2026. 6. 2.",
+   "nature": "지나면 파기(상한)"
+  },
+  {
+   "id": "STD:43",
+   "kind": "standard",
+   "label": "지방보조금관리정보",
+   "article": null,
+   "period": "5년",
+   "law": "지방자치단체 보조금 관리에 관한 법률",
+   "art": "제28조의5①",
+   "effective": "2026. 10. 20.",
+   "nature": "지나면 파기(상한)"
+  },
+  {
+   "id": "STD:44",
+   "kind": "standard",
+   "label": "지역보건의료 업무로 제공받은 자료·정보",
+   "article": null,
+   "period": "5년",
+   "law": "지역보건법",
+   "art": "제22조③",
+   "effective": "2025. 6. 21.",
+   "nature": "지나면 파기(상한)"
+  },
+  {
+   "id": "STD:45",
+   "kind": "standard",
+   "label": "소방훈련·교육 기록",
+   "article": null,
+   "period": "2년",
+   "law": "공공기관의 소방안전관리에 관한 규정",
+   "art": "제14조③",
+   "effective": "2022. 12. 1.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:46",
+   "kind": "standard",
+   "label": "소방훈련·교육 실시 결과 기록부",
+   "article": null,
+   "period": "2년",
+   "law": "화재의 예방 및 안전관리에 관한 법률 시행규칙",
+   "art": "제36조④",
+   "effective": "2026. 7. 1.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:47",
+   "kind": "standard",
+   "label": "학교급식일지·식재료 검수일지·거래명세표",
+   "article": null,
+   "period": "3년",
+   "law": "학교급식법 시행규칙",
+   "art": "제7조①2호",
+   "effective": "2021. 6. 30.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:48",
+   "kind": "standard",
+   "label": "전기안전점검 결과 기록",
+   "article": null,
+   "period": "3년",
+   "law": "전기안전관리법 시행규칙",
+   "art": "제19조",
+   "effective": "2026. 9. 18.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:49",
+   "kind": "standard",
+   "label": "저수조 청소·위생점검·수질검사 결과 기록",
+   "article": null,
+   "period": "2년",
+   "law": "수도법 시행규칙",
+   "art": "제22조의6",
+   "effective": "2026. 7. 1.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:50",
+   "kind": "standard",
+   "label": "폐기물 장부(발생·배출·처리상황)",
+   "article": null,
+   "period": "3년",
+   "law": "폐기물관리법",
+   "art": "제36조①",
+   "effective": "2026. 11. 12.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "STD:51",
+   "kind": "standard",
+   "label": "유해화학물질 취급시설 자체점검 결과",
+   "article": null,
+   "period": "5년",
+   "law": "화학물질관리법",
+   "art": "제26조①",
+   "effective": "2026. 10. 8.",
+   "nature": "최소 보존"
+  },
+  {
+   "id": "TOOL:bm_batch_judge",
+   "kind": "tool",
+   "label": "bm_batch_judge",
+   "article": null,
+   "role": "다건 처분 판정(이관·평가심의·보류)",
+   "judges": true
+  },
+  {
+   "id": "TOOL:bm_stats",
+   "kind": "tool",
+   "label": "bm_stats",
+   "article": null,
+   "role": "데이터 규모 통계",
+   "judges": false
+  },
+  {
+   "id": "TOOL:health",
+   "kind": "tool",
+   "label": "health",
+   "article": null,
+   "role": "서버 상태",
+   "judges": false
+  },
+  {
+   "id": "TOOL:law_semantic_diff",
+   "kind": "tool",
+   "label": "law_semantic_diff",
+   "article": null,
+   "role": "법령·기준표 개정 시 처분 판정 변화·반례",
+   "judges": true
+  },
+  {
+   "id": "TOOL:retention_compare",
+   "kind": "tool",
+   "label": "retention_compare",
+   "article": null,
+   "role": "기관 기준표 ↔ 법정 최소 대조",
+   "judges": true
+  },
+  {
+   "id": "TOOL:retention_delegation",
+   "kind": "tool",
+   "label": "retention_delegation",
+   "article": null,
+   "role": "위임 추적(법 → 시행령·고시)",
+   "judges": false
+  },
+  {
+   "id": "TOOL:retention_history",
+   "kind": "tool",
+   "label": "retention_history",
+   "article": null,
+   "role": "기준 연혁 216건",
+   "judges": false
+  },
+  {
+   "id": "TOOL:retention_law",
+   "kind": "tool",
+   "label": "retention_law",
+   "article": null,
+   "role": "법령별 조문 묶음 보기",
+   "judges": false
+  },
+  {
+   "id": "TOOL:retention_row",
+   "kind": "tool",
+   "label": "retention_row",
+   "article": null,
+   "role": "기준표 51종 중 한 행의 법정 최소 기준",
+   "judges": true
+  },
+  {
+   "id": "TOOL:retention_search",
+   "kind": "tool",
+   "label": "retention_search",
+   "article": null,
+   "role": "법정 보존기간 10,084건 검색",
+   "judges": false
+  },
+  {
+   "id": "TOOL:skill_catalog",
+   "kind": "tool",
+   "label": "skill_catalog",
+   "article": null,
+   "role": "기록관리 스킬 45종",
+   "judges": false
+  },
+  {
+   "id": "TOOL:standard_lookup",
+   "kind": "tool",
+   "label": "standard_lookup",
+   "article": null,
+   "role": "표준 대응표 조회",
+   "judges": false
+  },
+  {
+   "id": "TOOL:transfer_schedule",
+   "kind": "tool",
+   "label": "transfer_schedule",
+   "article": null,
+   "role": "이관 일정 계산(기한·연장)",
+   "judges": true
+  }
+ ],
+ "edges": [
+  {
+   "from": "LAW:근로기준법",
+   "to": "STD:01",
+   "kind": "defines",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법:제42조",
+   "to": "STD:01",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법:시행령 제22조",
+   "to": "STD:01",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법",
+   "to": "STD:02",
+   "kind": "defines",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법:제42조",
+   "to": "STD:02",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법:시행령 제22조",
+   "to": "STD:02",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법",
+   "to": "STD:03",
+   "kind": "defines",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법:제42조",
+   "to": "STD:03",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법:시행령 제22조",
+   "to": "STD:03",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법",
+   "to": "STD:04",
+   "kind": "defines",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법:제42조",
+   "to": "STD:04",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법:시행령 제22조",
+   "to": "STD:04",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법",
+   "to": "STD:05",
+   "kind": "defines",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법:제42조",
+   "to": "STD:05",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법:시행령 제22조",
+   "to": "STD:05",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법",
+   "to": "STD:06",
+   "kind": "defines",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법:제42조",
+   "to": "STD:06",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법:시행령 제22조",
+   "to": "STD:06",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법",
+   "to": "STD:07",
+   "kind": "defines",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법:제42조",
+   "to": "STD:07",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법:시행령 제22조",
+   "to": "STD:07",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법",
+   "to": "STD:08",
+   "kind": "defines",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법:제42조",
+   "to": "STD:08",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:근로기준법:시행령 제22조",
+   "to": "STD:08",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:산업안전보건법",
+   "to": "STD:09",
+   "kind": "defines",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:산업안전보건법:제164조",
+   "to": "STD:09",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:산업안전보건법",
+   "to": "STD:10",
+   "kind": "defines",
+   "label": "2년"
+  },
+  {
+   "from": "LAW:산업안전보건법:제164조",
+   "to": "STD:10",
+   "kind": "yields",
+   "label": "2년"
+  },
+  {
+   "from": "LAW:산업안전보건법",
+   "to": "STD:11",
+   "kind": "defines",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:산업안전보건법:제164조",
+   "to": "STD:11",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:산업안전보건법",
+   "to": "STD:12",
+   "kind": "defines",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:산업안전보건법:제164조",
+   "to": "STD:12",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:산업안전보건법",
+   "to": "STD:13",
+   "kind": "defines",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:산업안전보건법:제164조",
+   "to": "STD:13",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:산업안전보건법:제241조",
+   "to": "STD:13",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:산업안전보건법",
+   "to": "STD:14",
+   "kind": "defines",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:산업안전보건법:제164조",
+   "to": "STD:14",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:산업안전보건법:제241조",
+   "to": "STD:14",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:산업안전보건법",
+   "to": "STD:15",
+   "kind": "defines",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:산업안전보건법:제164조",
+   "to": "STD:15",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:국세기본법",
+   "to": "STD:16",
+   "kind": "defines",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:국세기본법:제85조의3",
+   "to": "STD:16",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:소방시설설치및관리에관한법률시행규칙",
+   "to": "STD:17",
+   "kind": "defines",
+   "label": "2년"
+  },
+  {
+   "from": "LAW:소방시설설치및관리에관한법률시행규칙:제23조",
+   "to": "STD:17",
+   "kind": "yields",
+   "label": "2년"
+  },
+  {
+   "from": "LAW:의료법시행규칙",
+   "to": "STD:18",
+   "kind": "defines",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:의료법시행규칙:제15조",
+   "to": "STD:18",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:의료법시행규칙",
+   "to": "STD:19",
+   "kind": "defines",
+   "label": "10년"
+  },
+  {
+   "from": "LAW:의료법시행규칙:제15조",
+   "to": "STD:19",
+   "kind": "yields",
+   "label": "10년"
+  },
+  {
+   "from": "LAW:의료법시행규칙",
+   "to": "STD:20",
+   "kind": "defines",
+   "label": "2년"
+  },
+  {
+   "from": "LAW:의료법시행규칙:제15조",
+   "to": "STD:20",
+   "kind": "yields",
+   "label": "2년"
+  },
+  {
+   "from": "LAW:의료법시행규칙",
+   "to": "STD:21",
+   "kind": "defines",
+   "label": "10년"
+  },
+  {
+   "from": "LAW:의료법시행규칙:제15조",
+   "to": "STD:21",
+   "kind": "yields",
+   "label": "10년"
+  },
+  {
+   "from": "LAW:의료법시행규칙",
+   "to": "STD:22",
+   "kind": "defines",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:의료법시행규칙:제15조",
+   "to": "STD:22",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:의료법시행규칙",
+   "to": "STD:23",
+   "kind": "defines",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:의료법시행규칙:제15조",
+   "to": "STD:23",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:의료법시행규칙",
+   "to": "STD:24",
+   "kind": "defines",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:의료법시행규칙:제15조",
+   "to": "STD:24",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:의료법시행규칙",
+   "to": "STD:25",
+   "kind": "defines",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:의료법시행규칙:제15조",
+   "to": "STD:25",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:의료법시행규칙",
+   "to": "STD:26",
+   "kind": "defines",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:의료법시행규칙:제15조",
+   "to": "STD:26",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:장애인복지법",
+   "to": "STD:27",
+   "kind": "defines",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:장애인복지법:제25조의2",
+   "to": "STD:27",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:장애인고용촉진및직업재활법",
+   "to": "STD:28",
+   "kind": "defines",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:장애인고용촉진및직업재활법:제5조의2",
+   "to": "STD:28",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:개인정보의안전성확보조치기준(개인정보보호위원회고시)",
+   "to": "STD:29",
+   "kind": "defines",
+   "label": "1년"
+  },
+  {
+   "from": "LAW:개인정보의안전성확보조치기준(개인정보보호위원회고시):제8조",
+   "to": "STD:29",
+   "kind": "yields",
+   "label": "1년"
+  },
+  {
+   "from": "LAW:개인정보의안전성확보조치기준(개인정보보호위원회고시)",
+   "to": "STD:30",
+   "kind": "defines",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:개인정보의안전성확보조치기준(개인정보보호위원회고시):제5조",
+   "to": "STD:30",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:재난및안전관리기본법시행령",
+   "to": "STD:31",
+   "kind": "defines",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:재난및안전관리기본법시행령:제76조",
+   "to": "STD:31",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:자연재해대책법시행령",
+   "to": "STD:32",
+   "kind": "defines",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:자연재해대책법시행령:제33조의3",
+   "to": "STD:32",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:공직자윤리법시행령",
+   "to": "STD:33",
+   "kind": "defines",
+   "label": "10년"
+  },
+  {
+   "from": "LAW:공직자윤리법시행령:제36조의3",
+   "to": "STD:33",
+   "kind": "yields",
+   "label": "10년"
+  },
+  {
+   "from": "LAW:공무원제안규정",
+   "to": "STD:34",
+   "kind": "defines",
+   "label": "2년"
+  },
+  {
+   "from": "LAW:공무원제안규정:제23조",
+   "to": "STD:34",
+   "kind": "yields",
+   "label": "2년"
+  },
+  {
+   "from": "LAW:실내공기질관리법",
+   "to": "STD:35",
+   "kind": "defines",
+   "label": "10년"
+  },
+  {
+   "from": "LAW:실내공기질관리법:제12조",
+   "to": "STD:35",
+   "kind": "yields",
+   "label": "10년"
+  },
+  {
+   "from": "LAW:실내공기질관리법:제11조",
+   "to": "STD:35",
+   "kind": "yields",
+   "label": "10년"
+  },
+  {
+   "from": "LAW:영유아보육법",
+   "to": "STD:36",
+   "kind": "defines",
+   "label": "60일"
+  },
+  {
+   "from": "LAW:영유아보육법:제15조의4",
+   "to": "STD:36",
+   "kind": "yields",
+   "label": "60일"
+  },
+  {
+   "from": "LAW:영유아보육법시행규칙",
+   "to": "STD:37",
+   "kind": "defines",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:영유아보육법시행규칙:제9조의7",
+   "to": "STD:37",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:사학기관재무ㆍ회계규칙",
+   "to": "STD:38",
+   "kind": "defines",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:사학기관재무ㆍ회계규칙:제53조의2",
+   "to": "STD:38",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:보조금관리에관한법률시행령",
+   "to": "STD:39",
+   "kind": "defines",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:보조금관리에관한법률시행령:제10조의2",
+   "to": "STD:39",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:보조금관리에관한법률시행령:제25조",
+   "to": "STD:39",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:지방자치단체보조금관리에관한법률",
+   "to": "STD:40",
+   "kind": "defines",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:지방자치단체보조금관리에관한법률:제16조",
+   "to": "STD:40",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:사회보장급여의이용ㆍ제공및수급권자발굴에관한법률",
+   "to": "STD:41",
+   "kind": "defines",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:사회보장급여의이용ㆍ제공및수급권자발굴에관한법률:제34조",
+   "to": "STD:41",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:보조금관리에관한법률",
+   "to": "STD:42",
+   "kind": "defines",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:보조금관리에관한법률:제26조의5",
+   "to": "STD:42",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:지방자치단체보조금관리에관한법률",
+   "to": "STD:43",
+   "kind": "defines",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:지방자치단체보조금관리에관한법률:제28조의5",
+   "to": "STD:43",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:지역보건법",
+   "to": "STD:44",
+   "kind": "defines",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:지역보건법:제22조",
+   "to": "STD:44",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:공공기관의소방안전관리에관한규정",
+   "to": "STD:45",
+   "kind": "defines",
+   "label": "2년"
+  },
+  {
+   "from": "LAW:공공기관의소방안전관리에관한규정:제14조",
+   "to": "STD:45",
+   "kind": "yields",
+   "label": "2년"
+  },
+  {
+   "from": "LAW:화재의예방및안전관리에관한법률시행규칙",
+   "to": "STD:46",
+   "kind": "defines",
+   "label": "2년"
+  },
+  {
+   "from": "LAW:화재의예방및안전관리에관한법률시행규칙:제36조",
+   "to": "STD:46",
+   "kind": "yields",
+   "label": "2년"
+  },
+  {
+   "from": "LAW:학교급식법시행규칙",
+   "to": "STD:47",
+   "kind": "defines",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:학교급식법시행규칙:제7조",
+   "to": "STD:47",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:전기안전관리법시행규칙",
+   "to": "STD:48",
+   "kind": "defines",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:전기안전관리법시행규칙:제19조",
+   "to": "STD:48",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:수도법시행규칙",
+   "to": "STD:49",
+   "kind": "defines",
+   "label": "2년"
+  },
+  {
+   "from": "LAW:수도법시행규칙:제22조의6",
+   "to": "STD:49",
+   "kind": "yields",
+   "label": "2년"
+  },
+  {
+   "from": "LAW:폐기물관리법",
+   "to": "STD:50",
+   "kind": "defines",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:폐기물관리법:제36조",
+   "to": "STD:50",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:화학물질관리법",
+   "to": "STD:51",
+   "kind": "defines",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:화학물질관리법:제26조",
+   "to": "STD:51",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:공공기록물법",
+   "to": "LAW:공공기록물법시행령",
+   "kind": "delegates",
+   "label": "시행령 위임"
+  },
+  {
+   "from": "TOOL:retention_row",
+   "to": "LAW:공공기록물법시행령:제43조①",
+   "kind": "cites",
+   "label": "시행령 제43조①"
+  },
+  {
+   "from": "TOOL:retention_compare",
+   "to": "LAW:공공기록물법시행령:제43조①",
+   "kind": "cites",
+   "label": "시행령 제43조①"
+  },
+  {
+   "from": "TOOL:retention_delegation",
+   "to": "LAW:공공기록물법시행령:제26조③",
+   "kind": "cites",
+   "label": "시행령 제26조③"
+  },
+  {
+   "from": "TOOL:transfer_schedule",
+   "to": "LAW:공공기록물법시행령:제26조③",
+   "kind": "cites",
+   "label": "시행령 제26조③"
+  },
+  {
+   "from": "TOOL:transfer_schedule",
+   "to": "LAW:공공기록물법시행령:제31조⑥",
+   "kind": "cites",
+   "label": "시행령 제31조⑥"
+  },
+  {
+   "from": "TOOL:transfer_schedule",
+   "to": "LAW:공공기록물법:부칙제16조①",
+   "kind": "cites",
+   "label": "부칙 제16조①"
+  },
+  {
+   "from": "TOOL:transfer_schedule",
+   "to": "LAW:공공기록물법:부칙제17조①",
+   "kind": "cites",
+   "label": "부칙 제17조①"
+  },
+  {
+   "from": "TOOL:transfer_schedule",
+   "to": "LAW:공공기록물법:제14조의2",
+   "kind": "cites",
+   "label": "법 제14조의2"
+  },
+  {
+   "from": "TOOL:bm_batch_judge",
+   "to": "LAW:공공기록물법:제19조③",
+   "kind": "cites",
+   "label": "법 제19조③"
+  },
+  {
+   "from": "TOOL:bm_batch_judge",
+   "to": "LAW:공공기록물법:제27조①",
+   "kind": "cites",
+   "label": "법 제27조①"
+  },
+  {
+   "from": "TOOL:bm_batch_judge",
+   "to": "LAW:공공기록물법시행령:제43조①",
+   "kind": "cites",
+   "label": "시행령 제43조①"
+  },
+  {
+   "from": "TOOL:bm_batch_judge",
+   "to": "LAW:공공기록물법:부칙제19조",
+   "kind": "cites",
+   "label": "부칙 제19조"
+  },
+  {
+   "from": "TOOL:law_semantic_diff",
+   "to": "LAW:공공기록물법:제19조③",
+   "kind": "cites",
+   "label": "법 제19조③"
+  },
+  {
+   "from": "TOOL:law_semantic_diff",
+   "to": "LAW:공공기록물법:제27조①",
+   "kind": "cites",
+   "label": "법 제27조①"
+  },
+  {
+   "from": "TOOL:law_semantic_diff",
+   "to": "LAW:공공기록물법:부칙제19조",
+   "kind": "cites",
+   "label": "부칙 제19조"
+  }
+ ],
+ "impact": {
+  "LAW:근로기준법:제42조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:근로기준법:시행령 제22조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:산업안전보건법:제164조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:산업안전보건법:제241조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:국세기본법:제85조의3": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:소방시설설치및관리에관한법률시행규칙:제23조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:의료법시행규칙:제15조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:장애인복지법:제25조의2": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:장애인고용촉진및직업재활법:제5조의2": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:개인정보의안전성확보조치기준(개인정보보호위원회고시):제8조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:개인정보의안전성확보조치기준(개인정보보호위원회고시):제5조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:재난및안전관리기본법시행령:제76조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:자연재해대책법시행령:제33조의3": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:공직자윤리법시행령:제36조의3": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:공무원제안규정:제23조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:실내공기질관리법:제12조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:실내공기질관리법:제11조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:영유아보육법:제15조의4": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:영유아보육법시행규칙:제9조의7": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:사학기관재무ㆍ회계규칙:제53조의2": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:보조금관리에관한법률시행령:제10조의2": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:보조금관리에관한법률시행령:제25조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:지방자치단체보조금관리에관한법률:제16조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:사회보장급여의이용ㆍ제공및수급권자발굴에관한법률:제34조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:보조금관리에관한법률:제26조의5": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:지방자치단체보조금관리에관한법률:제28조의5": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:지역보건법:제22조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:공공기관의소방안전관리에관한규정:제14조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:화재의예방및안전관리에관한법률시행규칙:제36조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:학교급식법시행규칙:제7조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:전기안전관리법시행규칙:제19조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:수도법시행규칙:제22조의6": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:폐기물관리법:제36조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:화학물질관리법:제26조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:공공기록물법시행령:제43조①": {
+   "tools": [
+    "bm_batch_judge",
+    "retention_compare",
+    "retention_row"
+   ],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:공공기록물법시행령:제26조③": {
+   "tools": [
+    "retention_delegation",
+    "transfer_schedule"
+   ],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:공공기록물법시행령:제31조⑥": {
+   "tools": [
+    "transfer_schedule"
+   ],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:공공기록물법:부칙제16조①": {
+   "tools": [
+    "transfer_schedule"
+   ],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:공공기록물법:부칙제17조①": {
+   "tools": [
+    "transfer_schedule"
+   ],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:공공기록물법:제14조의2": {
+   "tools": [
+    "transfer_schedule"
+   ],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:공공기록물법:제19조③": {
+   "tools": [
+    "bm_batch_judge",
+    "law_semantic_diff"
+   ],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:공공기록물법:제27조①": {
+   "tools": [
+    "bm_batch_judge",
+    "law_semantic_diff"
+   ],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:공공기록물법:부칙제19조": {
+   "tools": [
+    "bm_batch_judge",
+    "law_semantic_diff"
+   ],
+   "standards": [],
+   "upstream": []
+  }
+ },
+ "sha256": "5e4adb68792f8cff74a87778476754aa5c7f0ab75dc21b88d9714824f6a0b2fd"
+}

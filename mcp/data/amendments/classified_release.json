@@ -1,0 +1,8 @@
+{
+  "id": "classified_release",
+  "title": "비밀기록물 자동 보류 해제 (가상 개정 — 위험 대조군)",
+  "kind": "defaults-amendment",
+  "why": "비밀기록물을 자동 보류하지 않으면 보호기간이 남은 기록이 이관·평가심의로 넘어간다. 규정을 풀었을 때 무엇이 새는지 보여 주는 위험 대조군이다.",
+  "basis": ["공공기록물법 부칙 제19조"],
+  "defaults": { "classified_force_hold": 0 }
+}
