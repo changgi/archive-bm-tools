@@ -49,7 +49,7 @@ jobs:
             || { echo "::error::mcp/data 가 저장소 자산과 다릅니다(build_dataset.py로 다시 만든 결과)"; exit 1; }
           test "$before" = "$after"
 
-      - name: 정적 검증 (무결성 · 수치 일치 · 도구 11종 · 정직성 문구 · 페이지 엔진 해시)
+      - name: 정적 검증 (무결성 · 수치 일치 · 도구 13종 · 정직성 문구 · 페이지 엔진 해시)
         run: node mcp/scripts/ci-verify.mjs
 
       - name: 일괄 판정 시험 (규칙 · 요약 · 공문서/CSV · 페이지 엔진 동일성)
@@ -73,7 +73,7 @@ jobs:
             sleep 2
           done
 
-      - name: 엔드포인트 실측 — initialize · tools/list · 도구 11종 · 재실행 바이트 일치
+      - name: 엔드포인트 실측 — initialize · tools/list · 도구 13종 · 재실행 바이트 일치
         run: python3 mcp/scripts/verify_endpoint.py --url http://127.0.0.1:3121/api/mcp --repeat 3
 
       - name: 실제 MCP 클라이언트 점검 (@modelcontextprotocol/sdk)

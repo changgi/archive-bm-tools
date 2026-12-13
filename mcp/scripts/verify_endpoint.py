@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """archive-bm-tools MCP 운영 엔드포인트 실측 점검.
 
-  initialize · tools/list · 도구 12종 실호출 · 같은 질의 여러 번 실행해 바이트 일치 확인
+  initialize · tools/list · 도구 13종 실호출 · 같은 질의 여러 번 실행해 바이트 일치 확인
   24KB 한도 · stateless(세션 헤더 없이 매 요청) · 데이터 지문 표시 확인
 
   python3 mcp/scripts/verify_endpoint.py --url http://127.0.0.1:3121/api/mcp
@@ -16,7 +16,7 @@ import urllib.error
 import urllib.request
 
 LIMIT = 23800
-TOOLS_EXPECTED = 12
+TOOLS_EXPECTED = 13
 
 
 def post(url, payload, timeout=120):
