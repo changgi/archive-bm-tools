@@ -1,0 +1,7 @@
+{
+  "why": "만든 사람의 공개 연락처 — README·소개 페이지가 본인 연락처로 게시한 주소. 값이 바뀌면 hash 가 달라져 다시 검사 대상이 된다.",
+  "allow": [
+    { "path": "README.md", "rule": "pii_email", "hash": "44f5ad03981a" },
+    { "path": "docs/index.html", "rule": "pii_email", "hash": "44f5ad03981a" }
+  ]
+}

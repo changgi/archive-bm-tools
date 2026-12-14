@@ -21,6 +21,122 @@
 
 ---
 
+## 신뢰 표기 — 사실 라벨 · 철회 기록 · 온보딩
+
+AI 신뢰성 사실 라벨(AI-TFL)로 **어느 정도 믿어도 되는지**를 한 장에 적었습니다. 화면에도 같은 라벨이 붙어 있습니다 — [소개 페이지 「신뢰 표기」](https://archive-bm-tools-web.archives.ai.kr/#trust).
+
+### AI 신뢰성 사실 라벨 (AI-TFL)
+
+- 종합 등급 **B** (최저 E) · claim 8 × TCM 7
+- L1 1 · L2 7 · L3 0 · 실측 7 · 측정불가 2
+- 전송 **0바이트 무전송** · 승인 게이트 P0 읽기(원본 파일을 고치지 않음) / P1 사람이 후보를 검토해 승인 / P2 외부 쓰기 없음(결과는 새 폴더·새 파일) · 강등 모델 없음 → 순수 파이썬 규칙·낱말 매칭(외부 API 0) → 확인 필요로 표시하고 담당자 판단으로 종료
+
+| claim | 값 | 등급 | 근거 |
+|---|---|---|---|
+| 보존 의무 판정 정밀도 0.74 · 재현율 1.00 (L2/measured) | 0.74 정밀도 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md |
+| 법령 조문 10,084건 판정 0.59초(17,199건/초) (L2/measured) | 10084 건 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md |
+| 기관공통 준칙 1,329행 vs 법정 최소 51종 점검 9.70초 (L2/measured) | 1329 행 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md |
+| 기록관리 실무 스킬 45종 (L2/measured) | 45 종 | B | https://github.com/changgi/archive-bm-tools/tree/main/plugins/records-skills/skills |
+| 스킬 회귀 시험 177/178 통과(건너뜀 1은 통과로 치지 않음) (L2/measured) | 177 검사 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md |
+| 원격 MCP 도구 13종(읽기·판정 후보) (L2/measured) | 13 종 | B | https://archive-bm-tools.archives.ai.kr/api/mcp |
+| 1클릭 체험의 서버 전송 0바이트 (L2/measured) | 0 바이트 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/offline-local-sllm.md |
+| 로컬 sLLM은 문장 다듬기만 하고 판정은 코드가 한다 (L1/ai) | — | E | — |
+
+## 측정불가 (감점 없음)
+- 실제 기관 문서 전체의 판정 정확도 — 표본이 사람 라벨 40문장·공개 준칙이라 우리 기관 문서 전체 성능을 보증하지 않는다
+- 평가심의회 확정 대비 일치율 — 심의회 확정 결과와 대조한 표본이 아직 없다 — 판정은 후보까지다
+
+### 철회·수정 기록 3건
+
+- 공개 철회 **3건** 수정 3
+- 판정 대조 0건 · 판정 **PASS** · 엔진 1.0.0
+
+| 항목 | 이전 판정 | 현재 | 사유 | 근거 | 확인일 |
+|---|---|---|---|---|---|
+| 보존기간 순위 — 영구·준영구와 연수 비교 (`BM-R01`) | 영구=9 · 준영구=8 · 30년=7 처럼 등급 척도와 연수를 섞어, 40년(40)·25년(25)이 영구보다 위로 올라가고 6개월이 1년보다 길게 계산됨 | 수정 | 한 척도로 줄을 다시 세웠다 — 영구 > 준영구 > 연수(숫자 그대로) > 월 > 일 > 시. 요약표 정렬이 [40년, 25년, 영구]에서 [영구, 40년, 25년 …]으로 바뀌었고, '1년 미만'이 1년과 같던 것도 바로잡았다 | 커밋 94f2e39 · mcp/lib/rules.js rankOf · scripts/test-rules.mjs 회귀 16건 | 2026-12-07 |
+| 비밀기록물 처분 — 도구 설명과 규칙 (`BM-R02`) | 도구 설명은 «비밀기록물은 보존기간과 무관하게 보류»라고 했지만, 규칙은 영구·준영구·30년 이상일 때만 보류해 10년·5년 비밀기록물이 그대로 처분 대상으로 남음 | 수정 | classified=true면 기간과 무관하게 보류하고, 10년 이하는 보호기간 말일·비밀 해제 확인을 사유로 남기도록 규칙과 설명을 같게 고쳤다(부칙 제19조·비밀기록물 관리 실무 지침) | 커밋 3ebf86f · mcp/lib/batch.js · test-batch 비밀 10년·5년 케이스 14건(183/183 PASS) | 2026-12-07 |
+| 법정 최소 대조 — 같은 이름이 여러 기준에 걸릴 때 (`BM-R03`) | 기준 이름이 여러 법령에 걸리면 짧은 기준을 골라 실제보다 낮은 보존기간을 «미달 아님»으로 통과시킬 수 있었음 | 수정 | 이름이 겹치면 가장 긴 기준을 골라 대조하도록 고쳤다 — 짧은 기준으로 통과시키면 미달을 놓친다 | 커밋 94f2e39 · mcp/lib/rules.js compareMinimum · test-rules 회귀 | 2026-12-07 |
+
+판정: 철회 항목이 결과·페이지에 남아 있지 않고, 사유·근거·확인일이 공개되어 있다.
+
+### 에이전트 준비도 — 7기둥 실측
+
+레벨 **3** · 단계 **Enabled** (종합 1.761). 측정불가는 감점하지 않습니다.
+- 기준: [docs/AGENTIC_GUIDELINES.md](docs/AGENTIC_GUIDELINES.md) · 점수: [docs/readiness/readiness.md](docs/readiness/readiness.md)
+- AI가 클릭 없이 읽는 안내: [docs/llms.txt](docs/llms.txt) · MCP 주소 `https://archive-bm-tools.archives.ai.kr/api/mcp`
+
+### 설치 없이 — 비개발자 온보딩
+
+## 비개발자용 체험 — 설치 없이 1분
+
+**모바일 CSV 체험**: `mobile-csv.html` 을 열어 두 표를 붙여넣고 «비교»를 누르면 바뀐 행만 보입니다. 파일은 기기 밖으로 나가지 않습니다(0바이트).
+
+<details><summary>Claude 로 설치·실행하기 (복붙)</summary>
+
+```text
+프로젝트: archive-bm-tools (records-skills)
+저장소: https://github.com/changgi/archive-bm-tools
+목표: 이 저장소를 내 컴퓨터에서 실행해서 결과를 확인하고 싶습니다.
+
+지켜야 할 규칙(어기면 작업을 멈추고 저에게 물어보세요):
+1. 기존 환경 파일이 있으면 먼저 백업하세요 — `.env` 가 있으면 `.env.bak-오늘날짜` 로 복사한 뒤 작업합니다.
+2. 비밀키 값을 화면·로그·커밋에 출력하지 마세요. 확인이 필요하면 앞 4자만 보여 주세요.
+   새 키가 필요하면 값을 만들어 제가 vault/비밀번호 관리자에 넣게 하고, 채팅에는 남기지 마세요.
+3. 파일을 바꾸기 전에 무엇을 왜 바꿀지 먼저 알려 주세요. 제가 "진행"이라고 하면 실행합니다.
+4. 설치·실행이 끝나면 테스트를 돌리고 결과를 숫자로 알려 주세요: `python3 plugins/records-skills/tests/run_tests.py`
+5. 실패하면 추측으로 고치지 말고, 실패한 명령과 오류 문장을 그대로 보여 주세요.
+
+저는 Claude Code 를 씁니다. 저장소를 클론하고, 위 규칙대로 설치·실행·테스트까지 진행해 주세요.
+먼저 `README` 의 빠른 시작을 읽고 계획을 3줄로 보여 주세요. 제가 "진행"이라고 하면 이어서 하세요.
+```
+
+</details>
+
+<details><summary>ChatGPT 로 설치·실행하기 (복붙)</summary>
+
+```text
+프로젝트: archive-bm-tools (records-skills)
+저장소: https://github.com/changgi/archive-bm-tools
+목표: 이 저장소를 내 컴퓨터에서 실행해서 결과를 확인하고 싶습니다.
+
+지켜야 할 규칙(어기면 작업을 멈추고 저에게 물어보세요):
+1. 기존 환경 파일이 있으면 먼저 백업하세요 — `.env` 가 있으면 `.env.bak-오늘날짜` 로 복사한 뒤 작업합니다.
+2. 비밀키 값을 화면·로그·커밋에 출력하지 마세요. 확인이 필요하면 앞 4자만 보여 주세요.
+   새 키가 필요하면 값을 만들어 제가 vault/비밀번호 관리자에 넣게 하고, 채팅에는 남기지 마세요.
+3. 파일을 바꾸기 전에 무엇을 왜 바꿀지 먼저 알려 주세요. 제가 "진행"이라고 하면 실행합니다.
+4. 설치·실행이 끝나면 테스트를 돌리고 결과를 숫자로 알려 주세요: `python3 plugins/records-skills/tests/run_tests.py`
+5. 실패하면 추측으로 고치지 말고, 실패한 명령과 오류 문장을 그대로 보여 주세요.
+
+저는 ChatGPT 에서 파일을 붙여넣으며 진행합니다. 먼저 저장소 구조와 실행 순서를 3단계로 알려 주세요.
+제가 파일 내용을 붙여넣으면, 바꿀 부분만 정확히 표시해 주세요(전체 덮어쓰기 금지).
+설치 명령은 한 줄씩, 복사해 붙일 수 있게 주세요.
+```
+
+</details>
+
+<details><summary>Gemini 로 설치·실행하기 (복붙)</summary>
+
+```text
+프로젝트: archive-bm-tools (records-skills)
+저장소: https://github.com/changgi/archive-bm-tools
+목표: 이 저장소를 내 컴퓨터에서 실행해서 결과를 확인하고 싶습니다.
+
+지켜야 할 규칙(어기면 작업을 멈추고 저에게 물어보세요):
+1. 기존 환경 파일이 있으면 먼저 백업하세요 — `.env` 가 있으면 `.env.bak-오늘날짜` 로 복사한 뒤 작업합니다.
+2. 비밀키 값을 화면·로그·커밋에 출력하지 마세요. 확인이 필요하면 앞 4자만 보여 주세요.
+   새 키가 필요하면 값을 만들어 제가 vault/비밀번호 관리자에 넣게 하고, 채팅에는 남기지 마세요.
+3. 파일을 바꾸기 전에 무엇을 왜 바꿀지 먼저 알려 주세요. 제가 "진행"이라고 하면 실행합니다.
+4. 설치·실행이 끝나면 테스트를 돌리고 결과를 숫자로 알려 주세요: `python3 plugins/records-skills/tests/run_tests.py`
+5. 실패하면 추측으로 고치지 말고, 실패한 명령과 오류 문장을 그대로 보여 주세요.
+
+저는 Gemini 를 씁니다. 저장소를 읽고 실행 순서를 표로 정리해 주세요(명령·기대 결과·실패 시 확인).
+긴 파일은 필요한 부분만 인용하고, 비밀키가 들어간 줄은 절대 인용하지 마세요.
+```
+
+</details>
+
+> 규칙: 기존 `.env` 는 `.env.bak-날짜` 로 백업하고, 비밀키 값은 출력·커밋하지 않습니다. 파일을 바꾸기 전에 먼저 확인을 받습니다.
+
 ## 📊 실측 벤치마크 (2026-12-14, 직접 돌린 값)
 
 | 항목 | 표본 | 값 | 조건 |
