@@ -9,7 +9,7 @@
 
 ![version](https://img.shields.io/badge/records--skills-v2.28.0-1f6feb)
 ![skills](https://img.shields.io/badge/스킬-45종-2da44e)
-![tests](https://img.shields.io/badge/시험-176%2F176%20통과-2da44e)
+![tests](https://img.shields.io/badge/시험-177%2F178%20(1%20건너뜀)-2da44e)
 ![python](https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&logoColor=white)
 ![law](https://img.shields.io/badge/근거-시행령%202026.8.25.-8250df)
 ![license](https://img.shields.io/badge/코드-MIT-lightgrey)
@@ -20,6 +20,27 @@
 </div>
 
 ---
+
+## 📊 실측 벤치마크 (2026-12-14, 직접 돌린 값)
+
+| 항목 | 표본 | 값 | 조건 |
+|---|---|---|---|
+| 보존 의무 판정 (문턱 p≥0.7) | 사람이 라벨한 **40문장**(처음 보는 문장) | 정밀 **0.74** · 재현 **1.00** | 로지스틱 회귀 · 외부 API 0 |
+| 판정 처리량 | 법령 조문 **10,084건** | **0.59초** (17,199건/초) | 순수 파이썬 단일 프로세스 |
+| 법정 최소 미달 점검 | 기관공통 준칙 **1,329행** vs 법정 **51종** | **9.70초** · 해당 135 · 미달 2 · 확인 필요 6 | 낱말 매칭 · 결과는 후보 |
+| 스킬 회귀 시험 | 178검사 | 통과 **177** · 건너뜀 1 | 건너뜀 = LibreOffice 없음(통과로 치지 않음) |
+
+```bash
+python3 tools/benchmark_records.py --json docs/benchmarks/records_benchmark.json --md docs/benchmarks/records_benchmark.md
+```
+
+- 재현율 1.00 은 "의무 문장을 하나도 놓치지 않았다"는 뜻이고, 정밀도 0.74 는 **넷 중 하나는 의무가 아닌 문장을 의무로 올린다**는 뜻입니다. 그래서 판정은 후보이고 확정은 담당자·기록물평가심의회가 합니다.
+- 표본은 사람 라벨 시험 문장·공개 준칙·공개 법령 목록입니다. **우리 기관 문서 전체의 성능을 보증하지 않습니다.** 같은 스크립트를 기관 기준표로 돌리면 그 기관 숫자가 나옵니다.
+- 표·조건·한계 전문: [`docs/benchmarks/records_benchmark.md`](docs/benchmarks/records_benchmark.md) · 화면: [소개 페이지 「실측 벤치마크」](https://archive-bm-tools-web.archives.ai.kr/#bench)
+
+## 🏢 망분리 PC에서 — 로컬 sLLM
+
+기록물명·민원 내용은 PC 밖으로 나가지 않습니다. 1클릭 체험은 브라우저 안에서만 돌고(서버 전송 0바이트), 문장 다듬기가 필요하면 이 PC 안의 작은 모델(Ollama·vLLM·llama.cpp, `127.0.0.1`, EXAONE 3.5·Gemma 3·HyperCLOVA X SEED)에 **가린 사본**만 보여 줍니다. 모델이 없어도 대조·서식·판정은 그대로 됩니다 → [`docs/offline-local-sllm.md`](docs/offline-local-sllm.md)
 
 ## 🔗 다른 기록관리 도구와 이어 보기 (`?q=`)
 
