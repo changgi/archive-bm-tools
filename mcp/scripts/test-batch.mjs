@@ -94,6 +94,18 @@ check('경과조치 경계 — 종료연도 2021의 30년은 이관 예정 2027�
   (() => { const r = J({ name: '일반용역 수의계약 추진', retention: '30년', end_year: 2021 }); return r.disposition === '보류' && r.check === '개정 시행령 확인' && r.actionYear === 2027; })());
 check('경과조치 경계 — 2015년 30년은 2026년 이관(연도 숫자 경계 안쪽)',
   (() => { const r = J({ name: '사무실 임차료 지출 요청', retention: '30년', end_year: 2015 }); return r.disposition === '이관' && r.actionYear === 2026; })());
+// 경계 사다리 — MCP 엔드포인트 실측(verify_endpoint.py)·화면 시나리오와 같은 8건.
+//   준영구 2020년이 경과조치 이관으로 바뀌는 지점을 오프라인 시험으로도 잠근다.
+const ladder = batch.judgeBatch([
+  { name: '영구 기록', retention: '영구', end_year: 2020 }, { name: '준영구 기록', retention: '준영구', end_year: 2020 },
+  { name: '40년 기록', retention: '40년', end_year: 2015 }, { name: '30년 기록', retention: '30년', end_year: 2021 },
+  { name: '10년 기록', retention: '10년', end_year: 2020 }, { name: '5년 기록', retention: '5년', end_year: 2025 },
+  { name: '3년 기록', retention: '3년', end_year: 2024 }, { name: '1년 기록', retention: '1년', end_year: 2025 },
+], { today: '2026-12-07', minima: demo.minima });
+check('경계 사다리 — 이관 3 · 평가심의 4 · 보류 1 (준영구 2020년 = 경과조치 이관)',
+  eq(ladder.totals, { 이관: 3, 평가심의: 4, 보류: 1, 계: 8 })
+  && eq(ladder.buckets.map((b) => `${b.bucket}:${b.이관}/${b.평가심의}/${b.보류}`), ['영구:1/0/0', '준영구:1/0/0', '40년:1/0/0', '30년:0/0/1', '10년:0/1/0', '5년:0/1/0', '3년:0/1/0', '1년:0/1/0']),
+  JSON.stringify({ t: ladder.totals, b: ladder.buckets }));
 const yNe = J({ name: '평가심의 안건서', retention: '영구', end_year: 2025, form: '비전자' });
 check('이관 사유의 조문은 일정 계산이 실제로 쓴 것과 같다',
   eq(yNe.basis.match(/근거: (.+)$/)?.[1].split('·') || [], bm.transferSchedule({ end_year: 2025, retention: '영구', form: '비전자', basis_date: TODAY }).articles), yNe.basis);
