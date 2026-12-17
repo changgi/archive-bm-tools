@@ -5,7 +5,8 @@
 **공공기관 기록관리 담당자를 위한 Claude 플러그인 마켓플레이스**
 
 생산현황 통보부터 이관·보존·공개·평가·폐기까지 —<br>
-반복되는 점검과 서식 작성은 스크립트가, 판단과 제출은 사람이.
+반복되는 점검과 서식 작성은 스크립트가, 판단과 제출은 사람이.<br>
+<sub>이 숫자를 어떻게 쟀는지는 맨 아래 <a href="#-시험">🧪 시험 · 성분</a> 에 게이트·재현 명령과 함께 있습니다.</sub>
 
 ![version](https://img.shields.io/badge/records--skills-v2.28.0-1f6feb)
 ![skills](https://img.shields.io/badge/스킬-45종-2da44e)
@@ -496,7 +497,25 @@ flowchart LR
 
 ---
 
-## 🧪 시험
+## 🧪 시험 · 성분 — 이 숫자는 어떻게 쟀나
+
+위에서 말한 효능은 모두 실측입니다. 재현 명령이 없는 숫자는 광고이므로, 재는 방법을 함께 적었습니다.
+
+| 성분 | 지금 값 | 재는 것 | 명령 |
+|---|---|---|---|
+| 스킬 회귀 | **177/178 통과** (건너뜀 1: LibreOffice 없음) | 스킬 45종의 계산·보호 훅 | `python plugins/records-skills/tests/run_tests.py` |
+| MCP suite | **6/6** | rules·bounds·batch·brief·semantic·trend — 빠진 suite 는 `MISSING` 으로 실패 | `cd mcp && npm test` |
+| 수치 재측정 | 조문 **10,084행** · 도구 **13종** · suite 6 | 등록 원본에서 다시 센다 | `cd mcp && npm run facts` |
+| 게이트 자기시험 | **4/4** | 보존기간 척도·탭 이름·suite 삭제를 일부러 깨서 멈추는가 | `python scripts/gate_selftest.py` |
+| 문서–코드 수치 동기화 | **어긋남 0** | 옛 표기가 현재 주장으로 남아 있으면 실패(등록 원본과 다시 대조) | `python scripts/verify_doc_sync.py --gate` |
+| **E2E 배포 관문** | **4/4** | 소개 페이지 HTTP 200 · 배포 MCP `tools/list` 13종 · `health` 호출(10,084행 응답) · 저장소 원본 계수 | `python3 scripts/e2e_gate.py` |
+
+```bash
+python3 scripts/e2e_gate.py --json reports/e2e.json   # 실제 MCP 왕복
+```
+
+E2E 관문은 네트워크가 없으면 배포 check 를 **건너뜀**으로 남깁니다(통과로 세지 않음 — `--strict` 면 실패).
+실패·건너뜀은 `--issue reports/issues` 로 이슈 초안이 됩니다.
 
 ```bash
 python plugins/records-skills/tests/run_tests.py     # 스킬 회귀 — 177/178 통과(건너뜀 1: LibreOffice 없음)

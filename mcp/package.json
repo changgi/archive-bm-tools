@@ -21,7 +21,8 @@
     "test:semantic": "node scripts/test-semantic.mjs",
     "test:all": "node scripts/test-all.mjs",
     "test:gates": "python3 scripts/gate_selftest.py && python3 scripts/verify_doc_sync.py --gate",
-    "facts": "node scripts/measure-facts.mjs"
+    "facts": "node scripts/measure-facts.mjs",
+    "e2e": "python3 ../scripts/e2e_gate.py --json ../reports/e2e.json"
   },
   "dependencies": {
     "mcp-handler": "1.1.0",
