@@ -1,0 +1,53 @@
+name: gates
+
+# 게이트 자기시험(결함을 넣으면 실제로 멈추는지) + 문서–코드 수치 동기화(지난 값이 현재 주장으로 남지 않았는지).
+# mcp-verify 는 mcp/** 만 보지만 이 두 게이트는 README·docs·scripts 를 함께 보므로 따로 둔다.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/**'
+      - 'mcp/**'
+      - 'docs/**'
+      - 'README.md'
+      - 'package.json'
+      - '.github/workflows/gates.yml'
+  pull_request:
+    paths:
+      - 'scripts/**'
+      - 'mcp/**'
+      - 'docs/**'
+      - 'README.md'
+      - 'package.json'
+      - '.github/workflows/gates.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: gates-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: 게이트 자기시험 — 결함을 넣어 실제로 멈추는지(mcp 6 suite)
+        run: python3 scripts/gate_selftest.py
+
+      - name: 문서–코드 수치 동기화 — 지난 값이 현재 주장으로 남아 있지 않은지
+        run: python3 scripts/verify_doc_sync.py --gate
