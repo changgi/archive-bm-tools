@@ -76,6 +76,17 @@ def main() -> int:
         return {t: x / n for t, x in v.items()}
     cv = [vec(d) for d in docs]
 
+    # 준칙 '기록물유형' 표기 색인 — 제목이 표기와 같으면 그 과제가 가장 강한 근거다(2026-12-17 실측에서
+    #   표기 그대로인 「통계관리 기본계획」이 다른 과제(5년)로 1순위가 되어 영구가 폐기로 뒤집혔다).
+    def norm_title(s):
+        return re.sub(r"[\s\W_]+", "", str(s or ""))
+    exact = collections.defaultdict(list)
+    for i, r in enumerate(crit):
+        for item in re.split(r"[ㆍ•·,;]", g(r, "기록물유형")):
+            key = norm_title(item)
+            if len(key) >= 4 and i not in exact[key]:
+                exact[key].append(i)
+
     items = read_any(a.listing)
     if not items or a.title_col not in items[0]:
         print(f"입력 오류: 목록에 '{a.title_col}' 열이 없습니다.")
@@ -90,7 +101,14 @@ def main() -> int:
     for n, it in enumerate(items, 2):
         title = it.get(a.title_col, "")
         q = vec(grams(title))
-        scored = sorted(((sum(q.get(t, 0) * w for t, w in c.items()), i) for i, c in enumerate(cv)), reverse=True)[:a.top]
+        ranked = sorted(((sum(q.get(t, 0) * w for t, w in c.items()), i) for i, c in enumerate(cv)), reverse=True)
+        ex = exact.get(norm_title(title), [])
+        exact_hit = ex[0] if len(ex) == 1 else None  # 표기가 두 과제에 걸쳐 있으면 순위를 바꾸지 않는다
+        if exact_hit is not None:
+            score_of = {i: sc for sc, i in ranked}
+            ranked = [(sc, i) for sc, i in ranked if i != exact_hit]
+            ranked.insert(0, (score_of[exact_hit], exact_hit))
+        scored = ranked[:a.top]
         cur = re.sub(r"\s", "", it.get("보존기간", "") or "")
         for rank, (sc, i) in enumerate(scored, 1):
             r = crit[i]
@@ -98,7 +116,11 @@ def main() -> int:
             needs_review = False
             review_note = ""
             if rank == 1:
-                if sc < a.min_score:
+                if exact_hit is not None and i == exact_hit:
+                    verdict = "준칙 표기 일치"
+                    if cur and cur != g(r, "보존기간"):
+                        verdict, diff = f"준칙 표기 일치 — 현재 {cur} ≠ 후보 {g(r, '보존기간')} 확인", diff + 1
+                elif sc < a.min_score:
                     verdict, weak = "후보 약함 — 사람이 지정", weak + 1
                     needs_review = True
                     review_note = REVIEW_NOTE.format(min=a.min_score)
