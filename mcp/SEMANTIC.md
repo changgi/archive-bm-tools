@@ -63,9 +63,10 @@ node scripts/test-semantic.mjs                                  # 22검사
 ## 의존성 지도
 
 ```
-노드 137 · 간선 130 (도구 인용 15 · 기준 63) · 판정 도구 5/13 · 법령 28 · 기준 51
+노드 159 · 간선 152 (도구 인용 16 · 기준 84) · 판정 도구 5/13 · 법령 28 · 기준 51
 법 제19조③  → 도구 bm_batch_judge · law_semantic_diff
 시행령 제26조③ → 도구 transfer_schedule · retention_delegation
+시행령 제40조① → 도구 transfer_schedule (종료연도+6 영구 이관 시기)
 ```
 
 조회 도구(`standard_lookup`·`skill_catalog`·`bm_stats`·`health`)는 법령 판정을 하지 않으므로 근거를

@@ -333,6 +333,7 @@ const handler = createMcpHandler(
           format: z.enum(['전자', '비전자']).default('전자').describe('형태 — 비전자(종이·서면)면 현행 규정의 처리과 이관 기한이 1년 깁니다'),
           agency: z.enum(['기록관', '미설치']).default('기록관').describe('기록관·특수기록관 설치 여부 — 미설치면 2027 규정의 준기록관 확인 항목이 붙습니다'),
           classified: z.boolean().default(false).describe('비밀기록물이면 true — 보존기간과 관계없이 판정을 보류하고 부칙 제19조·보호기간 확인을 안내합니다'),
+          score: z.number().min(0).max(1).optional().describe('단위과제 분류 점수(0~1, 선택). 0.15 미만이면 사람 검토 필요(needsHumanReview)로 표시하고 자동 판정을 확정하지 않습니다'),
         })).min(1).max(MAX_ROWS).describe(`판정할 기록물 배열 — 한 번에 ${MAX_ROWS}건까지`),
         basis_date: z.string().default('').describe('판정일 YYYY-MM-DD. 비우면 오늘(한국 시간)'),
       },
@@ -340,7 +341,7 @@ const handler = createMcpHandler(
         // 입력 이름은 title·year·format·agency — 규칙 모듈(batch.js)은 name·end_year·form·org를 읽는다.
         const input = rows.map((x) => ({
           name: x.title, retention: x.retention, end_year: x.year,
-          form: x.format, org: x.agency, classified: x.classified,
+          form: x.format, org: x.agency, classified: x.classified, score: x.score,
         }));
         const r = judgeBatch(input, { today: basis_date || undefined, minima: MINIMA });
         const yn = (y) => (y ? `${y}년` : '연도 없음');
@@ -352,6 +353,7 @@ const handler = createMcpHandler(
           ];
           if (x.due) lines.push(`   처리과 이관 기한: ${x.due}${x.dueState ? ` · ${x.dueState}` : ''}`);
           if (x.check) lines.push(`   확인: ${x.check}`);
+          if (x.needsHumanReview) lines.push(`   사람 검토: ${x.reviewNote}`);
           if (x.legal && x.legal.per) {
             lines.push(`   법정 최소: ${x.legal.judge} · 법정 ${x.legal.per}(${x.legal.law} ${x.legal.art})${x.legal.via === '업무 설명' ? ' · 업무 설명으로 찾음' : ''}`);
           }
@@ -359,7 +361,7 @@ const handler = createMcpHandler(
         });
         return text(`■ 다건 일괄 판정 — ${nfmt(r.totals.계)}건 · 기준일 ${r.today}\n`
           + `판정: 이관 ${r.totals.이관} · 평가심의 ${r.totals.평가심의} · 보류 ${r.totals.보류}\n`
-          + `확인할 것: 법정 최소 미달 ${r.flags.legalMiss} · 처리과 기한 지남 ${r.flags.overdue} · 확인 필요 ${r.flags.needsCheck} · 기간 미확인 ${r.flags.unreadable}\n\n`
+          + `확인할 것: 법정 최소 미달 ${r.flags.legalMiss} · 처리과 기한 지남 ${r.flags.overdue} · 확인 필요 ${r.flags.needsCheck} · 기간 미확인 ${r.flags.unreadable} · 사람 검토 ${r.needsHumanReview}\n\n`
           + `■ 보존기간별 요약\n${summary.join('\n')}\n\n`
           + `■ 건별 판정\n${detail.join('\n\n')}\n\n`
           + '※ 이관 = 영구·준영구·30년 이상(영구기록물관리기관으로) · 평가심의 = 30년 미만(법 제27조①·시행령 제43조①) · 보류 = 기간·연도를 읽지 못했거나 법정 최소 미달·개정 시행령 미확인·비밀기록물\n'

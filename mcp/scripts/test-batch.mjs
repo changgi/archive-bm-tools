@@ -74,6 +74,31 @@ check('미달 행에 근거 법령이 붙음', (() => { const r = J({ name: '진
 check('처리과 기한 지남 표시', J({ name: '2010년 퇴직자 급여 대장', retention: '5년', end_year: 2010 }).check === '처리과 기한 지남');
 check('기록관 미설치도 계산됨', J({ name: '무엇인가', retention: '5년', end_year: 2025, org: '미설치' }).due === '2026-12-31' || J({ name: '무엇인가', retention: '5년', end_year: 2025, org: '미설치' }).due.length === 10);
 
+// ── 4-b. 이관 판정의 근거 조문(2026-12-17) ────────────────────────────
+//   영구 이관 문장이 '종료연도+6'으로 끝나 조문이 빠져 있었다 — 이관 일정이 적용한 조문을 basis 에 병기한다.
+const yPerm = J({ name: '인사 발령 대장', retention: '영구', end_year: 2025 });
+check('영구 이관 사유에 근거 조문이 붙는다(시행령 제40조①·법 제19조③)',
+  /근거:/.test(yPerm.basis) && yPerm.basis.includes('시행령 제40조①') && yPerm.basis.includes('법 제19조③') && /종료연도\+6/.test(yPerm.basis), yPerm.basis);
+const yLegacy = J({ name: '2010년 준공 도면', retention: '준영구', end_year: 2010 });
+check('경과조치 이관 사유에 부칙 제17조① 이 붙는다',
+  yLegacy.disposition === '이관' && yLegacy.basis.includes('부칙 제17조①') && /종료연도\+11/.test(yLegacy.basis), yLegacy.basis);
+const yNe = J({ name: '평가심의 안건서', retention: '영구', end_year: 2025, form: '비전자' });
+check('이관 사유의 조문은 일정 계산이 실제로 쓴 것과 같다',
+  eq(yNe.basis.match(/근거: (.+)$/)?.[1].split('·') || [], bm.transferSchedule({ end_year: 2025, retention: '영구', form: '비전자', basis_date: TODAY }).articles), yNe.basis);
+
+// ── 4-c. 저신뢰 분류(0.15 미만) 사람 검토(HITL) ─────────────────────────
+const lowRow = { name: '외국 기록관리기관과의 양해각서 체결 추진', retention: '5년', end_year: 2025, score: 0.121 };
+const lowJ = J(lowRow);
+check('분류 점수 0.15 미만이면 needsHumanReview=true·검토 안내',
+  lowJ.needsHumanReview === true && lowJ.score === 0.121 && /0\.15/.test(lowJ.reviewNote) && /확인/.test(lowJ.reviewNote), JSON.stringify({ s: lowJ.score, n: lowJ.needsHumanReview, t: lowJ.reviewNote }));
+const okJ = J({ ...lowRow, score: 0.42 });
+check('분류 점수가 기준 이상이면 표시하지 않는다', okJ.needsHumanReview === false && okJ.reviewNote === '' && okJ.score === 0.42);
+check('점수를 안 주면 표시하지 않는다(기존 입력 그대로)', J({ name: '회의록', retention: '5년', end_year: 2025 }).needsHumanReview === false);
+check('사람 검토 표시는 판정을 바꾸지 않는다', lowJ.disposition === J({ ...lowRow, score: undefined }).disposition && lowJ.actionYear === J({ ...lowRow, score: undefined }).actionYear);
+check('일괄 판정이 사람 검토 건수를 센다', batch.judgeBatch([lowRow, { name: '회의록', retention: '5년', end_year: 2025, score: '0.8' }], { today: TODAY, minima: demo.minima }).needsHumanReview === 1);
+check('공문서 「확인할 사항」에 사람 검토 안내가 들어간다',
+  batch.toDocHTML(batch.judgeBatch([lowRow], { today: TODAY, minima: demo.minima })).includes('처리과·기록관이 단위과제·보존기간을 확인합니다'));
+
 // ── 5. 여러 건 요약 ─────────────────────────────────────────────────────
 const many = Array.from({ length: 60 }, (_, i) => ({ name: `기록 ${i}`, retention: ['1년', '3년', '5년', '10년', '영구', '준영구'][i % 6], end_year: 2000 + (i % 26) }));
 const res = batch.judgeBatch(many, { today: TODAY, minima: demo.minima });

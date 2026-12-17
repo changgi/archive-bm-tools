@@ -38,6 +38,8 @@ MAP = os.path.join(ROOT, "data", "tool-law-map.json")
 OUT = os.path.join(ROOT, "data", "law-graph.json")
 
 RE_ART = re.compile(r"제\s*\d+\s*조(?:\s*의\s*\d+)?")
+# 항 표기(①~⑳)가 붙은 조문 — 판정 근거(basis)는 '제53조의2①'처럼 항까지 인용한다.
+RE_ART_MARK = re.compile(r"^제\d+조(?:의\d+)?[①-⑲⑳]$")
 
 
 def law_key(law):
@@ -90,6 +92,14 @@ def build():
             aid = f"{lid}:{art}"
             node(aid, kind="article", label=art, law=row.get("law"), article=art)
             edge(aid, sid, "yields", row.get("per") or "")
+        # 같은 조문을 항까지 적은 표기(예: 사학기관 재무ㆍ회계 규칙 제53조의2①)도 노드로 둔다.
+        #   판정 행의 근거는 법정 최소 행의 조문 표기를 그대로 인용하므로, 항 노드가 없으면 해소되지 않는다.
+        for part in re.split(r"[·,]", str(row.get("art") or "")):
+            art = re.sub(r"\s+", "", part)
+            if RE_ART_MARK.match(art):
+                aid = f"{lid}:{art}"
+                node(aid, kind="article", label=art, law=row.get("law"), article=art)
+                edge(aid, sid, "yields", row.get("per") or "")
 
     # 공공기록물법 본법 조문 노드(도구 근거) — 최소 기준 표에 없을 수 있어 따로 만든다
     TOOL_LAWS = {"법": "공공기록물법", "시행령": "공공기록물법시행령"}

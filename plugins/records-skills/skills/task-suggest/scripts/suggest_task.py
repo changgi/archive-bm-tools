@@ -3,15 +3,18 @@
 
 사용:  python suggest_task.py 목록.xlsx --common 중앙행정기관 [--title-col 제목] [--top 3] -o 산출/단위과제_후보.xlsx
        python suggest_task.py 목록.xlsx --criteria 기관기준표.xlsx -o ...
+       python suggest_task.py 목록.xlsx --common 중앙행정기관 -o ... --json 산출/사람검토.json
 방식:  글자 2~3그램 TF-IDF 코사인 유사도(외부 패키지·인터넷 없음). 비교 대상 = 단위과제명 + 업무설명 + 기록물유형.
        목록에 현재 보존기간이 있으면 1순위 후보와 다를 때 '확인'으로 표시한다.
 근거:  국가기록원 누리집 업무안내·자료 > 기록관리 자료실 > 기록물 분류기준의 공통업무 보존기간 준칙 7종(assets/common_task_criteria.csv, 2026-11-20 받음).
        시행령 제26조②③(책정표준에 따라 책정, 관할 영구기록물관리기관과 협의해 확정).
 원칙:  후보일 뿐이다. 단위과제 지정·보존기간 책정은 처리과와 기록관이 한다. 점수가 낮으면(기본 0.15 미만) '후보 약함'으로 둔다.
+       점수가 기준 미만인 행은 '사람 검토' 칸에 needsHumanReview=true 로 남긴다 — 자동 분류를 확정하지 않는다는 뜻이다(HITL).
 """
 import argparse
 import collections
 import csv
+import json
 import math
 import os
 import re
@@ -19,6 +22,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COMMON = os.path.join(HERE, "..", "..", "retention-review", "assets", "common", "common_task_criteria.csv")
+REVIEW_NOTE = "분류 점수 기준({min}) 미만 — 제목만으로 고른 후보라 담당자(처리과·기록관)가 단위과제·보존기간을 확인해야 합니다"
 
 
 def grams(s):
@@ -46,6 +50,8 @@ def main() -> int:
     ap.add_argument("--top", type=int, default=3)
     ap.add_argument("--min-score", type=float, default=0.15)
     ap.add_argument("-o", "--out", default="산출/단위과제_후보.xlsx")
+    ap.add_argument("--json", dest="review_json", default="",
+                    help="사람 검토(HITL) 표시를 기계가 읽을 JSON 으로도 남긴다(needsHumanReview 포함)")
     a = ap.parse_args()
     if a.common:
         crit = [r for r in csv.DictReader(open(COMMON, encoding="utf-8-sig")) if r["기관유형"] == a.common]
@@ -78,8 +84,9 @@ def main() -> int:
     wb = openpyxl.Workbook()
     ws = wb.active
     ws.title = "후보"
-    ws.append(["원본 행", "제목", "현재 보존기간", "순위", "단위과제명", "분류번호", "보존기간", "점수", "업무설명(앞부분)", "책정사유(앞부분)", "출처", "판정"])
+    ws.append(["원본 행", "제목", "현재 보존기간", "순위", "단위과제명", "분류번호", "보존기간", "점수", "업무설명(앞부분)", "책정사유(앞부분)", "출처", "판정", "사람 검토", "검토 권장 안내"])
     weak = diff = 0
+    review_rows = []
     for n, it in enumerate(items, 2):
         title = it.get(a.title_col, "")
         q = vec(grams(title))
@@ -88,18 +95,32 @@ def main() -> int:
         for rank, (sc, i) in enumerate(scored, 1):
             r = crit[i]
             verdict = ""
+            needs_review = False
+            review_note = ""
             if rank == 1:
                 if sc < a.min_score:
                     verdict, weak = "후보 약함 — 사람이 지정", weak + 1
+                    needs_review = True
+                    review_note = REVIEW_NOTE.format(min=a.min_score)
                 elif cur and cur != g(r, "보존기간"):
                     verdict, diff = f"현재 {cur} ≠ 후보 {g(r, '보존기간')} — 확인", diff + 1
+            if needs_review:
+                review_rows.append({"row": n, "title": title, "unit_task": g(r, "단위과제명"),
+                                    "retention": g(r, "보존기간"), "score": round(sc, 3),
+                                    "needsHumanReview": True, "reviewNote": review_note})
             ws.append([n, title if rank == 1 else "", cur if rank == 1 else "", rank, g(r, "단위과제명"), g(r, "분류번호", "단위과제코드"),
-                       g(r, "보존기간"), round(sc, 3), g(r, "업무설명", "단위과제 업무설명")[:80], g(r, "보존기간책정사유")[:60], g(r, "출처"), verdict])
-    for i, w in enumerate((8, 34, 10, 6, 26, 12, 8, 7, 50, 40, 30, 26)):
+                       g(r, "보존기간"), round(sc, 3), g(r, "업무설명", "단위과제 업무설명")[:80], g(r, "보존기간책정사유")[:60], g(r, "출처"), verdict,
+                       ("필요 — 사람 검토" if needs_review else "") if rank == 1 else "", review_note])
+    for i, w in enumerate((8, 34, 10, 6, 26, 12, 8, 7, 50, 40, 30, 26, 16, 60)):
         ws.column_dimensions[chr(65 + i)].width = w
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     wb.save(a.out)
-    print(f"제목 {len(items)} · 비교 단위과제 {N} · 후보 약함 {weak} · 보존기간 다름 {diff} → {a.out}")
+    if a.review_json:
+        os.makedirs(os.path.dirname(a.review_json) or ".", exist_ok=True)
+        with open(a.review_json, "w", encoding="utf-8") as f:
+            json.dump({"kind": "task-suggest-human-review", "min_score": a.min_score,
+                       "criteria": a.common or a.criteria or "", "rows": review_rows}, f, ensure_ascii=False, indent=1)
+    print(f"제목 {len(items)} · 비교 단위과제 {N} · 후보 약함 {weak} · 보존기간 다름 {diff} · 사람 검토 {len(review_rows)} → {a.out}")
     return 0
 
 
