@@ -82,6 +82,18 @@ check('영구 이관 사유에 근거 조문이 붙는다(시행령 제40조①�
 const yLegacy = J({ name: '2010년 준공 도면', retention: '준영구', end_year: 2010 });
 check('경과조치 이관 사유에 부칙 제17조① 이 붙는다',
   yLegacy.disposition === '이관' && yLegacy.basis.includes('부칙 제17조①') && /종료연도\+11/.test(yLegacy.basis), yLegacy.basis);
+// 경계 — 경과조치 연도가 2027년 이후로 걸리는 30년·준영구(종료연도 2016~2020)도 이관이다.
+//   2026-12-17 독립 라벨 100건 실측에서 11건이 '개정 시행령 확인' 보류로 잘못 떨어졌다(연도 숫자로 잘라서).
+const legacyEdge = [2016, 2017, 2018, 2019, 2020].map((y) => [y,
+  J({ name: '2026년 하반기 일반용역 계약 체결 보고', retention: '30년', end_year: y }),
+  J({ name: '신축 청사 설계도면', retention: '준영구', end_year: y })]);
+check('경과조치 경계 — 종료연도 2016~2020의 30년·준영구도 이관(연도 = 종료연도+11)',
+  legacyEdge.every(([y, a, b]) => a.disposition === '이관' && a.actionYear === y + 11 && b.disposition === '이관' && b.actionYear === y + 11),
+  legacyEdge.map(([y, a]) => `${y}:${a.disposition}/${a.actionYear}`).join(','));
+check('경과조치 경계 — 종료연도 2021의 30년은 이관 예정 2027년이라 보류(개정 시행령 확인)',
+  (() => { const r = J({ name: '일반용역 수의계약 추진', retention: '30년', end_year: 2021 }); return r.disposition === '보류' && r.check === '개정 시행령 확인' && r.actionYear === 2027; })());
+check('경과조치 경계 — 2015년 30년은 2026년 이관(연도 숫자 경계 안쪽)',
+  (() => { const r = J({ name: '사무실 임차료 지출 요청', retention: '30년', end_year: 2015 }); return r.disposition === '이관' && r.actionYear === 2026; })());
 const yNe = J({ name: '평가심의 안건서', retention: '영구', end_year: 2025, form: '비전자' });
 check('이관 사유의 조문은 일정 계산이 실제로 쓴 것과 같다',
   eq(yNe.basis.match(/근거: (.+)$/)?.[1].split('·') || [], bm.transferSchedule({ end_year: 2025, retention: '영구', form: '비전자', basis_date: TODAY }).articles), yNe.basis);

@@ -1064,7 +1064,7 @@ a,button,summary,[role="button"]{touch-action:manipulation}
 
 <script>
 /* 일괄 판정·처분 일정·심의안건서·의결서·통보서·교차 매트릭스·재책정 검토서·사전점검·감사 대비 실태 점검·연도별 추이 엔진 — mcp/lib/{rules,transfer,batch,schedule,agenda,resolution,notification,matrix,rereview,precheck,survey,trend}.js 본문 그대로(빌드 때 make.py가 넣는다).
-   rules.js sha256:9dd05d3ef8406862 · transfer.js sha256:c28deb2688207a81 · batch.js sha256:e2756a19f8353aed · schedule.js sha256:be79f1ac83592209 · agenda.js sha256:b8b5733d3b1d55a2 · resolution.js sha256:61670520fa45301a · notification.js sha256:bef52c75798f5276 · matrix.js sha256:241d4700d807e992 · rereview.js sha256:d8627bc73483d116 · precheck.js sha256:614e4400c212451e · survey.js sha256:2675793a7d671814 · trend.js sha256:29efc32a5f5f8f16 · brief.js sha256:5a53bf76bcc2df6f */
+   rules.js sha256:9dd05d3ef8406862 · transfer.js sha256:c28deb2688207a81 · batch.js sha256:e6d03a8150b7c6c3 · schedule.js sha256:be79f1ac83592209 · agenda.js sha256:b8b5733d3b1d55a2 · resolution.js sha256:61670520fa45301a · notification.js sha256:bef52c75798f5276 · matrix.js sha256:241d4700d807e992 · rereview.js sha256:d8627bc73483d116 · precheck.js sha256:614e4400c212451e · survey.js sha256:2675793a7d671814 · trend.js sha256:29efc32a5f5f8f16 · brief.js sha256:5a53bf76bcc2df6f */
 window.BM_BATCH=(function(){
 'use strict';
 // ── mcp/lib/rules.js ──
@@ -1428,8 +1428,14 @@ function judgeRow(raw, opts = {}) {
     if (retention.startsWith('영구')) {
       return { ...row, disposition: '이관', actionYear: year, check: overdue ? '처리과 기한 지남' : '', basis: basisWithArticles(`영구 — ${year}년까지 영구기록물관리기관으로 이관(종료연도+6)`, t) };
     }
-    if (year != null && year < 2027) {
-      return { ...row, disposition: '이관', actionYear: year, check: overdue ? '처리과 기한 지남' : '', basis: basisWithArticles(`${retention} — 종전 규정으로 ${year}년 영구기록물관리기관 이관(종료연도+11)`, t) };
+    // 경과조치(부칙 제17조①)로 일정이 확정된 기록물은 그 연도가 2027년 이후여도 이관이다.
+    //   판단 근거는 transfer.js 가 실제로 적용한 조문(t.articles)이다 — 연도 숫자로 자르면
+    //   종료연도 2016~2020의 30년·준영구(이관 연도 2027~2031)가 '개정 시행령 확인' 보류로 잘못 떨어진다.
+    //   2027. 4. 14. 시행 법 제19조③ 개정은 새로 이관 대상이 되는 기록물의 범위를 바꾸는 것이지,
+    //   부칙 제17조①로 이미 기한이 고정된 기록물을 보류로 되돌리지 않는다.
+    const legacySchedule = Array.isArray(t.articles) && t.articles.includes('부칙 제17조①');
+    if (year != null && (legacySchedule || year < 2027)) {
+      return { ...row, disposition: '이관', actionYear: year, check: overdue ? '처리과 기한 지남' : '', basis: basisWithArticles(`${retention} — 종전 규정으로 ${year}년 영구기록물관리기관 이관(종료연도+11${legacySchedule ? ' · 부칙 제17조① 경과조치로 일정 확정' : ''})`, t) };
     }
     return {
       ...row, disposition: '보류', actionYear: year, check: '개정 시행령 확인',

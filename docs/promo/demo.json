@@ -1,5 +1,5 @@
 {
- "built": "2026-12-10",
+ "built": "2026-12-17",
  "release": "2026-11-21",
  "counts": {
   "catalog": 10084,
@@ -1031,6 +1031,12 @@
       "계": 2
      }
     ],
+    "flags": {
+     "overdue": 4,
+     "legalMiss": 2,
+     "needsCheck": 1,
+     "unreadable": 0
+    },
     "rows": [
      {
       "bucket": "3년",
@@ -1088,13 +1094,7 @@
       "check": "처리과 기한 지남",
       "legalKind": "기준 없음"
      }
-    ],
-    "flags": {
-     "overdue": 4,
-     "legalMiss": 2,
-     "needsCheck": 1,
-     "unreadable": 0
-    }
+    ]
    }
   },
   {
@@ -1146,9 +1146,9 @@
    ],
    "expect": {
     "totals": {
-     "이관": 2,
+     "이관": 3,
      "평가심의": 3,
-     "보류": 1,
+     "보류": 0,
      "계": 6
     },
     "buckets": [
@@ -1161,9 +1161,9 @@
      },
      {
       "bucket": "준영구",
-      "이관": 0,
+      "이관": 1,
       "평가심의": 0,
-      "보류": 1,
+      "보류": 0,
       "계": 1
      },
      {
@@ -1195,6 +1195,12 @@
       "계": 1
      }
     ],
+    "flags": {
+     "overdue": 4,
+     "legalMiss": 0,
+     "needsCheck": 0,
+     "unreadable": 0
+    },
     "rows": [
      {
       "bucket": "영구",
@@ -1205,9 +1211,9 @@
      },
      {
       "bucket": "준영구",
-      "disposition": "보류",
+      "disposition": "이관",
       "actionYear": 2031,
-      "check": "개정 시행령 확인",
+      "check": "처리과 기한 지남",
       "legalKind": "기준 없음"
      },
      {
@@ -1238,13 +1244,7 @@
       "check": "",
       "legalKind": "기준 없음"
      }
-    ],
-    "flags": {
-     "overdue": 4,
-     "legalMiss": 0,
-     "needsCheck": 1,
-     "unreadable": 0
-    }
+    ]
    }
   },
   {
@@ -1359,6 +1359,12 @@
       "계": 2
      }
     ],
+    "flags": {
+     "overdue": 7,
+     "legalMiss": 5,
+     "needsCheck": 0,
+     "unreadable": 0
+    },
     "rows": [
      {
       "bucket": "3년",
@@ -1430,13 +1436,7 @@
       "check": "처리과 기한 지남",
       "legalKind": "같음"
      }
-    ],
-    "flags": {
-     "overdue": 7,
-     "legalMiss": 5,
-     "needsCheck": 0,
-     "unreadable": 0
-    }
+    ]
    }
   }
  ],
@@ -1943,14 +1943,6 @@
      }
     ],
     "expect": {
-     "unit_tasks": 120,
-     "records": 1200,
-     "totals": {
-      "이관": 150,
-      "평가심의": 722,
-      "보류": 170,
-      "계": 1042
-     },
      "years": [
       {
        "year": 2026,
@@ -1972,32 +1964,32 @@
        "year": 2028,
        "transfer": 0,
        "expire": 86,
-       "perm": 30,
-       "hold": 34,
+       "perm": 47,
+       "hold": 17,
        "total": 150
       },
       {
        "year": 2029,
        "transfer": 0,
        "expire": 86,
-       "perm": 30,
-       "hold": 34,
+       "perm": 47,
+       "hold": 17,
        "total": 150
       },
       {
        "year": 2030,
        "transfer": 0,
        "expire": 77,
-       "perm": 30,
-       "hold": 34,
+       "perm": 47,
+       "hold": 17,
        "total": 141
       },
       {
        "year": 2031,
        "transfer": 0,
        "expire": 77,
-       "perm": 30,
-       "hold": 34,
+       "perm": 47,
+       "hold": 17,
        "total": 141
       },
       {
@@ -2033,21 +2025,6 @@
        "total": 55
       }
      ],
-     "past": {
-      "transfer": 960,
-      "expire": 158,
-      "perm": 0,
-      "hold": 0,
-      "total": 1118
-     },
-     "beyond": {
-      "transfer": 0,
-      "expire": 55,
-      "perm": 0,
-      "hold": 0,
-      "total": 55
-     },
-     "undated": 0,
      "summary": {
       "this_year": {
        "year": 2026,
@@ -2070,8 +2047,8 @@
        "to": 2030,
        "transfer": 240,
        "expire": 370,
-       "perm": 105,
-       "hold": 119,
+       "perm": 156,
+       "hold": 68,
        "total": 834
       },
       "whole": {
@@ -2079,8 +2056,8 @@
        "to": 2035,
        "transfer": 240,
        "expire": 667,
-       "perm": 150,
-       "hold": 170,
+       "perm": 218,
+       "hold": 102,
        "total": 1227
       },
       "past": {
@@ -2105,6 +2082,27 @@
        "total": 0,
        "rows": 0
       }
+     },
+     "totals": {
+      "이관": 218,
+      "평가심의": 722,
+      "보류": 102,
+      "계": 1042
+     },
+     "records": 1200,
+     "past": {
+      "transfer": 960,
+      "expire": 158,
+      "perm": 0,
+      "hold": 0,
+      "total": 1118
+     },
+     "beyond": {
+      "transfer": 0,
+      "expire": 55,
+      "perm": 0,
+      "hold": 0,
+      "total": 55
      }
     }
    },
@@ -2596,14 +2594,6 @@
      }
     ],
     "expect": {
-     "unit_tasks": 120,
-     "records": 1200,
-     "totals": {
-      "이관": 110,
-      "평가심의": 756,
-      "보류": 132,
-      "계": 998
-     },
      "years": [
       {
        "year": 2026,
@@ -2625,32 +2615,32 @@
        "year": 2028,
        "transfer": 0,
        "expire": 95,
-       "perm": 22,
-       "hold": 26,
+       "perm": 35,
+       "hold": 13,
        "total": 143
       },
       {
        "year": 2029,
        "transfer": 0,
        "expire": 95,
-       "perm": 22,
-       "hold": 26,
+       "perm": 35,
+       "hold": 13,
        "total": 143
       },
       {
        "year": 2030,
        "transfer": 0,
        "expire": 90,
-       "perm": 22,
-       "hold": 26,
+       "perm": 35,
+       "hold": 13,
        "total": 138
       },
       {
        "year": 2031,
        "transfer": 0,
        "expire": 90,
-       "perm": 22,
-       "hold": 26,
+       "perm": 35,
+       "hold": 13,
        "total": 138
       },
       {
@@ -2686,21 +2676,6 @@
        "total": 49
       }
      ],
-     "past": {
-      "transfer": 960,
-      "expire": 194,
-      "perm": 0,
-      "hold": 0,
-      "total": 1154
-     },
-     "beyond": {
-      "transfer": 0,
-      "expire": 49,
-      "perm": 0,
-      "hold": 0,
-      "total": 49
-     },
-     "undated": 0,
      "summary": {
       "this_year": {
        "year": 2026,
@@ -2723,8 +2698,8 @@
        "to": 2030,
        "transfer": 240,
        "expire": 421,
-       "perm": 77,
-       "hold": 91,
+       "perm": 116,
+       "hold": 52,
        "total": 829
       },
       "whole": {
@@ -2732,8 +2707,8 @@
        "to": 2035,
        "transfer": 240,
        "expire": 707,
-       "perm": 110,
-       "hold": 130,
+       "perm": 162,
+       "hold": 78,
        "total": 1187
       },
       "past": {
@@ -2758,6 +2733,27 @@
        "total": 0,
        "rows": 0
       }
+     },
+     "totals": {
+      "이관": 162,
+      "평가심의": 756,
+      "보류": 80,
+      "계": 998
+     },
+     "records": 1200,
+     "past": {
+      "transfer": 960,
+      "expire": 194,
+      "perm": 0,
+      "hold": 0,
+      "total": 1154
+     },
+     "beyond": {
+      "transfer": 0,
+      "expire": 49,
+      "perm": 0,
+      "hold": 0,
+      "total": 49
      }
     }
    },
@@ -3249,14 +3245,6 @@
      }
     ],
     "expect": {
-     "unit_tasks": 120,
-     "records": 1200,
-     "totals": {
-      "이관": 130,
-      "평가심의": 680,
-      "보류": 150,
-      "계": 960
-     },
      "years": [
       {
        "year": 2026,
@@ -3278,32 +3266,32 @@
        "year": 2028,
        "transfer": 0,
        "expire": 91,
-       "perm": 26,
-       "hold": 30,
+       "perm": 41,
+       "hold": 15,
        "total": 147
       },
       {
        "year": 2029,
        "transfer": 0,
        "expire": 91,
-       "perm": 26,
-       "hold": 30,
+       "perm": 41,
+       "hold": 15,
        "total": 147
       },
       {
        "year": 2030,
        "transfer": 0,
        "expire": 85,
-       "perm": 26,
-       "hold": 30,
+       "perm": 41,
+       "hold": 15,
        "total": 141
       },
       {
        "year": 2031,
        "transfer": 0,
        "expire": 85,
-       "perm": 26,
-       "hold": 30,
+       "perm": 41,
+       "hold": 15,
        "total": 141
       },
       {
@@ -3339,21 +3327,6 @@
        "total": 36
       }
      ],
-     "past": {
-      "transfer": 960,
-      "expire": 240,
-      "perm": 0,
-      "hold": 0,
-      "total": 1200
-     },
-     "beyond": {
-      "transfer": 0,
-      "expire": 36,
-      "perm": 0,
-      "hold": 0,
-      "total": 36
-     },
-     "undated": 0,
      "summary": {
       "this_year": {
        "year": 2026,
@@ -3376,8 +3349,8 @@
        "to": 2030,
        "transfer": 240,
        "expire": 415,
-       "perm": 91,
-       "hold": 105,
+       "perm": 136,
+       "hold": 60,
        "total": 851
       },
       "whole": {
@@ -3385,8 +3358,8 @@
        "to": 2035,
        "transfer": 240,
        "expire": 644,
-       "perm": 130,
-       "hold": 150,
+       "perm": 190,
+       "hold": 90,
        "total": 1164
       },
       "past": {
@@ -3411,6 +3384,27 @@
        "total": 0,
        "rows": 0
       }
+     },
+     "totals": {
+      "이관": 190,
+      "평가심의": 680,
+      "보류": 90,
+      "계": 960
+     },
+     "records": 1200,
+     "past": {
+      "transfer": 960,
+      "expire": 240,
+      "perm": 0,
+      "hold": 0,
+      "total": 1200
+     },
+     "beyond": {
+      "transfer": 0,
+      "expire": 36,
+      "perm": 0,
+      "hold": 0,
+      "total": 36
      }
     }
    }

@@ -73,7 +73,8 @@ check('세 계열 합 = 총계', base.totals.transfer + base.totals.expire + bas
 // ── 4. 비율 — 해마다 합이 100%, 표에 그대로 실린다 ─────────────────────────
 const pctBad = base.years.filter((y) => Math.abs(y.pct.transfer + y.pct.expire + y.pct.hold - 100) > 0.3 || (y.total && Math.round((y.transfer / y.total) * 1000) / 10 !== y.pct.transfer));
 check('연도별 비율 합 100%(±0.3) · 건수와 일치', pctBad.length === 0, pctBad.map((y) => y.year).join(','));
-check('총계 비율 16.7 · 65 · 18.3', base.pct.transfer === 16.7 && base.pct.expire === 65 && base.pct.hold === 18.3, `${base.pct.transfer}/${base.pct.expire}/${base.pct.hold}`);
+// 스냅샷 — 2026-12-17 부칙 제17조① 경과조치(종료연도 2016~2020의 30년·준영구)를 보류에서 이관으로 바로잡은 뒤의 값.
+check('총계 비율 25.9 · 65 · 9.1', base.pct.transfer === 25.9 && base.pct.expire === 65 && base.pct.hold === 9.1, `${base.pct.transfer}/${base.pct.expire}/${base.pct.hold}`);
 
 // ── 5. 가장 몰리는 해와 보류 사유 ─────────────────────────────────────────
 check('가장 몰리는 해 2027년 805철', base.peak.year === 2027 && base.peak.total === 805, `${base.peak.year} ${base.peak.total}`);

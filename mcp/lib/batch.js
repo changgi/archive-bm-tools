@@ -164,8 +164,14 @@ export function judgeRow(raw, opts = {}) {
     if (retention.startsWith('영구')) {
       return { ...row, disposition: '이관', actionYear: year, check: overdue ? '처리과 기한 지남' : '', basis: basisWithArticles(`영구 — ${year}년까지 영구기록물관리기관으로 이관(종료연도+6)`, t) };
     }
-    if (year != null && year < 2027) {
-      return { ...row, disposition: '이관', actionYear: year, check: overdue ? '처리과 기한 지남' : '', basis: basisWithArticles(`${retention} — 종전 규정으로 ${year}년 영구기록물관리기관 이관(종료연도+11)`, t) };
+    // 경과조치(부칙 제17조①)로 일정이 확정된 기록물은 그 연도가 2027년 이후여도 이관이다.
+    //   판단 근거는 transfer.js 가 실제로 적용한 조문(t.articles)이다 — 연도 숫자로 자르면
+    //   종료연도 2016~2020의 30년·준영구(이관 연도 2027~2031)가 '개정 시행령 확인' 보류로 잘못 떨어진다.
+    //   2027. 4. 14. 시행 법 제19조③ 개정은 새로 이관 대상이 되는 기록물의 범위를 바꾸는 것이지,
+    //   부칙 제17조①로 이미 기한이 고정된 기록물을 보류로 되돌리지 않는다.
+    const legacySchedule = Array.isArray(t.articles) && t.articles.includes('부칙 제17조①');
+    if (year != null && (legacySchedule || year < 2027)) {
+      return { ...row, disposition: '이관', actionYear: year, check: overdue ? '처리과 기한 지남' : '', basis: basisWithArticles(`${retention} — 종전 규정으로 ${year}년 영구기록물관리기관 이관(종료연도+11${legacySchedule ? ' · 부칙 제17조① 경과조치로 일정 확정' : ''})`, t) };
     }
     return {
       ...row, disposition: '보류', actionYear: year, check: '개정 시행령 확인',
