@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "updated": "2026-12-17",
+  "note": "문서에 적힌 수치의 '지금 값'과 '지난 값'. 지난 값이 현재 주장으로 남아 있으면 scripts/verify_doc_sync.py 가 잡는다. 값은 scripts/measure-facts.mjs(등록 원본 계수)와 실제 시험 실행으로만 적는다.",
+  "scan": [
+    "README.md",
+    "mcp/README.md",
+    "mcp/VERIFICATION.md",
+    "mcp/SEMANTIC.md",
+    "docs/**/*.md"
+  ],
+  "history_window_lines": 6,
+  "history_markers": [
+    "\\b20\\d{2}-\\d{2}-\\d{2}\\b",
+    "\\b20\\d{2}\\.\\s?\\d{2}\\.\\s?\\d{2}\\b",
+    "\\b20\\d{2}년\\s?\\d{1,2}월",
+    "\\b[0-9a-f]{7,40}\\b"
+  ],
+  "keep_marker": "doc-sync:keep",
+  "exempt_files": {},
+  "history_files": {
+    "docs/benchmarks/records_benchmark.md": "실측 벤치마크 기록 — 측정일 시점의 값을 그대로 둔다",
+    "mcp/VERIFICATION.md": "검증 기록 — 실행일·출력과 함께 적은 이력",
+    "docs/contest/**": "공모전 제출본 — 제출 시점의 도구 수·문장을 그대로 둔다(고치면 제출 기록이 거짓이 된다)"
+  },
+  "facts": [
+    {
+      "id": "catalog-rows",
+      "project": "archive-bm-tools",
+      "label": "법령 조문 판정 행수",
+      "value": "10,084",
+      "as_of": "2026-12-17",
+      "source": "scripts/measure-facts.mjs — statutory_catalog.csv 레코드 10,084(따옴표 안 줄바꿈 고려)",
+      "stale": [
+        "10,000행",
+        "9,730행",
+        "10,084행 아님"
+      ],
+      "severity": "fail",
+      "why": "조문 목록을 다시 만들면 행수가 바뀐다. README·벤치마크·소개 문구의 행수는 이 값과 같아야 한다.",
+      "probe": {
+        "kind": "command",
+        "command": "node scripts/measure-facts.mjs",
+        "field": "catalog_rows",
+        "timeout": 120
+      }
+    },
+    {
+      "id": "mcp-tools",
+      "project": "archive-bm-tools",
+      "label": "원격 MCP 도구 수",
+      "value": "13",
+      "as_of": "2026-12-17",
+      "source": "scripts/measure-facts.mjs — mcp/app/api/[transport]/route.js 의 server.tool('…') 13종",
+      "stale": [
+        "도구 12종",
+        "12종 도구",
+        "12 tools",
+        "12개 도구"
+      ],
+      "severity": "fail",
+      "why": "2026-12-17 확인 결과 13종이다(12종은 law_semantic_diff 가 빠지기 전 값). 브리프·문서에도 12로 적힌 곳이 있었다.",
+      "probe": {
+        "kind": "command",
+        "command": "node scripts/measure-facts.mjs",
+        "field": "mcp_tools",
+        "timeout": 120
+      }
+    },
+    {
+      "id": "skill-tests",
+      "project": "archive-bm-tools",
+      "label": "스킬 회귀 시험 통과 수",
+      "value": "177",
+      "as_of": "2026-12-17",
+      "source": "python3 plugins/records-skills/tests/run_tests.py — 177/178 통과(1 건너뜀: LibreOffice 없음)",
+      "stale": [
+        "176/178",
+        "175/178",
+        "178/178"
+      ],
+      "severity": "warn",
+      "why": "건너뜀 1은 통과로 세지 않는다. LibreOffice 가 있는 환경에서도 177/178 이 기준이다.",
+      "measure": {
+        "command": "{py} plugins/records-skills/tests/run_tests.py",
+        "pattern": "([0-9]+)/178 통과",
+        "timeout": 600
+      }
+    },
+    {
+      "id": "mcp-suites",
+      "project": "archive-bm-tools",
+      "label": "mcp 시험 suite 수",
+      "value": "6",
+      "as_of": "2026-12-17",
+      "source": "node scripts/test-all.mjs — rules·bounds·batch·brief·semantic·trend 6/6 PASS",
+      "stale": [
+        "suite 3",
+        "3개 suite"
+      ],
+      "severity": "info",
+      "why": "2026-12-17 이전 npm test 는 3개만 돌았고, 빠져 있던 test-trend 가 46/47 로 실패하고 있었다.",
+      "probe": {
+        "kind": "command",
+        "command": "node scripts/measure-facts.mjs",
+        "field": "mcp_suites",
+        "timeout": 120
+      }
+    }
+  ]
+}

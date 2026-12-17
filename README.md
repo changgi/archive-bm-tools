@@ -499,10 +499,17 @@ flowchart LR
 ## 🧪 시험
 
 ```bash
-python plugins/records-skills/tests/run_tests.py
+python plugins/records-skills/tests/run_tests.py     # 스킬 회귀 — 177/178 통과(건너뜀 1: LibreOffice 없음)
+cd mcp && npm test                                    # MCP 서버 시험 6/6 suite (rules·bounds·batch·brief·semantic·trend)
+cd mcp && npm run facts                               # 문서에 적는 수치 재측정(조문 10,084행 · 도구 13종 · suite 6)
+cd mcp && npm run test:gates                          # 게이트 자기시험 + 문서–코드 수치 동기화
 ```
 
-176개(Python 3.12에서 LibreOffice까지 설치한 기준 — 3.10·3.11·3.13은 175개, veraPDF·ffmpeg 유무에 따라 1~2개 달라짐) — 스킬 45종의 주요 계산과, 보호 훅이 Windows처럼 `python3`가 없거나 가짜일 때도 꺼지지 않는지까지 확인합니다. 필요 패키지: `openpyxl` `pypdf` `pikepdf` `pillow` `numpy` (선택: `python-docx` `python-hwpx` `holidays`, LibreOffice). Python 3.11·3.12·3.13에서 확인했고, [GitHub Actions](.github/workflows/test.yml)로 3.10~3.13을 돌립니다.
+177/178 통과(2026-12-17 실측, Python 3.12 · 건너뜀 1은 LibreOffice 없음 — 3.10·3.11·3.13은 veraPDF·ffmpeg·LibreOffice 유무에 따라 1~2개가 달라짐) — 스킬 45종의 주요 계산과, 보호 훅이 Windows처럼 `python3`가 없거나 가짜일 때도 꺼지지 않는지까지 확인합니다. 필요 패키지: `openpyxl` `pypdf` `pikepdf` `pillow` `numpy` (선택: `python-docx` `python-hwpx` `holidays`, LibreOffice). Python 3.11·3.12·3.13에서 확인했고, [GitHub Actions](.github/workflows/test.yml)로 3.10~3.13을 돌립니다.
+
+**MCP 서버 시험은 6개 suite 를 모두 돕니다.** 2026-12-17 이전 `npm test` 는 rules·bounds·batch 세 개만 돌았고, 빠져 있던 `test-trend.mjs` 가 46/47 로 실패한 채 초록이었습니다(페이지 13번 탭 이름이 이모지 없이 바뀐 것을 잡음). 지금은 `scripts/test-all.mjs` 가 6개를 차례로 돌리고, suite 파일이 없으면 `MISSING` 으로 실패합니다.
+
+**게이트 자기시험 · 문서–코드 수치 동기화.** `scripts/gate_selftest.py` 는 일부러 결함을 넣어(보존기간 척도 붕괴·탭 이름 변경·suite 파일 삭제) 시험이 실제로 0이 아닌 코드로 멈추는지 확인하고, 끝나면 원본 바이트로 되돌려 sha256·`git status` 로 확인합니다. `scripts/verify_doc_sync.py` 는 `scripts/doc_sync_facts.json` 의 수치(조문 10,084행 · 도구 13종 · suite 6 · 스킬 시험 177)를 등록 원본에서 다시 재 대조하고, 지난 값(도구 12종 등)이 현재 주장으로 남으면 실패합니다. 공모전 제출본(`docs/contest/`)은 제출 시점 기록이라 그대로 둡니다.
 
 ---
 

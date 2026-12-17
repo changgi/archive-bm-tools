@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "_note": "게이트 결함 주입 자기시험 스펙. '결함이 있을 때 빨강 / 없을 때 초록'을 한 쌍으로 둔다. 실행: python3 scripts/gate_selftest.py (scripts/ 기준 ../ 가 저장소 뿌리).",
+  "root": "..",
+  "timeout": 600,
+  "cases": [
+    {
+      "id": "clean-all-suites",
+      "why": "망가뜨리지 않은 상태에서 mcp 6개 suite 가 모두 초록인가(빠진 suite 없이)",
+      "mutations": [],
+      "gate": "node mcp/scripts/test-all.mjs",
+      "expect": { "exit": "zero", "output_has": ["6/6 suite"] }
+    },
+    {
+      "id": "rank-order-broken",
+      "why": "보존기간 척도(영구가 가장 높다)가 무너지면 순위·판정 시험이 0이 아닌 코드로 멈추는가",
+      "mutations": [
+        { "file": "mcp/lib/rules.js", "find": "if (/^영구/.test(p)) return RANK.영구;", "replace": "if (/^영구/.test(p)) return 0;" }
+      ],
+      "gate": "node mcp/scripts/test-rules.mjs",
+      "expect": { "exit": "nonzero", "output_has": ["RESULT: FAIL"] }
+    },
+    {
+      "id": "trend-tab-label-drift",
+      "why": "페이지 13번 탭 이름이 사라지면 추이 시험이 멈추는가(이모지 유무는 봐주고 이름은 본다)",
+      "mutations": [
+        { "file": "docs/promo/index.html", "find": ">13. 연도별 추이</button>", "replace": ">13. 처분 추이</button>" }
+      ],
+      "gate": "node mcp/scripts/test-trend.mjs",
+      "expect": { "exit": "nonzero", "output_has": ["13번 탭 이름"] }
+    },
+    {
+      "id": "suite-file-missing",
+      "why": "suite 파일 하나가 없어졌을 때 test-all 이 그것을 초록으로 넘기지 않는가",
+      "mutations": [
+        { "file": "mcp/scripts/test-brief.mjs", "delete": true }
+      ],
+      "gate": "node mcp/scripts/test-all.mjs",
+      "expect": { "exit": "nonzero", "output_has": ["MISSING"] }
+    }
+  ]
+}

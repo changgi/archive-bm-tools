@@ -138,7 +138,9 @@ check('파일 이름 — 기간이 들어간다', trend.trendFileName(base) === 
 // ── 11. 페이지 — 13번 탭과 그 배선 ───────────────────────────────────────
 const tabs = [...html.matchAll(/role="tab" id="([^"]+)" aria-controls="([^"]+)"/g)].map((m) => [m[1], m[2]]);
 check('페이지 탭 13장 · tab-t → panel-t', tabs.length === 13 && tabs.some(([t, p]) => t === 'tab-t' && p === 'panel-t'), `${tabs.length}장`);
-check('13번 탭 이름 「연도별 추이」', html.includes('id="tab-t"') && html.includes('13. 📈 연도별 추이'));
+// 탭 이름은 이모지 없이도 같은 이름이다 — 2026-12-16 페이지 정리에서 '13. 📈 연도별 추이' 가 '13. 연도별 추이' 로 바뀌어
+// 이 검사가 실패했다. 이름(번호+낱말)으로 보고, 앞의 그림문자는 있거나 없거나로 둔다.
+check('13번 탭 이름 「연도별 추이」', html.includes('id="tab-t"') && /13\.\s*(?:\p{Extended_Pictographic}\uFE0F?\s*)?연도별 추이/u.test(html));
 check('13번 탭 패널 — 유형 칩·연도 표·비교표·CSV·리포트·미리보기',
   ['id="t-types"', 'id="t-body"', 'id="t-cmpbody"', 'id="t-csv"', 'id="t-doc"', 'id="t-preview"', 'id="t-reset"', 'id="call-t"', 'id="src-t"']
     .every((s) => html.includes(s)));
