@@ -1293,7 +1293,7 @@
    "kind": "tool",
    "label": "retention_search",
    "article": null,
-   "role": "법정 보존기간 10,084건 검색",
+   "role": "법정 보존기간 10,113건 검색",
    "judges": false
   },
   {
@@ -2588,5 +2588,5 @@
    "upstream": []
   }
  },
- "sha256": "d3fbdc7f5392fe08034a1b07b8ba4c584d547ca78b3366c59217eb804e2ee438"
+ "sha256": "ffc8f8b88701853b2552de76b1a7ba65fb0cb305a387aa9d0b8d8ef800d736b5"
 }

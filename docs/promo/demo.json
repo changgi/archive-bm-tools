@@ -1,19 +1,19 @@
 {
- "built": "2026-12-17",
+ "built": "2026-12-18",
  "release": "2026-11-21",
  "counts": {
-  "catalog": 10084,
-  "catalog_laws": 6338,
+  "catalog": 10113,
+  "catalog_laws": 6343,
   "minimum": 51,
   "minimum_laws": 28,
-  "items": 11805,
+  "items": 11781,
   "skills": 45,
   "scenarios": 8
  },
  "sha": {
-  "retention": "716396963c9b8def55cbcd6ca6444f39e12feb9f35ab5b58a7976fed16721924",
-  "guide": "9d0deb0024bfc9169eb2cc46f3ab502c67191124c382fe59d8f257754bd2d1ad",
-  "bytes": 15837385
+  "retention": "bdfa35fb8fb9642db3977eaf7472515d310e6e61ab1f40fbd111e6f73cfee284",
+  "guide": "b780febcaf41060735314c72fa3fd56c28083b07f44c2af0c6daba29993f75e7",
+  "bytes": 15836337
  },
  "search": [
   {
@@ -25,7 +25,7 @@
    "fullCount": 2,
    "rows": [
     {
-     "i": 1788,
+     "i": 1757,
      "law": "개인정보의 안전성 확보조치 기준",
      "art": "제8조(접속기록의 보관 및 점검)",
      "per": "1년이상",
@@ -37,7 +37,7 @@
      "url": "https://www.law.go.kr/행정규칙/개인정보의안전성확보조치기준/제8조"
     },
     {
-     "i": 1789,
+     "i": 1758,
      "law": "개인정보의 안전성 확보조치 기준",
      "art": "제8조(접속기록의 보관 및 점검)",
      "per": "2년이상",
@@ -59,7 +59,7 @@
    "fullCount": 1,
    "rows": [
     {
-     "i": 990,
+     "i": 962,
      "law": "재난 및 안전관리 기본법 시행령",
      "art": "제76조(재난상황의 기록 관리)",
      "per": "5년",
@@ -119,7 +119,7 @@
    "notes": [
     "30년 미만 보존기간 — 영구 이관 대상이 아닙니다. 기록관 보존기간이 끝나면 평가심의를 거쳐 폐기 또는 보존 재책정(공공기록물법 제27조①·시행령 제43조①)"
    ],
-   "today": "2026-12-11"
+   "today": "2026-12-19"
   },
   {
    "key": "p_perm",
@@ -144,7 +144,7 @@
    "notes": [
     "2027. 1. 1.부터는 개정 시행령이 적용되지만, 이 철은 2027. 1. 1. 당시 기산일부터 2년 범위로 보관 중인 비전자기록물이어 종전 규정(기산일부터 2년, 2027-12-31까지)을 쓸 수 있습니다 — 부칙 제16조①"
    ],
-   "today": "2026-12-11"
+   "today": "2026-12-19"
   },
   {
    "key": "e30",
@@ -169,7 +169,7 @@
    "notes": [
     "법 제19조③ 개정(2026. 10. 13. 공포 · 2027-04-14 시행): 영구기록물관리기관 이관 대상이 '보존기간 30년 이상'에서 '영구 분류 기록물 + 대통령령으로 정하는 기록물'로 바뀝니다. 30년·준영구는 개정 시행령(아직 미확인)에 따라 이관 여부가 정해지므로 그때 확인하세요"
    ],
-   "today": "2026-12-11"
+   "today": "2026-12-19"
   }
  ],
  "compare": [
@@ -1031,12 +1031,6 @@
       "계": 2
      }
     ],
-    "flags": {
-     "overdue": 4,
-     "legalMiss": 2,
-     "needsCheck": 1,
-     "unreadable": 0
-    },
     "rows": [
      {
       "bucket": "3년",
@@ -1094,7 +1088,13 @@
       "check": "처리과 기한 지남",
       "legalKind": "기준 없음"
      }
-    ]
+    ],
+    "flags": {
+     "overdue": 4,
+     "legalMiss": 2,
+     "needsCheck": 1,
+     "unreadable": 0
+    }
    }
   },
   {
@@ -1195,12 +1195,6 @@
       "계": 1
      }
     ],
-    "flags": {
-     "overdue": 4,
-     "legalMiss": 0,
-     "needsCheck": 0,
-     "unreadable": 0
-    },
     "rows": [
      {
       "bucket": "영구",
@@ -1244,7 +1238,13 @@
       "check": "",
       "legalKind": "기준 없음"
      }
-    ]
+    ],
+    "flags": {
+     "overdue": 4,
+     "legalMiss": 0,
+     "needsCheck": 0,
+     "unreadable": 0
+    }
    }
   },
   {
@@ -1359,12 +1359,6 @@
       "계": 2
      }
     ],
-    "flags": {
-     "overdue": 7,
-     "legalMiss": 5,
-     "needsCheck": 0,
-     "unreadable": 0
-    },
     "rows": [
      {
       "bucket": "3년",
@@ -1436,7 +1430,13 @@
       "check": "처리과 기한 지남",
       "legalKind": "같음"
      }
-    ]
+    ],
+    "flags": {
+     "overdue": 7,
+     "legalMiss": 5,
+     "needsCheck": 0,
+     "unreadable": 0
+    }
    }
   }
  ],
@@ -1943,6 +1943,14 @@
      }
     ],
     "expect": {
+     "unit_tasks": 120,
+     "records": 1200,
+     "totals": {
+      "이관": 218,
+      "평가심의": 722,
+      "보류": 102,
+      "계": 1042
+     },
      "years": [
       {
        "year": 2026,
@@ -2025,6 +2033,21 @@
        "total": 55
       }
      ],
+     "past": {
+      "transfer": 960,
+      "expire": 158,
+      "perm": 0,
+      "hold": 0,
+      "total": 1118
+     },
+     "beyond": {
+      "transfer": 0,
+      "expire": 55,
+      "perm": 0,
+      "hold": 0,
+      "total": 55
+     },
+     "undated": 0,
      "summary": {
       "this_year": {
        "year": 2026,
@@ -2082,27 +2105,6 @@
        "total": 0,
        "rows": 0
       }
-     },
-     "totals": {
-      "이관": 218,
-      "평가심의": 722,
-      "보류": 102,
-      "계": 1042
-     },
-     "records": 1200,
-     "past": {
-      "transfer": 960,
-      "expire": 158,
-      "perm": 0,
-      "hold": 0,
-      "total": 1118
-     },
-     "beyond": {
-      "transfer": 0,
-      "expire": 55,
-      "perm": 0,
-      "hold": 0,
-      "total": 55
      }
     }
    },
@@ -2594,6 +2596,14 @@
      }
     ],
     "expect": {
+     "unit_tasks": 120,
+     "records": 1200,
+     "totals": {
+      "이관": 162,
+      "평가심의": 756,
+      "보류": 80,
+      "계": 998
+     },
      "years": [
       {
        "year": 2026,
@@ -2676,6 +2686,21 @@
        "total": 49
       }
      ],
+     "past": {
+      "transfer": 960,
+      "expire": 194,
+      "perm": 0,
+      "hold": 0,
+      "total": 1154
+     },
+     "beyond": {
+      "transfer": 0,
+      "expire": 49,
+      "perm": 0,
+      "hold": 0,
+      "total": 49
+     },
+     "undated": 0,
      "summary": {
       "this_year": {
        "year": 2026,
@@ -2733,27 +2758,6 @@
        "total": 0,
        "rows": 0
       }
-     },
-     "totals": {
-      "이관": 162,
-      "평가심의": 756,
-      "보류": 80,
-      "계": 998
-     },
-     "records": 1200,
-     "past": {
-      "transfer": 960,
-      "expire": 194,
-      "perm": 0,
-      "hold": 0,
-      "total": 1154
-     },
-     "beyond": {
-      "transfer": 0,
-      "expire": 49,
-      "perm": 0,
-      "hold": 0,
-      "total": 49
      }
     }
    },
@@ -3245,6 +3249,14 @@
      }
     ],
     "expect": {
+     "unit_tasks": 120,
+     "records": 1200,
+     "totals": {
+      "이관": 190,
+      "평가심의": 680,
+      "보류": 90,
+      "계": 960
+     },
      "years": [
       {
        "year": 2026,
@@ -3327,6 +3339,21 @@
        "total": 36
       }
      ],
+     "past": {
+      "transfer": 960,
+      "expire": 240,
+      "perm": 0,
+      "hold": 0,
+      "total": 1200
+     },
+     "beyond": {
+      "transfer": 0,
+      "expire": 36,
+      "perm": 0,
+      "hold": 0,
+      "total": 36
+     },
+     "undated": 0,
      "summary": {
       "this_year": {
        "year": 2026,
@@ -3384,27 +3411,6 @@
        "total": 0,
        "rows": 0
       }
-     },
-     "totals": {
-      "이관": 190,
-      "평가심의": 680,
-      "보류": 90,
-      "계": 960
-     },
-     "records": 1200,
-     "past": {
-      "transfer": 960,
-      "expire": 240,
-      "perm": 0,
-      "hold": 0,
-      "total": 1200
-     },
-     "beyond": {
-      "transfer": 0,
-      "expire": 36,
-      "perm": 0,
-      "hold": 0,
-      "total": 36
      }
     }
    }

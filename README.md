@@ -35,7 +35,7 @@ AI 신뢰성 사실 라벨(AI-TFL)로 **어느 정도 믿어도 되는지**를 �
 | claim | 값 | 등급 | 근거 |
 |---|---|---|---|
 | 보존 의무 판정 정밀도 0.74 · 재현율 1.00 (L2/measured) | 0.74 정밀도 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md |
-| 법령 조문 10,084건 판정 0.59초(17,199건/초) (L2/measured) | 10084 건 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md |
+| 법령 조문 10,084건 판정 0.59초(17,199건/초) (L2/measured) | 10084 건 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md | <!-- doc-sync:keep AI-TFL 사실 라벨 — 2026-12-14 실측 벤치마크(당시 10,084행) 기록 인용 -->
 | 기관공통 준칙 1,329행 vs 법정 최소 51종 점검 9.70초 (L2/measured) | 1329 행 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md |
 | 기록관리 실무 스킬 45종 (L2/measured) | 45 종 | B | https://github.com/changgi/archive-bm-tools/tree/main/plugins/records-skills/skills |
 | 스킬 회귀 시험 177/178 통과(건너뜀 1은 통과로 치지 않음) (L2/measured) | 177 검사 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md |
@@ -249,9 +249,9 @@ python3 tools/benchmark_records.py --json docs/benchmarks/records_benchmark.json
 - 🔄 **법정 보존기간 목록 자동 갱신**(`statutory_watch.py`): 3주 감시 때 '최신법령'·'최신행정규칙'에서 목록에 있는 법령이 개정되면 그 원문만 다시 읽어 보존기간 조문 변화(🆕·➖)를 보고하고 목록을 고친 PR을 엶(시행 전 개정은 알리기만). 외부 API·비용 없이 빨라짐: 이미 읽은 판본은 건너뛰고 원문은 3개씩 동시에 받아 359초 → 22초(다시 돌릴 때)
 - 🧭 **보존 조문 위임 추적기**(`retention_tree.py`): 한 조문 안의 항·호·단서별 보존기간을 나누고 '○○령으로 정하는 서류'·'보존기간 연장 단서'·'장관이 고시하는 물질'을 법률 → 시행령·시행규칙 → 고시까지 끝까지 따라감(예: 산업안전보건법 제164조 → 시행규칙 제241조 → 작업환경측정 고시·근로자 건강진단 실시기준의 30년 물질). 현행 법령 5,632개 전부와 행정규칙·자치법규까지 10,751행(위임 못 찾음 120→0, 목별 기간까지), 별표 64행 붙임(특별관리물질 44종 등). 두 추출기 맞대기(`statutory_crosscheck.py`)로 추출 오류를 찾아 겹치는 조문 일치율 98.2%, 외부 API 없음
 - 📜 **법정 보존기간 연혁**(`statutory_history.py`): 옛 기록을 평가할 때 생산 당시 법정 기간을 확인 — 점검 표 법령·고시 24개의 연혁 판본 1,414개에서 기록 종류별 기간 변화를 표로 정리(예: 재난상황의 기록 3년 → 2014년부터 5년). 위임 사슬의 고시도 판본마다 따라가 30년 보존 물질의 범위가 언제 바뀌었는지까지(건강진단 실시기준 2009년 판본부터), 의료 기록은 1962년 판본부터. `--find 재난상황 --year 2010`
-- 🧠 **보존 의무 판정기**(`retention_judge.py`): 문장이 기록 보존 의무인지 확률로 답하는 작은 모형(255KB, 컴퓨터 안에서 계산·API 없음). 목록 10,084건에 '판정' 칸(의무 9,189·확인 필요 653·의무 아님 가능성 242)을 매겨 '24시간 운영체제 유지'·'3년간 고용 유지' 같은 잡음을 점검 후보에서 뺌. 처음 보는 문장 40개 시험에서 의무 문장을 하나도 놓치지 않음
+- 🧠 **보존 의무 판정기**(`retention_judge.py`): 문장이 기록 보존 의무인지 확률로 답하는 작은 모형(255KB, 컴퓨터 안에서 계산·API 없음). 목록 10,113건에 '판정' 칸(의무 9,207·확인 필요 655·의무 아님 가능성 251)을 매겨 '24시간 운영체제 유지'·'3년간 고용 유지' 같은 잡음을 점검 후보에서 뺌. 처음 보는 문장 40개 시험에서 의무 문장을 하나도 놓치지 않음
 - 🧾 **생산 시점에 보존기간 법적근거 남기기**: record-by-design이 기록 패키지를 만들 때 단위과제의 법정 보존기간·근거(예: 처방전 → 「의료법 시행규칙」 제15조①3호 2년)를 `metadata.json`·RiC-O `rico:isOrWasRegulatedBy`·사건 기록에 남기고, 정한 기간이 법정 최소보다 짧거나 파기 상한보다 길면 바로 알림. 평가 작업지의 '법규상 요구' 칸도 미리 채움
-- ⚖️ **개별 법령 법정 보존기간 전수 조사·점검**(`statutory_check.py`): 국가법령정보센터 조문 검색으로 '년'·숫자 표현 28가지와 별표·서식 본문 검색으로 찾은 현행 법령 583개·별표·서식 PDF 9,730개·한글 파일 815개·행정규칙 1,703개·자치법규 3,970개(246개 지자체)의 원문에서 보존·보관 기간 10,084건을 모아(‘최소 보존’과 ‘지나면 파기(상한)’ 구분) [전체 목록](plugins/records-skills/skills/retention-review/assets/law/statutory_catalog.csv)으로 만들고(`--find`로 검색, 지자체는 `--org`로 자기 조례까지, `statutory_catalog_build.py`로 다시 만들기), 그중 기관 기준표와 맞출 51종(근로기준법·산업안전보건법·국세기본법·소방·의료법·장애인 인식개선교육·개인정보 접속기록·재난상황 기록·재산등록 자료·보조사업 자료 등)으로 '법정 최소 미달'과 맞출 보존기간을 표시
+- ⚖️ **개별 법령 법정 보존기간 전수 조사·점검**(`statutory_check.py`): 국가법령정보센터 조문 검색으로 '년'·숫자 표현 28가지와 별표·서식 본문 검색으로 찾은 현행 법령 583개·별표·서식 PDF 9,730개·한글 파일 815개·행정규칙 1,703개·자치법규 3,970개(246개 지자체)의 원문에서 보존·보관 기간 10,113건을 모아(‘최소 보존’과 ‘지나면 파기(상한)’ 구분) [전체 목록](plugins/records-skills/skills/retention-review/assets/law/statutory_catalog.csv)으로 만들고(`--find`로 검색, 지자체는 `--org`로 자기 조례까지, `statutory_catalog_build.py`로 다시 만들기), 그중 기관 기준표와 맞출 51종(근로기준법·산업안전보건법·국세기본법·소방·의료법·장애인 인식개선교육·개인정보 접속기록·재난상황 기록·재산등록 자료·보조사업 자료 등)으로 '법정 최소 미달'과 맞출 보존기간을 표시
 - 🏥 **의료법 법정 보존기간 점검**: 의료기관 기준표 대조에 「의료법 시행규칙」 제15조① 9종(진료기록부·수술기록 10년, 환자 명부·검사소견·방사선 사진·간호·조산 5년, 진단서 부본 3년, 처방전 2년)을 넣어 더 짧은 과제를 '법정 최소 미달'로 표시. 스킬이 근거로 쓰는 법령 4개(의료법 시행규칙·정보공개법 시행규칙·재난안전법·개인정보 보호법)를 감시 목록에 추가
 - python-hwpx 7.0 호환, GitHub Actions에서 LibreOffice까지 설치해 시험
 
@@ -505,10 +505,10 @@ flowchart LR
 |---|---|---|---|
 | 스킬 회귀 | **177/178 통과** (건너뜀 1: LibreOffice 없음) | 스킬 45종의 계산·보호 훅 | `python plugins/records-skills/tests/run_tests.py` |
 | MCP suite | **6/6** | rules·bounds·batch·brief·semantic·trend — 빠진 suite 는 `MISSING` 으로 실패 | `cd mcp && npm test` |
-| 수치 재측정 | 조문 **10,084행** · 도구 **13종** · suite 6 | 등록 원본에서 다시 센다 | `cd mcp && npm run facts` |
+| 수치 재측정 | 조문 **10,113행** · 도구 **13종** · suite 6 | 등록 원본에서 다시 센다 | `cd mcp && npm run facts` |
 | 게이트 자기시험 | **4/4** | 보존기간 척도·탭 이름·suite 삭제를 일부러 깨서 멈추는가 | `python scripts/gate_selftest.py` |
 | 문서–코드 수치 동기화 | **어긋남 0** | 옛 표기가 현재 주장으로 남아 있으면 실패(등록 원본과 다시 대조) | `python scripts/verify_doc_sync.py --gate` |
-| **E2E 배포 관문** | **4/4** | 소개 페이지 HTTP 200 · 배포 MCP `tools/list` 13종 · `health` 호출(10,084행 응답) · 저장소 원본 계수 | `python3 scripts/e2e_gate.py` |
+| **E2E 배포 관문** | **4/4** | 소개 페이지 HTTP 200 · 배포 MCP `tools/list` 13종 · `health` 호출(10,113행 응답) · 저장소 원본 계수 | `python3 scripts/e2e_gate.py` |
 
 ```bash
 python3 scripts/e2e_gate.py --json reports/e2e.json   # 실제 MCP 왕복
@@ -520,7 +520,7 @@ E2E 관문은 네트워크가 없으면 배포 check 를 **건너뜀**으로 남
 ```bash
 python plugins/records-skills/tests/run_tests.py     # 스킬 회귀 — 177/178 통과(건너뜀 1: LibreOffice 없음)
 cd mcp && npm test                                    # MCP 서버 시험 6/6 suite (rules·bounds·batch·brief·semantic·trend)
-cd mcp && npm run facts                               # 문서에 적는 수치 재측정(조문 10,084행 · 도구 13종 · suite 6)
+cd mcp && npm run facts                               # 문서에 적는 수치 재측정(조문 10,113행 · 도구 13종 · suite 6)
 cd mcp && npm run test:gates                          # 게이트 자기시험 + 문서–코드 수치 동기화
 ```
 
@@ -528,7 +528,7 @@ cd mcp && npm run test:gates                          # 게이트 자기시험 +
 
 **MCP 서버 시험은 6개 suite 를 모두 돕니다.** 2026-12-17 이전 `npm test` 는 rules·bounds·batch 세 개만 돌았고, 빠져 있던 `test-trend.mjs` 가 46/47 로 실패한 채 초록이었습니다(페이지 13번 탭 이름이 이모지 없이 바뀐 것을 잡음). 지금은 `scripts/test-all.mjs` 가 6개를 차례로 돌리고, suite 파일이 없으면 `MISSING` 으로 실패합니다.
 
-**게이트 자기시험 · 문서–코드 수치 동기화.** `scripts/gate_selftest.py` 는 일부러 결함을 넣어(보존기간 척도 붕괴·탭 이름 변경·suite 파일 삭제) 시험이 실제로 0이 아닌 코드로 멈추는지 확인하고, 끝나면 원본 바이트로 되돌려 sha256·`git status` 로 확인합니다. `scripts/verify_doc_sync.py` 는 `scripts/doc_sync_facts.json` 의 수치(조문 10,084행 · 도구 13종 · suite 6 · 스킬 시험 177)를 등록 원본에서 다시 재 대조하고, 지난 값(도구 12종 등)이 현재 주장으로 남으면 실패합니다. 공모전 제출본(`docs/contest/`)은 제출 시점 기록이라 그대로 둡니다.
+**게이트 자기시험 · 문서–코드 수치 동기화.** `scripts/gate_selftest.py` 는 일부러 결함을 넣어(보존기간 척도 붕괴·탭 이름 변경·suite 파일 삭제) 시험이 실제로 0이 아닌 코드로 멈추는지 확인하고, 끝나면 원본 바이트로 되돌려 sha256·`git status` 로 확인합니다. `scripts/verify_doc_sync.py` 는 `scripts/doc_sync_facts.json` 의 수치(조문 10,113행 · 도구 13종 · suite 6 · 스킬 시험 177)를 등록 원본에서 다시 재 대조하고, 지난 값(도구 12종 등)이 현재 주장으로 남으면 실패합니다. 공모전 제출본(`docs/contest/`)은 제출 시점 기록이라 그대로 둡니다.
 
 ---
 

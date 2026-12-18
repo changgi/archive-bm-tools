@@ -7,7 +7,7 @@
 | claim | 값 | 등급 | 근거 |
 |---|---|---|---|
 | 보존 의무 판정 정밀도 0.74 · 재현율 1.00 (L2/measured) | 0.74 정밀도 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md |
-| 법령 조문 10,084건 판정 0.59초(17,199건/초) (L2/measured) | 10084 건 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md |
+| 법령 조문 10,084건 판정 0.59초(17,199건/초) (L2/measured) | 10084 건 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md | <!-- doc-sync:keep AI-TFL 사실 라벨은 2026-12-14 실측 벤치마크(당시 10,084행 기준)를 인용한 측정 기록이다 — 지금 목록은 10,113행 -->
 | 기관공통 준칙 1,329행 vs 법정 최소 51종 점검 9.70초 (L2/measured) | 1329 행 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md |
 | 기록관리 실무 스킬 45종 (L2/measured) | 45 종 | B | https://github.com/changgi/archive-bm-tools/tree/main/plugins/records-skills/skills |
 | 스킬 회귀 시험 177/178 통과(건너뜀 1은 통과로 치지 않음) (L2/measured) | 177 검사 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md |
