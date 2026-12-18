@@ -9,14 +9,14 @@
   "tools": 13,
   "standards": 51,
   "laws": 30,
-  "articles": 43,
+  "articles": 65,
   "external_send": "0 bytes"
  },
  "stats": {
-  "nodes": 137,
-  "edges": 130,
-  "cites": 15,
-  "yields": 63,
+  "nodes": 159,
+  "edges": 152,
+  "cites": 16,
+  "yields": 84,
   "judging_tools": 5
  },
  "nodes": [
@@ -34,11 +34,25 @@
    "article": "제5조"
   },
   {
+   "id": "LAW:개인정보의안전성확보조치기준(개인정보보호위원회고시):제5조③",
+   "kind": "article",
+   "label": "제5조③",
+   "law": "개인정보의 안전성 확보조치 기준(개인정보보호위원회고시)",
+   "article": "제5조③"
+  },
+  {
    "id": "LAW:개인정보의안전성확보조치기준(개인정보보호위원회고시):제8조",
    "kind": "article",
    "label": "제8조",
    "law": "개인정보의 안전성 확보조치 기준(개인정보보호위원회고시)",
    "article": "제8조"
+  },
+  {
+   "id": "LAW:개인정보의안전성확보조치기준(개인정보보호위원회고시):제8조①",
+   "kind": "article",
+   "label": "제8조①",
+   "law": "개인정보의 안전성 확보조치 기준(개인정보보호위원회고시)",
+   "article": "제8조①"
   },
   {
    "id": "LAW:공공기관의소방안전관리에관한규정",
@@ -52,6 +66,13 @@
    "label": "제14조",
    "law": "공공기관의 소방안전관리에 관한 규정",
    "article": "제14조"
+  },
+  {
+   "id": "LAW:공공기관의소방안전관리에관한규정:제14조③",
+   "kind": "article",
+   "label": "제14조③",
+   "law": "공공기관의 소방안전관리에 관한 규정",
+   "article": "제14조③"
   },
   {
    "id": "LAW:공공기록물법",
@@ -122,6 +143,13 @@
    "article": "제31조⑥"
   },
   {
+   "id": "LAW:공공기록물법시행령:제40조①",
+   "kind": "article",
+   "label": "제40조①",
+   "law": "공공기록물법시행령",
+   "article": "제40조①"
+  },
+  {
    "id": "LAW:공공기록물법시행령:제43조①",
    "kind": "article",
    "label": "제43조①",
@@ -168,6 +196,13 @@
    "article": "제85조의3"
   },
   {
+   "id": "LAW:국세기본법:제85조의3②",
+   "kind": "article",
+   "label": "제85조의3②",
+   "law": "국세기본법",
+   "article": "제85조의3②"
+  },
+  {
    "id": "LAW:근로기준법",
    "kind": "law",
    "label": "근로기준법",
@@ -199,6 +234,13 @@
    "label": "제26조의5",
    "law": "보조금 관리에 관한 법률",
    "article": "제26조의5"
+  },
+  {
+   "id": "LAW:보조금관리에관한법률:제26조의5①",
+   "kind": "article",
+   "label": "제26조의5①",
+   "law": "보조금 관리에 관한 법률",
+   "article": "제26조의5①"
   },
   {
    "id": "LAW:보조금관리에관한법률시행령",
@@ -234,6 +276,13 @@
    "article": "제53조의2"
   },
   {
+   "id": "LAW:사학기관재무ㆍ회계규칙:제53조의2①",
+   "kind": "article",
+   "label": "제53조의2①",
+   "law": "사학기관 재무ㆍ회계 규칙",
+   "article": "제53조의2①"
+  },
+  {
    "id": "LAW:사회보장급여의이용ㆍ제공및수급권자발굴에관한법률",
    "kind": "law",
    "label": "사회보장급여의 이용ㆍ제공 및 수급권자 발굴에 관한 법률",
@@ -260,6 +309,13 @@
    "article": "제164조"
   },
   {
+   "id": "LAW:산업안전보건법:제164조③",
+   "kind": "article",
+   "label": "제164조③",
+   "law": "산업안전보건법",
+   "article": "제164조③"
+  },
+  {
    "id": "LAW:산업안전보건법:제241조",
    "kind": "article",
    "label": "제241조",
@@ -278,6 +334,13 @@
    "label": "제23조",
    "law": "소방시설 설치 및 관리에 관한 법률 시행규칙",
    "article": "제23조"
+  },
+  {
+   "id": "LAW:소방시설설치및관리에관한법률시행규칙:제23조④",
+   "kind": "article",
+   "label": "제23조④",
+   "law": "소방시설 설치 및 관리에 관한 법률 시행규칙",
+   "article": "제23조④"
   },
   {
    "id": "LAW:수도법시행규칙",
@@ -313,6 +376,13 @@
    "article": "제12조"
   },
   {
+   "id": "LAW:실내공기질관리법:제12조①",
+   "kind": "article",
+   "label": "제12조①",
+   "law": "실내공기질 관리법",
+   "article": "제12조①"
+  },
+  {
    "id": "LAW:영유아보육법",
    "kind": "law",
    "label": "영유아보육법",
@@ -326,6 +396,13 @@
    "article": "제15조의4"
   },
   {
+   "id": "LAW:영유아보육법:제15조의4③",
+   "kind": "article",
+   "label": "제15조의4③",
+   "law": "영유아보육법",
+   "article": "제15조의4③"
+  },
+  {
    "id": "LAW:영유아보육법시행규칙",
    "kind": "law",
    "label": "영유아보육법 시행규칙",
@@ -337,6 +414,13 @@
    "label": "제9조의7",
    "law": "영유아보육법 시행규칙",
    "article": "제9조의7"
+  },
+  {
+   "id": "LAW:영유아보육법시행규칙:제9조의7②",
+   "kind": "article",
+   "label": "제9조의7②",
+   "law": "영유아보육법 시행규칙",
+   "article": "제9조의7②"
   },
   {
    "id": "LAW:의료법시행규칙",
@@ -365,6 +449,13 @@
    "article": "제33조의3"
   },
   {
+   "id": "LAW:자연재해대책법시행령:제33조의3②",
+   "kind": "article",
+   "label": "제33조의3②",
+   "law": "자연재해대책법 시행령",
+   "article": "제33조의3②"
+  },
+  {
    "id": "LAW:장애인고용촉진및직업재활법",
    "kind": "law",
    "label": "장애인고용촉진 및 직업재활법",
@@ -376,6 +467,13 @@
    "label": "제5조의2",
    "law": "장애인고용촉진 및 직업재활법",
    "article": "제5조의2"
+  },
+  {
+   "id": "LAW:장애인고용촉진및직업재활법:제5조의2③",
+   "kind": "article",
+   "label": "제5조의2③",
+   "law": "장애인고용촉진 및 직업재활법",
+   "article": "제5조의2③"
   },
   {
    "id": "LAW:장애인복지법",
@@ -391,6 +489,13 @@
    "article": "제25조의2"
   },
   {
+   "id": "LAW:장애인복지법:제25조의2②",
+   "kind": "article",
+   "label": "제25조의2②",
+   "law": "장애인복지법",
+   "article": "제25조의2②"
+  },
+  {
    "id": "LAW:재난및안전관리기본법시행령",
    "kind": "law",
    "label": "재난 및 안전관리 기본법 시행령",
@@ -402,6 +507,13 @@
    "label": "제76조",
    "law": "재난 및 안전관리 기본법 시행령",
    "article": "제76조"
+  },
+  {
+   "id": "LAW:재난및안전관리기본법시행령:제76조②",
+   "kind": "article",
+   "label": "제76조②",
+   "law": "재난 및 안전관리 기본법 시행령",
+   "article": "제76조②"
   },
   {
    "id": "LAW:전기안전관리법시행규칙",
@@ -430,11 +542,25 @@
    "article": "제16조"
   },
   {
+   "id": "LAW:지방자치단체보조금관리에관한법률:제16조③",
+   "kind": "article",
+   "label": "제16조③",
+   "law": "지방자치단체 보조금 관리에 관한 법률",
+   "article": "제16조③"
+  },
+  {
    "id": "LAW:지방자치단체보조금관리에관한법률:제28조의5",
    "kind": "article",
    "label": "제28조의5",
    "law": "지방자치단체 보조금 관리에 관한 법률",
    "article": "제28조의5"
+  },
+  {
+   "id": "LAW:지방자치단체보조금관리에관한법률:제28조의5①",
+   "kind": "article",
+   "label": "제28조의5①",
+   "law": "지방자치단체 보조금 관리에 관한 법률",
+   "article": "제28조의5①"
   },
   {
    "id": "LAW:지역보건법",
@@ -450,6 +576,13 @@
    "article": "제22조"
   },
   {
+   "id": "LAW:지역보건법:제22조③",
+   "kind": "article",
+   "label": "제22조③",
+   "law": "지역보건법",
+   "article": "제22조③"
+  },
+  {
    "id": "LAW:폐기물관리법",
    "kind": "law",
    "label": "폐기물관리법",
@@ -461,6 +594,13 @@
    "label": "제36조",
    "law": "폐기물관리법",
    "article": "제36조"
+  },
+  {
+   "id": "LAW:폐기물관리법:제36조①",
+   "kind": "article",
+   "label": "제36조①",
+   "law": "폐기물관리법",
+   "article": "제36조①"
   },
   {
    "id": "LAW:학교급식법시행규칙",
@@ -489,6 +629,13 @@
    "article": "제36조"
   },
   {
+   "id": "LAW:화재의예방및안전관리에관한법률시행규칙:제36조④",
+   "kind": "article",
+   "label": "제36조④",
+   "law": "화재의 예방 및 안전관리에 관한 법률 시행규칙",
+   "article": "제36조④"
+  },
+  {
    "id": "LAW:화학물질관리법",
    "kind": "law",
    "label": "화학물질관리법",
@@ -500,6 +647,13 @@
    "label": "제26조",
    "law": "화학물질관리법",
    "article": "제26조"
+  },
+  {
+   "id": "LAW:화학물질관리법:제26조①",
+   "kind": "article",
+   "label": "제26조①",
+   "law": "화학물질관리법",
+   "article": "제26조①"
   },
   {
    "id": "STD:01",
@@ -1409,6 +1563,12 @@
    "label": "3년"
   },
   {
+   "from": "LAW:산업안전보건법:제164조③",
+   "to": "STD:15",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
    "from": "LAW:국세기본법",
    "to": "STD:16",
    "kind": "defines",
@@ -1421,6 +1581,12 @@
    "label": "5년"
   },
   {
+   "from": "LAW:국세기본법:제85조의3②",
+   "to": "STD:16",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
    "from": "LAW:소방시설설치및관리에관한법률시행규칙",
    "to": "STD:17",
    "kind": "defines",
@@ -1428,6 +1594,12 @@
   },
   {
    "from": "LAW:소방시설설치및관리에관한법률시행규칙:제23조",
+   "to": "STD:17",
+   "kind": "yields",
+   "label": "2년"
+  },
+  {
+   "from": "LAW:소방시설설치및관리에관한법률시행규칙:제23조④",
    "to": "STD:17",
    "kind": "yields",
    "label": "2년"
@@ -1553,6 +1725,12 @@
    "label": "3년"
   },
   {
+   "from": "LAW:장애인복지법:제25조의2②",
+   "to": "STD:27",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
    "from": "LAW:장애인고용촉진및직업재활법",
    "to": "STD:28",
    "kind": "defines",
@@ -1560,6 +1738,12 @@
   },
   {
    "from": "LAW:장애인고용촉진및직업재활법:제5조의2",
+   "to": "STD:28",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:장애인고용촉진및직업재활법:제5조의2③",
    "to": "STD:28",
    "kind": "yields",
    "label": "3년"
@@ -1577,6 +1761,12 @@
    "label": "1년"
   },
   {
+   "from": "LAW:개인정보의안전성확보조치기준(개인정보보호위원회고시):제8조①",
+   "to": "STD:29",
+   "kind": "yields",
+   "label": "1년"
+  },
+  {
    "from": "LAW:개인정보의안전성확보조치기준(개인정보보호위원회고시)",
    "to": "STD:30",
    "kind": "defines",
@@ -1584,6 +1774,12 @@
   },
   {
    "from": "LAW:개인정보의안전성확보조치기준(개인정보보호위원회고시):제5조",
+   "to": "STD:30",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
+   "from": "LAW:개인정보의안전성확보조치기준(개인정보보호위원회고시):제5조③",
    "to": "STD:30",
    "kind": "yields",
    "label": "3년"
@@ -1601,6 +1797,12 @@
    "label": "5년"
   },
   {
+   "from": "LAW:재난및안전관리기본법시행령:제76조②",
+   "to": "STD:31",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
    "from": "LAW:자연재해대책법시행령",
    "to": "STD:32",
    "kind": "defines",
@@ -1608,6 +1810,12 @@
   },
   {
    "from": "LAW:자연재해대책법시행령:제33조의3",
+   "to": "STD:32",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:자연재해대책법시행령:제33조의3②",
    "to": "STD:32",
    "kind": "yields",
    "label": "5년"
@@ -1655,6 +1863,12 @@
    "label": "10년"
   },
   {
+   "from": "LAW:실내공기질관리법:제12조①",
+   "to": "STD:35",
+   "kind": "yields",
+   "label": "10년"
+  },
+  {
    "from": "LAW:영유아보육법",
    "to": "STD:36",
    "kind": "defines",
@@ -1662,6 +1876,12 @@
   },
   {
    "from": "LAW:영유아보육법:제15조의4",
+   "to": "STD:36",
+   "kind": "yields",
+   "label": "60일"
+  },
+  {
+   "from": "LAW:영유아보육법:제15조의4③",
    "to": "STD:36",
    "kind": "yields",
    "label": "60일"
@@ -1679,6 +1899,12 @@
    "label": "3년"
   },
   {
+   "from": "LAW:영유아보육법시행규칙:제9조의7②",
+   "to": "STD:37",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
    "from": "LAW:사학기관재무ㆍ회계규칙",
    "to": "STD:38",
    "kind": "defines",
@@ -1686,6 +1912,12 @@
   },
   {
    "from": "LAW:사학기관재무ㆍ회계규칙:제53조의2",
+   "to": "STD:38",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:사학기관재무ㆍ회계규칙:제53조의2①",
    "to": "STD:38",
    "kind": "yields",
    "label": "5년"
@@ -1721,6 +1953,12 @@
    "label": "5년"
   },
   {
+   "from": "LAW:지방자치단체보조금관리에관한법률:제16조③",
+   "to": "STD:40",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
    "from": "LAW:사회보장급여의이용ㆍ제공및수급권자발굴에관한법률",
    "to": "STD:41",
    "kind": "defines",
@@ -1745,6 +1983,12 @@
    "label": "5년"
   },
   {
+   "from": "LAW:보조금관리에관한법률:제26조의5①",
+   "to": "STD:42",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
    "from": "LAW:지방자치단체보조금관리에관한법률",
    "to": "STD:43",
    "kind": "defines",
@@ -1752,6 +1996,12 @@
   },
   {
    "from": "LAW:지방자치단체보조금관리에관한법률:제28조의5",
+   "to": "STD:43",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:지방자치단체보조금관리에관한법률:제28조의5①",
    "to": "STD:43",
    "kind": "yields",
    "label": "5년"
@@ -1769,6 +2019,12 @@
    "label": "5년"
   },
   {
+   "from": "LAW:지역보건법:제22조③",
+   "to": "STD:44",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
    "from": "LAW:공공기관의소방안전관리에관한규정",
    "to": "STD:45",
    "kind": "defines",
@@ -1781,6 +2037,12 @@
    "label": "2년"
   },
   {
+   "from": "LAW:공공기관의소방안전관리에관한규정:제14조③",
+   "to": "STD:45",
+   "kind": "yields",
+   "label": "2년"
+  },
+  {
    "from": "LAW:화재의예방및안전관리에관한법률시행규칙",
    "to": "STD:46",
    "kind": "defines",
@@ -1788,6 +2050,12 @@
   },
   {
    "from": "LAW:화재의예방및안전관리에관한법률시행규칙:제36조",
+   "to": "STD:46",
+   "kind": "yields",
+   "label": "2년"
+  },
+  {
+   "from": "LAW:화재의예방및안전관리에관한법률시행규칙:제36조④",
    "to": "STD:46",
    "kind": "yields",
    "label": "2년"
@@ -1841,6 +2109,12 @@
    "label": "3년"
   },
   {
+   "from": "LAW:폐기물관리법:제36조①",
+   "to": "STD:50",
+   "kind": "yields",
+   "label": "3년"
+  },
+  {
    "from": "LAW:화학물질관리법",
    "to": "STD:51",
    "kind": "defines",
@@ -1848,6 +2122,12 @@
   },
   {
    "from": "LAW:화학물질관리법:제26조",
+   "to": "STD:51",
+   "kind": "yields",
+   "label": "5년"
+  },
+  {
+   "from": "LAW:화학물질관리법:제26조①",
    "to": "STD:51",
    "kind": "yields",
    "label": "5년"
@@ -1881,6 +2161,12 @@
    "to": "LAW:공공기록물법시행령:제26조③",
    "kind": "cites",
    "label": "시행령 제26조③"
+  },
+  {
+   "from": "TOOL:transfer_schedule",
+   "to": "LAW:공공기록물법시행령:제40조①",
+   "kind": "cites",
+   "label": "시행령 제40조①"
   },
   {
    "from": "TOOL:transfer_schedule",
@@ -1970,12 +2256,27 @@
    "standards": [],
    "upstream": []
   },
+  "LAW:산업안전보건법:제164조③": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
   "LAW:국세기본법:제85조의3": {
    "tools": [],
    "standards": [],
    "upstream": []
   },
+  "LAW:국세기본법:제85조의3②": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
   "LAW:소방시설설치및관리에관한법률시행규칙:제23조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:소방시설설치및관리에관한법률시행규칙:제23조④": {
    "tools": [],
    "standards": [],
    "upstream": []
@@ -1990,7 +2291,17 @@
    "standards": [],
    "upstream": []
   },
+  "LAW:장애인복지법:제25조의2②": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
   "LAW:장애인고용촉진및직업재활법:제5조의2": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:장애인고용촉진및직업재활법:제5조의2③": {
    "tools": [],
    "standards": [],
    "upstream": []
@@ -2000,7 +2311,17 @@
    "standards": [],
    "upstream": []
   },
+  "LAW:개인정보의안전성확보조치기준(개인정보보호위원회고시):제8조①": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
   "LAW:개인정보의안전성확보조치기준(개인정보보호위원회고시):제5조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:개인정보의안전성확보조치기준(개인정보보호위원회고시):제5조③": {
    "tools": [],
    "standards": [],
    "upstream": []
@@ -2010,7 +2331,17 @@
    "standards": [],
    "upstream": []
   },
+  "LAW:재난및안전관리기본법시행령:제76조②": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
   "LAW:자연재해대책법시행령:제33조의3": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:자연재해대책법시행령:제33조의3②": {
    "tools": [],
    "standards": [],
    "upstream": []
@@ -2035,7 +2366,17 @@
    "standards": [],
    "upstream": []
   },
+  "LAW:실내공기질관리법:제12조①": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
   "LAW:영유아보육법:제15조의4": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:영유아보육법:제15조의4③": {
    "tools": [],
    "standards": [],
    "upstream": []
@@ -2045,7 +2386,17 @@
    "standards": [],
    "upstream": []
   },
+  "LAW:영유아보육법시행규칙:제9조의7②": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
   "LAW:사학기관재무ㆍ회계규칙:제53조의2": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:사학기관재무ㆍ회계규칙:제53조의2①": {
    "tools": [],
    "standards": [],
    "upstream": []
@@ -2065,6 +2416,11 @@
    "standards": [],
    "upstream": []
   },
+  "LAW:지방자치단체보조금관리에관한법률:제16조③": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
   "LAW:사회보장급여의이용ㆍ제공및수급권자발굴에관한법률:제34조": {
    "tools": [],
    "standards": [],
@@ -2075,7 +2431,17 @@
    "standards": [],
    "upstream": []
   },
+  "LAW:보조금관리에관한법률:제26조의5①": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
   "LAW:지방자치단체보조금관리에관한법률:제28조의5": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:지방자치단체보조금관리에관한법률:제28조의5①": {
    "tools": [],
    "standards": [],
    "upstream": []
@@ -2085,12 +2451,27 @@
    "standards": [],
    "upstream": []
   },
+  "LAW:지역보건법:제22조③": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
   "LAW:공공기관의소방안전관리에관한규정:제14조": {
    "tools": [],
    "standards": [],
    "upstream": []
   },
+  "LAW:공공기관의소방안전관리에관한규정:제14조③": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
   "LAW:화재의예방및안전관리에관한법률시행규칙:제36조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:화재의예방및안전관리에관한법률시행규칙:제36조④": {
    "tools": [],
    "standards": [],
    "upstream": []
@@ -2115,7 +2496,17 @@
    "standards": [],
    "upstream": []
   },
+  "LAW:폐기물관리법:제36조①": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
   "LAW:화학물질관리법:제26조": {
+   "tools": [],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:화학물질관리법:제26조①": {
    "tools": [],
    "standards": [],
    "upstream": []
@@ -2132,6 +2523,13 @@
   "LAW:공공기록물법시행령:제26조③": {
    "tools": [
     "retention_delegation",
+    "transfer_schedule"
+   ],
+   "standards": [],
+   "upstream": []
+  },
+  "LAW:공공기록물법시행령:제40조①": {
+   "tools": [
     "transfer_schedule"
    ],
    "standards": [],
@@ -2190,5 +2588,5 @@
    "upstream": []
   }
  },
- "sha256": "5e4adb68792f8cff74a87778476754aa5c7f0ab75dc21b88d9714824f6a0b2fd"
+ "sha256": "d3fbdc7f5392fe08034a1b07b8ba4c584d547ca78b3366c59217eb804e2ee438"
 }

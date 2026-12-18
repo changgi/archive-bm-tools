@@ -1505,11 +1505,18 @@ def main():
                      "-o", f"{t}/산출/준칙점검.xlsx"])
     ck = list(openpyxl.load_workbook(f"{t}/산출/준칙점검.xlsx")["보존기간 점검"].iter_rows(min_row=2, values_only=True))
     xlsx(f"{t}/제목들.xlsx", [["제목", "보존기간"], ["2025년 상반기 종합감사 결과 보고", "5년"], ["ㅁㅁㅁ", ""]])
-    code2, out2 = run([S("task-suggest", "scripts", "suggest_task.py"), f"{t}/제목들.xlsx", "--common", "중앙행정기관", "-o", f"{t}/산출/후보.xlsx"])
-    sg = [r for r in openpyxl.load_workbook(f"{t}/산출/후보.xlsx").active.iter_rows(min_row=2, values_only=True) if r[3] == 1]
-    check("공통업무 준칙: 1,329개 표·retention --common 대조·task-suggest 1순위·후보 약함",
-          len(cc) == 1329 and ck and ck[0][4] == "10년" and sg[0][4] == "감사실시" and "확인" in (sg[0][11] or "") and "약함" in (sg[1][11] or ""),
-          f"{len(cc)} {ck} {sg} {out2}")
+    code2, out2 = run([S("task-suggest", "scripts", "suggest_task.py"), f"{t}/제목들.xlsx", "--common", "중앙행정기관", "-o", f"{t}/산출/후보.xlsx",
+                       "--json", f"{t}/산출/후보_사람검토.json"])
+    wb_sg = openpyxl.load_workbook(f"{t}/산출/후보.xlsx").active
+    head_sg = [c.value for c in next(wb_sg.iter_rows(min_row=1, max_row=1))]
+    sg = [r for r in wb_sg.iter_rows(min_row=2, values_only=True) if r[3] == 1]
+    rv = json.load(open(f"{t}/산출/후보_사람검토.json", encoding="utf-8"))
+    check("공통업무 준칙: 1,329개 표·retention --common 대조·task-suggest 1순위·후보 약함·사람 검토(HITL) 표시",
+          len(cc) == 1329 and ck and ck[0][4] == "10년" and sg[0][4] == "감사실시" and "확인" in (sg[0][11] or "") and "약함" in (sg[1][11] or "")
+          and head_sg[12:14] == ["사람 검토", "검토 권장 안내"] and sg[1][12] == "필요 — 사람 검토" and not (sg[0][12] or "")
+          and rv["min_score"] == 0.15 and len(rv["rows"]) == 1 and rv["rows"][0]["needsHumanReview"] is True
+          and "0.15" in rv["rows"][0]["reviewNote"],
+          f"{len(cc)} {ck} {sg} {rv} {out2}")
 
     # 평가 준비 점검(2026년 '25년 실적)
     xlsx(f"{t}/증빙.xlsx", [["제목", "등록번호", "등록일자", "결재"],

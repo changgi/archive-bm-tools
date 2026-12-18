@@ -10,7 +10,7 @@
     "start": "next start",
     "dataset": "python3 scripts/build_dataset.py",
     "verify": "node scripts/ci-verify.mjs",
-    "test": "node scripts/test-rules.mjs && node scripts/test-bounds.mjs && node scripts/test-batch.mjs",
+    "test": "node scripts/test-all.mjs",
     "test:bounds": "node scripts/test-bounds.mjs",
     "test:brief": "node scripts/test-brief.mjs",
     "test:rules": "node scripts/test-rules.mjs",
@@ -18,7 +18,11 @@
     "promo:check": "node scripts/sync-promo-engine.mjs --check",
     "semantic": "python3 scripts/z3_semantic_diff.py --all --artifact data/semantic-diff.json",
     "graph": "python3 scripts/build_law_graph.py",
-    "test:semantic": "node scripts/test-semantic.mjs"
+    "test:semantic": "node scripts/test-semantic.mjs",
+    "test:all": "node scripts/test-all.mjs",
+    "test:gates": "python3 scripts/gate_selftest.py && python3 scripts/verify_doc_sync.py --gate",
+    "facts": "node scripts/measure-facts.mjs",
+    "e2e": "python3 ../scripts/e2e_gate.py --json ../reports/e2e.json"
   },
   "dependencies": {
     "mcp-handler": "1.1.0",

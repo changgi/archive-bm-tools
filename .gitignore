@@ -3,3 +3,7 @@ __pycache__/
 .DS_Store
 산출/
 logs/
+
+# 관문 보고서 — e2e_gate.py --json 이 만드는 생성물(이슈 초안 포함)
+reports/e2e.json
+reports/issues/

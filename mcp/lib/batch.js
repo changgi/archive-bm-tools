@@ -14,6 +14,11 @@ import { transferSchedule, todayKST } from './transfer.js';
 export const DISPOSITIONS = ['이관', '평가심의', '보류'];
 export const MAX_ROWS = 50;
 
+// 분류 점수가 이 값보다 낮으면 자동 판정을 확정하지 않는다 — 사람이 단위과제를 확인한다(HITL).
+//   값은 분류기(task-suggest, TF-IDF 코사인)의 기본 임계값과 같은 0.15 이다.
+export const MIN_SCORE = 0.15;
+export const REVIEW_NOTE = `분류 점수 ${MIN_SCORE} 미만 — 제목만으로 단위과제를 정한 것이라 자동 판정을 확정하지 말고 담당자(처리과·기록관)가 단위과제·보존기간을 확인해야 합니다`;
+
 // 요약표의 기본 줄 — 실제 입력에 다른 기간(예: 25년)이 오면 그 줄을 순위에 맞게 끼워 넣는다.
 export const PERIOD_BUCKETS = ['영구', '준영구', '30년', '20년', '10년', '5년', '3년', '2년', '1년', '1년 미만', '기간 미확인'];
 
@@ -73,6 +78,23 @@ const legalKind = (judge) => {
   return '미확인';
 };
 
+// 판정 행의 근거에 병기할 조문 — 이관 일정(transfer.js)이 실제로 적용한 조문 + notes 가 인용한 조문
+const NOTE_CITE_RE = /(부칙|시행령|법)\s*(제\d+조(?:의\d+)?\s*[①-⑳]?)/g;
+const appliedArticles = (t) => {
+  const out = Array.isArray(t.articles) ? [...t.articles] : [];
+  for (const n of (t.notes || [])) {
+    for (const m of String(n).matchAll(NOTE_CITE_RE)) {
+      const s = `${m[1]} ${m[2].replace(/\s+/g, '')}`;
+      if (!out.includes(s)) out.push(s);
+    }
+  }
+  return out;
+};
+const basisWithArticles = (text, t) => {
+  const arts = appliedArticles(t);
+  return arts.length ? `${text}. 근거: ${arts.join('·')}` : text;
+};
+
 // ── 한 건 판정 ───────────────────────────────────────────────────────────
 export function judgeRow(raw, opts = {}) {
   const today = opts.today || todayKST();
@@ -85,8 +107,14 @@ export function judgeRow(raw, opts = {}) {
   const org = String(raw.org || '').includes('미설치') ? '미설치' : '기록관';
   const classified = !!raw.classified;
   const bucket = bucketOf(retention);
+  // 분류 점수(선택) — 주어지고 기준 미만이면 사람 검토를 표시한다(판정 자체는 그대로 낸다).
+  const scoreRaw = raw.score ?? raw.점수 ?? '';
+  const scoreNum = Number(String(scoreRaw).replace(/[^\d.]/g, ''));
+  const score = String(scoreRaw).trim() !== '' && Number.isFinite(scoreNum) ? scoreNum : null;
+  const needsHumanReview = score != null && score < MIN_SCORE;
 
-  const base = { name, retention, bucket, end_year: Number.isFinite(endYear) && endYear ? endYear : null, form, org, classified };
+  const base = { name, retention, bucket, end_year: Number.isFinite(endYear) && endYear ? endYear : null, form, org, classified,
+    score, needsHumanReview, reviewNote: needsHumanReview ? REVIEW_NOTE : '' };
   const fail = (basis) => ({ ...base, disposition: '보류', actionYear: null, basis, check: '', due: '', dueState: '', overdue: false, legal: null, legalKind: '미확인' });
 
   if (!name) return fail('기록물명(단위과제명)을 적어 주세요');
@@ -134,10 +162,16 @@ export function judgeRow(raw, opts = {}) {
   if (isLongRetention(retention)) {
     const year = t.permanent.year ?? null;
     if (retention.startsWith('영구')) {
-      return { ...row, disposition: '이관', actionYear: year, check: overdue ? '처리과 기한 지남' : '', basis: `영구 — ${year}년까지 영구기록물관리기관으로 이관(종료연도+6)` };
+      return { ...row, disposition: '이관', actionYear: year, check: overdue ? '처리과 기한 지남' : '', basis: basisWithArticles(`영구 — ${year}년까지 영구기록물관리기관으로 이관(종료연도+6)`, t) };
     }
-    if (year != null && year < 2027) {
-      return { ...row, disposition: '이관', actionYear: year, check: overdue ? '처리과 기한 지남' : '', basis: `${retention} — 종전 규정으로 ${year}년 영구기록물관리기관 이관(부칙 제17조① 종료연도+11)` };
+    // 경과조치(부칙 제17조①)로 일정이 확정된 기록물은 그 연도가 2027년 이후여도 이관이다.
+    //   판단 근거는 transfer.js 가 실제로 적용한 조문(t.articles)이다 — 연도 숫자로 자르면
+    //   종료연도 2016~2020의 30년·준영구(이관 연도 2027~2031)가 '개정 시행령 확인' 보류로 잘못 떨어진다.
+    //   2027. 4. 14. 시행 법 제19조③ 개정은 새로 이관 대상이 되는 기록물의 범위를 바꾸는 것이지,
+    //   부칙 제17조①로 이미 기한이 고정된 기록물을 보류로 되돌리지 않는다.
+    const legacySchedule = Array.isArray(t.articles) && t.articles.includes('부칙 제17조①');
+    if (year != null && (legacySchedule || year < 2027)) {
+      return { ...row, disposition: '이관', actionYear: year, check: overdue ? '처리과 기한 지남' : '', basis: basisWithArticles(`${retention} — 종전 규정으로 ${year}년 영구기록물관리기관 이관(종료연도+11${legacySchedule ? ' · 부칙 제17조① 경과조치로 일정 확정' : ''})`, t) };
     }
     return {
       ...row, disposition: '보류', actionYear: year, check: '개정 시행령 확인',
@@ -197,7 +231,8 @@ export function judgeBatch(rowsIn, opts = {}) {
   const rows = (Array.isArray(rowsIn) ? rowsIn : []).slice(0, MAX_ROWS)
     .map((r, k) => ({ no: k + 1, ...judgeRow(r || {}, { today, minima }) }));
   const sum = summarize(rows);
-  return { today, rows, buckets: sum.buckets, totals: sum.totals, flags: sum.flags };
+  return { today, rows, buckets: sum.buckets, totals: sum.totals, flags: sum.flags,
+    needsHumanReview: rows.filter((r) => r.needsHumanReview).length };
 }
 
 // ── 내보내기: CSV ────────────────────────────────────────────────────────
@@ -263,6 +298,8 @@ export function toDocHTML(result, opts = {}) {
   if (result.flags.legalMiss) notes.push(`법정 최소 미달 ${result.flags.legalMiss}건 — 기관 기록관리기준표를 법정 기간 이상으로 먼저 고친 뒤 다시 판정합니다.`);
   if (result.flags.overdue) notes.push(`처리과 → 기록관 이관 기한이 지난 철 ${result.flags.overdue}건 — 별지 제1호의2(이관 기간 연장·일정 연기 목록)로 정리합니다.`);
   if (result.flags.needsCheck) notes.push(`개정 시행령·비밀기록물 등 확인할 것 ${result.flags.needsCheck}건 — 담당자가 근거를 확인한 뒤 확정합니다.`);
+  const lowScore = (result.rows || []).filter((r) => r.needsHumanReview).length;
+  if (lowScore) notes.push(`분류 점수 ${MIN_SCORE} 미만 ${lowScore}건 — 제목만 보고 고른 단위과제라 자동 판정을 확정하지 말고 처리과·기록관이 단위과제·보존기간을 확인합니다(HITL).`);
   notes.push('이 문서는 archive-bm-tools 체험 페이지가 브라우저 안에서 만든 초안입니다. 폐기·이관 집행과 최종 판단은 담당자가 합니다.');
 
   return `<!DOCTYPE html>

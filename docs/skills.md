@@ -205,9 +205,9 @@ python skills/records-qa-gate/scripts/source_watch.py --update --report 산출/�
 단위과제없음.xlsx 제목 보고 지자체 공통업무 준칙에서 단위과제 후보 찾아줘.
 ```
 
-**받는 결과** `후보` 시트 — 제목마다 **단위과제·보존기간 후보 3개와 근거**(어떤 낱말이 맞았는지)
+**받는 결과** `후보` 시트 — 제목마다 **단위과제·보존기간 후보 3개와 근거**(어떤 낱말이 맞았는지). 점수가 기준(0.15) 미만인 행은 **`사람 검토` 칸에 `필요 — 사람 검토`** 와 안내가 붙습니다(자동 분류를 확정하지 않는다는 뜻).
 
-**직접 실행** `python skills/task-suggest/scripts/suggest_task.py 목록.xlsx --common 지방자치단체 --top 3 -o 산출/단위과제_후보.xlsx`
+**직접 실행** `python skills/task-suggest/scripts/suggest_task.py 목록.xlsx --common 지방자치단체 --top 3 -o 산출/단위과제_후보.xlsx` (검토 목록을 JSON으로도: `--json 산출/사람검토.json`)
 
 **알아 둘 점** 공통업무 준칙 1,329개 단위과제를 씁니다. 기관 고유 업무는 기관 기준표(`--criteria`)로 찾으세요.
 
