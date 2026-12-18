@@ -1,6 +1,6 @@
 // archive-bm-tools 원격 MCP 서버 — Streamable HTTP(stateless), 프로토콜 2025-06-18.
 //   공공기관 기록관리 담당자의 판단을 돕는 읽기 전용 서버. 외부 API·네트워크 없이 저장소에 커밋된 자산만 읽는다.
-//   도구 12종 · 전 도구 readOnly / idempotent / openWorld · 응답 24KB 한도 · 같은 입력 → 같은 바이트
+//   도구 13종 · 전 도구 readOnly / idempotent / openWorld · 응답 24KB 한도 · 같은 입력 → 같은 바이트
 import { z } from 'zod';
 import { createMcpHandler } from 'mcp-handler';
 import {

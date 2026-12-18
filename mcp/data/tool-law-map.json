@@ -1,6 +1,6 @@
 {
   "meta": {
-    "name": "12개 도구 ↔ 기록물관리법령 의존성 지도",
+    "name": "13개 도구 ↔ 기록물관리법령 의존성 지도",
     "version": "1.0.0",
     "note": "도구가 어떤 법령 조문에 매달려 판정하는지, 그리고 그 조문이 어떤 법정 최소 기준(51종)을 낳는지의 연결. 자료 조회 도구(standard_lookup·skill_catalog·bm_stats·health)는 법령 판정을 하지 않으므로 근거를 비워 둔다 — 없는 연결을 만들지 않는다.",
     "source": "mcp/data/retention.json.gz 의 minimum 51행(28개 법령) · mcp/lib/batch.js·transfer.js 판정 갈래 · 공공기록물법 조문"
@@ -8,7 +8,7 @@
   "tools": [
     {
       "id": "retention_search",
-      "role": "법정 보존기간 10,084건 검색",
+      "role": "법정 보존기간 10,113건 검색",
       "judges": false,
       "laws": [],
       "note": "검색 결과의 근거 법령·조문은 행마다 함께 돌려준다(자료 자체가 조문을 달고 있다)."

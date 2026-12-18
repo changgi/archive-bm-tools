@@ -19,11 +19,11 @@
 
 | 도구 | 하는 일 | 데이터 |
 |---|---|---|
-| `retention_search` | 낱말·법령·기간·성격(최소 보존/파기 상한)·출처로 법정 보존기간 검색 | 법정 목록 **10,084행** |
+| `retention_search` | 낱말·법령·기간·성격(최소 보존/파기 상한)·출처로 법정 보존기간 검색 | 법정 목록 **10,113행** |
 | `retention_row` | 행 하나의 원문 문장·기산·의무자·판정·law.go.kr 링크 | 〃 |
 | `retention_law` | 법령 하나의 보존기간을 조문 순서(번호순)로 | 〃 |
 | `retention_compare` | 기관 기준표(이름·보존기간)를 51종 법정 최소와 대조해 **'법정 최소 미달'** 표시 — `items` 배열·단건(`name`+`period`)·프리셋(`preset="sample"`) | 51종 기준 |
-| `retention_delegation` | 법률→시행령→시행규칙→고시 위임 사슬과 항·호·단서별 기간 | 위임 추적 **11,805행** |
+| `retention_delegation` | 법률→시행령→시행규칙→고시 위임 사슬과 항·호·단서별 기간 | 위임 추적 **11,781행** |
 | `retention_history` | 생산 당시 판본의 법정 기간(기간이 언제 바뀌었는지) | 연혁 **216행** |
 | `transfer_schedule` | 처리과→기록관(현행 vs 2027 규정)·기록관→영구(종료연도+6/+11)·경과조치 계산 | 법령 규칙(계산) |
 | `bm_batch_judge` | 기록물 **최대 50건**을 한 번에 **이관·평가심의·보류**로 판정 — 건별 처리과 이관 기한·영구 이관·평가심의 연도와 **근거 조문**, 51종 법정 최소 대조(미달이면 보류), 보존기간별 요약 통계. 단위과제 분류 점수(`score`)를 주면 0.15 미만인 건은 **사람 검토**로 표시 | 51종 기준 + 이관 규칙(계산) |
@@ -41,7 +41,7 @@
 
 | 출력 | 입력 |
 |---|---|
-| `data/retention.json.gz` (15.1MB → 1.7MB) | `plugins/records-skills/skills/retention-review/assets/law/statutory_catalog.csv`(10,084) · `statutory_items.csv`(11,805) · `statutory_history.csv`(216) · `statutory_minimum.csv`(51) |
+| `data/retention.json.gz` (15.1MB → 1.7MB) | `plugins/records-skills/skills/retention-review/assets/law/statutory_catalog.csv`(10,113) · `statutory_items.csv`(11,781) · `statutory_history.csv`(216) · `statutory_minimum.csv`(51) |
 | `data/guide.json` (86KB) | `records-qa-gate/references/*.md`(해외표준·KS·NAK·표준 메뉴) · `skills/*/SKILL.md` 45 · `docs/skills.md` · `examples/시나리오/README.md` |
 
 ```bash

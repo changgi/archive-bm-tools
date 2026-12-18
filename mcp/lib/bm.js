@@ -1,5 +1,5 @@
 // archive-bm-tools MCP — 데이터 로더와 결정론적 조회·계산.
-//   데이터: mcp/data/retention.json.gz (법정 보존기간 10,084 · 위임 추적 11,805 · 연혁 216 · 51종 기준)
+//   데이터: mcp/data/retention.json.gz (법정 보존기간 10,113 · 위임 추적 11,781 · 연혁 216 · 51종 기준)
 //           mcp/data/guide.json         (표준 대응표 · 스킬 45종 · 시나리오 8종)
 //   외부 API·네트워크 없음 — 같은 입력이면 같은 바이트가 나온다.
 import fs from 'node:fs';
@@ -172,7 +172,7 @@ export function lawProfile(name, limit = 14) {
   if (!exact) {
     const ql = q.toLowerCase();
     const cands = [...byLaw.keys()].filter((k) => k.toLowerCase().includes(ql)).sort(cmp);
-    if (!cands.length) return { error: `'${q}' 로 시작하는 법령이 데이터에 없습니다. 목록은 법령 6,338개(법령·행정규칙·자치법규)입니다.` };
+    if (!cands.length) return { error: `'${q}' 로 시작하는 법령이 데이터에 없습니다. 목록은 법령 6,343개(법령·행정규칙·자치법규)입니다.` };
     if (cands.length > 1) {
       const same = cands.filter((c) => c.replace(/\s+/g, '') === q.replace(/\s+/g, ''));
       if (same.length !== 1) {

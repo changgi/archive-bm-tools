@@ -10,11 +10,11 @@ const WEB = 'https://archive-bm-tools-web.archives.ai.kr';
 const TOOLS = [
   {
     n: 'retention_search',
-    ko: '법정 보존기간 목록 10,084건(법령·행정규칙·자치법규)에서 낱말·법령·기간·성격으로 찾습니다. "휴가 서류 며칠 보관" 같은 질문의 첫 도구이고, 결과 id로 retention_row를 부르면 원문 문장 전문이 나옵니다.',
-    en: 'Search 10,084 statutory retention periods by keyword, law, period, or nature; hand a result id to retention_row for the full sentence.',
+    ko: '법정 보존기간 목록 10,113건(법령·행정규칙·자치법규)에서 낱말·법령·기간·성격으로 찾습니다. "휴가 서류 며칠 보관" 같은 질문의 첫 도구이고, 결과 id로 retention_row를 부르면 원문 문장 전문이 나옵니다.',
+    en: 'Search 10,113 statutory retention periods by keyword, law, period, or nature; hand a result id to retention_row for the full sentence.',
     args: { query: '휴가 서류', limit: 3 },
     bytes: '1,263B', ms: '230ms',
-    res: '법정 보존기간 목록 10,084건 — \'휴가 서류\' → 2,227건 (모든 낱말 일치 2건을 먼저 보여 줍니다)',
+    res: '법정 보존기간 목록 10,113건 — \'휴가 서류\' → 2,230건 (모든 낱말 일치 2건을 먼저 보여 줍니다)',
   },
   {
     n: 'retention_row',
@@ -42,11 +42,11 @@ const TOOLS = [
   },
   {
     n: 'retention_delegation',
-    ko: '법률 → 시행령 → 시행규칙 → 고시로 이어지는 위임 사슬 11,805행을 추적합니다. 법률만 읽고 3년에서 멈추는 일을 막습니다.',
-    en: 'Follow the delegation chain — act → enforcement decree → enforcement rule → notice — across 11,805 rows.',
+    ko: '법률 → 시행령 → 시행규칙 → 고시로 이어지는 위임 사슬 11,781행을 추적합니다. 법률만 읽고 3년에서 멈추는 일을 막습니다.',
+    en: 'Follow the delegation chain — act → enforcement decree → enforcement rule → notice — across 11,781 rows.',
     args: { law: '산업안전보건법', limit: 3 },
     bytes: '1,507B', ms: '195ms',
-    res: "■ 위임 추적 11,805행 — '산업안전보건법' → 46건",
+    res: "■ 위임 추적 11,781행 — '산업안전보건법' → 46건",
   },
   {
     n: 'retention_history',
@@ -107,7 +107,7 @@ const TOOLS = [
   },
   {
     n: 'health',
-    ko: '프로토콜·도구 12종·외부 의존 여부를 한 번에 확인합니다. 연결이 붙었는지 첫 확인에 쓰는 도구입니다.',
+    ko: '프로토콜·도구 13종·외부 의존 여부를 한 번에 확인합니다. 연결이 붙었는지 첫 확인에 쓰는 도구입니다.',
     en: 'Protocol, tool count, and external dependencies in one response — the first check after connecting.',
     args: {},
     bytes: '1,035B', ms: '185ms',
