@@ -15,7 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const SUITES = ['rules', 'bounds', 'batch', 'brief', 'semantic', 'trend'];
+const SUITES = ['rules', 'bounds', 'batch', 'brief', 'semantic', 'trend', 'search'];
 
 const args = process.argv.slice(2);
 const onlyArg = args.includes('--only') ? args[args.indexOf('--only') + 1] : null;

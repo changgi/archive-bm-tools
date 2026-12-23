@@ -10,7 +10,7 @@
 지금까지 표본 몇 건으로 짐작했다.
 
 `Law Semantic Diff`(serithemage/law-semantic-diff, Apache-2.0)의 방식 — 형식명세 + Z3 + "판정이 갈리는
-사례" — 을 우리 판정 갈래에 이식하고, 51종 법정 최소 기준·28개 법령·13개 도구의 **의존성 지도**를 함께 두었다.
+사례" — 을 우리 판정 갈래에 이식하고, 51종 법정 최소 기준·28개 법령·14개 도구의 **의존성 지도**를 함께 두었다.
 
 ## 파일
 
@@ -20,7 +20,7 @@
 | `data/amendments/*.json` | 가상 개정안 4종 — 이관 30→20년 · 법정 최소 하한 10년 · 비밀 자동 보류 해제 · 대조군 |
 | `scripts/z3_semantic_diff.py` | Z3 판정 + 경계 반례 도출 · 결과 JSON 산출 |
 | `scripts/build_law_graph.py` | 51종 기준·법령 조문·도구 의존성 지도(`data/law-graph.json`) · `--impact` · `--mermaid` |
-| `data/tool-law-map.json` | 13개 도구별 근거 조문(판정하지 않는 조회 도구는 비워 둔다) |
+| `data/tool-law-map.json` | 14개 도구별 근거 조문(판정하지 않는 조회 도구는 비워 둔다) |
 | `lib/semantic.js` | 산출물 로더 · `report()` — 서버에서 z3 를 돌리지 않는다 |
 | `app/api/[transport]/route.js` | 13번째 MCP 도구 `law_semantic_diff` |
 | `scripts/test-semantic.mjs` | 정적 검증 22검사(산출물·판정·반례·지도·결정성) |

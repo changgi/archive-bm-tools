@@ -1,5 +1,5 @@
 {
-  "target": "https://archive-bm-tools-web.archives.ai.kr (records-skills v2.28.0 · MCP 도구 13종)",
+  "target": "https://archive-bm-tools-web.archives.ai.kr (records-skills v2.28.0 · MCP 도구 14종)",
   "measured_at": "2026-12-15",
   "answers": {
     "http.live": 2,
@@ -30,13 +30,13 @@
     "note": "모델이 없어도 판정 후보와 서식이 나오고, 근거가 약하면 «확인 필요»로 끝내 담당자 판단으로 넘긴다."
   },
   "notes": {
-    "http.live": "소개 페이지 200 · MCP tools/list 13종 응답(2026-12-15 실호출)",
+    "http.live": "소개 페이지 200 · MCP tools/list 14종 응답(2026-12-15 실호출)",
     "http.status": "MCP는 JSON-RPC 규격대로 오류를 error 객체로 반환 · 조회 실패는 도구 응답에서 실패로 표시",
     "http.ratelimit": "공개 무인증이라 한도·429 문서가 없다 — 다음 과제",
     "json.content": "MCP 응답은 JSON-RPC · 페이지는 HTML",
-    "json.schema": "tools/list 13종 inputSchema 공개 · 판정 결과 필드 고정",
+    "json.schema": "tools/list 14종 inputSchema 공개 · 판정 결과 필드 고정",
     "json.errors": "code·message + 사유(조회 실패 vs 0건)",
-    "openapi.present": "OpenAPI 대신 MCP tools/list 가 동등한 기계 명세(도구 13종)",
+    "openapi.present": "OpenAPI 대신 MCP tools/list 가 동등한 기계 명세(도구 14종)",
     "llms.present": "llms.txt 신설 — 2026-12-15",
     "docs.example": "mcp/README 의 claude mcp add · curl 예제를 실행해 응답 확인",
     "mcp.endpoint": "https://archive-bm-tools.archives.ai.kr/api/mcp",

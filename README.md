@@ -39,7 +39,7 @@ AI 신뢰성 사실 라벨(AI-TFL)로 **어느 정도 믿어도 되는지**를 �
 | 기관공통 준칙 1,329행 vs 법정 최소 51종 점검 9.70초 (L2/measured) | 1329 행 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md |
 | 기록관리 실무 스킬 45종 (L2/measured) | 45 종 | B | https://github.com/changgi/archive-bm-tools/tree/main/plugins/records-skills/skills |
 | 스킬 회귀 시험 177/178 통과(건너뜀 1은 통과로 치지 않음) (L2/measured) | 177 검사 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md |
-| 원격 MCP 도구 13종(읽기·판정 후보) (L2/measured) | 13 종 | B | https://archive-bm-tools.archives.ai.kr/api/mcp |
+| 원격 MCP 도구 14종(읽기·판정 후보) (L2/measured) | 14 종 | B | https://archive-bm-tools.archives.ai.kr/api/mcp |
 | 1클릭 체험의 서버 전송 0바이트 (L2/measured) | 0 바이트 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/offline-local-sllm.md |
 | 로컬 sLLM은 문장 다듬기만 하고 판정은 코드가 한다 (L1/ai) | — | E | — |
 
@@ -505,7 +505,7 @@ flowchart LR
 |---|---|---|---|
 | 스킬 회귀 | **177/178 통과** (건너뜀 1: LibreOffice 없음) | 스킬 45종의 계산·보호 훅 | `python plugins/records-skills/tests/run_tests.py` |
 | MCP suite | **6/6** | rules·bounds·batch·brief·semantic·trend — 빠진 suite 는 `MISSING` 으로 실패 | `cd mcp && npm test` |
-| 수치 재측정 | 조문 **10,113행** · 도구 **13종** · suite 6 | 등록 원본에서 다시 센다 | `cd mcp && npm run facts` |
+| 수치 재측정 | 조문 **10,113행** · 도구 **14종** · suite 7 | 등록 원본에서 다시 센다 | `cd mcp && npm run facts` |
 | 게이트 자기시험 | **4/4** | 보존기간 척도·탭 이름·suite 삭제를 일부러 깨서 멈추는가 | `python scripts/gate_selftest.py` |
 | 문서–코드 수치 동기화 | **어긋남 0** | 옛 표기가 현재 주장으로 남아 있으면 실패(등록 원본과 다시 대조) | `python scripts/verify_doc_sync.py --gate` |
 | **E2E 배포 관문** | **4/4** | 소개 페이지 HTTP 200 · 배포 MCP `tools/list` 13종 · `health` 호출(10,113행 응답) · 저장소 원본 계수 | `python3 scripts/e2e_gate.py` |
@@ -520,7 +520,7 @@ E2E 관문은 네트워크가 없으면 배포 check 를 **건너뜀**으로 남
 ```bash
 python plugins/records-skills/tests/run_tests.py     # 스킬 회귀 — 177/178 통과(건너뜀 1: LibreOffice 없음)
 cd mcp && npm test                                    # MCP 서버 시험 6/6 suite (rules·bounds·batch·brief·semantic·trend)
-cd mcp && npm run facts                               # 문서에 적는 수치 재측정(조문 10,113행 · 도구 13종 · suite 6)
+cd mcp && npm run facts                               # 문서에 적는 수치 재측정(조문 10,113행 · 도구 14종 · suite 7)
 cd mcp && npm run test:gates                          # 게이트 자기시험 + 문서–코드 수치 동기화
 ```
 
@@ -528,7 +528,7 @@ cd mcp && npm run test:gates                          # 게이트 자기시험 +
 
 **MCP 서버 시험은 6개 suite 를 모두 돕니다.** 2026-12-17 이전 `npm test` 는 rules·bounds·batch 세 개만 돌았고, 빠져 있던 `test-trend.mjs` 가 46/47 로 실패한 채 초록이었습니다(페이지 13번 탭 이름이 이모지 없이 바뀐 것을 잡음). 지금은 `scripts/test-all.mjs` 가 6개를 차례로 돌리고, suite 파일이 없으면 `MISSING` 으로 실패합니다.
 
-**게이트 자기시험 · 문서–코드 수치 동기화.** `scripts/gate_selftest.py` 는 일부러 결함을 넣어(보존기간 척도 붕괴·탭 이름 변경·suite 파일 삭제) 시험이 실제로 0이 아닌 코드로 멈추는지 확인하고, 끝나면 원본 바이트로 되돌려 sha256·`git status` 로 확인합니다. `scripts/verify_doc_sync.py` 는 `scripts/doc_sync_facts.json` 의 수치(조문 10,113행 · 도구 13종 · suite 6 · 스킬 시험 177)를 등록 원본에서 다시 재 대조하고, 지난 값(도구 12종 등)이 현재 주장으로 남으면 실패합니다. 공모전 제출본(`docs/contest/`)은 제출 시점 기록이라 그대로 둡니다.
+**게이트 자기시험 · 문서–코드 수치 동기화.** `scripts/gate_selftest.py` 는 일부러 결함을 넣어(보존기간 척도 붕괴·탭 이름 변경·suite 파일 삭제) 시험이 실제로 0이 아닌 코드로 멈추는지 확인하고, 끝나면 원본 바이트로 되돌려 sha256·`git status` 로 확인합니다. `scripts/verify_doc_sync.py` 는 `scripts/doc_sync_facts.json` 의 수치(조문 10,113행 · 도구 14종 · suite 6 · 스킬 시험 177)를 등록 원본에서 다시 재 대조하고, 지난 값(도구 12종 등)이 현재 주장으로 남으면 실패합니다. 공모전 제출본(`docs/contest/`)은 제출 시점 기록이라 그대로 둡니다.
 
 ---
 

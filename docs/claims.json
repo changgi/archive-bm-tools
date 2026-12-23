@@ -106,7 +106,7 @@
     {
       "id": "B06b",
       "group": "연결",
-      "claim": "원격 MCP 도구 13종(읽기·판정 후보)",
+      "claim": "원격 MCP 도구 14종(읽기·판정 후보)",
       "level": "L2",
       "origin": "measured",
       "effect": "read",

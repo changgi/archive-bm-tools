@@ -19,10 +19,12 @@ const caps = client.getServerCapabilities();
 ok(`capabilities — tools=${!!caps?.tools}`);
 
 const { tools } = await client.listTools();
-tools.length === 13 ? ok(`tools/list ${tools.length}종`) : bad(`tools/list ${tools.length}종`);
+tools.length === 14 ? ok(`tools/list ${tools.length}종`) : bad(`tools/list ${tools.length}종`);
 
 const calls = [
+  ['search_tools', { query: '보존기간 대조', limit: 3 }, 'retention_compare'],
   ['retention_search', { query: '진료기록부', limit: 3 }, '법정 보존기간 목록'],
+  ['retention_search', { query: '진료기록부', limit: 3, summary_only: true }, '요약'],
   ['retention_row', { id: 1 }, '■ 문장'],
   ['retention_law', { law: '의료법 시행규칙', limit: 4 }, '진료기록부'],
   ['retention_compare', { items: [{ name: '진료기록부', period: '3년' }] }, '법정 최소 미달'],

@@ -10,6 +10,8 @@ import {
 } from '../../../lib/bm.js';
 import { text, clamp, cut, oneLine, excerpt } from '../../../lib/text.js';
 import { report as semanticReport, presets as semanticPresets, ruleLabel } from '../../../lib/semantic.js';
+import { formatSearchResult } from '../../../lib/tool_index.js';
+import { countBy, distLine, savingsLine, sampleLines, oneLine as sumLine } from '../../../lib/exec_summary.js';
 
 export const maxDuration = 60;
 export const preferredRegion = 'icn1';
@@ -23,7 +25,7 @@ const MINIMA = load().MIN;
 const TOOLS = [
   'retention_search', 'retention_row', 'retention_law', 'retention_compare', 'retention_delegation',
   'retention_history', 'transfer_schedule', 'bm_batch_judge', 'standard_lookup', 'skill_catalog', 'bm_stats',
-  'law_semantic_diff', 'health',
+  'law_semantic_diff', 'health', 'search_tools',
 ];
 
 const nfmt = (n) => Number(n).toLocaleString('en-US');
@@ -73,8 +75,9 @@ const handler = createMcpHandler(
         org: z.string().default('').describe('기관으로 거르기(행정규칙·자치법규일 때). 예: "서울특별시"'),
         verdict: z.enum(['all', 'duty', 'check', 'noduty']).default('all').describe('판정: duty=보존 의무 · check=확인 필요 · noduty=의무 아님 가능성'),
         limit: z.number().int().min(1).max(30).default(8),
+        summary_only: z.boolean().default(false).describe('true면 원문 목록 대신 집계 요약(건수·분포·표본 3건·절감률)만 돌려준다(Code Execution 요약)'),
       },
-      async ({ query, law, period, nature, source, org, verdict, limit }) => {
+      async ({ query, law, period, nature, source, org, verdict, limit, summary_only }) => {
         const r = searchCatalog({ query, law, period, nature, source, org, verdict, limit });
         if (!r.rows.length) {
           return text(`법정 보존기간 목록에서 '${query || law || '(조건)'}'에 맞는 행이 없습니다(전체 ${nfmt(C.catalog)}건).\n`
@@ -87,12 +90,23 @@ const handler = createMcpHandler(
           source !== 'all' ? source : '', org ? `기관 '${org}'` : '', verdict !== 'all' ? verdict : '',
         ].filter(Boolean).join(' · ');
         const lines = r.rows.map(rowLine);
-        return text(`법정 보존기간 목록 ${nfmt(C.catalog)}건 — ${where} → ${nfmt(r.total)}건`
+        const raw = `법정 보존기간 목록 ${nfmt(C.catalog)}건 — ${where} → ${nfmt(r.total)}건`
           + (r.toks.length && r.fullCount !== r.total ? ` (모든 낱말 일치 ${nfmt(r.fullCount)}건을 먼저 보여 줍니다)` : '')
           + `\n\n${lines.join('\n')}`
           + (r.total > r.rows.length ? `\n\n…외 ${nfmt(r.total - r.rows.length)}건 — limit을 올리거나 조건을 좁히세요.` : '')
           + `\n\n※ detail: retention_row(id=…) — 원문 문장 전문 · 기산 · 의무자 · law.go.kr 링크`
-          + `\n※ 법정 기간은 최소선입니다. 기관 기준표가 더 길면 그대로 두고, 짧으면 늘립니다 → retention_compare`);
+          + `\n※ 법정 기간은 최소선입니다. 기관 기준표가 더 길면 그대로 두고, 짧으면 늘립니다 → retention_compare`;
+        if (!summary_only) return text(raw);
+        const sm = [
+          `■ 법정 보존기간 검색 요약 '${query || law || '(조건)'}' — 조회 ${nfmt(r.total)}건 중 표시 ${r.rows.length}건(전체 ${nfmt(C.catalog)}건)`,
+          `기간 상위: ${distLine(countBy(r.rows.map((x) => per(x)), 6))}`,
+          `출처 분포: ${distLine(countBy(r.rows.map((x) => x.kind || '법령'), 6))}`,
+          `성격 분포: ${distLine(countBy(r.rows.map((x) => x.nat || '최소 보존'), 4))} · 판정: ${distLine(countBy(r.rows.map((x) => x.vd || '의무'), 4))}`,
+          `법령 상위: ${distLine(countBy(r.rows.map((x) => x.law), 5))}`,
+          '표본:', ...sampleLines(r.rows.map((x) => `[${x.i}] ${x.law} ${x.art || ''} — ${per(x)} · ${sumLine(x.what || x.txt, 110)}`), 3),
+          '→ 행 전문: retention_row(id=…) · 전체 목록: summary_only=false',
+        ].join('\n');
+        return text(sm + '\n' + savingsLine(raw, sm));
       });
 
     // ── 2. 행 상세 ─────────────────────────────────────────────────────
@@ -131,8 +145,9 @@ const handler = createMcpHandler(
       {
         law: z.string().describe('법령 이름(정확히 또는 일부). 예: "의료법 시행규칙", "근로기준법", "산업안전보건법"'),
         limit: z.number().int().min(1).max(40).default(14),
+        summary_only: z.boolean().default(false).describe('true면 원문 목록 대신 집계 요약(건수·분포·표본)만 돌려준다'),
       },
-      async ({ law, limit }) => {
+      async ({ law, limit, summary_only }) => {
         const r = lawProfile(law, limit);
         if (r.error) return text(r.error);
         if (r.candidates) {
@@ -155,11 +170,21 @@ const handler = createMcpHandler(
           return `${head}\n${lines}`;
         });
         const left = entries.length - maxBlocks;
-        return text(`「${r.law}」 — 법정 보존기간 ${nfmt(r.rows.length)}건 · 조문 ${nfmt(entries.length)}개 · 위임 추적 ${nfmt(r.items.length)}건\n`
+        const raw = `「${r.law}」 — 법정 보존기간 ${nfmt(r.rows.length)}건 · 조문 ${nfmt(entries.length)}개 · 위임 추적 ${nfmt(r.items.length)}건\n`
           + `출처: ${r.rows[0].src}${r.rows[0].kind ? ` · ${r.rows[0].kind}` : ''}\n\n`
           + blocks.join('\n\n')
           + (left > 0 ? `\n\n…조문 ${nfmt(left)}개 더 있음 — limit을 올리거나 retention_search(law="${r.law}", limit=30)` : '')
-          + `\n\n※ 기관 기준표와 대조하려면 retention_compare(name="기록 이름", period="기준표 기간")`);
+          + `\n\n※ 기관 기준표와 대조하려면 retention_compare(name="기록 이름", period="기준표 기간")`;
+        if (!summary_only) return text(raw);
+        const sm = [
+          `■ 법령 지형 요약 「${r.law}」 — 보존기간 ${nfmt(r.rows.length)}건 · 조문 ${nfmt(entries.length)}개 · 위임 추적 ${nfmt(r.items.length)}건`,
+          `기간 상위: ${distLine(countBy(r.rows.map((x) => per(x)), 6))}`,
+          `판정 분포: ${distLine(countBy(r.rows.map((x) => x.vd || '의무'), 4))} · 출처: ${r.rows[0].src}${r.rows[0].kind ? ` · ${r.rows[0].kind}` : ''}`,
+          `조문별 건수: ${distLine(countBy(r.rows.map((x) => x.art || '(조문 미상)'), 6))}`,
+          '표본:', ...sampleLines(r.rows.map((x) => `${x.art || ''} — ${per(x)} · ${sumLine(x.what || x.txt, 110)}`), 3),
+          '→ 전문: summary_only=false · 행: retention_row(id=…)',
+        ].join('\n');
+        return text(sm + '\n' + savingsLine(raw, sm));
       });
 
     // ── 4. 기준표 ↔ 법정 최소 대조 ──────────────────────────────────────
@@ -175,8 +200,9 @@ const handler = createMcpHandler(
         period: z.string().default('').describe('한 건만 대조할 때의 기관 기준표 보존기간. 예: "3년"'),
         desc: z.string().default('').describe('한 건만 대조할 때의 단위과제 설명(선택)'),
         preset: z.enum(['none', 'sample']).default('none').describe('sample=예시 4행(진료기록부·근로자 명부·개인정보 접속기록·소방훈련 기록)으로 바로 대조'),
+        summary_only: z.boolean().default(false).describe('true면 원문 대조표 대신 집계 요약(판정 분포·미달 목록·표본)만 돌려준다'),
       },
-      async ({ items, name, period, desc, preset }) => {
+      async ({ items, name, period, desc, preset, summary_only }) => {
         let rowsIn = Array.isArray(items) ? items.filter((x) => x && String(x.name || '').trim()) : [];
         let how = '배열 items';
         if (!rowsIn.length && String(name || '').trim()) {
@@ -206,11 +232,21 @@ const handler = createMcpHandler(
           return `${base}\n   근거: ${b.law} ${b.art} — ${b.what} ${b.per}${b.eff ? ` [시행 ${b.eff}]` : ''}\n`
             + `   기산: ${b.bas || '—'} · 대상: ${b.who || '—'}${note}${others}`;
         });
-        return text(`■ 기준표 ↔ 법정 최소 대조 — 기준 ${nfmt(C.minimum)}행(${C.minimum_laws}개 법령) · 입력 ${out.length}건(${how})\n`
+        const raw = `■ 기준표 ↔ 법정 최소 대조 — 기준 ${nfmt(C.minimum)}행(${C.minimum_laws}개 법령) · 입력 ${out.length}건(${how})\n`
           + `결과: 미달 ${short.length} · 같음 ${out.filter((x) => x.judge === '법정 최소와 같음').length} · 기준 없음 ${out.filter((x) => x.judge.startsWith('법정 최소 기준 없음')).length}\n\n`
           + blocks.join('\n\n')
           + `\n\n※ 법정 최소는 하한입니다. 기준표가 더 길면 그대로 두고, 짧으면 법정 기간 이상으로 고칩니다(가이드보다 법령 우선).`
-          + `\n※ ${C.minimum}종에 없는 법령은 retention_search(law=…)로 조문을 확인하세요.`);
+          + `\n※ ${C.minimum}종에 없는 법령은 retention_search(law=…)로 조문을 확인하세요.`;
+        if (!summary_only) return text(raw);
+        const sm = [
+          `■ 기준표 ↔ 법정 최소 대조 요약 — 입력 ${out.length}건(${how}) · 기준 ${nfmt(C.minimum)}행(${C.minimum_laws}개 법령)`,
+          `판정 분포: ${distLine(countBy(out.map((x) => x.judge), 5))}`,
+          short.length ? `미달 ${short.length}건: ${short.slice(0, 8).map((x) => `${x.name}(기준표 ${x.period || '(없음)'})`).join(' · ')}` : '미달 없음',
+          `근거 법령 상위: ${distLine(countBy(out.map((x) => (x.best && x.best.law) || '(기준 없음)'), 5))}`,
+          '표본:', ...sampleLines(out.slice(0, 3).map((x) => `${x.name} — 기준표 ${x.period || '(없음)'} → ${x.judge}`), 3),
+          '→ 건별 근거: summary_only=false',
+        ].join('\n');
+        return text(sm + '\n' + savingsLine(raw, sm));
       });
 
     // ── 5. 위임 추적 ───────────────────────────────────────────────────
@@ -221,8 +257,9 @@ const handler = createMcpHandler(
         law: z.string().default('').describe('법령 이름 일부'),
         state: z.enum(['all', 'found', 'delegated', 'missing']).default('all').describe('found=기간이 그 문장에 있음 · delegated=아래 법령에서 찾아 붙임 · missing=가리키는 조문을 못 찾음'),
         limit: z.number().int().min(1).max(30).default(8),
+        summary_only: z.boolean().default(false).describe('true면 원문 목록 대신 집계 요약(상태·법령·기간 분포·표본)만 돌려준다'),
       },
-      async ({ query, law, state, limit }) => {
+      async ({ query, law, state, limit, summary_only }) => {
         const r = searchItems({ query, law, state, limit });
         if (!r.rows.length) {
           return text(`위임 추적 ${nfmt(C.items)}행에서 '${query || law || '(조건)'}'에 맞는 행이 없습니다.\n`
@@ -238,11 +275,21 @@ const handler = createMcpHandler(
           if (x.deleg && x.deleg !== x.path) rows.push(`   위임: ${oneLine(x.deleg, 140)}`);
           return rows.join('\n');
         });
-        return text(`■ 위임 추적 ${nfmt(C.items)}행 — '${query || law || '(전체)'}' → ${nfmt(r.total)}건`
+        const raw = `■ 위임 추적 ${nfmt(C.items)}행 — '${query || law || '(전체)'}' → ${nfmt(r.total)}건`
           + `\n\n${lines.join('\n')}`
           + (r.total > r.rows.length ? `\n\n…외 ${nfmt(r.total - r.rows.length)}건 — limit을 올리세요.` : '')
           + `\n\n※ 상태: 확정(기간이 그 문장에 있음) · 위임 추적(아래 법령에서 찾아 붙임) · 위임 못 찾음(원문 확인) · 방법만 위임(기간 없음) · 사건 기한`
-          + `\n※ 이 파일은 statutory_items.csv(${nfmt(C.items)}행) 그대로입니다.`);
+          + `\n※ 이 파일은 statutory_items.csv(${nfmt(C.items)}행) 그대로입니다.`;
+        if (!summary_only) return text(raw);
+        const sm = [
+          `■ 위임 추적 요약 '${query || law || '(전체)'}' — 조회 ${nfmt(r.total)}건 중 표시 ${r.rows.length}건(전체 ${nfmt(C.items)}행)`,
+          `상태 분포: ${distLine(countBy(r.rows.map((x) => x.state), 5))}`,
+          `기간 상위: ${distLine(countBy(r.rows.map((x) => per(x)), 5))}`,
+          `법령 상위: ${distLine(countBy(r.rows.map((x) => x.law), 5))}`,
+          '표본:', ...sampleLines(r.rows.map((x) => `${x.law} ${x.art || ''} — ${per(x)} · ${x.state} · ${sumLine(x.what, 100)}`), 3),
+          '→ 전체 목록: summary_only=false',
+        ].join('\n');
+        return text(sm + '\n' + savingsLine(raw, sm));
       });
 
     // ── 6. 연혁 ────────────────────────────────────────────────────────
@@ -253,8 +300,9 @@ const handler = createMcpHandler(
         law: z.string().default('').describe('법령 이름 일부. 예: "의료법 시행규칙"'),
         year: z.number().int().min(1900).max(2100).optional().describe('그 해에 시행되던 판본만 고르기. 예: 2010'),
         limit: z.number().int().min(1).max(30).default(12),
+        summary_only: z.boolean().default(false).describe('true면 원문 연혁표 대신 집계 요약(기록 종류·기간 분포·표본)만 돌려준다'),
       },
-      async ({ what, law, year, limit }) => {
+      async ({ what, law, year, limit, summary_only }) => {
         const r = history({ what, law, year, limit });
         if (!r.rows.length) {
           return text(`연혁 데이터에서 '${what || law || '(조건)'}'${year ? ` · ${year}년 판본` : ''}에 맞는 행이 없습니다.\n`
@@ -271,11 +319,20 @@ const handler = createMcpHandler(
           const lines = xs.map((x) => `   ${x.from || '?'} ~ ${x.to || '현재'} : ${per(x)}${x.cond ? ` (${oneLine(x.cond, 60)})` : ''}${x.note ? ` — ${oneLine(x.note, 60)}` : ''}`);
           blocks.push(`■ ${whatName} · ${xs[0].law}\n${lines.join('\n')}`);
         }
-        return text(`■ 법정 보존기간 연혁 — '${what || law || '(전체)'}'${r.year ? ` · ${r.year}년 판본` : ''} → ${nfmt(r.rows.length)}판본\n`
+        const raw = `■ 법정 보존기간 연혁 — '${what || law || '(전체)'}'${r.year ? ` · ${r.year}년 판본` : ''} → ${nfmt(r.rows.length)}판본\n`
           + `(연혁 데이터 ${nfmt(C.history)}행 · ${C.history_laws}법령 · ${C.history_kinds}기록 종류)\n\n`
           + blocks.slice(0, 6).join('\n\n')
           + (r.rows.length > r.shown.length ? `\n\n…${nfmt(r.rows.length - r.shown.length)}판본 더 — limit을 올리세요.` : '')
-          + `\n\n※ 생산연도로 기간이 갈리면 그 해에 시행되던 판본을 쓰세요. 판본 시행일 전에 생산된 기록은 앞 판본입니다.`);
+          + `\n\n※ 생산연도로 기간이 갈리면 그 해에 시행되던 판본을 쓰세요. 판본 시행일 전에 생산된 기록은 앞 판본입니다.`;
+        if (!summary_only) return text(raw);
+        const sm = [
+          `■ 법정 보존기간 연혁 요약 '${what || law || '(전체)'}'${r.year ? ` · ${r.year}년 판본` : ''} — ${nfmt(r.rows.length)}판본`,
+          `기록 종류 상위: ${distLine(countBy(r.rows.map((x) => x.what), 6))}`,
+          `기간 상위: ${distLine(countBy(r.rows.map((x) => per(x)), 5))} · 법령 상위: ${distLine(countBy(r.rows.map((x) => x.law), 4))}`,
+          '표본:', ...sampleLines(r.rows.map((x) => `${x.what} (${x.law}) ${x.from || '?'}~${x.to || '현재'} : ${per(x)}`), 3),
+          '→ 전체 연혁표: summary_only=false',
+        ].join('\n');
+        return text(sm + '\n' + savingsLine(raw, sm));
       });
 
     // ── 7. 이관 일정 계산기 ─────────────────────────────────────────────
@@ -336,8 +393,9 @@ const handler = createMcpHandler(
           score: z.number().min(0).max(1).optional().describe('단위과제 분류 점수(0~1, 선택). 0.15 미만이면 사람 검토 필요(needsHumanReview)로 표시하고 자동 판정을 확정하지 않습니다'),
         })).min(1).max(MAX_ROWS).describe(`판정할 기록물 배열 — 한 번에 ${MAX_ROWS}건까지`),
         basis_date: z.string().default('').describe('판정일 YYYY-MM-DD. 비우면 오늘(한국 시간)'),
+        summary_only: z.boolean().default(false).describe('true면 건별 판정 전문 대신 요약(판정 합계·보존기간별 요약·확인할 것·상위 표본)만 돌려준다'),
       },
-      async ({ rows, basis_date }) => {
+      async ({ rows, basis_date, summary_only }) => {
         // 입력 이름은 title·year·format·agency — 규칙 모듈(batch.js)은 name·end_year·form·org를 읽는다.
         const input = rows.map((x) => ({
           name: x.title, retention: x.retention, end_year: x.year,
@@ -359,7 +417,7 @@ const handler = createMcpHandler(
           }
           return lines.join('\n');
         });
-        return text(`■ 다건 일괄 판정 — ${nfmt(r.totals.계)}건 · 기준일 ${r.today}\n`
+        const raw = `■ 다건 일괄 판정 — ${nfmt(r.totals.계)}건 · 기준일 ${r.today}\n`
           + `판정: 이관 ${r.totals.이관} · 평가심의 ${r.totals.평가심의} · 보류 ${r.totals.보류}\n`
           + `확인할 것: 법정 최소 미달 ${r.flags.legalMiss} · 처리과 기한 지남 ${r.flags.overdue} · 확인 필요 ${r.flags.needsCheck} · 기간 미확인 ${r.flags.unreadable} · 사람 검토 ${r.needsHumanReview}\n\n`
           + `■ 보존기간별 요약\n${summary.join('\n')}\n\n`
@@ -367,7 +425,20 @@ const handler = createMcpHandler(
           + '※ 이관 = 영구·준영구·30년 이상(영구기록물관리기관으로) · 평가심의 = 30년 미만(법 제27조①·시행령 제43조①) · 보류 = 기간·연도를 읽지 못했거나 법정 최소 미달·개정 시행령 미확인·비밀기록물\n'
           + '※ 근거: 시행령 제36607호(2026. 8. 25. 시행) 제26조③·제31조·제32조 · 부칙 제16조①·제17조①·제19조 · 법 제19조③(2027. 4. 14. 시행)\n'
           + '※ 폐기·이관 집행은 담당자가 합니다. 조문 전문은 retention_row, 기준표 대조는 retention_compare, 철 하나의 상세 일정은 transfer_schedule로 확인하세요.\n'
-          + '※ CSV·공문서(.doc) 내보내기는 같은 코드(batch.js)를 쓰는 소개 페이지 https://archive-bm-tools-web.archives.ai.kr/promo/ 일괄 판정 탭에서 합니다.');
+          + '※ CSV·공문서(.doc) 내보내기는 같은 코드(batch.js)를 쓰는 소개 페이지 https://archive-bm-tools-web.archives.ai.kr/promo/ 일괄 판정 탭에서 합니다.';
+        if (!summary_only) return text(raw);
+        const flagged = r.rows.filter((x) => x.disposition === '보류' || x.needsHumanReview);
+        const sm = [
+          `■ 다건 일괄 판정 요약 — ${nfmt(r.totals.계)}건 · 기준일 ${r.today}`,
+          `판정: 이관 ${r.totals.이관} · 평가심의 ${r.totals.평가심의} · 보류 ${r.totals.보류}`,
+          `확인할 것: 법정 최소 미달 ${r.flags.legalMiss} · 처리과 기한 지남 ${r.flags.overdue} · 확인 필요 ${r.flags.needsCheck} · 기간 미확인 ${r.flags.unreadable} · 사람 검토 ${r.needsHumanReview}`,
+          `■ 보존기간별 요약\n${summary.join('\n')}`,
+          `판정 분포(건별): ${distLine(countBy(r.rows.map((x) => x.disposition), 4))} · 보존기간 상위: ${distLine(countBy(r.rows.map((x) => x.retention || '(기간 없음)'), 5))}`,
+          flagged.length ? `보류·검토 대상 ${flagged.length}건: ${flagged.slice(0, 6).map((x) => `${x.no}) ${x.name || '(이름 없음)'} — ${x.disposition}${x.check ? `(${x.check})` : ''}`).join(' · ')}` : '보류·검토 대상 없음',
+          '표본(상위 3건):', ...sampleLines(r.rows.slice(0, 3).map((x) => `${x.no}) ${x.name || '(이름 없음)'} — ${x.retention} · ${x.end_year || '—'} · ${x.disposition}${x.actionYear ? `(${x.actionYear}년)` : ''} · ${sumLine(x.basis, 90)}`), 3),
+          '→ 건별 판정·사유 전문: summary_only=false',
+        ].join('\n');
+        return text(sm + '\n' + savingsLine(raw, sm));
       });
 
     // ── 9. 표준 대응표 ─────────────────────────────────────────────────
@@ -377,8 +448,9 @@ const handler = createMcpHandler(
         query: z.string().default('').describe('낱말. 예: "PDF/A", "OAIS", "보존시설", "재난", "ISAD"'),
         scope: z.enum(['all', 'foreign', 'ks', 'nak', 'menu']).default('all').describe('foreign=해외표준 · ks=한국산업표준 · nak=국가기록원 표준 · menu=표준·지침·매뉴얼 게시물'),
         limit: z.number().int().min(1).max(20).default(6),
+        summary_only: z.boolean().default(false).describe('true면 원문 대응표 대신 집계 요약(분류별 건수·표본)만 돌려준다'),
       },
-      async ({ query, scope, limit }) => {
+      async ({ query, scope, limit, summary_only }) => {
         const r = standardSearch({ query, scope, limit });
         if (!r.total) {
           return text(`표준 대응표에서 '${query}'에 맞는 항목이 없습니다.\n`
@@ -401,7 +473,17 @@ const handler = createMcpHandler(
           blocks.push(`■ 지침·매뉴얼 ${r.matched.menu}건 (전체 ${r.counts.menu})\n`
             + r.menu.map((x) => `- [${x.tab} ${x.year}] ${x.title} → ${oneLine(x.use, 120)}`).join('\n'));
         }
-        return text(`${blocks.join('\n\n')}\n※ 대응표 원본: ${REPO}/tree/main/plugins/records-skills/skills/records-qa-gate/references`);
+        const raw = `${blocks.join('\n\n')}\n※ 대응표 원본: ${REPO}/tree/main/plugins/records-skills/skills/records-qa-gate/references`;
+        if (!summary_only) return text(raw);
+        const sm = [
+          `■ 표준 대응표 요약 '${query}' (${scope}) — 해외표준 ${r.matched.foreign} · KS ${r.matched.ks} · NAK ${r.matched.nak} · 지침·매뉴얼 ${r.matched.menu}건`,
+          `전체 범위: 해외표준 ${r.counts.foreign} · KS ${r.counts.ks} · NAK ${r.counts.nak} · 지침·매뉴얼 ${r.counts.menu}`,
+          r.foreign.length ? `해외표준 국가 분포: ${distLine(countBy(r.foreign.map((x) => x.country || '?'), 5))}` : '',
+          r.ks.length ? `KS 상위: ${r.ks.slice(0, 4).map((x) => `${x.ks}←${x.iso}`).join(' · ')}` : '',
+          '표본:', ...sampleLines([...r.foreign.map((x) => `${x.title} (${x.country})`), ...r.ks.map((x) => `${x.ks} ${sumLine(x.scope, 70)}`), ...r.nak.map((x) => `${x.std} ${sumLine(x.gist, 70)}`), ...r.menu.map((x) => `[${x.tab} ${x.year}] ${x.title}`)], 3),
+          '→ 원문 대응표: summary_only=false',
+        ].filter(Boolean).join('\n');
+        return text(sm + '\n' + savingsLine(raw, sm));
       });
 
     // ── 10. 스킬 카탈로그 ──────────────────────────────────────────────
@@ -410,18 +492,28 @@ const handler = createMcpHandler(
       {
         query: z.string().default('').describe('낱말. 예: "이관", "보존기간", "청사 이전", "PDF/A", "개인정보"'),
         limit: z.number().int().min(1).max(45).default(8),
+        summary_only: z.boolean().default(false).describe('true면 스킬 전문 설명 대신 이름·한 줄 요약 목록만 돌려준다'),
       },
-      async ({ query, limit }) => {
+      async ({ query, limit, summary_only }) => {
         const r = skillSearch({ query, limit });
         const skills = r.rows.map((s) => `${s.n}. ${s.name} — ${s.title || ''}\n   ${oneLine(s.desc, 220)}${s.scripts.length ? `\n   스크립트: ${s.scripts.slice(0, 6).join(', ')}` : ''}\n   ${s.doc}`);
         // 질문이 있으면 그 낱말이 닿는 시나리오만, 없으면 전체 8종
         const q = String(query || '').toLowerCase();
         const scAll = r.scenarios.filter((x) => !q || `${x.title} ${x.basis} ${x.skill} ${x.ask}`.toLowerCase().includes(q));
         const sc = (q ? scAll : r.scenarios).slice(0, q ? 4 : 8).map((x) => `${x.n}. ${x.title} — ${oneLine(x.basis, 70)}\n   ${x.ask ? `"${x.ask}"` : ''}${x.inputs.length ? ` · 입력 ${x.inputs[0]}` : ''}\n   ${x.doc}`);
-        return text(`■ 스킬 ${r.total}/${r.all}종${query ? ` — '${query}'` : ''}\n\n${skills.join('\n\n')}`
+        const raw = `■ 스킬 ${r.total}/${r.all}종${query ? ` — '${query}'` : ''}\n\n${skills.join('\n\n')}`
           + (r.total > r.rows.length ? `\n\n…${r.total - r.rows.length}종 더 — limit을 올리세요.` : '')
           + (sc.length ? `\n\n■ 업무 시나리오${q ? ` — '${query}'에 닿는 ${scAll.length}종` : ` ${r.scenarios.length}종`}(예제 자료·결과 포함)\n\n${sc.join('\n\n')}` : '')
-          + `\n\n※ 스킬은 Claude 플러그인(records-skills)으로 설치해 씁니다: ${REPO}`);
+          + `\n\n※ 스킬은 Claude 플러그인(records-skills)으로 설치해 씁니다: ${REPO}`;
+        if (!summary_only) return text(raw);
+        const sm = [
+          `■ 스킬 카탈로그 요약${query ? ` '${query}'` : ''} — ${r.total}/${r.all}종 중 ${r.rows.length}종 표시`,
+          `이름: ${r.rows.map((s) => s.name).join(' · ')}`,
+          r.scenarios.length ? `시나리오: ${(q ? scAll.slice(0, 4) : r.scenarios.slice(0, 8)).map((x) => x.title).join(' · ')}` : '',
+          '표본:', ...sampleLines(r.rows.map((s) => `${s.name} — ${sumLine(s.title || s.desc, 90)}`), 3),
+          '→ 설명·스크립트·안내 링크: summary_only=false',
+        ].filter(Boolean).join('\n');
+        return text(sm + '\n' + savingsLine(raw, sm));
       });
 
     // ── 11. 데이터 통계 ────────────────────────────────────────────────
@@ -457,8 +549,9 @@ const handler = createMcpHandler(
         preset: z.string().default('long_20y').describe('개정안 id. 예: long_20y(이관 30→20년) · legal_min_up(법정 최소 하한 10년) · classified_release(비밀 자동 보류 해제) · no_change(대조군)'),
         rule: z.string().default('').describe('판정 갈래만 볼 때: D1_TRANSFER·D2_HOLD·D3_REVIEW 또는 이관·보류·평가심의'),
         examples: z.number().int().min(0).max(3).default(2).describe('갈래마다 보여 줄 반례 수'),
+        summary_only: z.boolean().default(false).describe('true면 반례 목록 대신 판정별 요약(갈래·건수·첫 반례)만 돌려준다'),
       },
-      async ({ preset, rule, examples }) => {
+      async ({ preset, rule, examples, summary_only }) => {
         const r = semanticReport({ preset, rule, examples });
         if (r.error) {
           const list = semanticPresets().map((p) => `- ${p.id}: ${p.title}`).join('\n');
@@ -490,8 +583,28 @@ const handler = createMcpHandler(
           `■ 증명: 로컬 Z3(z3-solver) · 외부 전송 0 bytes · sha256 ${r.sha256.slice(0, 16)}…`,
           '※ 가상 개정 실험이며 실제 발의·시행을 전제하지 않습니다. 실제 처분 판정은 bm_batch_judge로 하고, 기준표 대조는 retention_compare로 먼저 확인하세요.',
         );
-        return text(lines.join('\n'));
+        const raw = lines.join('\n');
+        if (!summary_only) return text(raw);
+        const sm = [
+          `■ 처분 판정 개정 영향 요약 — ${r.preset}${r.title ? ` (${r.title})` : ''}`,
+          r.changes.length ? `변경: ${r.changes.map((c) => `${c.key} ${c.from} → ${c.to}`).join(' · ')}` : '변경: 없음(대조군)',
+          `결과: 판정 변화 ${r.counts['판정 변화'] || 0} · 명세상 동등 ${r.counts['명세상 동등'] || 0} · 검토 필요 ${r.counts['검토 필요'] || 0}`,
+          `갈래: ${r.rules.map((x) => `${x.decision}:${x.verdict}${x.id ? `(${x.id})` : ''}`).join(' · ')}`,
+          ...sampleLines(r.rules.filter((x) => x.verdict === '판정 변화').map((x) => `${x.decision} — ${x.examples.length}개 반례 · ${sumLine(x.examples[0] ? Object.values(x.examples[0].values).join(' · ') : '', 90)}`), 2),
+          '→ 반례·근거 전문: summary_only=false',
+        ].join('\n');
+        return text(sm + '\n' + savingsLine(raw, sm));
       });
+
+    // ── 12-b. Tool Search 메타도구 — 전체 스키마 대신 경량 인덱스에서 찾는다 ──
+    server.tool('search_tools',
+      '도구 전체 스키마를 미리 올리지 않고 질문에 맞는 도구를 찾는 메타도구(Tool Search). 키워드·분류로 찾아 상위 limit 개의 이름·분류·한 줄 요약·필수 인자만 돌려준다(전체 inputSchema 없음) — 고른 도구만 활성화하세요. 예: query="보존기간 대조", query="이관 일정", category="retention".',
+      {
+        query: z.string().default('').describe('찾을 낱말·질문(한국어). 비우면 category 전체를 이름순으로'),
+        category: z.enum(['all', 'retention', 'transfer', 'bm', 'standards', 'skills', 'semantic', 'meta']).default('all').describe('분류로 좁히기'),
+        limit: z.number().int().min(1).max(20).default(5),
+      },
+      async ({ query, category, limit }) => text(formatSearchResult(query, category, limit)));
 
     // ── 12. 헬스체크 ───────────────────────────────────────────────────
     server.tool('health',
@@ -511,7 +624,7 @@ const handler = createMcpHandler(
       });
   },
   {
-    instructions: '공공기관 기록관리 담당자를 돕는 읽기 전용 커넥터입니다. (1) 법정 보존기간을 찾을 때는 retention_search → retention_row, 법령 하나를 통째로 볼 때는 retention_law를 씁니다. (2) 기관 기준표가 법보다 짧은지 볼 때는 retention_compare에 기록 이름과 기준표 기간을 넘깁니다 — 배열(items) 없이 name+period 한 건으로도 되고, preset="sample"은 예시 4행을 바로 대조합니다. (3) 항·호·단서와 아래 법령(시행령·시행규칙·고시)으로 넘어간 기간은 retention_delegation으로 근거 경로를 확인합니다. (4) 옛 기록의 생산 당시 기간은 retention_history를 씁니다. (5) 이관 기한은 transfer_schedule로 계산하고, 여러 철을 한 번에 다룰 때는 저장소의 transfer-schedule 스킬을 안내합니다. (6) 여러 건을 한 번에 판정할 때는 bm_batch_judge에 rows=[{title, retention, year, format?, agency?}]를 넘깁니다(최대 50건 — 요약 통계와 건별 판정·법령 근거·이관 기한). (7) 표준·지침·해외표준·KS는 standard_lookup, 스킬 45종은 skill_catalog로 찾습니다. (8) 법령·기준표를 바꾸면 어떤 기록물의 처분이 뒤집히는지 볼 때는 law_semantic_diff를 씁니다(개정안 id·판정 갈래·반례 수) — Z3 오프라인 증명 결과이며 실제 판정은 bm_batch_judge가 합니다. (9) 답할 때는 데이터에 있는 법령명·조문·기간만 인용하고 새로 지어내지 마세요. 이 서버의 기준에 없는 법령은 "이 서버의 기준에 없다"고 밝히고 retention_search로 확인하라고 안내하세요. (10) 이 서버는 데이터만 읽고 기관 시스템에 쓰지 않습니다 — 실제 이관·폐기·공개 결정은 사람이 합니다.',
+    instructions: '공공기관 기록관리 담당자를 돕는 읽기 전용 커넥터입니다. (1) 법정 보존기간을 찾을 때는 retention_search → retention_row, 법령 하나를 통째로 볼 때는 retention_law를 씁니다. (2) 기관 기준표가 법보다 짧은지 볼 때는 retention_compare에 기록 이름과 기준표 기간을 넘깁니다 — 배열(items) 없이 name+period 한 건으로도 되고, preset="sample"은 예시 4행을 바로 대조합니다. (3) 항·호·단서와 아래 법령(시행령·시행규칙·고시)으로 넘어간 기간은 retention_delegation으로 근거 경로를 확인합니다. (4) 옛 기록의 생산 당시 기간은 retention_history를 씁니다. (5) 이관 기한은 transfer_schedule로 계산하고, 여러 철을 한 번에 다룰 때는 저장소의 transfer-schedule 스킬을 안내합니다. (6) 여러 건을 한 번에 판정할 때는 bm_batch_judge에 rows=[{title, retention, year, format?, agency?}]를 넘깁니다(최대 50건 — 요약 통계와 건별 판정·법령 근거·이관 기한). (7) 표준·지침·해외표준·KS는 standard_lookup, 스킬 45종은 skill_catalog로 찾습니다. (8) 법령·기준표를 바꾸면 어떤 기록물의 처분이 뒤집히는지 볼 때는 law_semantic_diff를 씁니다(개정안 id·판정 갈래·반례 수) — Z3 오프라인 증명 결과이며 실제 판정은 bm_batch_judge가 합니다. (9) 답할 때는 데이터에 있는 법령명·조문·기간만 인용하고 새로 지어내지 마세요. 이 서버의 기준에 없는 법령은 "이 서버의 기준에 없다"고 밝히고 retention_search로 확인하라고 안내하세요. (10) 도구가 많아 헷갈리면 먼저 search_tools(query=…, category=…)로 필요한 도구를 찾고, 대용량 목록은 summary_only=true 로 집계 요약만 받으세요. (11) 이 서버는 데이터만 읽고 기관 시스템에 쓰지 않습니다 — 실제 이관·폐기·공개 결정은 사람이 합니다.',
   },
   { basePath: '/api' },
 );

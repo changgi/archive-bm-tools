@@ -6,10 +6,10 @@
   "cases": [
     {
       "id": "clean-all-suites",
-      "why": "망가뜨리지 않은 상태에서 mcp 6개 suite 가 모두 초록인가(빠진 suite 없이)",
+      "why": "망가뜨리지 않은 상태에서 mcp 7개 suite 가 모두 초록인가(빠진 suite 없이)",
       "mutations": [],
       "gate": "node mcp/scripts/test-all.mjs",
-      "expect": { "exit": "zero", "output_has": ["6/6 suite"] }
+      "expect": { "exit": "zero", "output_has": ["7/7 suite"] }
     },
     {
       "id": "rank-order-broken",

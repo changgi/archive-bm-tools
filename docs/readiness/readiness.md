@@ -1,4 +1,4 @@
-# 에이전트 준비도 — https://archive-bm-tools-web.archives.ai.kr (records-skills v2.28.0 · MCP 도구 13종)
+# 에이전트 준비도 — https://archive-bm-tools-web.archives.ai.kr (records-skills v2.28.0 · MCP 도구 14종)
 
 - 종합 **1.761** → 레벨 **3** · 단계 **Enabled**
 - rubric 공공 API·에이전트 준비도 v1.0.0 · 엔진 1.0.0

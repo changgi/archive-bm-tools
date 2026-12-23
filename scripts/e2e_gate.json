@@ -33,7 +33,7 @@
       "id": "mcp-tools",
       "kind": "http",
       "method": "POST",
-      "why": "등록한 도구 13종이 배포본에도 있는가 (SSE 응답 포함)",
+      "why": "등록한 도구 14종이 배포본에도 있는가 (SSE 응답 포함)",
       "url": "https://archive-bm-tools.archives.ai.kr/api/mcp",
       "headers": {
         "Accept": "application/json, text/event-stream",
@@ -60,7 +60,7 @@
       "id": "mcp-health",
       "kind": "http",
       "method": "POST",
-      "why": "health 도구가 배포본 데이터 수를 실제로 답하는가 (10,113행·도구 13종)",
+      "why": "health 도구가 배포본 데이터 수를 실제로 답하는가 (10,113행·도구 14종)",
       "url": "https://archive-bm-tools.archives.ai.kr/api/mcp",
       "headers": {
         "Accept": "application/json, text/event-stream",
@@ -85,7 +85,7 @@
           "pattern": "10,113"
         },
         "contains": [
-          "도구 13종"
+          "도구 14종"
         ],
         "max_seconds": 45
       }
@@ -93,7 +93,7 @@
     {
       "id": "local-facts",
       "kind": "cli",
-      "why": "배포본과 같은 수(조문 10,113행·도구 13종·suite 6)를 저장소 원본에서도 세는가",
+      "why": "배포본과 같은 수(조문 10,113행·도구 14종·suite 6)를 저장소 원본에서도 세는가",
       "command": "node scripts/measure-facts.mjs",
       "requires": [
         "command:node"

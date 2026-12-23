@@ -1,7 +1,7 @@
 {
   "engine": "agentic-readiness-gate",
   "version": "1.0.0",
-  "target": "https://archive-bm-tools-web.archives.ai.kr (records-skills v2.28.0 · MCP 도구 13종)",
+  "target": "https://archive-bm-tools-web.archives.ai.kr (records-skills v2.28.0 · MCP 도구 14종)",
   "rubric": {
     "name": "공공 API·에이전트 준비도",
     "version": "1.0.0"
