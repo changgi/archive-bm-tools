@@ -322,8 +322,14 @@ def load_registry(d):
     for r in rd("statutory_associations.csv"):
         if not r["단체"].startswith("("):
             put(r["단체"], "법정 단체", "법정 단체 · " + r["세부 유형"], "", "법정 단체(민간 — 법률로 설립, 정부 위탁·감독)")
-    for r in rd("local_subordinate_agencies.csv"):
+    ls = rd("local_subordinate_agencies.csv")
+    own = collections.Counter(REG_KEY(x) for r in ls for x in {r["기관"], r.get("약칭") or r["기관"]})  # 이름만으로 하나로 정해지는 것
+    for r in ls:
         short = r["지자체"].split()[-1]
+        for nm in {r["기관"], r.get("약칭") or r["기관"]}:
+            if own[REG_KEY(nm)] == 1 and "계열 이름" not in r["구분"] and (
+                    r["구분"] == "교육지원청" or "기록원" in nm or REG_KEY(nm).startswith((REG_KEY(r["지자체"]).replace("교육청", ""), REG_KEY(short)))):
+                put(nm, "지자체 소속기관", f"행정기구 설치 조례 · {r['구분']}", r["지자체"], f"지자체 소속기관({r['구분']})")
         for nm in (f"{r['지자체']} {r['기관']}", f"{short} {r['기관']}"):
             put(nm, "지자체 소속기관", f"행정기구 설치 조례 · {r['구분']}", r["지자체"], f"지자체 소속기관({r['구분']})")
     for r in rd("local_governments.csv"):

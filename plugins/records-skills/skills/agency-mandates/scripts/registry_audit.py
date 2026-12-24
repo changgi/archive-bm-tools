@@ -56,6 +56,18 @@ def main():
     no_pub = [r["기관"] for r in lg if r["계층"] in ("광역자치단체", "기초자치단체") and r["기관"] not in have_pub]
     L += [f"## 3. 지자체 {sum(1 for r in lg if r['계층'] in ('광역자치단체', '기초자치단체'))} — 소속기관을 못 찾은 곳 {len(no_sub)}, 산하기관이 없는 곳 {len(no_pub)}", "",
           "- 소속기관 없음: " + (" · ".join(no_sub) or "없음"), f"- 산하기관 없음(행정안전부 현황에 지방공기업·출자출연기관이 없는 지자체 — 실제로 없을 수 있음): {len(no_pub)}곳", ""]
+    health = {r["지자체"] for r in ls if re.search("보건소|보건의료원", r["기관"])}
+    basic = [r["기관"] for r in lg if r["계층"] == "기초자치단체" and not re.search("제주시|서귀포시", r["기관"])]
+    no_h = [g for g in basic if g not in health]
+    frag = [f"{r['지자체']} {r['기관']}" for r in ls if re.search("위하여|위해|있도록|소속으로|소속하에|가지는|권역제|^(시에|구에|군에|도에)", r["기관"])]
+    edu = sum(1 for r in ls if r["구분"] == "교육지원청")
+    arc = load(d, "local_archives.csv")
+    L += ["## 3-1. 법률이 정한 필수 기관·이름 점검", "",
+          f"- 보건소(지역보건법 제10조 — 시ㆍ군ㆍ구에 1개소) 없는 시ㆍ군ㆍ구 {len(no_h)}: " + (" · ".join(no_h) or "없음"),
+          f"- 조례 문장 조각이 섞인 기관 이름 {len(frag)}: " + (" · ".join(frag) or "없음"),
+          f"- 교육지원청 {edu}(전국 176)",
+          "- 지방 영구기록물관리기관(공공기록물법 제11조): 운영 " + (" · ".join(r["기관"] for r in arc if r["상태"] == "운영") or "없음")
+          + f" / 시ㆍ도 가운데 운영을 확인하지 못한 곳 {sum(1 for r in arc if '제1항' in r['구분(공공기록물법 제11조)'] and r['상태'] != '운영')}", ""]
     cnt = collections.Counter()
     for r in pub:
         cnt[(r["구분"], r["유형"].split(" · ")[0].split("(")[0])] += 1

@@ -88,8 +88,12 @@ def _registry(name):
         if KEY(r["기관명(정리)"]) == k and r["소속·산하 판정"] != "본부":
             out.append(f"- 정부24 누리집: {r['소관 기관']}의 {r['소속·산하 판정']}")
     for r in load(d, "local_subordinate_agencies.csv"):
-        if k in (KEY(r["지자체"] + r["기관"]), KEY(r["지자체"].split()[-1] + r["기관"])):
+        named = k in (KEY(r["기관"]), KEY(r.get("약칭") or r["기관"])) and len(k) >= 5 and "계열 이름" not in r["구분"]  # 수원교육지원청·서울기록원처럼 이름만으로 찾기
+        if named or k in (KEY(r["지자체"] + r["기관"]), KEY(r["지자체"].split()[-1] + r["기관"])):
             out.append(f"- 지자체 소속기관 · {r['구분']} · 설치 지자체 {r['지자체']} — 근거 {r['근거']}"); kinds.add("지자체소속")
+    for r in load(d, "local_archives.csv"):
+        if k in (KEY(r["기관"]), KEY(r["설치 주체"])):
+            out.append(f"- 지방 영구기록물관리기관: {r['기관']} · {r['설치 주체']} · {r['구분(공공기록물법 제11조)']} · {r['상태']}" + (f" · 개원 {r['개원일']}" if r["개원일"] else "") + f" — {r['근거·출처']}")
     for r in load(d, "local_governments.csv"):
         if KEY(r["기관"]) == k:
             out.append(f"- {r['계층']} · {r['종류']}" + (f" · 상위 {r['상위 광역']}" if r["상위 광역"] else "") + f" — 근거: {r['근거']}"); kinds.add("지자체" if r["계층"] != "교육청" else "교육청")
