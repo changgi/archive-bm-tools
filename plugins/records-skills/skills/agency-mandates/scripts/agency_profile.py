@@ -119,7 +119,7 @@ def children(name):
     loc = [f"{r['기관']}({r['구분']})" for r in load(d, "local_subordinate_agencies.csv") if KEY(r["지자체"]) == k]
     if loc and re.search(r"[시군]$", k) and " " in name.strip() and not any("(사업소)" in x for x in loc):
         why = next((r["사업소 확인 결과"] for r in load(d, "local_office_checks.csv") if KEY(r["지자체"]) == k), "조례 조문 미대조")
-        loc.append(f"※ 사업소 이름은 확인 못 함 — {why}")
+        loc.append(f"※ 사업소 행 없음 — {why}")
     lpub = [f"{r['기관']}({r['구분']} · {r['유형']})" for r in load(d, "public_institutions.csv") if r["구분"] != "공공기관"
             and (KEY((r["주무기관·시도"] + " " + (r.get("시군구(설립)") or "")).replace(" 본청", "")) == k
                  or k in {KEY(x) for x in cur_names(r.get("현 지자체(2026 개편 반영)", ""))})]
