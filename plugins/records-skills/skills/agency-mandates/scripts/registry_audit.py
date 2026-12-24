@@ -61,11 +61,20 @@ def main():
     no_h = [g for g in basic if g not in health]
     frag = [f"{r['지자체']} {r['기관']}" for r in ls if re.search("위하여|위해|있도록|소속으로|소속하에|가지는|권역제|^(시에|구에|군에|도에)", r["기관"])]
     edu = sum(1 for r in ls if r["구분"] == "교육지원청")
+    # 같은 기관이 정식 이름과 줄인 이름으로 두 번 들어간 행(예: 대전광역시인재개발원 = 인재개발원)
+    own = {(r["지자체"], r["구분"], r["기관"]) for r in ls}
+    dup = sorted({f"{r['지자체']} {r['기관']}" for r in ls for pre in (r["지자체"].replace(" ", ""), r["지자체"].split()[-1])
+                  if r["기관"].startswith(pre) and (r["지자체"], r["구분"], r["기관"][len(pre):]) in own})
+    # 사업소 이름을 별표에만 적는 조례가 많다 — 행이 없는 것은 '사업소가 없다'가 아니라 '확인 못 했다'
+    with_biz = {r["지자체"] for r in ls if r["구분"] == "사업소"}
+    no_biz = sorted({r["지자체"] for r in ls if " " in r["지자체"] and r["지자체"][-1] in "시군"} - with_biz)
     arc = load(d, "local_archives.csv")
     L += ["## 3-1. 법률이 정한 필수 기관·이름 점검", "",
           f"- 보건소(지역보건법 제10조 — 시ㆍ군ㆍ구에 1개소) 없는 시ㆍ군ㆍ구 {len(no_h)}: " + (" · ".join(no_h) or "없음"),
           f"- 조례 문장 조각이 섞인 기관 이름 {len(frag)}: " + (" · ".join(frag) or "없음"),
+          f"- 정식 이름과 줄인 이름으로 겹친 기관 {len(dup)}: " + (" · ".join(dup) or "없음"),
           f"- 교육지원청 {edu}(전국 176)",
+          f"- 사업소 행이 없는 시ㆍ군 {len(no_biz)} — 사업소가 없다는 뜻이 아니다. 조례가 이름을 별표에만 적은 곳이 많아 별표 확인 필요: " + (" · ".join(no_biz) or "없음"),
           "- 지방 영구기록물관리기관(공공기록물법 제11조): 운영 " + (" · ".join(r["기관"] for r in arc if r["상태"] == "운영") or "없음")
           + f" / 시ㆍ도 가운데 운영을 확인하지 못한 곳 {sum(1 for r in arc if '제1항' in r['구분(공공기록물법 제11조)'] and r['상태'] != '운영')}", ""]
     cnt = collections.Counter()

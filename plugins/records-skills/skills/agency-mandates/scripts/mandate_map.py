@@ -330,7 +330,7 @@ def load_registry(d):
             if own[REG_KEY(nm)] == 1 and "계열 이름" not in r["구분"] and (
                     r["구분"] == "교육지원청" or "기록원" in nm or REG_KEY(nm).startswith((REG_KEY(r["지자체"]).replace("교육청", ""), REG_KEY(short)))):
                 put(nm, "지자체 소속기관", f"행정기구 설치 조례 · {r['구분']}", r["지자체"], f"지자체 소속기관({r['구분']})")
-        for nm in (f"{r['지자체']} {r['기관']}", f"{short} {r['기관']}"):
+        for nm in {f"{g} {n}" for g in (r["지자체"], short) for n in (r["기관"], r.get("약칭") or r["기관"])}:
             put(nm, "지자체 소속기관", f"행정기구 설치 조례 · {r['구분']}", r["지자체"], f"지자체 소속기관({r['구분']})")
     for r in rd("local_governments.csv"):
         put(r["기관"], r["계층"], f"자치법규 지자체 · {r['종류']}", r["상위 광역"], "지방자치단체")

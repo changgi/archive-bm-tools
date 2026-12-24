@@ -928,9 +928,9 @@ def main():
           any(r_["주체 구분"] == "그 유형 기관 자신" and "공시" in r_["문장"] for r_ in _fd) and any(r_["주체 구분"] == "지정·감독하는 쪽" and "감독" in r_["문장"] for r_ in _fd), str(_fd))
     cau, oau = run([S("agency-mandates", "scripts", "registry_audit.py"), "-o", f"{t}/산출/명부점검.md"])
     _au = open(f"{t}/산출/명부점검.md", encoding="utf-8").read() if os.path.exists(f"{t}/산출/명부점검.md") else ""
-    check("기관 명부 누락 점검: 책임운영기관이 직제 소속기관에 모두 있고(0), 소속기관을 못 찾은 지자체 0, 유형별 개수 표, 별칭(문화재청→국가유산청), 보건소 없는 시군구 0·문장 조각 이름 0·교육지원청 176·수원교육지원청 찾기",
+    check("기관 명부 누락 점검: 책임운영기관이 직제 소속기관에 모두 있고(0), 소속기관을 못 찾은 지자체 0, 유형별 개수 표, 별칭(문화재청→국가유산청), 보건소 없는 시군구 0·문장 조각 이름 0·정식/줄인 이름 중복 0·교육지원청 176·수원교육지원청 찾기",
           cau == 0 and "직제 소속기관에 없는 곳 0" in _au and "소속기관을 못 찾은 곳 0" in _au and "| public_institutions |" in _au and "국가유산청" in run([S("agency-mandates", "scripts", "agency_profile.py"), "문화재청"])[1]
-          and "없는 시ㆍ군ㆍ구 0" in _au and "섞인 기관 이름 0" in _au and "교육지원청 176(" in _au
+          and "없는 시ㆍ군ㆍ구 0" in _au and "섞인 기관 이름 0" in _au and "줄인 이름으로 겹친 기관 0" in _au and "사업소가 없다는 뜻이 아니다" in _au and "교육지원청 176(" in _au
           and "경기도교육청" in run([S("agency-mandates", "scripts", "agency_profile.py"), "수원교육지원청"])[1], oau + _au[:800])
     # 자치법규·행정규칙 지도 — '군수는'→그 지자체, '의장은'→지방의회, 행정규칙 '기관의 장'→그 기관, '전문기관의 장'→역할 기관
     os.makedirs(f"{t}/지방본문", exist_ok=True)
