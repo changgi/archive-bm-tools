@@ -88,8 +88,12 @@ def _registry(name):
         if KEY(r["기관명(정리)"]) == k and r["소속·산하 판정"] != "본부":
             out.append(f"- 정부24 누리집: {r['소관 기관']}의 {r['소속·산하 판정']}")
     for r in load(d, "local_subordinate_agencies.csv"):
-        if k in (KEY(r["지자체"] + r["기관"]), KEY(r["지자체"].split()[-1] + r["기관"])):
+        named = k in (KEY(r["기관"]), KEY(r.get("약칭") or r["기관"])) and len(k) >= 5 and "계열 이름" not in r["구분"]  # 수원교육지원청·서울기록원처럼 이름만으로 찾기
+        if named or k in {KEY(g + n) for g in (r["지자체"], r["지자체"].split()[-1]) for n in (r["기관"], r.get("약칭") or r["기관"])}:
             out.append(f"- 지자체 소속기관 · {r['구분']} · 설치 지자체 {r['지자체']} — 근거 {r['근거']}"); kinds.add("지자체소속")
+    for r in load(d, "local_archives.csv"):
+        if k in (KEY(r["기관"]), KEY(r["설치 주체"])):
+            out.append(f"- 지방 영구기록물관리기관: {r['기관']} · {r['설치 주체']} · {r['구분(공공기록물법 제11조)']} · {r['상태']}" + (f" · 개원 {r['개원일']}" if r["개원일"] else "") + f" — {r['근거·출처']}")
     for r in load(d, "local_governments.csv"):
         if KEY(r["기관"]) == k:
             out.append(f"- {r['계층']} · {r['종류']}" + (f" · 상위 {r['상위 광역']}" if r["상위 광역"] else "") + f" — 근거: {r['근거']}"); kinds.add("지자체" if r["계층"] != "교육청" else "교육청")
@@ -113,6 +117,9 @@ def children(name):
     pub = [f"{r['기관']}({r['유형']})" for r in load(d, "public_institutions.csv") if r["구분"] == "공공기관" and KEY(r["주무기관·시도"]) == k]
     pub += [f"{r['기관']}(부설기관)" for r in load(d, "public_institutions.csv") if KEY(r.get("부설기관의 모기관(ALIO)", "")) == k]
     loc = [f"{r['기관']}({r['구분']})" for r in load(d, "local_subordinate_agencies.csv") if KEY(r["지자체"]) == k]
+    if loc and re.search(r"[시군]$", k) and " " in name.strip() and not any("(사업소)" in x for x in loc):
+        why = next((r["사업소 확인 결과"] for r in load(d, "local_office_checks.csv") if KEY(r["지자체"]) == k), "조례 조문 미대조")
+        loc.append(f"※ 사업소 이름은 확인 못 함 — {why}")
     lpub = [f"{r['기관']}({r['구분']} · {r['유형']})" for r in load(d, "public_institutions.csv") if r["구분"] != "공공기관"
             and (KEY((r["주무기관·시도"] + " " + (r.get("시군구(설립)") or "")).replace(" 본청", "")) == k
                  or k in {KEY(x) for x in cur_names(r.get("현 지자체(2026 개편 반영)", ""))})]
@@ -162,7 +169,8 @@ def main():
         if pub:
             L.append(f"- 산하 공공기관 {len(pub)}(ALIO 주무기관): " + " · ".join(pub[:40]) + (" …" if len(pub) > 40 else ""))
         if loc:
-            L.append(f"- 지자체 소속기관 {len(loc)}(행정기구 설치 조례 — 직속기관·사업소·출장소·합의제행정기관): " + " · ".join(loc[:40]) + (" …" if len(loc) > 40 else ""))
+            n_loc = sum(1 for x in loc if not x.startswith("※"))
+            L.append(f"- 지자체 소속기관 {n_loc}(행정기구 설치 조례 — 직속기관·사업소·출장소·합의제행정기관): " + " · ".join(loc[:40]) + (" …" if len(loc) > 40 else ""))
         if lpub:
             L.append(f"- 지자체 산하기관 {len(lpub)}(행정안전부 현황 — 지방공기업·출자출연기관): " + " · ".join(lpub[:40]) + (" …" if len(lpub) > 40 else ""))
         L.append("")
