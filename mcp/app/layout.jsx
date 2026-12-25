@@ -3,7 +3,7 @@ import './globals.css';
 export const metadata = {
   title: 'archive-bm-tools MCP — 법정 보존기간·이관 일정 기록관리 커넥터',
   description:
-    '공공기관 기록관리 담당자를 위한 원격 MCP 서버 — 읽기 전용 도구 13종 · 법정 보존기간 10,113건 · 위임 추적 11,781행 · 2027 개정 이관 일정 계산 · 다건 일괄 판정',
+    '공공기관 기록관리 담당자를 위한 원격 MCP 서버 — 읽기 전용 도구 14종 · 법정 보존기간 10,113건 · 위임 추적 11,781행 · 2027 개정 이관 일정 계산 · 다건 일괄 판정',
 };
 
 export const viewport = {

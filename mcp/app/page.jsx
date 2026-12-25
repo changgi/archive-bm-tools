@@ -106,8 +106,26 @@ const TOOLS = [
     res: '■ archive-bm-tools MCP 데이터 v1.0.0 (기준일 2026-11-21)',
   },
   {
+    n: 'law_semantic_diff',
+    new: true,
+    ko: '법령·기준표가 바뀌면 어떤 기록물의 처분(이관·평가심의·보류)이 뒤집히는지 Z3로 증명한 결과를 보여 줍니다. 예: 이관 대상 기준 30년→20년이면 20년 보존 기록이 평가심의에서 이관으로 옮겨 갑니다. 가상 개정 실험이며 외부 전송 0바이트.',
+    en: 'Prove with Z3 which records flip disposition when a statute or schedule changes — a hypothetical amendment experiment with zero external transfer.',
+    args: { preset: 'long_20y', examples: 2 },
+    bytes: '1,856B', ms: '228ms',
+    res: '처분 판정 개정 영향 — long_20y (영구기록물관리기관 이관 대상 30년 → 20년 (가상 개정))',
+  },
+  {
+    n: 'search_tools',
+    new: true,
+    ko: '도구 전체 스키마를 미리 올리지 않고 질문에 맞는 도구를 찾는 메타도구(Tool Search)입니다. 키워드·분류로 찾아 상위 limit 개의 이름·분류·한 줄 요약·필수 인자만 돌려줍니다(전체 inputSchema 없음).',
+    en: 'Tool Search meta-tool — find the right tool from a lightweight index (name, category, one-line summary, required args) without loading every schema.',
+    args: { query: '개정 영향' },
+    bytes: '525B', ms: '226ms',
+    res: "search_tools('개정 영향', limit=5) — 1종 중 1종 표시(전체 14종)",
+  },
+  {
     n: 'health',
-    ko: '프로토콜·도구 13종·외부 의존 여부를 한 번에 확인합니다. 연결이 붙었는지 첫 확인에 쓰는 도구입니다.',
+    ko: '프로토콜·도구 14종·외부 의존 여부를 한 번에 확인합니다. 연결이 붙었는지 첫 확인에 쓰는 도구입니다.',
     en: 'Protocol, tool count, and external dependencies in one response — the first check after connecting.',
     args: {},
     bytes: '1,035B', ms: '185ms',
@@ -270,7 +288,7 @@ export default function Page() {
         </section>
 
         <section id="verify" aria-labelledby="verify-h">
-          <h2 id="verify-h">검증 — 2026-12-06 라이브 실측</h2>
+          <h2 id="verify-h">검증 — 라이브 실측 (2026-12-25 도구 14종 갱신)</h2>
           <p className="sub">주소·도구 수·권한 표시를 문서가 아니라 응답으로 확인했습니다.</p>
           <div className="card">
             <dl className="verify">
@@ -280,7 +298,7 @@ export default function Page() {
               </div>
               <div>
                 <dt>tools/list</dt>
-                <dd>{n}종 · 15,238B · 0.33~0.76초 — 도구 이름 순서는 이 페이지와 같습니다</dd>
+                <dd>{n}종 · 19,369B · 0.33~0.76초 — 도구 이름 순서는 이 페이지와 같습니다</dd>
               </div>
               <div>
                 <dt>권한 표시</dt>
@@ -288,7 +306,7 @@ export default function Page() {
               </div>
               <div>
                 <dt>대표 tools/call</dt>
-                <dd>{n}/{n} 성공 · 0.18~0.31초 · 444B–5,547B · 오류 0건 (이 페이지의 12개 예시)</dd>
+                <dd>{n}/{n} 성공 · 0.18~0.31초 · 444B–5,547B · 오류 0건 (이 페이지의 {n}개 예시)</dd>
               </div>
               <div>
                 <dt>웹 화면</dt>
