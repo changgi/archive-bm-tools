@@ -1,0 +1,51 @@
+{
+  "schema": "verify-recipe.v1",
+  "project": "archive-bm-tools",
+  "stack": "mcp",
+  "build": [
+    "node mcp/scripts/ci-verify.mjs",
+    "python3 scripts/verify_doc_sync.py --gate",
+    "cd mcp && npm run build"
+  ],
+  "launch": {
+    "command": "cd mcp && npx next start -p 3121",
+    "port": 3121,
+    "health_url": "http://127.0.0.1:3121/",
+    "ready_timeout_s": 60
+  },
+  "checks": [
+    {
+      "name": "root-200",
+      "command": "curl -s -o /dev/null -w \"%{http_code}\" http://127.0.0.1:3121/",
+      "expect": {"exit_code": 0, "contains": "200"}
+    },
+    {
+      "name": "endpoint-verify",
+      "command": "python3 mcp/scripts/verify_endpoint.py --url http://127.0.0.1:3121/api/mcp --repeat 2",
+      "expect": {"exit_code": 0, "contains": "RESULT: PASS — 22/22건"}
+    },
+    {
+      "name": "client-check",
+      "command": "cd mcp && node scripts/client-check.mjs http://127.0.0.1:3121/api/mcp",
+      "expect": {"exit_code": 0, "contains": "RESULT: PASS"}
+    },
+    {
+      "name": "mcp-suites",
+      "command": "cd mcp && node scripts/test-all.mjs",
+      "expect": {"exit_code": 0, "contains": "RESULT: PASS — 7/7 suite"}
+    },
+    {
+      "name": "skill-tests",
+      "command": "RECORDS_SOFFICE_ELSEWHERE=\"이 실행기에는 LibreOffice 없음\" python3 plugins/records-skills/tests/run_tests.py",
+      "expect": {"exit_code": 0, "contains": "통과 (시험 폴더"}
+    },
+    {
+      "name": "gate-selftest",
+      "command": "python3 scripts/gate_selftest.py",
+      "expect": {"exit_code": 0, "contains": "실패 0"}
+    }
+  ],
+  "budgets": {"ready_ms": 8000, "ci_p90_minutes": 5},
+  "timeout_s": 900,
+  "skip_policy": "fail"
+}
