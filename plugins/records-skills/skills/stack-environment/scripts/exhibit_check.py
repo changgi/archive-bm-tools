@@ -18,6 +18,7 @@
 import argparse
 import csv
 import datetime as dt
+import io
 import os
 import re
 import sys
@@ -28,6 +29,20 @@ ALIAS = {"명": ["기록물", "기록물명", "자료명", "제목"], "민감": 
          "온도": ["온도설정", "온도 설정"]}
 VERY = r"컬러|칼라|색|수채|잉크|만년필|볼펜|펠트|사인펜|신문|산성지|직물|섬유|가죽|양피|컬러사진|청사진|감광|팩스|감열|도면 복사|복사본|채색|한지 채색|필사"
 MOD = r"인쇄|먹|흑백 ?사진|젤라틴|활판|탄소|연필"
+
+
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
 
 
 def d(v):
@@ -50,9 +65,12 @@ def load(path):
         import openpyxl
         rows = [["" if v is None else str(v).strip() for v in r] for r in openpyxl.load_workbook(path, read_only=True, data_only=True).worksheets[0].iter_rows(values_only=True)]
     else:
-        rows = [[c.strip() for c in r] for r in csv.reader(open(path, encoding="utf-8-sig"))]
+        rows = [[c.strip() for c in r] for r in csv.reader(open_in(path))]
     names = {n for v in ALIAS.values() for n in v}
     hi = next((i for i, r in enumerate(rows[:10]) if sum(c in names for c in r) >= 2), 0)
+    if not any(str(c or "").strip() for r in rows for c in r):
+        print(f"입력 오류: {path} — 내용이 없습니다(빈 파일이거나 빈 시트).", file=sys.stderr)
+        raise SystemExit(2)
     head = rows[hi]
     idx = {k: head.index(n) for k, al in ALIAS.items() for n in al if n in head}
     return [{k: (r[i] if i < len(r) else "") for k, i in idx.items()} for r in rows[hi + 1:] if any(r)]

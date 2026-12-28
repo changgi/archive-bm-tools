@@ -14,6 +14,7 @@
 """
 import argparse
 import csv
+import io
 import json
 import os
 import re
@@ -28,13 +29,27 @@ except ImportError:
     scan_text = None
 
 
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
+
+
 def load_values(path):
     if not path:
         return {}
     if path.lower().endswith(".json"):
         return {str(k): str(v) for k, v in json.load(open(path, encoding="utf-8")).items()}
     if path.lower().endswith(".csv"):
-        rows = list(csv.reader(open(path, encoding="utf-8-sig")))
+        rows = list(csv.reader(open_in(path)))
     else:
         import openpyxl
         rows = [["" if c is None else str(c) for c in r] for r in openpyxl.load_workbook(path, data_only=True).active.iter_rows(values_only=True)]

@@ -21,6 +21,7 @@
 import argparse
 import csv
 import difflib
+import io
 import os
 import re
 import sys
@@ -33,6 +34,20 @@ RANK = {"영구": 9, "준영구": 8, "30년": 7, "20년": 6, "10년": 5, "5년":
 with open(os.path.join(ASSET, "..", "law", "statutory_minimum.csv"), encoding="utf-8-sig") as _f:
     MEDICAL_LAW = [(re.search(r"\d+호", r["조항"]).group(0), r["기록 종류"], r["최소 보존기간"], r["낱말"])
                    for r in csv.DictReader(_f) if r["법령"] == "의료법 시행규칙"]
+
+
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
 
 
 def medical_law(name, desc=""):
@@ -75,7 +90,7 @@ def main() -> int:
         from openpyxl import load_workbook
         rows = [["" if v is None else str(v).strip() for v in r] for r in load_workbook(a.table, read_only=True, data_only=True).active.iter_rows(values_only=True)]
     else:
-        rows = list(csv.reader(open(a.table, encoding="utf-8-sig")))
+        rows = list(csv.reader(open_in(a.table)))
     rows = rows or [[]]
     hi = max(range(min(10, len(rows))), key=lambda i: sum(bool(c) for c in rows[i]))
     head = [re.sub(r"\s", "", h) for h in rows[hi]]

@@ -56,9 +56,24 @@ LEVEL = {
 }
 
 
+def ics_fold(line):
+    """RFC 5545 3.1: 한 줄은 75옥텟을 넘지 않게 접는다(이어지는 줄은 공백 하나로 시작).
+    UTF-8 글자 중간에서 자르지 않는다 — 한글 한 글자는 3옥텟."""
+    out, cur, n = [], "", 0
+    for ch in line:
+        k = len(ch.encode("utf-8"))
+        if n + k > (75 if not out else 74):
+            out.append(cur)
+            cur, n = "", 0
+        cur += ch
+        n += k
+    out.append(cur)
+    return "\r\n ".join(out)
+
+
 def ics_event(d, title, desc):
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    esc = lambda s: s.replace("\\", "\\\\").replace(",", "\\,").replace(";", "\;").replace("\n", "\\n")
+    esc = lambda s: s.replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;").replace("\n", "\\n")
     return ["BEGIN:VEVENT", f"UID:{uuid.uuid5(uuid.NAMESPACE_URL, d.isoformat() + title)}@records-skills", f"DTSTAMP:{stamp}",
             f"DTSTART;VALUE=DATE:{d:%Y%m%d}", f"DTEND;VALUE=DATE:{d + dt.timedelta(days=1):%Y%m%d}", f"SUMMARY:{esc(title)}", f"DESCRIPTION:{esc(desc)}", "END:VEVENT"]
 
@@ -128,7 +143,7 @@ def main() -> int:
         lines.append("END:VCALENDAR")
         os.makedirs(os.path.dirname(a.ics) or ".", exist_ok=True)
         with open(a.ics, "w", encoding="utf-8", newline="") as f:
-            f.write("\r\n".join(lines) + "\r\n")
+            f.write("\r\n".join(ics_fold(x) for x in lines) + "\r\n")
     print(f"{a.year}년 일정 {len(events)}건" + (f" · 캘린더 {a.ics}" if a.ics else "") + f" → {out}")
     return 0
 

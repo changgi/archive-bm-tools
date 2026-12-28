@@ -18,6 +18,7 @@
 """
 import argparse
 import csv
+import io
 import os
 import re
 import sys
@@ -26,6 +27,20 @@ ASSET = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "assets",
 RANK = {"영구(갑)": 9, "영구(을)": 9, "영구": 9, "준영구": 8, "30년": 7, "20년": 6, "10년": 5, "5년": 4, "3년": 3, "2년": 2.5, "1년": 2, "6개월": 1, "연말 폐기": 0.5, "폐기": 0.5}
 ALIAS = {"코드": ["분류번호", "공문서분류번호", "옛분류번호", "구분류번호", "기능분류번호"], "연도": ["생산연도", "생산년도", "연도"],
          "제목": ["제목", "철제목", "기록물철제목"], "보존": ["보존기간", "현보존기간", "책정보존기간"], "번호": ["관리번호", "철번호", "등록번호"]}
+
+
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
 
 
 def edition(year):
@@ -72,7 +87,7 @@ def main() -> int:
         from openpyxl import load_workbook
         rows = [["" if v is None else str(v).strip() for v in r] for r in load_workbook(a.list, read_only=True, data_only=True).active.iter_rows(values_only=True)]
     else:
-        rows = list(csv.reader(open(a.list, encoding="utf-8-sig")))
+        rows = list(csv.reader(open_in(a.list)))
     head = [re.sub(r"\s", "", h) for h in rows[0]]
     idx = {k: next((head.index(x) for x in al if x in head), None) for k, al in ALIAS.items()}
     if idx["코드"] is None:

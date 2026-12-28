@@ -28,7 +28,7 @@ description: "archive-bm-tools 변경이 실제로 동작하는지 E2E로 확인
 | check | `endpoint-verify` — `python3 mcp/scripts/verify_endpoint.py --url http://127.0.0.1:3121/api/mcp --repeat 2` | initialize · tools/list 14종 · 도구 실호출 · 같은 질의 2회 바이트 일치 (22/22건) |
 | check | `client-check` — `cd mcp && node scripts/client-check.mjs http://127.0.0.1:3121/api/mcp` | 실제 MCP 클라이언트(@modelcontextprotocol/sdk)로 initialize · tools/list · 도구 호출 |
 | check | `mcp-suites` — `cd mcp && node scripts/test-all.mjs` | MCP suite 7/7 (rules · bounds · batch · brief · semantic · trend · search) |
-| check | `skill-tests` — `RECORDS_SOFFICE_ELSEWHERE=... python3 plugins/records-skills/tests/run_tests.py` | 스킬 회귀 177/178 통과(LibreOffice 건너뜀 1은 통과로 세지 않음) |
+| check | `skill-tests` — `RECORDS_SOFFICE_ELSEWHERE=... python3 plugins/records-skills/tests/run_tests.py` | 스킬 회귀 181/182 통과(LibreOffice 건너뜀 1은 통과로 세지 않음) |
 | check | `gate-selftest` — `python3 scripts/gate_selftest.py` | 결함을 넣으면 게이트가 실제로 멈추는지 4/4 |
 
 ## 이 환경에서 못 재는 것 (정직 표기)

@@ -22,6 +22,7 @@
 """
 import argparse
 import csv
+import io
 import json
 import os
 import re
@@ -53,6 +54,20 @@ finally:
         sys.path.remove(_SD)
 
 
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
+
+
 def legal(task, desc):
     if not SC:
         return []
@@ -65,9 +80,12 @@ def load(path):
         import openpyxl
         rows = [["" if v is None else str(v).strip() for v in r] for r in openpyxl.load_workbook(path, read_only=True, data_only=True).worksheets[0].iter_rows(values_only=True)]
     else:
-        rows = [[c.strip() for c in r] for r in csv.reader(open(path, encoding="utf-8-sig"))]
+        rows = [[c.strip() for c in r] for r in csv.reader(open_in(path))]
     names = {n for v in ALIAS.values() for n in v}
     hi = next((i for i, r in enumerate(rows[:15]) if sum(c.replace(" ", "") in {x.replace(" ", "") for x in names} for c in r) >= 2), 0)
+    if not any(str(c or "").strip() for r in rows for c in r):
+        print(f"입력 오류: {path} — 내용이 없습니다(빈 파일이거나 빈 시트).", file=sys.stderr)
+        raise SystemExit(2)
     head = [c.replace(" ", "") for c in rows[hi]]
     idx = {}
     for k, al in ALIAS.items():

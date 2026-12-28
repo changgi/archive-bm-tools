@@ -18,6 +18,7 @@
 """
 import argparse
 import csv
+import io
 import os
 import re
 import sys
@@ -28,6 +29,20 @@ ROW = re.compile(r"^([A-Z0-9]\d{6})\s*(.*?)\s*([A-Z]{1,2}[A-Z0-9]\d{5,6}|\d{8})\
 RANK = {"영구": 9, "준영구": 8, "30년": 7, "20년": 6, "10년": 5, "5년": 4, "3년": 3, "2년": 2.5, "1년": 2}
 ROW2 = re.compile(r"^([A-Z0-9]\d{6})\s*(.*?)\s*([A-Z]{1,2}[A-Z0-9]\d{5,6}|\d{8})\s*(.+?)(?:\s+(\d{1,2}))?\s+(원본|병행|전자|복제|사본)(?=\s|$)")
 GARBLE = ("보졲", "기갂", "기죾", "젂문")
+
+
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
 
 
 def norm(s):
@@ -148,7 +163,7 @@ def main() -> int:
         if a.list.lower().endswith((".xlsx", ".xlsm")):
             lr = [["" if v is None else str(v).strip() for v in r] for r in openpyxl.load_workbook(a.list, read_only=True, data_only=True).active.iter_rows(values_only=True)]
         else:
-            lr = list(csv.reader(open(a.list, encoding="utf-8-sig")))
+            lr = list(csv.reader(open_in(a.list)))
         head = [norm(h) for h in lr[0]]
         col = lambda *ns: next((head.index(n) for n in ns if n in head), None)
         ci, ni, pi = col("단위업무코드", "단위과제코드", "단위업무번호"), col("단위업무명", "단위과제명", "단위업무"), col("보존기간", "현보존기간")

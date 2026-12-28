@@ -118,7 +118,7 @@ def main() -> int:
     ap.add_argument("--found", help="피해 발생·발견 시각(목록에 발견일시가 없을 때) 예: '2026-07-15 09:00'")
     ap.add_argument("--now", help="판정 시각(기본: 지금)")
     ap.add_argument("--prepare", action="store_true", help="평소 대비: 보유 목록으로 대피 우선순위 후보만 만듦")
-    ap.add_argument("--room", help="작업공간 현재 온도,상대습도 예: '23,68' — 20℃·60% 넘으면 경고(부속서 E)")
+    ap.add_argument("--room", help="작업공간 현재 온도,상대습도 예: '23,68' — 20℃·60%% 넘으면 경고(부속서 E)")
     ap.add_argument("-o", "--out", default="산출/응급복구.xlsx")
     a = ap.parse_args()
     items = read(a.listing)

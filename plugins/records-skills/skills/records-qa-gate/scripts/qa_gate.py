@@ -20,6 +20,7 @@ import argparse
 import csv
 import datetime as dt
 import hashlib
+import io
 import os
 import re
 import sys
@@ -41,6 +42,20 @@ DATE_RX = re.compile(r"^\d{4}([-.]\d{1,2}([-.]\d{1,2})?)?$")
 KST = dt.timezone(dt.timedelta(hours=9))
 
 
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
+
+
 def read_table(path):
     ext = os.path.splitext(path)[1].lower()
     if ext == ".xlsx":
@@ -48,7 +63,7 @@ def read_table(path):
         ws = openpyxl.load_workbook(path, read_only=True, data_only=True).worksheets[0]
         rows = [["" if v is None else str(v).strip() for v in r] for r in ws.iter_rows(values_only=True)]
     else:
-        with open(path, encoding="utf-8-sig", newline="") as f:
+        with open_in(path) as f:
             rows = [[c.strip() for c in r] for r in csv.reader(f)]
     rows = [r for r in rows if any(r)]
     head, body = rows[0], rows[1:]
@@ -165,7 +180,7 @@ def main() -> int:
     # 무결성: manifest 대조
     if a.manifest:
         base = a.data_dir or os.path.dirname(a.manifest)
-        with open(a.manifest, encoding="utf-8") as f:
+        with open_in(a.manifest) as f:
             for line in f:
                 if not line.strip():
                     continue

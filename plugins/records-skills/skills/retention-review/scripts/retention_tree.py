@@ -17,6 +17,7 @@
 import argparse
 import csv
 import importlib.util
+import io
 import json
 import os
 import re
@@ -34,6 +35,20 @@ DELEG = re.compile(r"(대통령령|총리령|[가-힣]{1,12}부령|[가-힣]{1,1
 RECW = re.compile(r"기록|결과|답안지|시험지|부철|서류|도면|등록부|(?:(?<![가-힣])|(?<=계정)|(?<=토지))원장|통계표|조사표|증서|장부|자료|대장|문서|정보|명부|일지|영상|파일|사본|증빙|결과표|회의록|내역|데이터|원부|카드|전표|계약서|신청서|보고서|대장|부본|필름|녹음|녹화|로그|설계도|진료부|검안부|조제부|처방전|기록부|출납부|관리부|점검부|원본|영수증|명세서|증명서|확인서|목록|사진|검체|표본|시료")
 DELEG_GOSI = re.compile(r"([가-힣]{1,12}(?:부|처|청|위원회))\s*(?:장관|장|위원장)?(?:이|가)\s*(?:정하여\s*)?고시하는")
 EXTEND = re.compile(r"다만[^.]{0,40}?(대통령령|총리령|[가-힣]{1,12}부령)\s*(?:으로|로)\s*정하는\s*바에\s*따라[^.]{0,30}?(?:보존기간|기간)을?\s*(?:연장|늘릴|달리)")
+
+
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
 
 
 def _builder():
@@ -1286,7 +1301,7 @@ def main() -> int:
     rows = []
     targets = [a.law] if a.law else list(laws) + list(admins)
     if a.only:
-        want = {strip_name(x.strip()) for x in open(a.only, encoding="utf-8") if x.strip()}
+        want = {strip_name(x.strip()) for x in open_in(a.only) if x.strip()}
         targets = [t for t in targets if t in want]
     if a.law:
         corpus.law(a.law)

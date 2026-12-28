@@ -20,6 +20,7 @@
 """
 import argparse
 import collections
+import io
 import os
 import re
 import sys
@@ -40,6 +41,20 @@ BIG = re.compile(r"예비타당성|예타|민간투자|민자사업|BTL|BTO|대�
 VAGUE = re.compile(r"^(업무\s*참고|참고용|필요|중요|기타|해당\s*없음|관련\s*기록|-)$")
 
 
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
+
+
 def norm(s):
     return re.sub(r"\s", "", str(s or ""))
 
@@ -48,12 +63,15 @@ def read(path):
     import openpyxl
     if path.lower().endswith(".csv"):
         import csv
-        rows = list(csv.reader(open(path, encoding="utf-8-sig")))
+        rows = list(csv.reader(open_in(path)))
     else:
         rows = [["" if v is None else str(v).strip() for v in r] for r in
                 openpyxl.load_workbook(path, read_only=True, data_only=True).worksheets[0].iter_rows(values_only=True)]
     names = {n for v in ALIAS.values() for n in v}
     hi = next((i for i, r in enumerate(rows[:10]) if sum(c in names for c in r) >= 3), 0)
+    if not any(str(c or "").strip() for r in rows for c in r):
+        print(f"입력 오류: {path} — 내용이 없습니다(빈 파일이거나 빈 시트).", file=sys.stderr)
+        raise SystemExit(2)
     head = rows[hi]
     idx = {}
     for k, al in ALIAS.items():

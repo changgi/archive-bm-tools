@@ -15,6 +15,7 @@
 """
 import argparse
 import datetime as dt
+import io
 import os
 import re
 import sys
@@ -22,6 +23,20 @@ import sys
 ALIAS = {"번호": ["매체번호", "관리번호", "디스크번호"], "종류": ["종류", "매체종류", "매체"], "구분": ["검사구분", "구분"], "일": ["측정일", "검사일", "측정일자"],
          "pi": ["PIsum8", "PISum8", "PI sum 8", "PIE", "PIESUM8"], "ser": ["R-SER", "RSER", "SER"], "burst": ["Burst", "버스트", "BurstError"],
          "bler": ["BLER"], "uncor": ["수정불가", "Uncorrectable", "POF", "수정불가오류"]}
+
+
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
 
 
 def num(s):
@@ -93,7 +108,7 @@ def main() -> int:
         rows = [["" if c is None else str(c).strip() for c in r] for r in load_workbook(a.list, read_only=True, data_only=True).active.iter_rows(values_only=True)]
     else:
         import csv
-        rows = list(csv.reader(open(a.list, encoding="utf-8-sig")))
+        rows = list(csv.reader(open_in(a.list)))
     head = [re.sub(r"\s", "", h).upper() for h in rows[0]]
     idx = {k: next((head.index(re.sub(r"\s", "", x).upper()) for x in al if re.sub(r"\s", "", x).upper() in head), None) for k, al in ALIAS.items()}
     import openpyxl

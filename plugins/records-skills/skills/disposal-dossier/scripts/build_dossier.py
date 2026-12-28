@@ -11,6 +11,7 @@
 """
 import argparse
 import datetime as dt
+import io
 import os
 import re
 import sys
@@ -30,6 +31,20 @@ COLS = ["번호", "관리번호", "제목", "생산부서", "단위과제", "보
 ALIAS = {"관리번호": ["관리번호", "철관리번호", "기록물건등록번호"], "제목": ["제목", "기록물철제목", "기록물건제목"],
          "생산부서": ["생산부서", "처리과", "생산기관", "부서"], "단위과제": ["단위과제", "단위과제명", "단위과제코드"],
          "보존기간": ["보존기간"], "종료연도": ["종료연도", "종료년도", "생산년도"], "만료일": ["만료일"], "분류": ["분류"]}
+
+
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
 
 
 def read(path):
@@ -159,7 +174,7 @@ def main() -> int:
     held = []
     if a.hold:
         ids, rules = set(), []
-        for line in open(a.hold, encoding="utf-8-sig"):
+        for line in open_in(a.hold):
             line = line.strip()
             if not line or line.startswith("#"):
                 continue

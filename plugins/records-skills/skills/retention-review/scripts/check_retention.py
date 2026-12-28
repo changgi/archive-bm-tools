@@ -18,6 +18,7 @@
 import argparse
 import csv
 import datetime as dt
+import io
 import os
 import re
 import sys
@@ -47,6 +48,20 @@ BASIS = {
 }
 
 
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
+
+
 def pick(head, names):
     return next((n for n in names if n in head), None)
 
@@ -69,9 +84,12 @@ def read_table(path):
         ws = openpyxl.load_workbook(path, read_only=True, data_only=True).worksheets[0]
         rows = [["" if v is None else str(v).strip() for v in r] for r in ws.iter_rows(values_only=True)]
     else:
-        with open(path, encoding="utf-8-sig", newline="") as f:
+        with open_in(path) as f:
             rows = [[c.strip() for c in r] for r in csv.reader(f)]
     h = next((i for i, r in enumerate(rows[:20]) if "보존기간" in r), 0)
+    if not any(str(c or "").strip() for r in rows for c in r):
+        print(f"입력 오류: {path} — 내용이 없습니다(빈 파일이거나 빈 시트).", file=sys.stderr)
+        raise SystemExit(2)
     head = rows[h]
     return head, [dict(zip(head, r + [""] * (len(head) - len(r)))) for r in rows[h + 1:] if any(r)]
 

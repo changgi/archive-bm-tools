@@ -27,10 +27,23 @@ ELEMENTS = {
 }
 
 
+def read_text(path):
+    """글 파일을 읽는다: UTF-8(BOM 포함) → CP949(한국어 윈도·엑셀 기본) 순서로 시도하고,
+    둘 다 아니면 UTF-8로 읽되 깨진 글자는 대체한다(읽기는 멈추지 않는다)."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return b.decode(enc)
+        except UnicodeDecodeError:
+            pass
+    return b.decode("utf-8", "replace")
+
+
 def text_of(path):
     ext = os.path.splitext(path)[1].lower()
     if ext in (".txt", ".md"):
-        return open(path, encoding="utf-8", errors="replace").read()
+        return read_text(path)
     if ext == ".docx":
         with zipfile.ZipFile(path) as z:
             return re.sub(r"<[^>]+>", " ", z.read("word/document.xml").decode("utf-8", "replace"))

@@ -13,6 +13,7 @@
 """
 import argparse
 import collections
+import io
 import os
 import re
 import sys
@@ -24,6 +25,20 @@ ALIAS = {
     "제목": ["제목", "철제목", "건제목", "기록물철제목", "기록물건제목", "기록물철명"], "쪽수": ["쪽수", "면수"], "실물쪽수": ["실물쪽수", "실제쪽수"], "비밀": ["비밀구분", "비밀여부"],
 }
 PERIODS = ["영구", "준영구", "30년", "10년", "5년", "3년", "1년"]
+
+
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
 
 
 def norm_period(v):
@@ -38,7 +53,7 @@ def read(path):
     import openpyxl
     if path.lower().endswith(".csv"):
         import csv
-        rows = list(csv.reader(open(path, encoding="utf-8-sig")))
+        rows = list(csv.reader(open_in(path)))
     else:
         ws = openpyxl.load_workbook(path, read_only=True, data_only=True).worksheets[0]
         rows = [list(r) for r in ws.iter_rows(values_only=True)]

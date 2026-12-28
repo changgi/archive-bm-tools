@@ -2562,6 +2562,68 @@ def main():
           cdk == 1 and dk["D1"][6] == 2 and dk["D2"][6] == 1 and "지남" in str(dk["D2"][9]) and dk["D3"][6] == 3 and dk["B1"][6] == 2
           and dk["C1"][6] == 3 and dk["D4"][6] == 3 and dkc["D1"][6] == 2 and dkc["D2"][6] == 1, odk + str(dk))
 
+    # 한국어 엑셀 'CSV(쉼표로 분리)' = CP949: UTF-8과 같은 판정이 나와야 한다
+    enc_rows = [["관리번호", "제목", "단위과제코드", "보존기간", "종료년도"], ["E1", "예산서", "A001", "5년", "2020"], ["E2", "기타", "Z999", "7년", "2022"]]
+    for enc_ in ("utf-8-sig", "cp949"):
+        with open(f"{t}/인코딩_{enc_}.csv", "w", encoding=enc_, newline="") as fh:
+            csv.writer(fh).writerows(enc_rows)
+    enc_res = {}
+    for enc_ in ("utf-8-sig", "cp949"):
+        ce_, oe_ = run([S("retention-review", "scripts", "check_retention.py"), f"{t}/인코딩_{enc_}.csv", "--criteria", crit, "--year", "2026",
+                        "-o", f"{t}/산출/enc_{enc_}.xlsx"])
+        enc_res[enc_] = (ce_, sorted((r[0], r[5]) for r in openpyxl.load_workbook(f"{t}/산출/enc_{enc_}.xlsx")["보존기간 점검"].iter_rows(min_row=2, values_only=True)) if ce_ == 0 else oe_)
+    with open(f"{t}/민원_cp949.txt", "w", encoding="cp949") as fh:
+        fh.write("입금 계좌 국민은행 123456-01-234567\n법인번호: 110111-2345678\n사건 2023가단12345\n")
+    cpe, ope = run([S("pii-redact", "scripts", "pii_scan.py"), f"{t}/민원_cp949.txt", "-o", f"{t}/산출/pii_cp949.csv"])
+    kcp = {r[2] for r in list(csv.reader(open(f"{t}/산출/pii_cp949.csv", encoding="utf-8-sig")))[1:]} if cpe in (0, 1) else set()
+    with open(f"{t}/깨진.csv", "wb") as fh:
+        fh.write(b"\xff\xfe\x00\xd8broken")
+    cbad, obad = run([S("retention-review", "scripts", "check_retention.py"), f"{t}/깨진.csv", "--criteria", crit, "-o", f"{t}/산출/bad.xlsx"])
+    check("입력 인코딩: CP949 CSV도 UTF-8과 같은 판정, CP949 글의 문맥형 개인정보(계좌·법인·사건) 탐지, 둘 다 아니면 입력 오류(2)",
+          enc_res["utf-8-sig"][0] == 0 and enc_res["utf-8-sig"] == enc_res["cp949"] and ("E2", "허용 값 아님") in enc_res["cp949"][1]
+          and {"계좌번호(문맥)", "법인등록번호(문맥)", "사건번호"} <= kcp and cbad == 2 and "Traceback" not in obad and "CSV UTF-8" in obad,
+          f"{enc_res} {kcp} {cbad} {obad[-200:]}")
+
+    # 빈 입력: 추적 오류 대신 입력 오류(2)
+    open(f"{t}/빈목록.csv", "w").close()
+    empties = {}
+    for args_ in ([S("retention-review", "scripts", "check_retention.py"), f"{t}/빈목록.csv", "--criteria", crit],
+                  [S("records-schedule-check", "scripts", "schedule_check.py"), f"{t}/빈목록.csv"],
+                  [S("access-request", "scripts", "foi_deadlines.py"), f"{t}/빈목록.csv"],
+                  [S("agency-closure", "scripts", "merge_schedule.py"), f"{t}/빈목록.csv", f"{t}/빈목록.csv"],
+                  [S("preservation-inspection", "scripts", "bio_check.py"), f"{t}/빈목록.csv"]):
+        cz, oz = run(args_ + ["-o", f"{t}/산출/빈.xlsx"], cwd=t)
+        empties[os.path.basename(args_[0])] = (cz, "Traceback" in oz, "내용이 없습니다" in oz)
+    check("빈 CSV: 보존기간·기준표·정보공개 기한·통폐합·생물오염 모두 '내용이 없습니다' 입력 오류(2), 추적 오류 없음",
+          all(v == (2, False, True) for v in empties.values()), str(empties))
+
+    # 모든 스크립트 --help: argparse 도움말의 '%' 같은 서식 오류로 죽지 않는지 (하위 명령 포함)
+    help_fail = []
+    for sp_ in sorted(glob.glob(S("*", "scripts", "*.py"))):
+        ch_, oh_ = run([sp_, "--help"])
+        if ch_ != 0:
+            help_fail.append((os.path.relpath(sp_, ROOT), oh_.strip().splitlines()[-1:]))
+            continue
+        subs_ = re.search(r"^\s*\{([\w,-]+)\}", oh_, re.M)
+        for sub_ in (subs_.group(1).split(",") if subs_ else []):
+            cs_, os_ = run([sp_, sub_, "--help"])
+            if cs_ != 0:
+                help_fail.append((os.path.relpath(sp_, ROOT) + " " + sub_, os_.strip().splitlines()[-1:]))
+    check("모든 스크립트·하위 명령 --help 정상 종료(도움말 '%' 서식 오류 없음)", not help_fail, str(help_fail))
+
+    # .ics 줄 접기(RFC 5545 3.1): 75옥텟 이하, UTF-8 글자 중간에서 자르지 않음, 펼치면 원문
+    if cyp == 0:
+        rawi = open(f"{t}/산출/일정2027.ics", "rb").read()
+        phys = rawi.split(b"\r\n")
+        unf = rawi.replace(b"\r\n ", b"").decode("utf-8")
+        ok_fold = (max(len(x) for x in phys) <= 75 and any(x.startswith(b" ") for x in phys)
+                   and unf.count("\r\n") == sum(1 for x in phys[:-1] if not x.startswith(b" ")) and "증명자료 첨부" in unf)
+        try:
+            [x.decode("utf-8") for x in phys]
+        except UnicodeDecodeError:
+            ok_fold = False
+        check(".ics 줄 접기: 물리 줄 75옥텟 이하·접힌 줄은 공백으로 시작·각 줄이 온전한 UTF-8", ok_fold, str(max(len(x) for x in phys)))
+
     # 플러그인 훅 명령: Windows(Git Bash)처럼 python3가 없거나 가짜일 때도 보호가 꺼지지 않는지
     hj = os.path.join(ROOT, "hooks", "hooks.json")
     bash = shutil.which("bash")

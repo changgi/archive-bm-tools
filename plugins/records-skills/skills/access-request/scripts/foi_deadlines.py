@@ -23,6 +23,7 @@
 """
 import argparse
 import datetime as dt
+import io
 import os
 import re
 import sys
@@ -32,6 +33,20 @@ EXT_REASON = [("대량·복잡", r"한꺼번에|대량|많은|복잡|방대"), (
               ("부분공개 판단(전산정보)", r"전산|부분\s*공개|분리"), ("천재지변·업무량 폭주", r"천재|재난|폭주|일시적|업무량")]
 COLS = ["접수번호", "청구일", "연장통지일", "결정일", "결정", "비공개사유", "제3자통지일", "제3자비공개요청", "공개일", "이의신청일", "이의연장통지일", "이의결정일"]
 REASON_RX = re.compile(r"([1-8])\s*호")
+
+
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
 
 
 def parse_date(v):
@@ -80,13 +95,16 @@ class Cal:
 def read_rows(path):
     if path.lower().endswith(".csv"):
         import csv
-        with open(path, encoding="utf-8-sig") as f:
+        with open_in(path) as f:
             rows = list(csv.reader(f))
     else:
         import openpyxl
         ws = openpyxl.load_workbook(path, read_only=True, data_only=True).worksheets[0]
         rows = [list(r) for r in ws.iter_rows(values_only=True)]
     hi = next((i for i, r in enumerate(rows[:10]) if sum(1 for c in r if str(c or "").strip() in COLS) >= 2), 0)
+    if not any(str(c or "").strip() for r in rows for c in r):
+        print(f"입력 오류: {path} — 내용이 없습니다(빈 파일이거나 빈 시트).", file=sys.stderr)
+        raise SystemExit(2)
     head = [str(c or "").strip() for c in rows[hi]]
     idx = {c: head.index(c) for c in COLS + OPT if c in head}
     out = []
@@ -109,7 +127,7 @@ def main() -> int:
     today = parse_date(a.today) if a.today else dt.date.today()
     extra = []
     if a.holidays:
-        extra = [d for d in (parse_date(l) for l in open(a.holidays, encoding="utf-8")) if d]
+        extra = [d for d in (parse_date(l) for l in open_in(a.holidays)) if d]
     cal = Cal(extra, a.calc)
     rows, missing = read_rows(a.listing)
     if "청구일" in missing:

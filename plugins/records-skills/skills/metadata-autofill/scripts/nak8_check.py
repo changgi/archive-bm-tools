@@ -10,6 +10,7 @@
 """
 import argparse
 import csv
+import io
 import os
 import re
 import sys
@@ -39,6 +40,20 @@ CLOSED = ("비공개", "부분공개")
 DATE = re.compile(r"(\d{4})[-./]?\s*(\d{1,2})?[-./]?\s*(\d{1,2})?")
 
 
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
+
+
 def norm(h):
     return re.sub(r"[\s()·]", "", re.sub(r"^\s*[\d.]+\s*", "", h or ""))
 
@@ -49,7 +64,7 @@ def read(path):
         ws = load_workbook(path, read_only=True, data_only=True).active
         rows = [["" if v is None else str(v) for v in r] for r in ws.iter_rows(values_only=True)]
     else:
-        with open(path, encoding="utf-8-sig", newline="") as f:
+        with open_in(path) as f:
             rows = list(csv.reader(f))
     return (rows[0], rows[1:]) if rows else ([], [])
 

@@ -14,6 +14,7 @@
 import argparse
 import collections
 import csv
+import io
 import json
 import math
 import os
@@ -25,6 +26,20 @@ COMMON = os.path.join(HERE, "..", "..", "retention-review", "assets", "common", 
 REVIEW_NOTE = "분류 점수 기준({min}) 미만 — 제목만으로 고른 후보라 담당자(처리과·기록관)가 단위과제·보존기간을 확인해야 합니다"
 
 
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
+
+
 def grams(s):
     s = re.sub(r"[\s\W_]+", "", str(s or ""))
     return [s[i:i + n] for n in (2, 3) for i in range(len(s) - n + 1)]
@@ -32,7 +47,7 @@ def grams(s):
 
 def read_any(path):
     if path.lower().endswith(".csv"):
-        return list(csv.DictReader(open(path, encoding="utf-8-sig")))
+        return list(csv.DictReader(open_in(path)))
     import openpyxl
     ws = openpyxl.load_workbook(path, read_only=True, data_only=True).worksheets[0]
     rows = [["" if v is None else str(v).strip() for v in r] for r in ws.iter_rows(values_only=True)]

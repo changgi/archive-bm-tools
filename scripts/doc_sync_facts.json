@@ -115,19 +115,20 @@
       "id": "skill-tests",
       "project": "archive-bm-tools",
       "label": "스킬 회귀 시험 통과 수",
-      "value": "177",
-      "as_of": "2026-12-17",
-      "source": "python3 plugins/records-skills/tests/run_tests.py — 177/178 통과(1 건너뜀: LibreOffice 없음)",
+      "value": "181",
+      "as_of": "2026-12-28",
+      "source": "python3 plugins/records-skills/tests/run_tests.py — 181/182 통과(1 건너뜀: LibreOffice 없음). LibreOffice 있는 환경 182/182(2026-12-28, Python 3.13)",
       "stale": [
+        "177/178",
         "176/178",
         "175/178",
         "178/178"
       ],
       "severity": "warn",
-      "why": "건너뜀 1은 통과로 세지 않는다. LibreOffice 가 있는 환경에서도 177/178 이 기준이다.",
+      "why": "건너뜀 1은 통과로 세지 않는다. 문서에는 LibreOffice 없는 CI 실행기 기준 181/182 를 적는다.",
       "measure": {
         "command": "{py} plugins/records-skills/tests/run_tests.py",
-        "pattern": "([0-9]+)/178 통과",
+        "pattern": "([0-9]+)/182 통과",
         "timeout": 600
       }
     },

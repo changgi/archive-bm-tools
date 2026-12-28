@@ -16,6 +16,7 @@
 import argparse
 import collections
 import csv
+import io
 import json
 import os
 import re
@@ -25,6 +26,20 @@ DATE_HINT = [("종료", 5), ("완료", 5), ("퇴직", 5), ("폐지", 5), ("end",
              ("reg", 2), ("create", 1), ("일자", 1), ("date", 1), ("dt", 1)]
 ENC = re.compile(r"jumin|rrn|ssn|resident|주민|enc|암호|passwd|password|card|계좌|acct", re.I)
 FILE = re.compile(r"blob|clob|bytea|binary|file|path|첨부|attach|image|img", re.I)
+
+
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
 
 
 def load_schema(path):
@@ -37,7 +52,7 @@ def load_schema(path):
                 rows.append({"테이블명": t, "테이블설명": "", "컬럼명": name, "컬럼설명": "", "자료형": typ})
         con.close()
         return rows
-    with open(path, encoding="utf-8-sig") as f:
+    with open_in(path) as f:
         for r in csv.DictReader(f):
             rows.append({k: (r.get(k) or "").strip() for k in ("테이블명", "테이블설명", "컬럼명", "컬럼설명", "자료형")})
     return rows

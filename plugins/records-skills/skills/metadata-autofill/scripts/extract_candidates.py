@@ -11,6 +11,7 @@
        Claude가 후보를 검토해 값을 고를 때도 근거 열을 채워 records-qa-gate의 신뢰성 점검을 통과하게 한다.
 """
 import argparse
+import io
 import os
 import re
 import sys
@@ -27,13 +28,25 @@ FIELD_RX = {
 }
 
 
+def read_text(path):
+    """글 파일을 읽는다: UTF-8(BOM 포함) → CP949(한국어 윈도·엑셀 기본) 순서로 시도하고,
+    둘 다 아니면 UTF-8로 읽되 깨진 글자는 대체한다(읽기는 멈추지 않는다)."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return b.decode(enc)
+        except UnicodeDecodeError:
+            pass
+    return b.decode("utf-8", "replace")
+
+
 def lines_of(path):
     """(위치, 줄) 목록."""
     ext = os.path.splitext(path)[1].lower()
     out = []
     if ext in (".txt", ".md"):
-        with open(path, encoding="utf-8", errors="replace") as f:
-            out = [(f"{i}줄", l.rstrip("\n")) for i, l in enumerate(f, 1)]
+        out = [(f"{i}줄", l.rstrip("\n")) for i, l in enumerate(io.StringIO(read_text(path)), 1)]
     elif ext == ".docx":
         with zipfile.ZipFile(path) as z:
             xml = z.read("word/document.xml").decode("utf-8", "replace")

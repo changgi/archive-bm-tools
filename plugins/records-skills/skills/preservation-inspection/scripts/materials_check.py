@@ -12,6 +12,7 @@
 원칙:  목록 값으로 '확인 필요'를 고를 뿐이다. 실제 재질 판정은 pH 측정·제품 인증서로 한다. 30년 미만은 별표 15 대상이 아니라 건너뛴다.
 """
 import argparse
+import io
 import os
 import re
 import sys
@@ -30,6 +31,20 @@ INK_BAD = re.compile(r"염료|수성|볼펜|형광|잉크젯|연필|감열|만�
 BOX_OK = re.compile(r"보존용\s*(판지|상자|표지)|중성|무산")
 
 
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
+
+
 def num(s):
     m = re.search(r"\d+(\.\d+)?", str(s or ""))
     return float(m[0]) if m else None
@@ -41,7 +56,10 @@ def read(path):
         rows = [["" if v is None else str(v).strip() for v in r] for r in load_workbook(path, read_only=True, data_only=True).active.iter_rows(values_only=True)]
     else:
         import csv
-        rows = list(csv.reader(open(path, encoding="utf-8-sig")))
+        rows = list(csv.reader(open_in(path)))
+    if not any(str(c or "").strip() for r in rows for c in r):
+        print(f"입력 오류: {path} — 내용이 없습니다(빈 파일이거나 빈 시트).", file=sys.stderr)
+        raise SystemExit(2)
     head = [re.sub(r"\s", "", h) for h in rows[0]]
     idx = {k: next((head.index(re.sub(r"\s", "", a)) for a in al if re.sub(r"\s", "", a) in head), None) for k, al in ALIAS.items()}
     return idx, rows[1:]

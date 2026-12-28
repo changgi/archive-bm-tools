@@ -12,6 +12,7 @@
 """
 import argparse
 import csv
+import io
 import os
 import re
 import sys
@@ -35,6 +36,19 @@ PATTERNS = {
 NEW_KINDS = {"여권번호", "운전면허번호", "사업자등록번호", "법인등록번호(문맥)", "군번(문맥)", "사건번호"}
 CONTEXT_KINDS = {"계좌번호(문맥)", "법인등록번호(문맥)", "군번(문맥)"}
 DUMMY = re.compile(r"(\d)\1{4,}")  # 같은 숫자 5자리 이상(11111·00000)은 예시·더미로 보고 뺀다(같은 연구)
+
+
+def read_text(path):
+    """글 파일을 읽는다: UTF-8(BOM 포함) → CP949(한국어 윈도·엑셀 기본) 순서로 시도하고,
+    둘 다 아니면 UTF-8로 읽되 깨진 글자는 대체한다(읽기는 멈추지 않는다)."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return b.decode(enc)
+        except UnicodeDecodeError:
+            pass
+    return b.decode("utf-8", "replace")
 
 
 def bizno_ok(d: str) -> bool:
@@ -99,13 +113,12 @@ def read_units(path: str):
     """(위치, 텍스트) 단위로 읽는다. 위치는 행·셀·쪽 번호."""
     ext = os.path.splitext(path)[1].lower()
     if ext in (".txt", ".md"):
-        with open(path, encoding="utf-8", errors="replace") as f:
-            for i, line in enumerate(f, 1):
-                yield f"{i}행", line
+        for i, line in enumerate(io.StringIO(read_text(path)), 1):
+            yield f"{i}행", line
     elif ext in (".csv", ".tsv"):
-        with open(path, encoding="utf-8-sig", errors="replace", newline="") as f:
-            for i, row in enumerate(csv.reader(f, delimiter="\t" if ext == ".tsv" else ","), 1):
-                yield f"{i}행", " | ".join(row)
+        f = io.StringIO(read_text(path), newline="")
+        for i, row in enumerate(csv.reader(f, delimiter="\t" if ext == ".tsv" else ","), 1):
+            yield f"{i}행", " | ".join(row)
     elif ext == ".xlsx":
         import openpyxl
         wb = openpyxl.load_workbook(path, read_only=True, data_only=True)

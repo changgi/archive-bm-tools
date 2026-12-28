@@ -19,6 +19,7 @@
 """
 import argparse
 import datetime as dt
+import io
 import re
 import sys
 
@@ -65,6 +66,20 @@ PRIOR_ORG = ("국무회의", "외교부", "국정원", "국가정보원", "국�
 COLOR = {"1": "적색", "2": "황색", "3": "녹색"}
 
 
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
+
+
 def find(head, key):
     for name in ALIAS[key]:
         for i, h in enumerate(head):
@@ -77,7 +92,7 @@ def read(path):
     import openpyxl
     if path.lower().endswith((".csv", ".txt")):
         import csv
-        with open(path, encoding="utf-8-sig", newline="") as fh:
+        with open_in(path) as fh:
             rows = list(csv.reader(fh))
     else:
         ws = openpyxl.load_workbook(path, read_only=True, data_only=True).active
