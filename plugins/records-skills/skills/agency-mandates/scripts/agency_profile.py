@@ -117,7 +117,7 @@ def children(name):
     pub = [f"{r['기관']}({r['유형']})" for r in load(d, "public_institutions.csv") if r["구분"] == "공공기관" and KEY(r["주무기관·시도"]) == k]
     pub += [f"{r['기관']}(부설기관)" for r in load(d, "public_institutions.csv") if KEY(r.get("부설기관의 모기관(ALIO)", "")) == k]
     loc = [f"{r['기관']}({r['구분']})" for r in load(d, "local_subordinate_agencies.csv") if KEY(r["지자체"]) == k]
-    if loc and re.search(r"[시군]$", k) and " " in name.strip() and not any("(사업소)" in x for x in loc):
+    if loc and re.search(r"[시군구]$", k) and " " in name.strip() and not any("(사업소)" in x for x in loc):
         why = next((r["사업소 확인 결과"] for r in load(d, "local_office_checks.csv") if KEY(r["지자체"]) == k), "조례 조문 미대조")
         loc.append(f"※ 사업소 행 없음 — {why}")
     lpub = [f"{r['기관']}({r['구분']} · {r['유형']})" for r in load(d, "public_institutions.csv") if r["구분"] != "공공기관"
