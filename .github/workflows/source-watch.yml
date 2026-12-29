@@ -39,7 +39,15 @@ jobs:
           echo "run=$run" >> "$GITHUB_OUTPUT"
           echo "기준일 $anchor부터 ${days}일 — 이번 주 비교: $run" >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
         if: steps.cycle.outputs.run == 'true'
+
+      - name: 시크릿 스캔 (gitleaks)
+        if: steps.cycle.outputs.run == 'true'
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - uses: actions/setup-python@v5
         if: steps.cycle.outputs.run == 'true'
         with:
