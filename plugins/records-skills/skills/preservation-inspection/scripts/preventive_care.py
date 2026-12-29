@@ -19,6 +19,7 @@
 """
 import argparse
 import io
+import os
 import re
 import sys
 
@@ -41,6 +42,21 @@ RULES = [
 ENV = [("온도", "20±2℃"), ("습도", "50±5%"), ("미세먼지(PM-10)", "50㎍/㎥"), ("이산화황(SO2)", "0.05ppm 이하"), ("산화질소(NOx)", "0.05ppm 이하"),
        ("포름알데히드(HCHO)", "120㎍/㎥"), ("휘발성유기화합물(VOC)", "400㎍/㎥"), ("조명", "보존서고 100~300럭스(자외선 차단등), 전시관 50~200럭스"),
        ("취급", "정돈된 작업환경, 장갑 또는 깨끗한 손, 마스크")]
+
+
+def refuse_overwrite(a, out_attr="out"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
 
 
 def open_in(path):
@@ -98,6 +114,7 @@ def main() -> int:
     ap.add_argument("--giant", type=int, default=500, help="거대 편철 기준 매수(지침 500)")
     ap.add_argument("-o", "--out", default="산출/예방조치_계획.xlsx")
     a = ap.parse_args()
+    refuse_overwrite(a)
     import openpyxl
     try:
         rows, missing = read(a.list)

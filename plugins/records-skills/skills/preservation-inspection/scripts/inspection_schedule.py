@@ -26,6 +26,21 @@ ALIAS = {"관리번호": ["관리번호", "등록번호", "철번호"], "제목"
 FRAGILE = re.compile(r"감열|감광|청사진|트레이싱|습식복사|갱지|신문용지|저급|재활용지|자기|테이프|비디오|오디오|카세트|VHS|필름|질산|초산|아세테이트|슬라이드")
 
 
+def refuse_overwrite(a, out_attr="out"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
+
+
 def kind(t):
     s = re.sub(r"\s", "", str(t))
     if "영화" in s:
@@ -54,6 +69,7 @@ def main() -> int:
     ap.add_argument("--soon", type=int, default=1, help="며칠 아닌 몇 해 안에 돌아오면 '예정'으로 볼지")
     ap.add_argument("-o", "--out", default="산출/점검일정.xlsx")
     a = ap.parse_args()
+    refuse_overwrite(a)
     factor = min(max(a.long_factor, 1.0), 2.0)
     import openpyxl
     ws = openpyxl.load_workbook(a.listing, read_only=True, data_only=True).worksheets[0]

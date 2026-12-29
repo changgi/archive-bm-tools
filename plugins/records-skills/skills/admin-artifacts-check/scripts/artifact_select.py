@@ -13,6 +13,7 @@
 원칙:  점수는 처리과와 기록관이 매긴다. 이 스크립트는 빈 체크리스트를 만들고 합산·확인만 한다. 기관 세부기준(--cut)은 기관이 정한다.
 """
 import argparse
+import os
 import re
 import sys
 
@@ -33,6 +34,21 @@ NOTES = [(r"선물|증정|기증", "공직자선물이면 소속기관장에게 
          (r"복제|모조|재제작|레플리카", "생산 당시 원형을 간직한 것을 선정하는 것이 원칙 — 복제품인지 확인")]
 
 
+def refuse_overwrite(a, out_attr="out"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
+
+
 def find(head, key):
     for name in ALIAS[key]:
         for i, h in enumerate(head):
@@ -47,6 +63,7 @@ def main() -> int:
     ap.add_argument("--cut", type=int, default=36, help="관리대상 합산 점수 기준(지침 36/70, 기관 세부기준으로 바꿀 수 있음)")
     ap.add_argument("-o", "--out", default="산출/행정박물_선별.xlsx")
     a = ap.parse_args()
+    refuse_overwrite(a)
     import openpyxl
     from openpyxl.styles import Alignment, Font
     try:

@@ -21,6 +21,21 @@ ALIAS = {"제목": ["제목", "문서제목", "건제목"], "번호": ["등록�
          "결재": ["결재", "결재일", "결재여부", "결재일자"], "지표": ["지표", "평가지표"], "파일": ["파일명", "파일"]}
 
 
+def refuse_overwrite(a, out_attr="out"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
+
+
 def pdate(v):
     m = re.search(r"(\d{4})\D+(\d{1,2})\D+(\d{1,2})", str(v or ""))
     return dt.date(int(m[1]), int(m[2]), int(m[3])) if m else None
@@ -35,6 +50,7 @@ def main() -> int:
     ap.add_argument("--select", default="", help="선택지표 id, 쉼표로(예: 3-1,3-6,3-8)")
     ap.add_argument("-o", "--out", default="산출/평가준비.xlsx")
     a = ap.parse_args()
+    refuse_overwrite(a)
     spec = json.load(open(os.path.join(HERE, "..", "assets", "indicators_2026.json"), encoding="utf-8"))
     inds = {i["id"]: i for i in spec[a.type]}
     d0, d1 = pdate(a.d0), pdate(a.d1)

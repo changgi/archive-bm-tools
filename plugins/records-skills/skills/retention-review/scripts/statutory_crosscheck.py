@@ -23,6 +23,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 LAW = os.path.join(HERE, "..", "assets", "law")
 
 
+def refuse_overwrite(a, out_attr="out"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
+
+
 def pn(p):
     """기간 → 비교용('10년이상'·'10년(발급일부터)' → '10년', '준영구'·'영구')."""
     p = re.sub(r"\s", "", p or "")
@@ -80,6 +95,7 @@ def main() -> int:
     ap.add_argument("--law", default="")
     ap.add_argument("-o", "--out")
     a = ap.parse_args()
+    refuse_overwrite(a)
     out, st = compare(load(a.catalog), load(a.items), a.law)
     print(" · ".join(f"{k} {v:,}" for k, v in st.items()))
     if st["겹침"]:

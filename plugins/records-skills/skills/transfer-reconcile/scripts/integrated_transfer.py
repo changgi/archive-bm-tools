@@ -35,6 +35,21 @@ ALIAS = {"철번호": ["철분류번호", "기록물철분류번호", "분류번
 ATT = ["붙임", "붙임표기", "첨부", "본문", "비고", "붙임정보"]
 
 
+def refuse_overwrite(a, out_attr="out"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
+
+
 def hits(text):
     t = text or ""
     strong = [k for k in STRONG if k in t.replace(" ", "")]
@@ -54,6 +69,7 @@ def main() -> int:
     ap.add_argument("--until", type=int, default=2015, help="대상 생산연도 상한(지침: ~'15년 생산분)")
     ap.add_argument("-o", "--out", default="산출/통합이관_준비.xlsx")
     a = ap.parse_args()
+    refuse_overwrite(a)
     import openpyxl
     from openpyxl.styles import Font
     ws0 = openpyxl.load_workbook(a.listing, read_only=True, data_only=True).worksheets[0]

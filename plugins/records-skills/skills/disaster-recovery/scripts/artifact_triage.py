@@ -20,6 +20,7 @@
 import argparse
 import datetime as dt
 import io
+import os
 import re
 import sys
 
@@ -64,6 +65,21 @@ CHECK = [("대피 및 작업공간", "기록물 대피공간 및 작업공간이
 RULES = [("가가가가가", "1"), ("가가나가가", "2"), ("나나가나나", "3"), ("나나나나나", "4"), ("다가가다다", "5"), ("다나나다다", "6"), ("다다나다다", "등외")]
 PRIOR_ORG = ("국무회의", "외교부", "국정원", "국가정보원", "국방부", "통일부")
 COLOR = {"1": "적색", "2": "황색", "3": "녹색"}
+
+
+def refuse_overwrite(a, out_attr="out"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
 
 
 def open_in(path):
@@ -153,6 +169,7 @@ def main() -> int:
     ap.add_argument("--year", type=int, default=dt.date.today().year)
     ap.add_argument("-o", "--out", default="산출/행정박물_응급조치.xlsx")
     a = ap.parse_args()
+    refuse_overwrite(a)
     import openpyxl
     try:
         rows = read(a.list)

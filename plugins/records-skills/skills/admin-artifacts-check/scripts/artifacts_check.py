@@ -45,6 +45,21 @@ BY_EVENT = {"관인류": "관인을 폐기하는 때(신규관인 제작·명칭
             "기념류": "행사·사업 종료 시", "사무집기류": "해당 사무집기류 활용 종료 시"}
 
 
+def refuse_overwrite(a, out_attr="out"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
+
+
 def norm_type(v):
     s = re.sub(r"\s", "", v or "")
     if "공직자선물" in s or s.startswith("그밖"):
@@ -89,6 +104,7 @@ def main() -> int:
     ap.add_argument("--today", help="이관 기한 판정일(기본: 오늘)")
     ap.add_argument("-o", "--out", default="산출/행정박물_점검.xlsx")
     a = ap.parse_args()
+    refuse_overwrite(a)
     today = dt.date.fromisoformat(a.today) if a.today else dt.date.today()
     asof = dt.date.fromisoformat(a.asof) if a.asof else dt.date(today.year - 1, 12, 31)
     import openpyxl

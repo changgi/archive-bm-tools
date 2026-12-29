@@ -19,6 +19,21 @@ ASSETS = {"일반": "guideline2026_tasklist.csv", "공공기관": "public2026_ta
 TITLE = {"일반": "「2026년 기록물관리 지침」", "공공기관": "「2026년 공공기관 기록물관리 지침」", "대학": "「2026년 대학 기록물관리 지침」"}
 
 
+def refuse_overwrite(a, out_attr="out"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
+
+
 def load(kind="일반"):
     with open(os.path.join(HERE, "..", "assets", ASSETS[kind]), encoding="utf-8-sig") as f:
         return list(csv.DictReader(f))
@@ -33,6 +48,7 @@ def main() -> int:
     ap.add_argument("--results", help="O·X를 채운 점검표(이 스크립트가 만든 것)")
     ap.add_argument("-o", "--out", default="산출/수행업무_점검표.xlsx")
     a = ap.parse_args()
+    refuse_overwrite(a)
     import openpyxl
     from openpyxl.styles import Font, PatternFill
     from openpyxl.worksheet.datavalidation import DataValidation

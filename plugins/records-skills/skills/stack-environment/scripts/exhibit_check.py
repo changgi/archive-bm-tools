@@ -31,6 +31,21 @@ VERY = r"컬러|칼라|색|수채|잉크|만년필|볼펜|펠트|사인펜|신�
 MOD = r"인쇄|먹|흑백 ?사진|젤라틴|활판|탄소|연필"
 
 
+def refuse_overwrite(a, out_attr="out"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
+
+
 def open_in(path):
     """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
     한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
@@ -81,6 +96,7 @@ def main() -> int:
     ap.add_argument("listing")
     ap.add_argument("-o", "--out", default="산출/전시환경_점검.xlsx")
     a = ap.parse_args()
+    refuse_overwrite(a)
     items = load(a.listing)
     if not items:
         print("입력 오류: 목록이 비어 있습니다.", file=sys.stderr)

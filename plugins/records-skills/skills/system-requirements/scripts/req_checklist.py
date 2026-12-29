@@ -24,6 +24,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SYS = {"기록관리시스템": "6", "영구기록관리시스템": "7", "정부산하": "20", "생산시스템": "19-1", "전자문서시스템": "19-2", "업무관리시스템": "19-3"}
 
 
+def refuse_overwrite(a, out_attr="out"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
+
+
 def load(code):
     with open(os.path.join(HERE, "..", "assets", f"req_{code}.csv"), encoding="utf-8") as f:
         return list(csv.DictReader(f))
@@ -55,6 +70,7 @@ def main() -> int:
     ap.add_argument("--only-m", action="store_true", help="필수(M·CM)만")
     ap.add_argument("-o", "--out", default="산출/기능요건_점검표.xlsx")
     a = ap.parse_args()
+    refuse_overwrite(a)
     reqs = load(SYS[a.system])
     if a.only_m:
         reqs = [r for r in reqs if r["구분"] in ("M", "CM")]

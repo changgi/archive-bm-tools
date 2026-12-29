@@ -26,12 +26,28 @@ PLACE = re.compile(r"장소|에서|회의실|청사|강당|센터|현장|[가-�
 PERSON = re.compile(r"(장관|차관|청장|시장|군수|구청장|도지사|교육감|위원장|원장|처장|국장|과장|실장|대표|의원|총장|대통령|총리)")
 
 
+def refuse_overwrite(a, out_attr="out"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("listing")
     ap.add_argument("--files", help="원본 파일 폴더(파일명이 등록번호로 시작)")
     ap.add_argument("-o", "--out", default="산출/시청각_점검.xlsx")
     a = ap.parse_args()
+    refuse_overwrite(a)
     import openpyxl
     ws0 = openpyxl.load_workbook(a.listing, read_only=True, data_only=True).worksheets[0]
     rows = [["" if v is None else str(v).strip() for v in r] for r in ws0.iter_rows(values_only=True)]

@@ -26,6 +26,21 @@ ALIAS = {"번호": ["매체번호", "관리번호", "매체 번호"], "종류": 
          "용량": ["용량", "표기용량"], "사용": ["사용량", "기록량"], "보호": ["보호수단", "보호"], "비고": ["비고"]}
 
 
+def refuse_overwrite(a, out_attr="out"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
+
+
 def kind_of(s):
     s = re.sub(r"\s", "", s or "").upper()
     if re.search(r"플로피|FLOPPY|디스켓", s):
@@ -75,6 +90,7 @@ def main() -> int:
     ap.add_argument("--check-years", type=float, default=1.0, help="광디스크·하드디스크 점검 주기(년, 이 킷 기본 1)")
     ap.add_argument("-o", "--out", default="산출/기록매체점검.xlsx")
     a = ap.parse_args()
+    refuse_overwrite(a)
     today = dt.date.fromisoformat(a.today) if a.today else dt.date.today()
     rows = read(a.table)
     import openpyxl

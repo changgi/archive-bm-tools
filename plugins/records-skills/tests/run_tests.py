@@ -2597,6 +2597,33 @@ def main():
     check("빈 CSV: 보존기간·기준표·정보공개 기한·통폐합·생물오염 모두 '내용이 없습니다' 입력 오류(2), 추적 오류 없음",
           all(v == (2, False, True) for v in empties.values()), str(empties))
 
+    # -o 가 입력 파일과 같으면: 덮어쓰지 않고 입력 오류(2) — 같은 경로·상대 경로·심볼릭 링크
+    xlsx(f"{t}/덮어쓰기.xlsx", enc_rows)
+    before_ = open(f"{t}/덮어쓰기.xlsx", "rb").read()
+    if os.name != "nt":
+        os.symlink(f"{t}/덮어쓰기.xlsx", f"{t}/덮어쓰기_링크.xlsx")
+    ow = {}
+    for name_, args_ in (("보존기간", [S("retention-review", "scripts", "check_retention.py"), "덮어쓰기.xlsx", "--criteria", crit]),
+                         ("기준표", [S("records-schedule-check", "scripts", "schedule_check.py"), f"{t}/덮어쓰기.xlsx"]),
+                         ("재분류", [S("disclosure-reclass", "scripts", "reclass_candidates.py"), f"{t}/덮어쓰기.xlsx"]),
+                         ("목록검수", [S("listing-qa", "scripts", "listing_qa.py"), f"{t}/덮어쓰기.xlsx"])):
+        for out_ in ([f"{t}/덮어쓰기.xlsx", "./덮어쓰기.xlsx"] + ([f"{t}/덮어쓰기_링크.xlsx"] if os.name != "nt" else [])):
+            co_, oo_ = run(args_ + ["-o", out_], cwd=t)
+            ow[(name_, out_)] = (co_, "덮어쓰지 않습니다" in oo_)
+    guarded = [p_ for p_ in glob.glob(S("*", "scripts", "*.py")) if re.search(r'add_argument\("-o", "--out', open(p_, encoding="utf-8").read())]
+    unguarded = [os.path.relpath(p_, ROOT) for p_ in guarded if "refuse_overwrite(a)" not in open(p_, encoding="utf-8").read()]
+    check("결과(-o)가 입력과 같으면 덮어쓰지 않고 입력 오류(2) — 절대·상대 경로·심볼릭 링크, -o 있는 스크립트 전부 보호",
+          all(v == (2, True) for v in ow.values()) and open(f"{t}/덮어쓰기.xlsx", "rb").read() == before_ and not unguarded and len(guarded) >= 90,
+          f"{ow} unguarded={unguarded}")
+
+    # 보존기간 표기 흔들림: 5·5.0(엑셀 숫자 칸)·05년·전각 ５년·'5 년' 은 모두 5년 — '허용 값 아님'이 나오면 안 된다
+    with open(f"{t}/표기.csv", "w", encoding="utf-8-sig", newline="") as fh:
+        csv.writer(fh).writerows([enc_rows[0]] + [[f"N{i}", "예산서", "A001", v_, "2020"] for i, v_ in enumerate(["5", "5.0", "05년", "５년", "5 년", "１０년"])])
+    cn_, on_ = run([S("retention-review", "scripts", "check_retention.py"), f"{t}/표기.csv", "--criteria", crit, "--year", "2026", "-o", f"{t}/산출/표기.xlsx"])
+    nchk = [(r[0], r[5]) for r in openpyxl.load_workbook(f"{t}/산출/표기.xlsx")["보존기간 점검"].iter_rows(min_row=2, values_only=True)] if cn_ == 0 else on_
+    check("보존기간 표기 맞춤: 5·5.0·05년·５년·'5 년' → 5년(기준표 10년보다 짧음), １０년 → 10년(문제 없음), '허용 값 아님' 0",
+          cn_ == 0 and sorted(x for x, _ in nchk) == ["N0", "N1", "N2", "N3", "N4"] and all(y == "기준표보다 짧음" for _, y in nchk), str(nchk))
+
     # 모든 스크립트 --help: argparse 도움말의 '%' 같은 서식 오류로 죽지 않는지 (하위 명령 포함)
     help_fail = []
     for sp_ in sorted(glob.glob(S("*", "scripts", "*.py"))):

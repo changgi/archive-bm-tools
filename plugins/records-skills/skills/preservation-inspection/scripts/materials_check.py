@@ -31,6 +31,21 @@ INK_BAD = re.compile(r"염료|수성|볼펜|형광|잉크젯|연필|감열|만�
 BOX_OK = re.compile(r"보존용\s*(판지|상자|표지)|중성|무산")
 
 
+def refuse_overwrite(a, out_attr="out"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
+
+
 def open_in(path):
     """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
     한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
@@ -129,6 +144,7 @@ def main() -> int:
     ap.add_argument("--important", action="store_true", help="중요문서용 기록용지 표준규격(안)(국가기록원 연구 표 80, 공식서한류·협약류)도 본다 — 백색도·Kappa·인열·인장·가속노화")
     ap.add_argument("-o", "--out", default="산출/기록재료_점검.xlsx")
     a = ap.parse_args()
+    refuse_overwrite(a)
     idx, rows = read(a.list)
     if idx["보존"] is None:
         print("입력 오류: 보존기간 열이 필요합니다.", file=sys.stderr)

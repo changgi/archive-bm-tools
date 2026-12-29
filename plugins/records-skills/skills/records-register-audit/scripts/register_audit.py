@@ -39,6 +39,21 @@ SECRET_RX = re.compile(r"[ⅠⅡⅢ1-3]\s*급\s*비밀|대외비|비밀\s*(문�
 EMPTY = ("", "일반", "N", "아니오", "해당없음", "없음")
 
 
+def refuse_overwrite(a, out_attr="out"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
+
+
 def read(path):
     import openpyxl
     ws = openpyxl.load_workbook(path, read_only=True, data_only=True).worksheets[0]
@@ -62,6 +77,7 @@ def main() -> int:
     ap.add_argument("--key", choices=["철분류번호", "등록번호"], default="철분류번호")
     ap.add_argument("-o", "--out", default="산출/정리점검.xlsx")
     a = ap.parse_args()
+    refuse_overwrite(a)
     reg, ri = read(a.register)
     phy, pi = read(a.physical)
     if a.key not in ri or a.key not in pi:

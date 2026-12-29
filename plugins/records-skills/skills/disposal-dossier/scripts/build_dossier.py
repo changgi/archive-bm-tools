@@ -33,6 +33,21 @@ ALIAS = {"관리번호": ["관리번호", "철관리번호", "기록물건등록
          "보존기간": ["보존기간"], "종료연도": ["종료연도", "종료년도", "생산년도"], "만료일": ["만료일"], "분류": ["분류"]}
 
 
+def refuse_overwrite(a, out_attr="outdir"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
+
+
 def open_in(path):
     """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
     한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
@@ -168,6 +183,7 @@ def main() -> int:
     ap.add_argument("--hold", help="폐기 금지 통보 목록(한 줄에 관리번호, 또는 '단위과제:이름'·'제목:낱말'). 시행령 제54조의4")
     ap.add_argument("-o", "--outdir", default="산출/평가심의")
     a = ap.parse_args()
+    refuse_overwrite(a)
     rows, has_dept = read(a.table)
     keep = {"만료 지남", "올해 만료"} | ({"내년 만료"} if a.include_next else set())
     rows = [r for r in rows if not r["분류"] or r["분류"] in keep]
