@@ -73,6 +73,48 @@ def refuse_old_sheet(a):
     sys.excepthook = _sheet_hook
 
 
+def keep_text_cells(own_formulas=False):
+    """openpyxl 은 '='로 시작하는 글자를 수식으로 저장한다. 기록물 제목 '=1+1 계산서'는 #NAME? 으로 깨지고,
+    '=HYPERLINK(...)' 는 결과 파일을 연 사람이 누르는 링크가 된다(수식 주입). 저장 직전에 수식 칸을 글자로 되돌린다.
+    own_formulas=True 인 스크립트는 자기가 만든 계산식(IF·AND·SUM·ROUND·ROUNDDOWN·ISNUMBER 와 칸 주소·사칙연산,
+    따옴표 안 글자)만 수식으로 남긴다."""
+    try:
+        import openpyxl
+    except ImportError:
+        return
+    if getattr(openpyxl.Workbook.save, "_text_cells", False):
+        return
+    ok_fn = {"IF", "AND", "SUM", "ROUND", "ROUNDDOWN", "ISNUMBER"}
+
+    def ours(v):
+        bare = re.sub(r'"[^"]*"', '""', v[1:])
+        return (own_formulas and re.fullmatch(r"[A-Z0-9:+\-*/(),.<>=\s\"$%]*", bare) is not None
+                and set(re.findall(r"([A-Z]+)\(", bare)) <= ok_fn)
+    from openpyxl.reader.excel import ExcelReader
+    read = ExcelReader.read
+
+    def _read(self, *args, **kw):  # 불러온 통합문서에 원래 있던 수식은 그대로 둔다(사용자 서식의 합계 등)
+        out = read(self, *args, **kw)
+        if not getattr(self, "read_only", False):
+            self.wb._own_formulas = {(ws.title, c.coordinate, c.value) for ws in self.wb.worksheets
+                                     for row in ws.iter_rows() for c in row if c.data_type == "f"}
+        return out
+    ExcelReader.read = _read
+    save = openpyxl.Workbook.save
+
+    def _save(self, *args, **kw):
+        kept = getattr(self, "_own_formulas", set())
+        for ws in self.worksheets:
+            for row in ws.iter_rows():
+                for c in row:
+                    if (c.data_type == "f" and isinstance(c.value, str) and not ours(c.value)
+                            and (ws.title, c.coordinate, c.value) not in kept):
+                        c.data_type = "s"
+        return save(self, *args, **kw)
+    _save._text_cells = True
+    openpyxl.Workbook.save = _save
+
+
 def refuse_overwrite(a, out_attr="out"):
     """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
     out = getattr(a, out_attr, None)
@@ -166,6 +208,7 @@ def main() -> int:
     ap.add_argument("-o", "--out", default="산출/통합_기록관리표.xlsx")
     a = ap.parse_args()
     refuse_overwrite(a)
+    keep_text_cells()
     refuse_old_sheet(a)
     if len(a.files) < 2:
         print("입력 오류: 기관 단위과제 목록을 2개 이상 주세요.", file=sys.stderr)

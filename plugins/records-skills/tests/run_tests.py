@@ -2645,6 +2645,21 @@ def main():
           all(v == (2, True, False) for v in sheets.values()) and cc_ == 2 and ".xlsx 로만" in oc_ and "Traceback" not in oc_,
           f"{sheets} csv={cc_} {oc_[-160:]}")
 
+    # 수식 주입: 입력 글자 '=...'는 결과에서 글자로, 스크립트가 만든 계산식·서식(템플릿)의 합계 수식은 수식으로
+    with open(f"{t}/수식.csv", "w", encoding="utf-8-sig", newline="") as fh:
+        csv.writer(fh).writerows([enc_rows[0], ["X1", '=HYPERLINK("http://example.invalid","열기")', "A001", "5년", "2015"],
+                                  ["X2", "=1+1 계산서", "A001", "5년", "2015"]])
+    cx_, ox_ = run([S("retention-review", "scripts", "check_retention.py"), f"{t}/수식.csv", "--criteria", crit, "--year", "2026", "-o", f"{t}/산출/수식.xlsx"])
+    inj = [(c.data_type, c.value) for sh in openpyxl.load_workbook(f"{t}/산출/수식.xlsx").worksheets for r in sh.iter_rows() for c in r
+           if isinstance(c.value, str) and c.value.startswith("=")] if cx_ == 0 else []
+    own = {}
+    for k_, p_ in (("청사이전", f"{t}/산출/청사이전.xlsx"), ("통보서식", f"{t}/산출/통보서식.xlsx"), ("업무분석", f"{t}/산출/업무분석.xlsx")):
+        own[k_] = sum(c.data_type == "f" for sh in openpyxl.load_workbook(p_).worksheets for r in sh.iter_rows() for c in r) if os.path.exists(p_) else -1
+    nform = sum(c.data_type == "f" for sh in openpyxl.load_workbook(form).worksheets for r in sh.iter_rows() for c in r)
+    check("수식 주입 막기: 입력 '=HYPERLINK(…)'·'=1+1 계산서'는 결과에서 글자(s), 청사이전 견적·업무분석 계산식·통보 서식 합계 수식은 그대로",
+          len(inj) >= 2 and all(d == "s" for d, _ in inj) and own["청사이전"] >= 6 and own["업무분석"] > 0 and own["통보서식"] >= nform > 0,
+          f"{inj} {own} form={nform}")
+
     # 모든 스크립트 --help: argparse 도움말의 '%' 같은 서식 오류로 죽지 않는지 (하위 명령 포함)
     help_fail = []
     for sp_ in sorted(glob.glob(S("*", "scripts", "*.py"))):

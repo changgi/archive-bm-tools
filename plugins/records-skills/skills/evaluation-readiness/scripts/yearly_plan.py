@@ -12,6 +12,7 @@
 import argparse
 import datetime as dt
 import os
+import re
 import sys
 import uuid
 
@@ -54,6 +55,48 @@ LEVEL = {
                   "전문요원이 정기적으로 전문교육기관 교육을 이수하는가?", "홍보 프로그램을 개발·운영하는가?"],
     "모니터링·개선": ["정책·절차를 모니터링하는 기능이 있는가?", "모니터링으로 미비사항을 개선했는가?", "관할 공공기관 기록관리도 모니터링·개선했는가?"],
 }
+
+
+def keep_text_cells(own_formulas=False):
+    """openpyxl 은 '='로 시작하는 글자를 수식으로 저장한다. 기록물 제목 '=1+1 계산서'는 #NAME? 으로 깨지고,
+    '=HYPERLINK(...)' 는 결과 파일을 연 사람이 누르는 링크가 된다(수식 주입). 저장 직전에 수식 칸을 글자로 되돌린다.
+    own_formulas=True 인 스크립트는 자기가 만든 계산식(IF·AND·SUM·ROUND·ROUNDDOWN·ISNUMBER 와 칸 주소·사칙연산,
+    따옴표 안 글자)만 수식으로 남긴다."""
+    try:
+        import openpyxl
+    except ImportError:
+        return
+    if getattr(openpyxl.Workbook.save, "_text_cells", False):
+        return
+    ok_fn = {"IF", "AND", "SUM", "ROUND", "ROUNDDOWN", "ISNUMBER"}
+
+    def ours(v):
+        bare = re.sub(r'"[^"]*"', '""', v[1:])
+        return (own_formulas and re.fullmatch(r"[A-Z0-9:+\-*/(),.<>=\s\"$%]*", bare) is not None
+                and set(re.findall(r"([A-Z]+)\(", bare)) <= ok_fn)
+    from openpyxl.reader.excel import ExcelReader
+    read = ExcelReader.read
+
+    def _read(self, *args, **kw):  # 불러온 통합문서에 원래 있던 수식은 그대로 둔다(사용자 서식의 합계 등)
+        out = read(self, *args, **kw)
+        if not getattr(self, "read_only", False):
+            self.wb._own_formulas = {(ws.title, c.coordinate, c.value) for ws in self.wb.worksheets
+                                     for row in ws.iter_rows() for c in row if c.data_type == "f"}
+        return out
+    ExcelReader.read = _read
+    save = openpyxl.Workbook.save
+
+    def _save(self, *args, **kw):
+        kept = getattr(self, "_own_formulas", set())
+        for ws in self.worksheets:
+            for row in ws.iter_rows():
+                for c in row:
+                    if (c.data_type == "f" and isinstance(c.value, str) and not ours(c.value)
+                            and (ws.title, c.coordinate, c.value) not in kept):
+                        c.data_type = "s"
+        return save(self, *args, **kw)
+    _save._text_cells = True
+    openpyxl.Workbook.save = _save
 
 
 def refuse_overwrite(a, out_attr="out"):
@@ -102,6 +145,7 @@ def main() -> int:
     ap.add_argument("-o", "--out", default="")
     a = ap.parse_args()
     refuse_overwrite(a)
+    keep_text_cells()
     out = a.out or f"산출/연간업무계획_{a.year}.xlsx"
     import openpyxl
     from openpyxl.styles import Alignment, Font, PatternFill
