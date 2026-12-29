@@ -2624,6 +2624,27 @@ def main():
     check("보존기간 표기 맞춤: 5·5.0·05년·５년·'5 년' → 5년(기준표 10년보다 짧음), １０년 → 10년(문제 없음), '허용 값 아님' 0",
           cn_ == 0 and sorted(x for x, _ in nchk) == ["N0", "N1", "N2", "N3", "N4"] and all(y == "기준표보다 짧음" for _, y in nchk), str(nchk))
 
+    # 열 수 없는 표: 옛 .xls·한셀 .cell·암호 건 엑셀(OLE 머리)·DRM 으로 잠긴 .xlsx·xlsx 전용 스크립트에 .csv
+    with open(f"{t}/옛형식.xls", "wb") as fh:
+        fh.write(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\0" * 504)
+    with open(f"{t}/한셀.cell", "wb") as fh:
+        fh.write(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\0" * 504)
+    with open(f"{t}/암호.xlsx", "wb") as fh:
+        fh.write(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\0" * 504)
+    with open(f"{t}/잠금.xlsx", "wb") as fh:
+        fh.write(b"DRMONE\x00\x01" + bytes(range(256)) * 4)
+    sheets = {}
+    for f_, why_ in (("옛형식.xls", "옛 엑셀(.xls)"), ("한셀.cell", "한셀(.cell)"), ("암호.xlsx", "암호가 걸린"), ("잠금.xlsx", "문서보안(DRM)")):
+        for sc_ in ([S("retention-review", "scripts", "check_retention.py"), f"{t}/{f_}", "--criteria", crit],
+                    [S("listing-qa", "scripts", "listing_qa.py"), f"{t}/{f_}"],
+                    [S("disposal-dossier", "scripts", "build_dossier.py"), f"{t}/{f_}"]):
+            cs_, os_ = run(sc_ + ["-o", f"{t}/산출/열기.xlsx"], cwd=t)
+            sheets[(os.path.basename(sc_[0]), f_)] = (cs_, why_ in os_, "Traceback" in os_)
+    cc_, oc_ = run([S("listing-qa", "scripts", "listing_qa.py"), f"{t}/표기.csv", "-o", f"{t}/산출/열기.xlsx"], cwd=t)
+    check("열 수 없는 표(.xls·.cell·암호 엑셀·DRM 잠금, xlsx 전용에 .csv): 까닭을 밝힌 입력 오류(2), 추적 오류 없음",
+          all(v == (2, True, False) for v in sheets.values()) and cc_ == 2 and ".xlsx 로만" in oc_ and "Traceback" not in oc_,
+          f"{sheets} csv={cc_} {oc_[-160:]}")
+
     # 모든 스크립트 --help: argparse 도움말의 '%' 같은 서식 오류로 죽지 않는지 (하위 명령 포함)
     help_fail = []
     for sp_ in sorted(glob.glob(S("*", "scripts", "*.py"))):

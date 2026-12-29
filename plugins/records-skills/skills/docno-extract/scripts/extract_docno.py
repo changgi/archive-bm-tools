@@ -19,6 +19,41 @@ import sys
 DOCNO = re.compile(r"([가-힣A-Za-z0-9()·]+(?:-\d+){1,3})(?:\s*~\s*((?:[가-힣A-Za-z0-9()·]+-)?(?:\d+-)*\d+))?")
 
 
+OLD_SHEETS = {".xls": "옛 엑셀(.xls)", ".xlsb": "엑셀 바이너리(.xlsb)", ".cell": "한셀(.cell)", ".ods": "ODS(.ods)"}
+
+
+def refuse_old_sheet(a):
+    """표 입력을 열기 전에 확인한다 — openpyxl 은 .xlsx(zip)만 읽는다. 아니면 입력 오류(2)로 까닭을 알린다.
+    · .xls·.cell·.xlsb·.ods 확장자
+    · 이름은 .xlsx 인데 zip 이 아님: 암호 건 엑셀(OLE 머리 D0CF11E0) 또는 문서보안(DRM)으로 잠긴 파일
+    · 표를 .xlsx 로만 받는 스크립트에 .csv 등을 준 경우(openpyxl InvalidFileException)"""
+    say = lambda x, why: (print(f"입력 오류: {x} — {why} "
+                                "엑셀·한셀에서 '다른 이름으로 저장 → Excel 통합 문서(.xlsx)'로 저장해 그 파일을 주세요.", file=sys.stderr),
+                          sys.exit(2))
+    for k, v in vars(a).items():
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if not (isinstance(x, str) and os.path.isfile(x)):
+                continue
+            ext = os.path.splitext(x)[1].lower()
+            if ext in OLD_SHEETS:
+                say(x, f"{OLD_SHEETS[ext]} 파일은 읽지 못합니다.")
+            if ext in (".xlsx", ".xlsm"):
+                with open(x, "rb") as f:
+                    head = f.read(8)
+                if head[:4] != b"PK\x03\x04" and head:
+                    say(x, "암호가 걸린 엑셀(또는 이름만 바꾼 옛 .xls)이라 열 수 없습니다. 암호를 풀고"
+                        if head.startswith(b"\xd0\xcf\x11\xe0") else
+                        "문서보안(DRM)으로 잠겼거나 .xlsx 가 아닌 파일이라 열 수 없습니다. DRM 을 해제하고")
+    hook = sys.excepthook
+
+    def _sheet_hook(t, e, tb):
+        if t.__name__ == "InvalidFileException":  # openpyxl: 지원하지 않는 형식(.csv 등)
+            print(f"입력 오류: 이 스크립트는 표를 .xlsx 로만 받습니다 — {e}", file=sys.stderr)
+            sys.exit(2)
+        hook(t, e, tb)
+    sys.excepthook = _sheet_hook
+
+
 def refuse_overwrite(a, out_attr="out"):
     """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
     out = getattr(a, out_attr, None)
@@ -68,6 +103,7 @@ def main() -> int:
     ap.add_argument("-o", "--out", default="산출/문서번호.xlsx")
     a = ap.parse_args()
     refuse_overwrite(a)
+    refuse_old_sheet(a)
 
     import openpyxl
     ws = openpyxl.load_workbook(a.table, read_only=True, data_only=True).worksheets[0]

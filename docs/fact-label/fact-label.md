@@ -10,7 +10,7 @@
 | 법령 조문 10,084건 판정 0.59초(17,199건/초) (L2/measured) | 10084 건 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md | <!-- doc-sync:keep AI-TFL 사실 라벨은 2026-12-14 실측 벤치마크(당시 10,084행 기준)를 인용한 측정 기록이다 — 지금 목록은 10,113행 -->
 | 기관공통 준칙 1,329행 vs 법정 최소 51종 점검 9.70초 (L2/measured) | 1329 행 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md |
 | 기록관리 실무 스킬 45종 (L2/measured) | 45 종 | B | https://github.com/changgi/archive-bm-tools/tree/main/plugins/records-skills/skills |
-| 스킬 회귀 시험 183/184 통과(건너뜀 1은 통과로 치지 않음) (L2/measured) | 183 검사 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md |
+| 스킬 회귀 시험 184/185 통과(건너뜀 1은 통과로 치지 않음) (L2/measured) | 184 검사 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md |
 | 원격 MCP 도구 14종(읽기·판정 후보) (L2/measured) | 14 종 | B | https://archive-bm-tools.archives.ai.kr/api/mcp |
 | 1클릭 체험의 서버 전송 0바이트 (L2/measured) | 0 바이트 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/offline-local-sllm.md |
 | 로컬 sLLM은 문장 다듬기만 하고 판정은 코드가 한다 (L1/ai) | — | E | — |
