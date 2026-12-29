@@ -114,8 +114,16 @@ def refuse_overwrite(a, out_attr="out"):
 
 
 def pdate(v):
-    m = re.search(r"(\d{4})\D+(\d{1,2})\D+(\d{1,2})", str(v or ""))
-    return dt.date(int(m[1]), int(m[2]), int(m[3])) if m else None
+    """날짜 칸: 2026-12-01·공문서식 2026. 12. 1.·20261201·2026년 12월 1일·엑셀 날짜. 없는 날짜는 None."""
+    if isinstance(v, dt.datetime):
+        return v.date()
+    if isinstance(v, dt.date):
+        return v
+    m = re.search(r"(\d{4})\s*(?:[-./년]\s*)?(\d{1,2})\s*(?:[-./월]\s*)?(\d{1,2})(?!\d)", str(v or ""))
+    try:
+        return dt.date(int(m[1]), int(m[2]), int(m[3])) if m else None
+    except ValueError:
+        return None
 
 
 def main() -> int:

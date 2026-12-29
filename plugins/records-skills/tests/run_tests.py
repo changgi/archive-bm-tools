@@ -2660,6 +2660,27 @@ def main():
           len(inj) >= 2 and all(d == "s" for d, _ in inj) and own["청사이전"] >= 6 and own["업무분석"] > 0 and own["통보서식"] >= nform > 0,
           f"{inj} {own} form={nform}")
 
+    # 날짜 칸 읽기: 공문서식 '2026. 12. 1.'·붙여 쓴 20261201·'2026년 12월 1일'·엑셀 날짜, 없는 날짜는 None(멈추지 않음)
+    import datetime as _dt
+    dcases = ["2026. 12. 1.", "2026.12.01", "2026-12-01", "20261201", "2026/12/1", "2026년 12월 1일", "2026-12-01 00:00:00",
+              _dt.datetime(2026, 12, 1), _dt.date(2026, 12, 1)]
+    dres = {}
+    for rel_, fn_ in (("access-request/scripts/foi_deadlines.py", "parse_date"), ("access-request/scripts/foi_forms.py", "day"),
+                      ("listing-qa/scripts/listing_qa.py", "day"), ("media-check/scripts/media_inventory.py", "day"),
+                      ("security-disaster-plan/scripts/sd_plan.py", "day"), ("evaluation-readiness/scripts/eval_readiness.py", "pdate")):
+        sp = importlib.util.spec_from_file_location("d_" + fn_ + str(len(dres)), os.path.join(ROOT, "skills", rel_))
+        md = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(md)
+        g_ = getattr(md, fn_)
+        try:
+            got_ = [g_(c) for c in dcases] + [g_("2026. 2. 30."), g_(""), g_(None)]
+            norm_ = [tuple(x) if isinstance(x, tuple) else ((x.year, x.month, x.day) if x else None) for x in got_]
+            dres[rel_.split("/")[-1]] = norm_ == [(2026, 12, 1)] * len(dcases) + [None, None, None] or norm_
+        except Exception as e_:
+            dres[rel_.split("/")[-1]] = repr(e_)
+    check("날짜 칸: 공문서식 '2026. 12. 1.'·20261201·'2026년 12월 1일'·엑셀 날짜를 6개 스크립트가 같게 읽고, 없는 날짜(2. 30.)는 None",
+          all(v is True for v in dres.values()), str(dres))
+
     # 모든 스크립트 --help: argparse 도움말의 '%' 같은 서식 오류로 죽지 않는지 (하위 명령 포함)
     help_fail = []
     for sp_ in sorted(glob.glob(S("*", "scripts", "*.py"))):

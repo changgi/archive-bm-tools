@@ -136,9 +136,20 @@ def kind_of(s):
 
 
 def day(v):
-    m = re.search(r"(\d{4})[-./](\d{1,2})[-./](\d{1,2})", str(v or ""))
-    return dt.date(int(m[1]), int(m[2]), int(m[3])) if m else None
-
+    """날짜 칸을 읽는다: 2026-12-01·2026.12.1·공문서식 2026. 12. 1.·20261201·2026년 12월 1일·엑셀 날짜. 없는 날짜(2. 30.)는 None."""
+    if isinstance(v, dt.datetime):
+        v = v.date()
+    if isinstance(v, dt.date):
+        d = v
+    else:
+        m = re.search(r"(\d{4})\s*(?:[-./년]\s*)?(\d{1,2})\s*(?:[-./월]\s*)?(\d{1,2})(?!\d)", str(v or ""))
+        if not m:
+            return None
+        try:
+            d = dt.date(int(m[1]), int(m[2]), int(m[3]))
+        except ValueError:
+            return None
+    return d
 
 def size_gb(v):
     m = re.search(r"([\d.]+)\s*(TB|GB|MB)?", str(v or ""), re.I)

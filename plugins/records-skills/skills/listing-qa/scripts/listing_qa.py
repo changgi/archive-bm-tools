@@ -14,6 +14,7 @@
 원칙:  검수 보조 목록이다. 오류는 검증 담당자가 직접 고치지 않고 작업자가 고치게 한다(5.4.1). 기록물 원본은 열지 않는다.
 """
 import argparse
+import datetime as dt
 import os
 import random
 import re
@@ -137,9 +138,20 @@ def num(v):
 
 
 def day(v):
-    m = re.search(r"(\d{4})[-./]?(\d{1,2})[-./]?(\d{1,2})", v or "")
-    return (int(m[1]), int(m[2]), int(m[3])) if m else None
-
+    """날짜 칸을 읽는다: 2026-12-01·2026.12.1·공문서식 2026. 12. 1.·20261201·2026년 12월 1일·엑셀 날짜. 없는 날짜(2. 30.)는 None."""
+    if isinstance(v, dt.datetime):
+        v = v.date()
+    if isinstance(v, dt.date):
+        d = v
+    else:
+        m = re.search(r"(\d{4})\s*(?:[-./년]\s*)?(\d{1,2})\s*(?:[-./월]\s*)?(\d{1,2})(?!\d)", str(v or ""))
+        if not m:
+            return None
+        try:
+            d = dt.date(int(m[1]), int(m[2]), int(m[3]))
+        except ValueError:
+            return None
+    return (d.year, d.month, d.day)
 
 def count_images(root):
     cnt = defaultdict(int)
