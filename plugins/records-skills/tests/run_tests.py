@@ -2681,6 +2681,24 @@ def main():
     check("날짜 칸: 공문서식 '2026. 12. 1.'·20261201·'2026년 12월 1일'·엑셀 날짜를 6개 스크립트가 같게 읽고, 없는 날짜(2. 30.)는 None",
           all(v is True for v in dres.values()), str(dres))
 
+    # 판정기 모형 다시 만들기(개발용): 약한 이름표 규칙, 없는 폴더·문장 부족이면 함께 실린 모형을 덮지 않음
+    trn = S("retention-review", "scripts", "retention_judge_train.py")
+    sp = importlib.util.spec_from_file_location("rjt", trn)
+    rjt = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(rjt)
+    wk = [rjt.weak(x) for x in ("사업주는 근로자 명부와 임금대장을 3년간 보존하여야 한다.", "위반한 자는 1년 이하의 징역에 처한다.",
+                                 "시장은 신청을 받은 날부터 30일 이내에 결과를 통보하여야 한다.", "기록물은 영구 보존한다.")]
+    model_ = S("retention-review", "assets", "law", "retention_judge_model.json")
+    mb_ = open(model_, "rb").read()
+    cm_, om_ = run([trn, f"{t}/없는폴더", "-o", f"{t}/산출/모형.json"])
+    os.makedirs(f"{t}/법령본문", exist_ok=True)
+    with open(f"{t}/법령본문/a.txt", "w", encoding="utf-8") as fh:
+        fh.write("사업주는 근로자 명부를 3년간 보존하여야 한다. 위반한 자는 1년 이하의 징역에 처한다.")
+    cf_, of_ = run([trn, f"{t}/법령본문", "-o", f"{t}/산출/모형.json"])
+    check("판정기 학습(개발용): 약한 이름표 의무1·벌칙0·기한0·영구1, 없는 폴더·문장 부족(각 20 미만)은 입력 오류(2)·모형 안 씀",
+          wk == [1, 0, 0, 1] and cm_ == 2 and "폴더가 없습니다" in om_ and cf_ == 2 and not os.path.exists(f"{t}/산출/모형.json")
+          and open(model_, "rb").read() == mb_, f"{wk} {cm_} {cf_} {of_[-150:]}")
+
     # 모든 스크립트 --help: argparse 도움말의 '%' 같은 서식 오류로 죽지 않는지 (하위 명령 포함)
     help_fail = []
     for sp_ in sorted(glob.glob(S("*", "scripts", "*.py"))):

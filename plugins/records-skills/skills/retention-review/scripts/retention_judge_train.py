@@ -17,6 +17,7 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+MIN_EACH = 20  # 의무·아님 문장이 각각 이만큼은 있어야 학습한다
 PER = re.compile(r"(\d+\s*(?:년|개월|일|시간)(?:\s*(?:간|동안|이상|이내|까지))?|영구|준영구)")
 KV = re.compile(r"보존|보관|보전|유지|비치|파기|폐기|관리")
 OBJ = re.compile(r"기록|서류|장부|자료|대장|문서|파일|로그|영상|녹음|녹화|정보|증빙|명부|일지|원부|사본|내역|회의록|결과|부철|원본|데이터|서식|일계표|보고서|명단|증명")
@@ -62,6 +63,10 @@ def main() -> int:
     ap.add_argument("-o", "--out", default=os.path.join(HERE, "..", "assets", "law", "retention_judge_model.json"))
     a = ap.parse_args()
     refuse_overwrite(a)
+    bad = [d for d in a.dirs if not os.path.isdir(d)]
+    if bad:
+        print(f"입력 오류: 본문 폴더가 없습니다 — {', '.join(bad)}", file=sys.stderr)
+        return 2
     try:
         from sklearn.feature_extraction import DictVectorizer
         from sklearn.linear_model import LogisticRegression
@@ -80,12 +85,20 @@ def main() -> int:
                 if 15 < len(s) < 400 and PER.search(s) and "href" not in s:
                     lab = weak(s)
                     (pos if lab == 1 else neg if lab == 0 else []).append(s)
+    if len(pos) < MIN_EACH or len(neg) < MIN_EACH:
+        # 한쪽 문장이 모자라면 학습하지 않는다 — 함께 실린 모형(assets/law/retention_judge_model.json)을 빈약한 모형으로 덮지 않게
+        print(f"입력 오류: 학습 문장이 모자랍니다(의무 {len(pos)} · 아님 {len(neg)}, 각 {MIN_EACH} 이상 필요). "
+              "본문 폴더가 맞는지 확인하세요. 모형은 그대로 둡니다.", file=sys.stderr)
+        return 2
     neg = random.sample(neg, min(len(neg), len(pos) * 4))
     X = [{f: 1 / math.sqrt(max(1, len(fs))) for f in fs} for fs in (feats(s) for s in pos + neg)]
     dv = DictVectorizer()
     m = LogisticRegression(C=2, max_iter=3000).fit(dv.fit_transform(X), [1] * len(pos) + [0] * len(neg))
     W = {f: round(float(w), 3) for f, w in zip(dv.feature_names_, m.coef_[0]) if abs(w) >= 0.1}
-    json.dump({"b": round(float(m.intercept_[0]), 4), "w": W}, open(a.out, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    tmp = a.out + ".tmp"  # 다 쓴 뒤에 바꿔 끼운다 — 쓰다 멈춰도 원래 모형이 깨지지 않게
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump({"b": round(float(m.intercept_[0]), 4), "w": W}, fh, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, a.out)
     print(f"의무 {len(pos):,} · 아님 {len(neg):,}문장으로 학습 → 특징 {len(W):,}개 → {a.out}")
     return 0
 
