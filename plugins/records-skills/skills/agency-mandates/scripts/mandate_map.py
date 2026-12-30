@@ -18,6 +18,7 @@
 import argparse
 import collections
 import csv
+import io
 import json
 import os
 import re
@@ -29,6 +30,21 @@ try:
     import retention_tree as rt  # 조문 나누기·부칙 경계·화면 꼬리 지우기를 같이 씀
 except Exception:  # noqa: BLE001
     rt = None
+
+
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
+
 
 ART = re.compile(r"(?<![가-힣])(제\d+(?:-\d+)?조(?:의\d+)?)\s*\(([^)]{1,60})\)")
 CIRC = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳"
@@ -570,7 +586,7 @@ def main():
     keep = collections.Counter()
     if a.items and os.path.exists(a.items):
         lw2own = {l["법령"]: l["소관부처"].split(" · ")[0] for l in laws}
-        for r in csv.DictReader(open(a.items, encoding="utf-8-sig")):
+        for r in csv.DictReader(open_in(a.items)):
             if lw2own.get(r["법령"]):
                 keep[lw2own[r["법령"]]] += 1
     agg = collections.defaultdict(lambda: {"명부": "", "유형": "", "법령": set(), "의무": 0, "권한": 0, "규정": 0, "업무": collections.Counter()})

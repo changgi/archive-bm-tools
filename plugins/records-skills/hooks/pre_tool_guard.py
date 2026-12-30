@@ -33,8 +33,9 @@ def _fold(s: str) -> str:
     return unicodedata.normalize("NFC", s).replace("\\", "/").casefold()
 
 
-# 폴더 이름 앞뒤에 올 수 있는 글자: 경로 구분·따옴표·공백과 셸 기호(> < ; | & ( ) ` , * ?)
-_BEFORE = r"(?:^|[\s'\"/=<>;|&(`,:])"
+# 폴더 이름 앞뒤에 올 수 있는 글자: 경로 구분·따옴표·공백과 셸 기호(> < ; | & ( ) ` , * ?),
+# 그리고 -o원본/x 처럼 붙여 쓴 짧은 옵션(-o) 뒤
+_BEFORE = r"(?:^|[\s'\"/=<>;|&(`,:]|(?<=-o))"
 _AFTER = r"(?:/|$|[\s'\";|&)`,*?<>])"
 
 
@@ -82,7 +83,7 @@ def main() -> None:
             c = _fold(cmd)
             # 쓰기·옮기기: 리다이렉트, mv·tee·sed -i, cp 의 인자, 스크립트 결과 경로(-o·--out·--outdir)가 보호 폴더
             if re.search(r"(>|\bmv\b|\btee\b|\bsed\s+-i|\bcp\b.*" + _BEFORE + h
-                         + r"|(?:^|\s)(?:-o|--out\w*)(?:\s+|=)['\"]?(?:\S*/)?" + h + _AFTER + ")", c):
+                         + r"|(?:^|\s)(?:-o(?:\s*|=)|--out\w*(?:\s+|=))['\"]?(?:\S*/)?" + h + _AFTER + ")", c):
                 block(f"'{hit}' 폴더에 쓰거나 옮기는 명령입니다: {cmd[:120]}")
 
     sys.exit(0)
