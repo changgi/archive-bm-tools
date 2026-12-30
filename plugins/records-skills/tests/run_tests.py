@@ -1744,14 +1744,22 @@ def main():
     h3, oh3 = run([S("production-status-report", "scripts", "production_status.py"), f"{t}/산출/열맞춤.xlsx", "--year", "2025", "-o", f"{t}/산출/열맞춤_현황.xlsx"])
     orig = _ox.load_workbook(f"{t}/기관내보내기.xlsx").active["B2"].value
     h4, oh4 = run([S("records-qa-gate", "scripts", "header_check.py"), f"{t}/비밀/목록.xlsx"])
+    # 한국어 엑셀 'CSV(쉼표로 분리)' = CP949 CSV 도 --fix 사본이 같은 머리글이 되고 UTF-8(BOM)으로 적힌다
+    with open(f"{t}/기관내보내기_cp949.csv", "w", encoding="cp949", newline="") as fh:
+        csv.writer(fh).writerows([["2025년 등록정보 내려받기"],
+            ["생산부서 (처리과)명 ", "생산 년도", "단위과제명", "보존 기간*", "기록물 형태", "기록물유형", "공개구분", "생산등록번호", "기록물건 제목(필수)", "쪽수", "실물쪽수", "비밀구분"],
+            ["행정과", "2025", "기획", "10년", "전자", "일반문서", "공개", "행정과-1", "가상 비공개 제목 XYZ", "3", "", ""]])
+    h6, oh6 = run([S("records-qa-gate", "scripts", "header_check.py"), f"{t}/기관내보내기_cp949.csv", "--script", "production_status", "--fix", "-o", f"{t}/산출/열맞춤_cp949.csv"])
+    cf = list(csv.reader(open(f"{t}/산출/열맞춤_cp949.csv", encoding="utf-8-sig"))) if os.path.exists(f"{t}/산출/열맞춤_cp949.csv") else []
     ind2 = f"{t}/통보입력2"
     os.makedirs(ind2)
     shutil.copyfile(f"{t}/기관내보내기.xlsx", f"{ind2}/등록정보.xlsx")
     h5, oh5 = run([S("production-status-report", "scripts", "run_all.py"), ind2, "--year", "2025", "--fix-headers", "-o", f"{t}/산출/통보준비2"])
     md2 = open(f"{t}/산출/통보준비2/통보전_확인.md", encoding="utf-8").read()
-    check("열 맞춤: 머리글만 읽음·'비슷함' 4개·--map·--fix 사본으로 집계 통과·원본 그대로·비밀 폴더 거부·run_all --fix-headers",
+    check("열 맞춤: 머리글만 읽음·'비슷함' 4개·--map·--fix 사본으로 집계 통과·원본 그대로·비밀 폴더 거부·run_all --fix-headers·CP949 CSV --fix",
           h1 == 0 and "비슷함: '생산 년도' → '생산연도'" in oh1 and "XYZ" not in oh1 + oh2 and "2행" in oh1 and h2 == 0 and "머리글 5개" in oh2
           and h3 == 0 and "고칠 것 0" in oh3 and orig == "생산 년도" and h4 == 2
+          and h6 == 0 and "머리글 4개" in oh6 and len(cf) == 3 and cf[1][1] == "생산연도" and cf[1][3] == "보존기간" and cf[2][8] == "가상 비공개 제목 XYZ" and "Traceback" not in oh6
           and os.path.exists(f"{t}/산출/통보준비2/열맞춤_등록정보.xlsx") and "고친 사본" in md2 and "XYZ" not in md2, oh1 + oh2 + oh3 + oh4 + md2[:800])
 
     # 별지 제7호서식 작업지(정수점검서·상태검사서 가~마)와 결과 반영

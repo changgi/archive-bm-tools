@@ -205,7 +205,7 @@ def main() -> int:
     os.makedirs(os.path.dirname(a.out) or ".", exist_ok=True)
     if a.listing.lower().endswith(".csv"):
         import csv
-        with open(a.listing, encoding="utf-8-sig", newline="") as f, open(a.out, "w", encoding="utf-8-sig", newline="") as g:
+        with open_in(a.listing) as f, open(a.out, "w", encoding="utf-8-sig", newline="") as g:
             w = csv.writer(g)
             for i, r in enumerate(csv.reader(f)):
                 w.writerow([rename.get(c, c) for c in r] if i == hi else r)
