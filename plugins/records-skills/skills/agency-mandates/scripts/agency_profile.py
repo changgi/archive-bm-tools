@@ -109,6 +109,9 @@ def _registry(name):
     for r in load(d, "local_archives.csv"):
         if k in (KEY(r["기관"]), KEY(r["설치 주체"])):
             out.append(f"- 지방 영구기록물관리기관: {r['기관']} · {r['설치 주체']} · {r['구분(공공기록물법 제11조)']} · {r['상태']}" + (f" · 개원 {r['개원일']}" if r["개원일"] else "") + f" — {r['근거·출처']}")
+    for r in load(d, "local_ombudsmen.csv"):
+        if k in (KEY(r["지자체"] + r["이름"]), KEY(r["지자체"].split()[-1] + r["이름"])):
+            out.append(f"- 시민고충처리위원회·옴부즈만 · 설치 지자체 {r['지자체']} — 조례 {r['조례']}(시행 {r['시행일']}) · {r['확인 수준']}")
     for r in load(d, "local_governments.csv"):
         if KEY(r["기관"]) == k:
             out.append(f"- {r['계층']} · {r['종류']}" + (f" · {'세운 지자체' if r['계층'] == '지방자치단체조합' else '상위'} {r['상위 광역']}" if r["상위 광역"] else "") + f" — 근거: {r['근거']}"); kinds.add("지자체" if r["계층"] != "교육청" else "교육청")
@@ -184,6 +187,9 @@ def main():
             L.append(f"- 소속 위원회 {len(cm)}(행정기관위원회 현황, 주관): " + " · ".join(cm[:30]) + (" …" if len(cm) > 30 else ""))
         if pub:
             L.append(f"- 산하 공공기관 {len(pub)}(ALIO 주무기관): " + " · ".join(pub[:40]) + (" …" if len(pub) > 40 else ""))
+        omb = [r for r in load(os.path.join(ASSETS, "registry"), "local_ombudsmen.csv") if KEY(r["지자체"]) == KEY(name)]
+        if omb:
+            L.append("- 고충민원 처리 기구(시민고충처리위원회·옴부즈만 조례 — 실제 구성 여부는 미확인): " + " · ".join(f"{r['이름']}({r['확인 수준']})" for r in omb))
         if loc:
             n_loc = sum(1 for x in loc if not x.startswith("※"))
             L.append(f"- 지자체 소속기관 {n_loc}(행정기구 설치 조례 — 직속기관·사업소·출장소·합의제행정기관): " + " · ".join(loc[:40]) + (" …" if len(loc) > 40 else ""))
