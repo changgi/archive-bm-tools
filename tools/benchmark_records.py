@@ -4,14 +4,14 @@
 
     python3 tools/benchmark_records.py
     python3 tools/benchmark_records.py --json docs/benchmarks/records_benchmark.json --md docs/benchmarks/records_benchmark.md
-    python3 tools/benchmark_records.py --with-tests        # 스킬 회귀 시험(188검사)까지 시간 측정
+    python3 tools/benchmark_records.py --with-tests        # 스킬 회귀 시험(189검사)까지 시간 측정
 
 무엇을 재는가 (전부 이 저장소의 스크립트를 실제로 돌려 나온 값)
   1) 보존 의무 판정 모델 — `assets/law/retention_judge_gold.json`(사람이 판정한 문장 143개) 중
      **처음 보는 40문장**에서 p≥0.3 · p≥0.7 두 문턱의 정밀도·재현율
   2) 판정 처리량 — `statutory_catalog.csv` 10,113건 전체에 판정을 매기는 시간
   3) 법정 최소 미달 점검 — 기관공통 준칙 1,329행을 법정 51종과 맞댈 때 걸린 시간과 결과 건수
-  4) (옵션) 스킬 회귀 시험 188검사 통과 수와 시간
+  4) (옵션) 스킬 회귀 시험 189검사 통과 수와 시간
 
 정직하게 밝히는 것
   - 1)의 표본은 **사람이 라벨한 시험 문장 40개**다. 실제 기관 문서 전체 성능이 아니다.
@@ -131,7 +131,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", default=None)
     ap.add_argument("--md", default=None)
-    ap.add_argument("--with-tests", action="store_true", help="스킬 회귀 시험 188검사까지 시간 측정")
+    ap.add_argument("--with-tests", action="store_true", help="스킬 회귀 시험 189검사까지 시간 측정")
     args = ap.parse_args()
 
     if not JUDGE.is_file():

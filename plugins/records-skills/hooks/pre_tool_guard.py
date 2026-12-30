@@ -11,6 +11,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 
 PROTECTED = [p.strip().strip("/") for p in (os.environ.get("RECORDS_PROTECTED") or os.environ.get("CLAUDE_PLUGIN_OPTION_PROTECTED_FOLDERS") or "원본,보존,originals,preserved").split(",") if p.strip()]
 # 비밀기록물 폴더: 읽기조차 막는다(AI 처리 대상이 아님)
@@ -27,10 +28,20 @@ DANGEROUS = [
 ]
 
 
+def _fold(s: str) -> str:
+    """비교용: NFC(맥 파일 이름은 한글이 자모로 풀린 NFD로 올 때가 많다) + 대소문자 무시(윈도·맥 파일 시스템)."""
+    return unicodedata.normalize("NFC", s).replace("\\", "/").casefold()
+
+
+# 폴더 이름 앞뒤에 올 수 있는 글자: 경로 구분·따옴표·공백과 셸 기호(> < ; | & ( ) ` , * ?)
+_BEFORE = r"(?:^|[\s'\"/=<>;|&(`,:])"
+_AFTER = r"(?:/|$|[\s'\";|&)`,*?<>])"
+
+
 def touches_protected(text: str, names=None) -> str | None:
-    norm = text.replace("\\", "/")
+    norm = _fold(text)
     for p in (names or PROTECTED):
-        if re.search(rf"(^|[\s'\"/=]){re.escape(p)}(/|$|[\s'\"])", norm):
+        if re.search(_BEFORE + re.escape(_fold(p)) + _AFTER, norm):
             return p
     return None
 
@@ -49,7 +60,7 @@ def main() -> None:
     inp = data.get("tool_input", {}) or {}
 
     # 비밀기록물: 어떤 도구로도 읽거나 쓰지 않는다
-    probe = " ".join(str(inp.get(k, "")) for k in ("file_path", "notebook_path", "path", "pattern", "command"))
+    probe = " ".join(str(inp.get(k, "")) for k in ("file_path", "notebook_path", "path", "pattern", "glob", "command"))
     hit = touches_protected(probe, SECRET)
     if hit:
         block(f"'{hit}' 폴더는 비밀기록물 보관 위치로 보고 AI 처리에서 제외합니다. 비밀기록물은 담당자가 직접 다루세요.")
@@ -66,8 +77,13 @@ def main() -> None:
             if re.search(pattern, cmd):
                 block(f"{label} 명령은 사람이 직접 실행합니다: {cmd[:120]}")
         hit = touches_protected(cmd)
-        if hit and re.search(r"(>|>>|\bmv\b|\bcp\b.*\s" + re.escape(hit) + r"|\btee\b|\bsed\s+-i)", cmd):
-            block(f"'{hit}' 폴더에 쓰거나 옮기는 명령입니다: {cmd[:120]}")
+        if hit:
+            h = re.escape(_fold(hit))
+            c = _fold(cmd)
+            # 쓰기·옮기기: 리다이렉트, mv·tee·sed -i, cp 의 인자, 스크립트 결과 경로(-o·--out·--outdir)가 보호 폴더
+            if re.search(r"(>|\bmv\b|\btee\b|\bsed\s+-i|\bcp\b.*" + _BEFORE + h
+                         + r"|(?:^|\s)(?:-o|--out\w*)(?:\s+|=)['\"]?(?:\S*/)?" + h + _AFTER + ")", c):
+                block(f"'{hit}' 폴더에 쓰거나 옮기는 명령입니다: {cmd[:120]}")
 
     sys.exit(0)
 

@@ -28,7 +28,7 @@
 - **도구 14종 · 응답 24KB 이하 · 같은 질의 같은 바이트** — `python3 mcp/scripts/verify_endpoint.py` 22/22 · `node mcp/scripts/client-check.mjs` PASS.
 - **정적 검증 139/139** — 데이터 무결성·수치 일치·도구 정의·정직성 문구. `node mcp/scripts/ci-verify.mjs`.
 - **MCP suite 7/7** — `cd mcp && node scripts/test-all.mjs` (rules·bounds·batch·brief·semantic·trend·search).
-- **스킬 회귀 187/188 통과 (건너뜀 1)** — `python3 plugins/records-skills/tests/run_tests.py`. 건너뜀은 통과로 세지 않으며, CI 3.12 실행기가 LibreOffice 포함으로 확인한다.
+- **스킬 회귀 188/189 통과 (건너뜀 1)** — `python3 plugins/records-skills/tests/run_tests.py`. 건너뜀은 통과로 세지 않으며, CI 3.12 실행기가 LibreOffice 포함으로 확인한다.
 - **수치 어긋남 0** — `python3 scripts/verify_doc_sync.py --gate` · 게이트 자기시험 `python3 scripts/gate_selftest.py` 4/4.
 - **verify 레시피 실제 통과** — `.claude/skills/verify/verify.recipe.json` 대로 빌드 → 실행 → 확인 → `ready_ms` 예산 비교.
 - **CI 초록** — `mcp` · `records-skills 시험` · `gates` · `deploy-prebuilt` 워크플로가 `main` 푸시마다 통과한다.

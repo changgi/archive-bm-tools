@@ -10,7 +10,7 @@
 
 ![version](https://img.shields.io/badge/records--skills-v2.28.0-1f6feb)
 ![skills](https://img.shields.io/badge/스킬-45종-2da44e)
-![tests](https://img.shields.io/badge/시험-187%2F188%20(1%20건너뜀)-2da44e)
+![tests](https://img.shields.io/badge/시험-188%2F189%20(1%20건너뜀)-2da44e)
 ![python](https://img.shields.io/badge/Python-3.10%2B-3776ab?logo=python&logoColor=white)
 ![law](https://img.shields.io/badge/근거-시행령%202026.8.25.-8250df)
 ![license](https://img.shields.io/badge/코드-MIT-lightgrey)
@@ -38,7 +38,7 @@ AI 신뢰성 사실 라벨(AI-TFL)로 **어느 정도 믿어도 되는지**를 �
 | 법령 조문 10,084건 판정 0.59초(17,199건/초) (L2/measured) | 10084 건 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md | <!-- doc-sync:keep AI-TFL 사실 라벨 — 2026-12-14 실측 벤치마크(당시 10,084행) 기록 인용 -->
 | 기관공통 준칙 1,329행 vs 법정 최소 51종 점검 9.70초 (L2/measured) | 1329 행 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md |
 | 기록관리 실무 스킬 45종 (L2/measured) | 45 종 | B | https://github.com/changgi/archive-bm-tools/tree/main/plugins/records-skills/skills |
-| 스킬 회귀 시험 187/188 통과(건너뜀 1은 통과로 치지 않음) (L2/measured) | 187 검사 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md |
+| 스킬 회귀 시험 188/189 통과(건너뜀 1은 통과로 치지 않음) (L2/measured) | 188 검사 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md |
 | 원격 MCP 도구 14종(읽기·판정 후보) (L2/measured) | 14 종 | B | https://archive-bm-tools.archives.ai.kr/api/mcp |
 | 1클릭 체험의 서버 전송 0바이트 (L2/measured) | 0 바이트 | B | https://github.com/changgi/archive-bm-tools/blob/main/docs/offline-local-sllm.md |
 | 로컬 sLLM은 문장 다듬기만 하고 판정은 코드가 한다 (L1/ai) | — | E | — |
@@ -145,7 +145,7 @@ AI 신뢰성 사실 라벨(AI-TFL)로 **어느 정도 믿어도 되는지**를 �
 | 보존 의무 판정 (문턱 p≥0.7) | 사람이 라벨한 **40문장**(처음 보는 문장) | 정밀 **0.74** · 재현 **1.00** | 로지스틱 회귀 · 외부 API 0 |
 | 판정 처리량 | 법령 조문 **10,084건** | **0.59초** (17,199건/초) | 순수 파이썬 단일 프로세스 |
 | 법정 최소 미달 점검 | 기관공통 준칙 **1,329행** vs 법정 **51종** | **9.70초** · 해당 135 · 미달 2 · 확인 필요 6 | 낱말 매칭 · 결과는 후보 |
-| 스킬 회귀 시험 | 188검사 | 통과 **187** · 건너뜀 1 | 건너뜀 = LibreOffice 없음(통과로 치지 않음) |
+| 스킬 회귀 시험 | 189검사 | 통과 **188** · 건너뜀 1 | 건너뜀 = LibreOffice 없음(통과로 치지 않음) |
 
 ```bash
 python3 tools/benchmark_records.py --json docs/benchmarks/records_benchmark.json --md docs/benchmarks/records_benchmark.md
@@ -503,7 +503,7 @@ flowchart LR
 
 | 성분 | 지금 값 | 재는 것 | 명령 |
 |---|---|---|---|
-| 스킬 회귀 | **187/188 통과** (건너뜀 1: LibreOffice 없음) | 스킬 45종의 계산·보호 훅 | `python plugins/records-skills/tests/run_tests.py` |
+| 스킬 회귀 | **188/189 통과** (건너뜀 1: LibreOffice 없음) | 스킬 45종의 계산·보호 훅 | `python plugins/records-skills/tests/run_tests.py` |
 | MCP suite | **6/6** | rules·bounds·batch·brief·semantic·trend — 빠진 suite 는 `MISSING` 으로 실패 | `cd mcp && npm test` |
 | 수치 재측정 | 조문 **10,113행** · 도구 **14종** · suite 7 | 등록 원본에서 다시 센다 | `cd mcp && npm run facts` |
 | 게이트 자기시험 | **4/4** | 보존기간 척도·탭 이름·suite 삭제를 일부러 깨서 멈추는가 | `python scripts/gate_selftest.py` |
@@ -518,13 +518,13 @@ E2E 관문은 네트워크가 없으면 배포 check 를 **건너뜀**으로 남
 실패·건너뜀은 `--issue reports/issues` 로 이슈 초안이 됩니다.
 
 ```bash
-python plugins/records-skills/tests/run_tests.py     # 스킬 회귀 — 187/188 통과(건너뜀 1: LibreOffice 없음)
+python plugins/records-skills/tests/run_tests.py     # 스킬 회귀 — 188/189 통과(건너뜀 1: LibreOffice 없음)
 cd mcp && npm test                                    # MCP 서버 시험 6/6 suite (rules·bounds·batch·brief·semantic·trend)
 cd mcp && npm run facts                               # 문서에 적는 수치 재측정(조문 10,113행 · 도구 14종 · suite 7)
 cd mcp && npm run test:gates                          # 게이트 자기시험 + 문서–코드 수치 동기화
 ```
 
-187/188 통과(LibreOffice 없는 실행기 기준, 건너뜀 1 · 2026-12-29 Python 3.13·LibreOffice 있는 환경 실측 188/188 — 3.10·3.11·3.13은 veraPDF·ffmpeg·LibreOffice 유무에 따라 1~2개가 달라짐) — 스킬 45종의 주요 계산과, 보호 훅이 Windows처럼 `python3`가 없거나 가짜일 때도 꺼지지 않는지까지 확인합니다. 필요 패키지: `openpyxl` `pypdf` `pikepdf` `pillow` `numpy` (선택: `python-docx` `python-hwpx` `holidays`, LibreOffice). Python 3.11·3.12·3.13에서 확인했고, [GitHub Actions](.github/workflows/test.yml)로 3.10~3.13을 돌립니다.
+188/189 통과(LibreOffice 없는 실행기 기준, 건너뜀 1 · 2026-12-30 Python 3.13·LibreOffice 있는 환경 실측 189/189 — 3.10·3.11·3.13은 veraPDF·ffmpeg·LibreOffice 유무에 따라 1~2개가 달라짐) — 스킬 45종의 주요 계산과, 보호 훅이 Windows처럼 `python3`가 없거나 가짜일 때도 꺼지지 않는지까지 확인합니다. 필요 패키지: `openpyxl` `pypdf` `pikepdf` `pillow` `numpy` (선택: `python-docx` `python-hwpx` `holidays`, LibreOffice). Python 3.11·3.12·3.13에서 확인했고, [GitHub Actions](.github/workflows/test.yml)로 3.10~3.13을 돌립니다.
 
 **MCP 서버 시험은 6개 suite 를 모두 돕니다.** 2026-12-17 이전 `npm test` 는 rules·bounds·batch 세 개만 돌았고, 빠져 있던 `test-trend.mjs` 가 46/47 로 실패한 채 초록이었습니다(페이지 13번 탭 이름이 이모지 없이 바뀐 것을 잡음). 지금은 `scripts/test-all.mjs` 가 6개를 차례로 돌리고, suite 파일이 없으면 `MISSING` 으로 실패합니다.
 

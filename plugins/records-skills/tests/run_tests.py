@@ -2699,6 +2699,29 @@ def main():
           wk == [1, 0, 0, 1] and cm_ == 2 and "폴더가 없습니다" in om_ and cf_ == 2 and not os.path.exists(f"{t}/산출/모형.json")
           and open(model_, "rb").read() == mb_, f"{wk} {cm_} {cf_} {of_[-150:]}")
 
+    # 보호 훅 우회 막기: 맥 NFD 한글·대소문자·셸 기호(; & < > *)·Grep glob·스크립트 -o, 그리고 비슷한 이름은 통과
+    import unicodedata as _ud
+    g_ = os.path.join(ROOT, "hooks", "pre_tool_guard.py")
+    nfd_s, nfd_o = _ud.normalize("NFD", "비밀"), _ud.normalize("NFD", "원본")
+    hooks_ = [(2, "Read", {"file_path": f"/w/{nfd_s}/a.xlsx"}), (2, "Read", {"file_path": "/w/Secret/a.xlsx"}),
+              (2, "Read", {"file_path": "C:\\w\\SECRET\\a.xlsx"}), (2, "Grep", {"pattern": "x", "path": ".", "glob": "비밀/**"}),
+              (2, "Bash", {"command": "cd 비밀; cat a.txt"}), (2, "Bash", {"command": "cat<비밀/a.txt"}), (2, "Bash", {"command": "ls 비밀*"}),
+              (2, "Bash", {"command": "cd 비밀&&cat a"}), (2, "Write", {"file_path": f"/w/{nfd_o}/a.txt"}),
+              (2, "Write", {"file_path": "/w/Originals/a.txt"}), (2, "Bash", {"command": "echo x>원본/a.txt"}),
+              (2, "Bash", {"command": "echo x >원본/a.txt"}), (2, "Bash", {"command": "python3 s.py in.xlsx -o 원본/out.xlsx"}),
+              (2, "Bash", {"command": "python3 s.py in.xlsx --out=./보존/out.xlsx"}), (2, "Bash", {"command": "cp a.txt ./원본/"}),
+              (0, "Write", {"file_path": "/w/결과/a.txt"}), (0, "Read", {"file_path": "/w/비밀번호관리/a.txt"}),
+              (0, "Read", {"file_path": "/w/공개/비밀유지계약.pdf"}), (0, "Read", {"file_path": "/w/원본/a.xlsx"}),
+              (0, "Bash", {"command": "python3 s.py 원본/목록.xlsx -o 산출/결과.xlsx"}), (0, "Read", {"file_path": "/w/secretary/a.txt"}),
+              (0, "Write", {"file_path": "/w/원본과대조/a.txt"})]
+    hmiss = []
+    for want_, tool_, inp_ in hooks_:
+        rc_ = subprocess.run([PY, g_], input=json.dumps({"tool_name": tool_, "tool_input": inp_}), capture_output=True, text=True).returncode
+        if rc_ != want_:
+            hmiss.append((want_, rc_, tool_, inp_))
+    check("보호 훅 우회 막기: NFD 한글·대소문자·윈도 경로·셸 기호(; & < > *)·Grep glob·스크립트 -o/--out 차단(15), 비슷한 이름·읽기·다른 폴더 결과는 통과(7)",
+          not hmiss, str(hmiss))
+
     # 모든 스크립트 --help: argparse 도움말의 '%' 같은 서식 오류로 죽지 않는지 (하위 명령 포함)
     help_fail = []
     for sp_ in sorted(glob.glob(S("*", "scripts", "*.py"))):
