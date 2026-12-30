@@ -130,6 +130,18 @@ def open_in(path):
     raise SystemExit(2)
 
 
+def date_of(v):
+    """날짜 칸: 2026-12-01·2026. 12. 1.·20261201·2026년 12월 1일(뒤에 시각이 와도 됨). 일이 없거나(2026-12·202612)
+    없는 날짜(2. 30.)는 None. 공백을 지우고 앞 10자만 자르면 '2026-12-1 9:30' 이 12월 19일이 된다."""
+    s = str(v or "")
+    m = (re.search(r"(?<!\d)(\d{4})(?:\s*[-./년]\s*|\s+)(\d{1,2})(?:\s*[-./월]\s*|\s+)(\d{1,2})(?!\d)", s)
+         or re.search(r"(?<!\d)(\d{4})(\d{2})(\d{2})(?=\d{6}(?!\d)|\D|$)", s))
+    try:
+        return dt.date(int(m[1]), int(m[2]), int(m[3])) if m else None
+    except ValueError:
+        return None
+
+
 def num(s):
     s = str(s or "").strip().replace(",", "")
     try:
@@ -221,10 +233,7 @@ def main() -> int:
         note = ""
         if v["uncor"]:
             res, note = (3, "수정 불가능 오류 있음 — 즉시 이전, 소실 데이터 확인", 0), "DA/T 38-2008"
-        try:
-            d = dt.date.fromisoformat(g("일")[:10].replace(".", "-"))
-        except ValueError:
-            d = None
+        d = date_of(g("일"))
         shown = " · ".join(f"{k} {g(k)}" for k in ("pi", "ser", "burst", "bler", "uncor") if g(k))
         if res is None:
             ws.append([n, g("번호"), kind, g("구분"), g("일"), shown, "", "판정 불가 — 종류(CD·DVD·BD)와 해당 오류율 값 확인", "", ""])

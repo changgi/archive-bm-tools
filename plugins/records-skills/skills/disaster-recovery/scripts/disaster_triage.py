@@ -167,14 +167,32 @@ def drying(mat, note, dmg):
     return "a", t + " · 드라이기·열풍기·장시간 직사광선 금지, 건조 공간 20℃ 이하·상대습도 60% 이하"
 
 
-def when(s):
-    s = (s or "").strip().replace("T", " ").replace(".", "-").replace("/", "-")
-    for f in ("%Y-%m-%d %H:%M", "%Y-%m-%d %H:%M:%S", "%Y-%m-%d"):
-        try:
-            return dt.datetime.strptime(s, f)
-        except ValueError:
-            pass
-    return None
+def when(v):
+    """발견·현재 시각: 2026-12-01 15:20·2026. 12. 1. 오후 3:20·202612011520·20261201·2026년 12월 1일 15시 20분.
+    응급조치 기한(24·48시간)이 여기서 나오므로 '20261201' 을 1월 2일로 읽지 않는다. 못 읽으면 None."""
+    if isinstance(v, dt.datetime):
+        return v
+    s = re.sub(r"\s+", " ", str(v or "").replace("T", " ")).strip()
+    m = (re.match(r"(\d{4})(?: ?[-./년] ?)(\d{1,2})(?: ?[-./월] ?)(\d{1,2})(?!\d)[.일]?", s)
+         or re.match(r"(\d{4})(\d{2})(\d{2})(?=\d{4}$|\d{6}$|\D|$)", s))
+    if not m:
+        return None
+    rest = s[m.end():].strip()
+    h = mi = sec = 0
+    if rest:
+        t = re.fullmatch(r"(오전|오후|AM|PM)? ?(?:(\d{1,2})(?: ?[:시] ?(\d{1,2}))?(?: ?[:분] ?(\d{1,2})(?:\.\d+)?)? ?[시분초]?|(\d{2})(\d{2})(\d{2})?) ?(AM|PM)?", rest, re.I)
+        if not t:
+            return None
+        h, mi, sec = (int(x or 0) for x in (t[2] or t[5], t[3] or t[6], t[4] or t[7]))
+        ap = (t[1] or t[8] or "").upper()
+        if ap in ("오후", "PM") and h < 12:
+            h += 12
+        elif ap in ("오전", "AM") and h == 12:
+            h = 0
+    try:
+        return dt.datetime(int(m[1]), int(m[2]), int(m[3]), h, mi, sec)
+    except ValueError:
+        return None
 
 
 def read(path):
@@ -244,6 +262,10 @@ def main() -> int:
         print(f"보유 {len(items)}건 · 1등급 {c[1]} · 2등급 {c[2]} · 3등급 {c[3]}(지정 또는 후보) → {a.out}")
         return 0
 
+    for opt, val in (("--found", a.found), ("--now", a.now)):
+        if val and not when(val):
+            print(f"입력 오류: {opt} '{val}' 을 시각으로 읽지 못했습니다. 예: '2026-12-01 15:20'", file=sys.stderr)
+            return 2
     now = when(a.now) if a.now else dt.datetime.now()
     found_all = when(a.found)
     ws.title = "응급복구 순서"

@@ -142,13 +142,15 @@ def refuse_overwrite(a, out_attr="out"):
 
 
 def d(v):
-    s = re.sub(r"\s", "", str(v or ""))[:10].rstrip(".")
-    for f in ("%Y-%m-%d", "%Y%m%d", "%Y.%m.%d", "%Y/%m/%d"):
-        try:
-            return dt.datetime.strptime(s, f).date()
-        except ValueError:
-            pass
-    return None
+    """날짜 칸: 2026-12-01·2026. 12. 1.·20261201·2026년 12월 1일(뒤에 시각이 와도 됨). 일이 없거나(2026-12·202612)
+    없는 날짜(2. 30.)는 None. 공백을 지우고 앞 10자만 자르면 '2026-12-1 9:30' 이 12월 19일이 된다."""
+    s = str(v or "")
+    m = (re.search(r"(?<!\d)(\d{4})(?:\s*[-./년]\s*|\s+)(\d{1,2})(?:\s*[-./월]\s*|\s+)(\d{1,2})(?!\d)", s)
+         or re.search(r"(?<!\d)(\d{4})(\d{2})(\d{2})(?=\d{6}(?!\d)|\D|$)", s))
+    try:
+        return dt.date(int(m[1]), int(m[2]), int(m[3])) if m else None
+    except ValueError:
+        return None
 
 
 def kind(v):

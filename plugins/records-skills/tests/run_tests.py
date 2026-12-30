@@ -1874,6 +1874,12 @@ def main():
                  and st2["A-6"][0] == "2027년 이관" and "부칙 제16조①" in (st2["A-6"][1] or "")
                  and st1["A-4"][1] == 2031 and "부칙 제17조①" in (st1["A-4"][3] or "") and st1["A-7"][1] == 2027 and st1["A-3"][2].startswith("비치 중")
                  and st2["A-5"][0] == "연장 한도 넘음" and "A-2" in ext2 and bichi1 == ["연장 신청 기한 지남(종료 60일 전)"])
+    # 연말에 내년 계획: 판정일이 시행 전이면 현행으로 계산된다고 알린다 / 기산일 = 시행일(종료 2026) 비전자는 경계 표시
+    xlsx(f"{t}/이관경계.xlsx", [["철분류번호", "철제목", "처리과", "종료연도", "보존기간", "기록물형태"], ["B-1", "종이철", "총무과", "2026", "5년", "비전자"]])
+    _, oy1 = run([S("transfer-schedule", "scripts", "transfer_schedule.py"), f"{t}/이관경계.xlsx", "--today", "2026-12-30", "--year", "2027", "-o", f"{t}/산출/이관경계1.xlsx"])
+    _, oy2 = run([S("transfer-schedule", "scripts", "transfer_schedule.py"), f"{t}/이관경계.xlsx", "--today", "2027-01-04", "-o", f"{t}/산출/이관경계2.xlsx"])
+    nb = list(openpyxl.load_workbook(f"{t}/산출/이관경계2.xlsx")["이관 일정"].iter_rows(min_row=2, values_only=True))[0][14] or ""
+    ok_ts = ok_ts and "--rule 2027" in oy1 and "--rule 2027" not in oy2 and "경계 사례" in nb
     check("이관 시기: 현행·2027 규정, 경과조치(부칙 제16조·제17조), 비치 연장 신청 기한, 영구 이관 연도, 별지 1의2 목록", ok_ts, o1 + o2)
 
     # 암호화 기록물 목록(제31조의2)
@@ -2670,26 +2676,45 @@ def main():
 
     # 날짜 칸 읽기: 공문서식 '2026. 12. 1.'·붙여 쓴 20261201·'2026년 12월 1일'·엑셀 날짜, 없는 날짜는 None(멈추지 않음)
     import datetime as _dt
-    dcases = ["2026. 12. 1.", "2026.12.01", "2026-12-01", "20261201", "2026/12/1", "2026년 12월 1일", "2026-12-01 00:00:00",
+    dcases = ["2026. 12. 1.", "2026.12.01", "2026-12-01", "20261201", "2026/12/1", "2026년 12월 1일", "2026-12-01 00:00:00", "2026-12-1 9:30",
               _dt.datetime(2026, 12, 1), _dt.date(2026, 12, 1)]
     # 일(日)이 없는 값을 '2026-01-02'처럼 쪼개 읽으면 안 된다
     dnone = ["2026. 2. 30.", "", None, "2026-12", "2026.12.", "202612", "2026년 12월", "2026", "2020-2025", "제2026-12호"]
-    dres = {}
+    dres, tmods = {}, []
     for rel_, fn_ in (("access-request/scripts/foi_deadlines.py", "parse_date"), ("access-request/scripts/foi_forms.py", "day"),
                       ("listing-qa/scripts/listing_qa.py", "day"), ("media-check/scripts/media_inventory.py", "day"),
-                      ("security-disaster-plan/scripts/sd_plan.py", "day"), ("evaluation-readiness/scripts/eval_readiness.py", "pdate")):
+                      ("security-disaster-plan/scripts/sd_plan.py", "day"), ("evaluation-readiness/scripts/eval_readiness.py", "pdate"),
+                      ("classified-records-check/scripts/classified_check.py", "d"), ("school-records/scripts/school_check.py", "d"),
+                      ("stack-environment/scripts/exhibit_check.py", "d"), ("stack-environment/scripts/env_check.py", "when"),
+                      ("transfer-schedule/scripts/transfer_schedule.py", "date"), ("publications-check/scripts/pubs_check.py", "_d"),
+                      ("admin-artifacts-check/scripts/artifacts_check.py", "parse_date"), ("media-check/scripts/disc_errors.py", "date_of"),
+                      ("preservation-inspection/scripts/bio_check.py", "date_of"), ("disaster-recovery/scripts/artifact_triage.py", "parse_time"),
+                      ("disaster-recovery/scripts/disaster_triage.py", "when")):
         sp = importlib.util.spec_from_file_location("d_" + fn_ + str(len(dres)), os.path.join(ROOT, "skills", rel_))
         md = importlib.util.module_from_spec(sp)
         sp.loader.exec_module(md)
         g_ = getattr(md, fn_)
+        if "env_check" in rel_ or "disaster-recovery" in rel_:
+            tmods.append((md, fn_))
+        if fn_ == "parse_date" and "artifacts" in rel_:  # (날짜, 월일까지 있나) — 연도만은 12. 31.로 두는 것이 원래 규칙
+            g_ = (lambda h: lambda v: (lambda x: x[0] if x[1] else None)(h(v)))(g_)
         try:
             got_ = [g_(c) for c in dcases] + [g_(c) for c in dnone]
             norm_ = [tuple(x) if isinstance(x, tuple) else ((x.year, x.month, x.day) if x else None) for x in got_]
             dres[rel_.split("/")[-1]] = norm_ == [(2026, 12, 1)] * len(dcases) + [None] * len(dnone) or norm_
         except Exception as e_:
             dres[rel_.split("/")[-1]] = repr(e_)
-    check("날짜 칸: 공문서식 '2026. 12. 1.'·20261201·'2026년 12월 1일'·엑셀 날짜를 6개 스크립트가 같게 읽고, 없는 날짜(2. 30.)·일이 없는 값(2026-12)은 None",
-          all(v is True for v in dres.values()), str(dres))
+    # 시각: 한국어 엑셀 표시·붙여 쓴 시각. 응급조치 24·48시간 기한과 센서 기록이 여기서 나온다
+    tm_ = [[str(getattr(m_, n_)(x)) for x in ("2026. 12. 1. 오후 3:20", "2026-12-01 3:20 PM", "20261201 1520", "202612011520", "2026년 12월 1일 15시 20분")]
+           + [getattr(m_, n_)("2026-12-01 25:00")] for m_, n_ in tmods]
+    tm_ok = len(tm_) == 3 and all(x == ["2026-12-01 15:20:00"] * 5 + [None] for x in tm_)
+    with open(f"{t}/생물날짜.csv", "w", encoding="utf-8-sig", newline="") as fh:
+        csv.writer(fh).writerows([["구분", "대상", "측정일", "RLU"], ["서고", "A서고", "2020. 1. 5.", "100"]])
+    _, obio = run([S("preservation-inspection", "scripts", "bio_check.py"), f"{t}/생물날짜.csv", "--today", "2026-12-30", "-o", f"{t}/산출/생물날짜.xlsx"])
+    bio_ok = "조치 필요 1행" in obio
+    found_rc, _ = run([S("disaster-recovery", "scripts", "artifact_triage.py"), f"{t}/생물날짜.csv", "--found", "어제쯤", "-o", f"{t}/산출/발견.xlsx"])
+    check("날짜 칸: 공문서식 '2026. 12. 1.'·20261201·'2026년 12월 1일'·엑셀 날짜를 17개 스크립트가 같게 읽고, 없는 날짜(2. 30.)·일이 없는 값(2026-12)은 None",
+          all(v is True for v in dres.values()) and len(dres) == 17 and tm_ok and bio_ok and found_rc == 2, f"{dres} {tm_} {bio_ok} {found_rc}")
 
     # 서식이 끝 행까지 뻗은 통합문서: 수식 막기 훅이 100만 행을 훑어 멈춘 듯 보이면 안 된다
     far = openpyxl.Workbook()
