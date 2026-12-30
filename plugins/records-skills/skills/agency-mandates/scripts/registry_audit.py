@@ -106,7 +106,7 @@ def main():
     L += ["## 4. 유형별 개수 — 원자료 총계와 맞대기", "", "| 명부 | 구분 | 수 |", "| --- | --- | --- |"]
     for (g, t), n in sorted(cnt.items()):
         L.append(f"| public_institutions | {g} · {t} | {n} |")
-    for fn, col in [("subordinate_agencies.csv", "구분"), ("local_subordinate_agencies.csv", "구분"), ("administrative_committees.csv", "성격(행정/자문)"), ("local_governments.csv", "계층")]:
+    for fn, col in [("subordinate_agencies.csv", "구분"), ("local_subordinate_agencies.csv", "구분"), ("administrative_committees.csv", "성격(행정/자문)"), ("local_governments.csv", "계층"), ("local_ombudsmen.csv", "확인 수준")]:
         for t, n in sorted(collections.Counter(r[col] for r in load(d, fn)).items()):
             L.append(f"| {fn[:-4]} | {t} | {n} |")
     txt = "\n".join(L) + "\n"
