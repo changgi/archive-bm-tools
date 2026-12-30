@@ -870,7 +870,8 @@ def main():
     os.makedirs(f"{t}/기관본문", exist_ok=True)
     _hd = "가상부 ( 가상정책과 ), 044-000-0000 "
     open(f"{t}/기관본문/801.txt", "w", encoding="utf-8").write(_hd + "제1조(목적) 이 법은 해양 신기술을 육성하여 국민 생활의 안전과 산업 발전에 이바지함을 목적으로 한다. "
-        "제5조(신기술의 지정) ① 가상부장관은 해양 신기술을 지정하여야 한다. ② 시ㆍ도지사는 해양 신기술을 지정할 수 있다. 제9조(권한의 위임) 가상부장관은 이 법에 따른 권한의 일부를 지방가상청장에게 위임한다.")
+        "제5조(신기술의 지정) ① 가상부장관은 해양 신기술을 지정하여야 한다. ② 시ㆍ도지사는 해양 신기술을 지정할 수 있다. 제9조(권한의 위임) 가상부장관은 이 법에 따른 권한의 일부를 지방가상청장에게 위임한다."
+        " 제6조(기록) ① 가상부장관은 해양 신기술 기록을 보존하여야 한다. ② 가상부장관은 해양 신기술 통계를 작성하여야 한다.")
     open(f"{t}/기관본문/802.txt", "w", encoding="utf-8").write("다른부 ( 기술과 ), 044-000-0001 제1조(목적) 이 법은 산업 신기술을 보급하여 경제 발전에 이바지함을 목적으로 한다. "
         "제3조(신기술 인증) 다른부장관은 해양 신기술을 지정하여야 한다.")
     open(f"{t}/기관본문/803.txt", "w", encoding="utf-8").write(_hd + "제1조(목적) 이 영은 가상부와 그 소속기관의 조직과 직무범위를 규정함을 목적으로 한다. "
@@ -881,11 +882,17 @@ def main():
     _rd = lambda f_: list(csv.DictReader(open(f"{t}/산출/기관업무/{f_}", encoding="utf-8-sig"))) if os.path.exists(f"{t}/산출/기관업무/{f_}") else []
     _md, _ov, _dl, _in, _lw = _rd("mandates.csv"), _rd("overlaps.csv"), _rd("delegations.csv"), _rd("institutions.csv"), _rd("laws.csv")
     _mk = {(m_["기관"], m_["성격"], m_["업무 유형"]) for m_ in _md}
-    check("기관별 법정 업무 지도: '가상부장관은 …지정하여야'(의무)·'시ㆍ도지사는 …할 수 있다'(권한), 두 부처의 '신기술 지정' 수평 겹침, 위임(→ 지방가상청장), 직제 직무, 목적의 가치",
+    # 한국어 엑셀 'CSV(쉼표로 분리)' = CP949인 --items 목록도 UTF-8과 같은 결과(법정 보존 의무 행 수)
+    with open(f"{t}/보존목록_cp949.csv", "w", encoding="cp949", newline="") as f_:
+        csv.writer(f_).writerows([["법령", "조문", "보존기간", "판정", "문장"], ["가상신기술법", "제5조", "5년", "의무", "가상부장관은 해양 신기술을 지정하여야 한다"]])
+    cit, oit = run([S("agency-mandates", "scripts", "mandate_map.py"), "--bodies", f"{t}/기관본문", "--names", f"{t}/기관이름.json", "--items", f"{t}/보존목록_cp949.csv", "-o", f"{t}/산출/기관업무_cp949"])
+    _ci = {r_["기관"]: r_["법정 보존 의무 행(소관 법령)"] for r_ in csv.DictReader(open(f"{t}/산출/기관업무_cp949/agencies.csv", encoding="utf-8-sig"))} if os.path.exists(f"{t}/산출/기관업무_cp949/agencies.csv") else {}
+    check("기관별 법정 업무 지도: '가상부장관은 …지정하여야'(의무)·'시ㆍ도지사는 …할 수 있다'(권한), 두 부처의 '신기술 지정' 수평 겹침, 위임(→ 지방가상청장), 직제 직무, 목적의 가치, CP949 --items 목록",
           cmm == 0 and ("가상부", "의무", "지정·인증") in _mk and ("광역자치단체(시ㆍ도)", "권한", "지정·인증") in _mk
+          and cit == 0 and _ci.get("가상부") == "1"
           and any(o_["구분"].startswith("중앙부처 사이") and "신기술" in o_["대상"] and "가상부" in o_["기관"] and "다른부" in o_["기관"] for o_ in _ov)
           and any(d_["수임자"] == "지방가상청장" and d_["종류"] == "위임" for d_ in _dl) and any(i_["기관"] == "가상부" and "관장" in i_["직무"] for i_ in _in)
-          and any(l_["법령"] == "가상신기술법" and "생명·안전" in l_["지키려는 가치"] for l_ in _lw), omm + str(sorted(_mk)) + str(_ov) + str(_dl))
+          and any(l_["법령"] == "가상신기술법" and "생명·안전" in l_["지키려는 가치"] for l_ in _lw), omm + str(sorted(_mk)) + str(_ov) + str(_dl) + oit + str(_ci))
     cap, oap = run([S("agency-mandates", "scripts", "agency_profile.py"), "가상부", "--assets", f"{t}/산출/기관업무", "--items", f"{t}/없음.csv", "-o", f"{t}/산출/가상부.md"])
     _ap = open(f"{t}/산출/가상부.md", encoding="utf-8").read() if os.path.exists(f"{t}/산출/가상부.md") else ""
     check("기관 프로필: 직무·소관 법령 목적·의무/권한·겹침(다른부)·위임을 한 장으로, 없는 이름은 오류(2)",
@@ -2746,16 +2753,18 @@ def main():
               (2, "Write", {"file_path": "/w/Originals/a.txt"}), (2, "Bash", {"command": "echo x>원본/a.txt"}),
               (2, "Bash", {"command": "echo x >원본/a.txt"}), (2, "Bash", {"command": "python3 s.py in.xlsx -o 원본/out.xlsx"}),
               (2, "Bash", {"command": "python3 s.py in.xlsx --out=./보존/out.xlsx"}), (2, "Bash", {"command": "cp a.txt ./원본/"}),
+              (2, "Bash", {"command": "python3 s.py in.xlsx -o원본/out.xlsx"}), (2, "Bash", {"command": "python3 s.py in.xlsx -o./보존/out.xlsx"}),
               (0, "Write", {"file_path": "/w/결과/a.txt"}), (0, "Read", {"file_path": "/w/비밀번호관리/a.txt"}),
               (0, "Read", {"file_path": "/w/공개/비밀유지계약.pdf"}), (0, "Read", {"file_path": "/w/원본/a.xlsx"}),
-              (0, "Bash", {"command": "python3 s.py 원본/목록.xlsx -o 산출/결과.xlsx"}), (0, "Read", {"file_path": "/w/secretary/a.txt"}),
+              (0, "Bash", {"command": "python3 s.py 원본/목록.xlsx -o 산출/결과.xlsx"}), (0, "Bash", {"command": "python3 s.py 원본/목록.xlsx -o산출/결과.xlsx"}),
+              (0, "Read", {"file_path": "/w/secretary/a.txt"}),
               (0, "Write", {"file_path": "/w/원본과대조/a.txt"})]
     hmiss = []
     for want_, tool_, inp_ in hooks_:
         rc_ = subprocess.run([PY, g_], input=json.dumps({"tool_name": tool_, "tool_input": inp_}), capture_output=True, text=True).returncode
         if rc_ != want_:
             hmiss.append((want_, rc_, tool_, inp_))
-    check("보호 훅 우회 막기: NFD 한글·대소문자·윈도 경로·셸 기호(; & < > *)·Grep glob·스크립트 -o/--out 차단(15), 비슷한 이름·읽기·다른 폴더 결과는 통과(7)",
+    check("보호 훅 우회 막기: NFD 한글·대소문자·윈도 경로·셸 기호(; & < > *)·Grep glob·스크립트 -o/--out(-o원본 붙여쓰기 포함) 차단(17), 비슷한 이름·읽기·다른 폴더 결과는 통과(8)",
           not hmiss, str(hmiss))
 
     # 모든 스크립트 --help: argparse 도움말의 '%' 같은 서식 오류로 죽지 않는지 (하위 명령 포함)
