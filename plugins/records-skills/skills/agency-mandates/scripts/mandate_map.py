@@ -333,7 +333,7 @@ def load_registry(d):
         for nm in {f"{g} {n}" for g in (r["지자체"], short) for n in (r["기관"], r.get("약칭") or r["기관"])}:
             put(nm, "지자체 소속기관", f"행정기구 설치 조례 · {r['구분']}", r["지자체"], f"지자체 소속기관({r['구분']})")
     for r in rd("local_governments.csv"):
-        put(r["기관"], r["계층"], f"자치법규 지자체 · {r['종류']}", r["상위 광역"], "지방자치단체")
+        put(r["기관"], r["계층"], f"자치법규 지자체 · {r['종류']}", r["상위 광역"], r["계층"] if r["계층"] == "지방자치단체조합" else "지방자치단체")
     for r in rd("aliases.csv"):  # 옛 이름·누리집 이름 → 정식 이름의 명부 정보
         info = reg.get(REG_KEY(r["정식 이름"]))
         if isinstance(info, dict) and REG_KEY(r["별칭"]) not in reg:

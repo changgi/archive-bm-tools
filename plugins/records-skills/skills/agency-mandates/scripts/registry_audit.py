@@ -71,15 +71,17 @@ def main():
                   if r["기관"].startswith(pre) and (r["지자체"], r["구분"], r["기관"][len(pre):]) in own})
     # 행이 없는 것은 '사업소가 없다'가 아니라 '확인 못 했다'
     with_biz = {r["지자체"] for r in ls if r["구분"] == "사업소"}
-    no_biz = sorted({r["지자체"] for r in ls if " " in r["지자체"] and r["지자체"][-1] in "시군"} - with_biz)
-    why = {r["지자체"]: r["사업소 확인 결과"] for r in load(d, "local_office_checks.csv")}  # 조문까지 읽고도 이름을 못 얻은 까닭
+    no_biz = sorted({r["지자체"] for r in ls if " " in r["지자체"] and r["지자체"][-1] in "시군구"} - with_biz)
+    why = {r["지자체"]: r["사업소 확인 결과"] for r in load(d, "local_office_checks.csv")}  # 규정이 없음을 확인했거나 이름을 못 얻은 까닭
     arc = load(d, "local_archives.csv")
     L += ["## 3-1. 법률이 정한 필수 기관·이름 점검", "",
           f"- 보건소(지역보건법 제10조 — 시ㆍ군ㆍ구에 1개소) 없는 시ㆍ군ㆍ구 {len(no_h)}: " + (" · ".join(no_h) or "없음"),
           f"- 조례 문장 조각이 섞인 기관 이름 {len(frag)}: " + (" · ".join(frag) or "없음"),
           f"- 정식 이름과 줄인 이름으로 겹친 기관 {len(dup)}: " + (" · ".join(dup) or "없음"),
           f"- 교육지원청 {edu}(전국 176)",
-          f"- 사업소 행이 없는 시ㆍ군 {len(no_biz)} — 사업소가 없다는 뜻이 아니다. 아직 조례 조문을 대조하지 못했거나 이름이 별표ㆍ규칙에만 있다: " + (" · ".join(g + (f"({why[g]})" if g in why else "") for g in no_biz) or "없음"),
+          f"- 사업소 행이 없는 시ㆍ군ㆍ구 {len(no_biz)} — 조례 전문에 규정이 없음 {sum(1 for g in no_biz if '전문 대조' in why.get(g, ''))} · 조례 본문 검색에 「사업소」가 없음 {sum(1 for g in no_biz if '본문 검색' in why.get(g, ''))}(목록은 local_office_checks.csv)",
+          "- 그 밖에 사업소는 있으나 이름을 확인하지 못했거나 대조하지 않은 곳(사업소가 없다는 뜻이 아니다): "
+          + (" · ".join(g + f"({why.get(g, '조례 조문 미대조')})" for g in no_biz if not re.search("전문 대조|본문 검색", why.get(g, ""))) or "없음"),
           "- 지방 영구기록물관리기관(공공기록물법 제11조): 운영 " + (" · ".join(r["기관"] for r in arc if r["상태"] == "운영") or "없음")
           + f" / 시ㆍ도 가운데 운영을 확인하지 못한 곳 {sum(1 for r in arc if '제1항' in r['구분(공공기록물법 제11조)'] and r['상태'] != '운영')}", ""]
     cnt = collections.Counter()
