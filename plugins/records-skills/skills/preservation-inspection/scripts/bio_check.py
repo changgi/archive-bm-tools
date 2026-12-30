@@ -132,6 +132,18 @@ def open_in(path):
     raise SystemExit(2)
 
 
+def date_of(v):
+    """날짜 칸: 2026-12-01·2026. 12. 1.·20261201·2026년 12월 1일(뒤에 시각이 와도 됨). 일이 없거나(2026-12·202612)
+    없는 날짜(2. 30.)는 None. 공백을 지우고 앞 10자만 자르면 '2026-12-1 9:30' 이 12월 19일이 된다."""
+    s = str(v or "")
+    m = (re.search(r"(?<!\d)(\d{4})(?:\s*[-./년]\s*|\s+)(\d{1,2})(?:\s*[-./월]\s*|\s+)(\d{1,2})(?!\d)", s)
+         or re.search(r"(?<!\d)(\d{4})(\d{2})(\d{2})(?=\d{6}(?!\d)|\D|$)", s))
+    try:
+        return dt.date(int(m[1]), int(m[2]), int(m[3])) if m else None
+    except ValueError:
+        return None
+
+
 def num(s):
     m = re.search(r"[\d,]+(\.\d+)?", str(s or ""))
     return float(m[0].replace(",", "")) if m else None
@@ -193,11 +205,7 @@ def main() -> int:
             if prev and prev > 0 and f >= prev * 3 and f <= FUNGI:
                 out.append((f"부유곰팡이 {prev:g} → {f:g}(3배 이상 증가)", "기준 이하이나 추세 확인 — 습도·누수 점검"))
             last[key] = f
-        d = None
-        try:
-            d = dt.date.fromisoformat(day[:10].replace(".", "-")) if day else None
-        except ValueError:
-            pass
+        d = date_of(day)
         if d and (today - d).days > 365:
             out.append(("측정 1년 지남", "연 1회 이상 측정(같은 연구 제안) — 다시 측정"))
         hits += bool(out)

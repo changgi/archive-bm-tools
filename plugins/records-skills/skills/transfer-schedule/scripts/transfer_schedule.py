@@ -139,13 +139,15 @@ def year(v):
 
 
 def date(v):
-    s = re.sub(r"\s", "", str(v or ""))[:10].rstrip(".")
-    for f in ("%Y-%m-%d", "%Y%m%d", "%Y.%m.%d", "%Y/%m/%d"):
-        try:
-            return dt.datetime.strptime(s, f).date()
-        except ValueError:
-            pass
-    return None
+    """날짜 칸: 2026-12-01·2026. 12. 1.·20261201·2026년 12월 1일(뒤에 시각이 와도 됨). 일이 없거나(2026-12·202612)
+    없는 날짜(2. 30.)는 None. 공백을 지우고 앞 10자만 자르면 '2026-12-1 9:30' 이 12월 19일이 된다."""
+    s = str(v or "")
+    m = (re.search(r"(?<!\d)(\d{4})(?:\s*[-./년]\s*|\s+)(\d{1,2})(?:\s*[-./월]\s*|\s+)(\d{1,2})(?!\d)", s)
+         or re.search(r"(?<!\d)(\d{4})(\d{2})(\d{2})(?=\d{6}(?!\d)|\D|$)", s))
+    try:
+        return dt.date(int(m[1]), int(m[2]), int(m[3])) if m else None
+    except ValueError:
+        return None
 
 
 def is_yes(v):
@@ -174,6 +176,9 @@ def main() -> int:
     today = dt.date.fromisoformat(a.today) if a.today else dt.date.today()
     yr = a.year or today.year
     rule = a.rule if a.rule != "auto" else ("2027" if today >= TODAY_RULE_SWITCH else "current")
+    if a.rule == "auto" and rule == "current" and yr >= TODAY_RULE_SWITCH.year:
+        print(f"알림: 기준 연도는 {yr}년인데 판정일({today})이 2027. 1. 1. 전이라 현행 규정으로 계산합니다. "
+              "내년 계획이면 --rule 2027 또는 --today 2027-01-01 을 주세요.", file=sys.stderr)
 
     import openpyxl
     ws0 = openpyxl.load_workbook(a.listing, read_only=True, data_only=True).worksheets[0]
@@ -225,6 +230,8 @@ def main() -> int:
         if legacy16:
             due, limit = cur_due, cur_max
             notes.append(f"2027. 1. 1. 당시 2년 범위 보관 중인 비전자 — 종전 규정({cur_due.isoformat()}까지, 부칙 제16조①)")
+            if base == TODAY_RULE_SWITCH:  # 종료연도 2026: 기산일이 곧 시행일
+                notes.append("기산일이 시행일(2027. 1. 1.)과 같은 경계 사례 — 종전 규정 적용 여부를 소관 영구기록물관리기관에 확인")
         if rule == "2027" and (is_yes(x.get("연장")) or x.get("희망")):
             notes.append("2027. 1. 1. 전에 종전 제32조③으로 연장받았다면 종전 규정(10년 범위) 적용(부칙 제16조②)")
         moved = date(x.get("기록관이관"))

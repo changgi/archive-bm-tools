@@ -227,13 +227,32 @@ def rank(code, special):
     return best[1], note + (f" (빈 값: {miss})" if miss else "")
 
 
-def parse_time(s):
-    for f in ("%Y-%m-%d %H:%M", "%Y-%m-%d", "%Y.%m.%d %H:%M", "%Y%m%d%H%M"):
-        try:
-            return dt.datetime.strptime(s.strip(), f)
-        except ValueError:
-            pass
-    return None
+def parse_time(v):
+    """발견·현재 시각: 2026-12-01 15:20·2026. 12. 1. 오후 3:20·202612011520·20261201·2026년 12월 1일 15시 20분.
+    응급조치 기한(24·48시간)이 여기서 나오므로 '20261201' 을 1월 2일로 읽지 않는다. 못 읽으면 None."""
+    if isinstance(v, dt.datetime):
+        return v
+    s = re.sub(r"\s+", " ", str(v or "").replace("T", " ")).strip()
+    m = (re.match(r"(\d{4})(?: ?[-./년] ?)(\d{1,2})(?: ?[-./월] ?)(\d{1,2})(?!\d)[.일]?", s)
+         or re.match(r"(\d{4})(\d{2})(\d{2})(?=\d{4}$|\d{6}$|\D|$)", s))
+    if not m:
+        return None
+    rest = s[m.end():].strip()
+    h = mi = sec = 0
+    if rest:
+        t = re.fullmatch(r"(오전|오후|AM|PM)? ?(?:(\d{1,2})(?: ?[:시] ?(\d{1,2}))?(?: ?[:분] ?(\d{1,2})(?:\.\d+)?)? ?[시분초]?|(\d{2})(\d{2})(\d{2})?) ?(AM|PM)?", rest, re.I)
+        if not t:
+            return None
+        h, mi, sec = (int(x or 0) for x in (t[2] or t[5], t[3] or t[6], t[4] or t[7]))
+        ap = (t[1] or t[8] or "").upper()
+        if ap in ("오후", "PM") and h < 12:
+            h += 12
+        elif ap in ("오전", "AM") and h == 12:
+            h = 0
+    try:
+        return dt.datetime(int(m[1]), int(m[2]), int(m[3]), h, mi, sec)
+    except ValueError:
+        return None
 
 
 def main() -> int:
@@ -279,6 +298,10 @@ def main() -> int:
         wb.save(a.out)
         print(f"구조 우선순위 {len(out)}점 → {a.out}")
         return 0
+    for opt, val in (("--found", a.found), ("--now", a.now)):
+        if val and not parse_time(val):
+            print(f"입력 오류: {opt} '{val}' 을 시각으로 읽지 못했습니다. 예: '2026-12-01 15:20'", file=sys.stderr)
+            return 2
     found = parse_time(a.found) if a.found else None
     now = parse_time(a.now) if a.now else dt.datetime.now()
     ws = wb.active

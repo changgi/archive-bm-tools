@@ -163,22 +163,31 @@ def num(v):
 
 
 def when(v):
+    """측정 시각: 2026-12-01 15:20(:30)·2026. 12. 1. 오후 3:20(한국어 엑셀 표시)·2026-12-01 3:20 PM·20261201 1520·
+    20261201152030·2026년 12월 1일 15시 20분·시각 없는 날짜. 못 읽으면 None(행을 세어 알림)."""
     if isinstance(v, dt.datetime):
         return v
-    s = str(v or "").strip().replace("T", " ").replace("/", "-").replace(".", "-")
-    s = re.sub(r"\s+", " ", s).rstrip("-")
-    for f in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%d %p %I:%M:%S", "%Y-%m-%d %H", "%Y%m%d%H%M%S", "%Y%m%d %H%M", "%Y-%m-%d"):
-        try:
-            return dt.datetime.strptime(s, f)
-        except ValueError:
-            pass
-    s2 = s.replace("오전", "AM").replace("오후", "PM")
-    for f in ("%Y-%m-%d %p %I:%M:%S", "%Y-%m-%d %p %I:%M"):
-        try:
-            return dt.datetime.strptime(s2, f)
-        except ValueError:
-            pass
-    return None
+    s = re.sub(r"\s+", " ", str(v or "").replace("T", " ")).strip()
+    m = (re.match(r"(\d{4})(?: ?[-./년] ?)(\d{1,2})(?: ?[-./월] ?)(\d{1,2})(?!\d)[.일]?", s)
+         or re.match(r"(\d{4})(\d{2})(\d{2})(?=\d{4}$|\d{6}$|\D|$)", s))
+    if not m:
+        return None
+    rest = s[m.end():].strip()
+    h = mi = sec = 0
+    if rest:
+        t = re.fullmatch(r"(오전|오후|AM|PM)? ?(?:(\d{1,2})(?: ?[:시] ?(\d{1,2}))?(?: ?[:분] ?(\d{1,2})(?:\.\d+)?)? ?[시분초]?|(\d{2})(\d{2})(\d{2})?) ?(AM|PM)?", rest, re.I)
+        if not t:
+            return None
+        h, mi, sec = (int(x or 0) for x in (t[2] or t[5], t[3] or t[6], t[4] or t[7]))
+        ap = (t[1] or t[8] or "").upper()
+        if ap in ("오후", "PM") and h < 12:
+            h += 12
+        elif ap in ("오전", "AM") and h == 12:
+            h = 0
+    try:
+        return dt.datetime(int(m[1]), int(m[2]), int(m[3]), h, mi, sec)
+    except ValueError:
+        return None
 
 
 def read_table(path):
