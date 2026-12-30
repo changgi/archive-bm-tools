@@ -27,6 +27,21 @@ KIND = {"영화35": ((4096, 2160), 20.0), "영화16": ((2048, 1080), 10.0), "비
 EXTS = {".mkv", ".mp4", ".mov", ".avi", ".mxf", ".mpg", ".mpeg", ".ts", ".flac", ".aac", ".m4a", ".wav", ".mp3", ".dpx"}
 
 
+def refuse_overwrite(a, out_attr="out"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
+
+
 def probe(path):
     r = subprocess.run(["ffprobe", "-v", "error", "-print_format", "json", "-show_format", "-show_streams", path], capture_output=True, text=True)
     if r.returncode:
@@ -137,6 +152,7 @@ def main() -> int:
     ap.add_argument("--min-sec", type=float, default=2.0, help="--content에서 이 초 이상 이어질 때만 표시(기본 2초)")
     ap.add_argument("-o", "--out", default="산출/시청각디지털화.csv")
     a = ap.parse_args()
+    refuse_overwrite(a)
     if not shutil.which("ffprobe"):
         print("ffprobe가 없습니다. FFmpeg를 설치한 뒤 다시 실행하세요(담당자 허락 후).", file=sys.stderr)
         return 2

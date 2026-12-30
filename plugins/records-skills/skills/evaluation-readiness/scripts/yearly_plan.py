@@ -12,6 +12,7 @@
 import argparse
 import datetime as dt
 import os
+import re
 import sys
 import uuid
 
@@ -56,9 +57,80 @@ LEVEL = {
 }
 
 
+def keep_text_cells(own_formulas=False):
+    """openpyxl 은 '='로 시작하는 글자를 수식으로 저장한다. 기록물 제목 '=1+1 계산서'는 #NAME? 으로 깨지고,
+    '=HYPERLINK(...)' 는 결과 파일을 연 사람이 누르는 링크가 된다(수식 주입). 저장 직전에 수식 칸을 글자로 되돌린다.
+    own_formulas=True 인 스크립트는 자기가 만든 계산식(IF·AND·SUM·ROUND·ROUNDDOWN·ISNUMBER 와 칸 주소·사칙연산,
+    따옴표 안 글자)만 수식으로 남긴다."""
+    try:
+        import openpyxl
+    except ImportError:
+        return
+    if getattr(openpyxl.Workbook.save, "_text_cells", False):
+        return
+    ok_fn = {"IF", "AND", "SUM", "ROUND", "ROUNDDOWN", "ISNUMBER"}
+
+    def ours(v):
+        bare = re.sub(r'"[^"]*"', '""', v[1:])
+        return (own_formulas and re.fullmatch(r"[A-Z0-9:+\-*/(),.<>=\s\"$%]*", bare) is not None
+                and set(re.findall(r"([A-Z]+)\(", bare)) <= ok_fn)
+    from openpyxl.reader.excel import ExcelReader
+    read = ExcelReader.read
+
+    def _read(self, *args, **kw):  # 불러온 통합문서에 원래 있던 수식은 그대로 둔다(사용자 서식의 합계 등)
+        out = read(self, *args, **kw)
+        if not getattr(self, "read_only", False):
+            self.wb._own_formulas = {(ws.title, c.coordinate, c.value) for ws in self.wb.worksheets
+                                     for c in list(getattr(ws, "_cells", {}).values()) if c.data_type == "f"}
+        return out
+    ExcelReader.read = _read
+    save = openpyxl.Workbook.save
+
+    def _save(self, *args, **kw):
+        kept = getattr(self, "_own_formulas", set())
+        for ws in self.worksheets:  # 실제로 있는 칸만 본다 — iter_rows 는 서식이 끝 행까지 뻗은 시트에서 100만 행을 훑는다
+            for c in list(getattr(ws, "_cells", {}).values()):
+                if (c.data_type == "f" and isinstance(c.value, str) and not ours(c.value)
+                        and (ws.title, c.coordinate, c.value) not in kept):
+                    c.data_type = "s"
+        return save(self, *args, **kw)
+    _save._text_cells = True
+    openpyxl.Workbook.save = _save
+
+
+def refuse_overwrite(a, out_attr="out"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
+
+
+def ics_fold(line):
+    """RFC 5545 3.1: 한 줄은 75옥텟을 넘지 않게 접는다(이어지는 줄은 공백 하나로 시작).
+    UTF-8 글자 중간에서 자르지 않는다 — 한글 한 글자는 3옥텟."""
+    out, cur, n = [], "", 0
+    for ch in line:
+        k = len(ch.encode("utf-8"))
+        if n + k > (75 if not out else 74):
+            out.append(cur)
+            cur, n = "", 0
+        cur += ch
+        n += k
+    out.append(cur)
+    return "\r\n ".join(out)
+
+
 def ics_event(d, title, desc):
     stamp = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    esc = lambda s: s.replace("\\", "\\\\").replace(",", "\\,").replace(";", "\;").replace("\n", "\\n")
+    esc = lambda s: s.replace("\\", "\\\\").replace(",", "\\,").replace(";", "\\;").replace("\n", "\\n")
     return ["BEGIN:VEVENT", f"UID:{uuid.uuid5(uuid.NAMESPACE_URL, d.isoformat() + title)}@records-skills", f"DTSTAMP:{stamp}",
             f"DTSTART;VALUE=DATE:{d:%Y%m%d}", f"DTEND;VALUE=DATE:{d + dt.timedelta(days=1):%Y%m%d}", f"SUMMARY:{esc(title)}", f"DESCRIPTION:{esc(desc)}", "END:VEVENT"]
 
@@ -71,6 +143,8 @@ def main() -> int:
     ap.add_argument("--ics", help="캘린더 파일(.ics) 경로 — 매월 1일 할 일과 기한을 종일 일정으로")
     ap.add_argument("-o", "--out", default="")
     a = ap.parse_args()
+    refuse_overwrite(a)
+    keep_text_cells()
     out = a.out or f"산출/연간업무계획_{a.year}.xlsx"
     import openpyxl
     from openpyxl.styles import Alignment, Font, PatternFill
@@ -128,7 +202,7 @@ def main() -> int:
         lines.append("END:VCALENDAR")
         os.makedirs(os.path.dirname(a.ics) or ".", exist_ok=True)
         with open(a.ics, "w", encoding="utf-8", newline="") as f:
-            f.write("\r\n".join(lines) + "\r\n")
+            f.write("\r\n".join(ics_fold(x) for x in lines) + "\r\n")
     print(f"{a.year}년 일정 {len(events)}건" + (f" · 캘린더 {a.ics}" if a.ics else "") + f" → {out}")
     return 0
 

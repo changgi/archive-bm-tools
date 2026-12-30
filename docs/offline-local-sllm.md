@@ -84,7 +84,7 @@ python3 plugins/records-skills/skills/privacy-candidates/scripts/*.py 목록.xls
 
 ```bash
 python3 tools/benchmark_records.py      # 판정 정밀도·재현율·처리 시간 재측정
-python3 plugins/records-skills/tests/run_tests.py   # 스킬 회귀 178검사
+python3 plugins/records-skills/tests/run_tests.py   # 스킬 회귀 191검사
 ```
 
 숫자는 매번 새로 계산됩니다. 문서에 적힌 값과 다르면 문서를 고치십시오.

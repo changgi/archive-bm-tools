@@ -30,6 +30,21 @@ RECOVER = {"S001": "X", "B002": "O", "B003": "X", "B007": "△", "B015": "O", "B
            "E005": "X", "E006": "X", "E007": "O"}
 
 
+def refuse_overwrite(a, out_attr="out"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
+
+
 def as_text(b):
     if b[:2] in (b"\xff\xfe", b"\xfe\xff"):
         return b.decode("utf-16", "replace")
@@ -109,6 +124,7 @@ def main() -> int:
     ap.add_argument("folder")
     ap.add_argument("-o", "--out", default="산출/손상파일_분류.csv")
     a = ap.parse_args()
+    refuse_overwrite(a)
     files = [a.folder] if os.path.isfile(a.folder) else [os.path.join(d, f) for d, _, fs in os.walk(a.folder) for f in sorted(fs)]
     rows, counts = [], {}
     for p in files:

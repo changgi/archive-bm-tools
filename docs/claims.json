@@ -88,16 +88,16 @@
     {
       "id": "B05",
       "group": "회귀",
-      "claim": "스킬 회귀 시험 177/178 통과(건너뜀 1은 통과로 치지 않음)",
+      "claim": "스킬 회귀 시험 190/191 통과(건너뜀 1은 통과로 치지 않음)",
       "level": "L2",
       "origin": "measured",
       "effect": "read",
       "evidence": "https://github.com/changgi/archive-bm-tools/blob/main/docs/benchmarks/records_benchmark.md",
       "measured": {
-        "value": 177,
+        "value": 190,
         "unit": "검사",
-        "method": "전체 시험 178 · 건너뜀 1 = LibreOffice 없음",
-        "date": "2026-12-14"
+        "method": "전체 시험 191 · 건너뜀 1 = LibreOffice 없음",
+        "date": "2026-12-30"
       },
       "tcm": [
         "T1"

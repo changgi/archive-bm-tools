@@ -25,6 +25,7 @@
 import argparse
 import csv
 import datetime as dt
+import io
 import os
 import re
 import sys
@@ -36,6 +37,111 @@ PII = [(re.compile(r"[가-힣]○{1,2}|[가-힣]{1}[*＊]{1,2}"), "가린 이름
        (re.compile(r"\d{6}-?[1-4]\d{6}"), "주민등록번호 형태"), (re.compile(r"01[016789]-?\d{3,4}-?\d{4}"), "휴대전화")]
 TYPES = [("회의록", r"회의록|협의회|위원회 회의"), ("시청각기록물", r"졸업앨범|사진|동영상|영상|녹음"), ("행정박물", r"관인|상패|상장|기념품|교기|교패"),
          ("간행물", r"년사|교지|규정집|문집")]
+
+
+OLD_SHEETS = {".xls": "옛 엑셀(.xls)", ".xlsb": "엑셀 바이너리(.xlsb)", ".cell": "한셀(.cell)", ".ods": "ODS(.ods)"}
+
+
+def refuse_old_sheet(a):
+    """표 입력을 열기 전에 확인한다 — openpyxl 은 .xlsx(zip)만 읽는다. 아니면 입력 오류(2)로 까닭을 알린다.
+    · .xls·.cell·.xlsb·.ods 확장자
+    · 이름은 .xlsx 인데 zip 이 아님: 암호 건 엑셀(OLE 머리 D0CF11E0) 또는 문서보안(DRM)으로 잠긴 파일
+    · 표를 .xlsx 로만 받는 스크립트에 .csv 등을 준 경우(openpyxl InvalidFileException)"""
+    say = lambda x, why: (print(f"입력 오류: {x} — {why} "
+                                "엑셀·한셀에서 '다른 이름으로 저장 → Excel 통합 문서(.xlsx)'로 저장해 그 파일을 주세요.", file=sys.stderr),
+                          sys.exit(2))
+    for k, v in vars(a).items():
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if not (isinstance(x, str) and os.path.isfile(x)):
+                continue
+            ext = os.path.splitext(x)[1].lower()
+            if ext in OLD_SHEETS:
+                say(x, f"{OLD_SHEETS[ext]} 파일은 읽지 못합니다.")
+            if ext in (".xlsx", ".xlsm"):
+                with open(x, "rb") as f:
+                    head = f.read(8)
+                if head[:4] != b"PK\x03\x04" and head:
+                    say(x, "암호가 걸린 엑셀(또는 이름만 바꾼 옛 .xls)이라 열 수 없습니다. 암호를 풀고"
+                        if head.startswith(b"\xd0\xcf\x11\xe0") else
+                        "문서보안(DRM)으로 잠겼거나 .xlsx 가 아닌 파일이라 열 수 없습니다. DRM 을 해제하고")
+    hook = sys.excepthook
+
+    def _sheet_hook(t, e, tb):
+        if t.__name__ == "InvalidFileException":  # openpyxl: 지원하지 않는 형식(.csv 등)
+            print(f"입력 오류: 이 스크립트는 표를 .xlsx 로만 받습니다 — {e}", file=sys.stderr)
+            sys.exit(2)
+        hook(t, e, tb)
+    sys.excepthook = _sheet_hook
+
+
+def keep_text_cells(own_formulas=False):
+    """openpyxl 은 '='로 시작하는 글자를 수식으로 저장한다. 기록물 제목 '=1+1 계산서'는 #NAME? 으로 깨지고,
+    '=HYPERLINK(...)' 는 결과 파일을 연 사람이 누르는 링크가 된다(수식 주입). 저장 직전에 수식 칸을 글자로 되돌린다.
+    own_formulas=True 인 스크립트는 자기가 만든 계산식(IF·AND·SUM·ROUND·ROUNDDOWN·ISNUMBER 와 칸 주소·사칙연산,
+    따옴표 안 글자)만 수식으로 남긴다."""
+    try:
+        import openpyxl
+    except ImportError:
+        return
+    if getattr(openpyxl.Workbook.save, "_text_cells", False):
+        return
+    ok_fn = {"IF", "AND", "SUM", "ROUND", "ROUNDDOWN", "ISNUMBER"}
+
+    def ours(v):
+        bare = re.sub(r'"[^"]*"', '""', v[1:])
+        return (own_formulas and re.fullmatch(r"[A-Z0-9:+\-*/(),.<>=\s\"$%]*", bare) is not None
+                and set(re.findall(r"([A-Z]+)\(", bare)) <= ok_fn)
+    from openpyxl.reader.excel import ExcelReader
+    read = ExcelReader.read
+
+    def _read(self, *args, **kw):  # 불러온 통합문서에 원래 있던 수식은 그대로 둔다(사용자 서식의 합계 등)
+        out = read(self, *args, **kw)
+        if not getattr(self, "read_only", False):
+            self.wb._own_formulas = {(ws.title, c.coordinate, c.value) for ws in self.wb.worksheets
+                                     for c in list(getattr(ws, "_cells", {}).values()) if c.data_type == "f"}
+        return out
+    ExcelReader.read = _read
+    save = openpyxl.Workbook.save
+
+    def _save(self, *args, **kw):
+        kept = getattr(self, "_own_formulas", set())
+        for ws in self.worksheets:  # 실제로 있는 칸만 본다 — iter_rows 는 서식이 끝 행까지 뻗은 시트에서 100만 행을 훑는다
+            for c in list(getattr(ws, "_cells", {}).values()):
+                if (c.data_type == "f" and isinstance(c.value, str) and not ours(c.value)
+                        and (ws.title, c.coordinate, c.value) not in kept):
+                    c.data_type = "s"
+        return save(self, *args, **kw)
+    _save._text_cells = True
+    openpyxl.Workbook.save = _save
+
+
+def refuse_overwrite(a, out_attr="out"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
+
+
+def open_in(path):
+    """사용자가 준 글 파일(CSV·목록)을 연다. UTF-8(BOM 포함)로 안 읽히면 CP949로 읽는다 —
+    한국어 엑셀의 'CSV(쉼표로 분리)' 저장은 CP949다. 둘 다 아니면 입력 오류(2)로 멈춘다."""
+    with open(path, "rb") as f:
+        b = f.read()
+    for enc in ("utf-8-sig", "cp949"):
+        try:
+            return io.StringIO(b.decode(enc), newline="")
+        except UnicodeDecodeError:
+            pass
+    print(f"입력 오류: {path} — UTF-8도 CP949도 아닌 글자 인코딩입니다. 엑셀에서 'CSV UTF-8(쉼표로 분리)'로 다시 저장하세요.", file=sys.stderr)
+    raise SystemExit(2)
 
 
 def d(v):
@@ -53,9 +159,12 @@ def load(path):
         import openpyxl
         rows = [["" if v is None else str(v).strip() for v in r] for r in openpyxl.load_workbook(path, read_only=True, data_only=True).worksheets[0].iter_rows(values_only=True)]
     else:
-        rows = [[c.strip() for c in r] for r in csv.reader(open(path, encoding="utf-8-sig"))]
+        rows = [[c.strip() for c in r] for r in csv.reader(open_in(path))]
     names = {n for v in ALIAS.values() for n in v}
     hi = next((i for i, r in enumerate(rows[:10]) if sum(c in names for c in r) >= 2), 0)
+    if not any(str(c or "").strip() for r in rows for c in r):
+        print(f"입력 오류: {path} — 내용이 없습니다(빈 파일이거나 빈 시트).", file=sys.stderr)
+        raise SystemExit(2)
     head = rows[hi]
     idx = {k: head.index(n) for k, al in ALIAS.items() for n in al if n in head}
     return [(n, {k: (r[i] if i < len(r) else "") for k, i in idx.items()}) for n, r in enumerate(rows[hi + 1:], hi + 2) if any(r)], idx
@@ -74,6 +183,9 @@ def main() -> int:
     ap.add_argument("--per-box", type=int, default=10, help="이송 상자 하나에 넣을 철 수")
     ap.add_argument("-o", "--out", default="산출/학교기록물_점검.xlsx")
     a = ap.parse_args()
+    refuse_overwrite(a)
+    keep_text_cells()
+    refuse_old_sheet(a)
     today = dt.date.fromisoformat(a.today) if a.today else dt.date.today()
     items, idx = load(a.listing)
     if not items or "건명" not in idx:

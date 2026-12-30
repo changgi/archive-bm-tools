@@ -1744,14 +1744,22 @@ def main():
     h3, oh3 = run([S("production-status-report", "scripts", "production_status.py"), f"{t}/산출/열맞춤.xlsx", "--year", "2025", "-o", f"{t}/산출/열맞춤_현황.xlsx"])
     orig = _ox.load_workbook(f"{t}/기관내보내기.xlsx").active["B2"].value
     h4, oh4 = run([S("records-qa-gate", "scripts", "header_check.py"), f"{t}/비밀/목록.xlsx"])
+    # 한국어 엑셀 'CSV(쉼표로 분리)' = CP949 CSV 도 --fix 사본이 같은 머리글이 되고 UTF-8(BOM)으로 적힌다
+    with open(f"{t}/기관내보내기_cp949.csv", "w", encoding="cp949", newline="") as fh:
+        csv.writer(fh).writerows([["2025년 등록정보 내려받기"],
+            ["생산부서 (처리과)명 ", "생산 년도", "단위과제명", "보존 기간*", "기록물 형태", "기록물유형", "공개구분", "생산등록번호", "기록물건 제목(필수)", "쪽수", "실물쪽수", "비밀구분"],
+            ["행정과", "2025", "기획", "10년", "전자", "일반문서", "공개", "행정과-1", "가상 비공개 제목 XYZ", "3", "", ""]])
+    h6, oh6 = run([S("records-qa-gate", "scripts", "header_check.py"), f"{t}/기관내보내기_cp949.csv", "--script", "production_status", "--fix", "-o", f"{t}/산출/열맞춤_cp949.csv"])
+    cf = list(csv.reader(open(f"{t}/산출/열맞춤_cp949.csv", encoding="utf-8-sig"))) if os.path.exists(f"{t}/산출/열맞춤_cp949.csv") else []
     ind2 = f"{t}/통보입력2"
     os.makedirs(ind2)
     shutil.copyfile(f"{t}/기관내보내기.xlsx", f"{ind2}/등록정보.xlsx")
     h5, oh5 = run([S("production-status-report", "scripts", "run_all.py"), ind2, "--year", "2025", "--fix-headers", "-o", f"{t}/산출/통보준비2"])
     md2 = open(f"{t}/산출/통보준비2/통보전_확인.md", encoding="utf-8").read()
-    check("열 맞춤: 머리글만 읽음·'비슷함' 4개·--map·--fix 사본으로 집계 통과·원본 그대로·비밀 폴더 거부·run_all --fix-headers",
+    check("열 맞춤: 머리글만 읽음·'비슷함' 4개·--map·--fix 사본으로 집계 통과·원본 그대로·비밀 폴더 거부·run_all --fix-headers·CP949 CSV --fix",
           h1 == 0 and "비슷함: '생산 년도' → '생산연도'" in oh1 and "XYZ" not in oh1 + oh2 and "2행" in oh1 and h2 == 0 and "머리글 5개" in oh2
           and h3 == 0 and "고칠 것 0" in oh3 and orig == "생산 년도" and h4 == 2
+          and h6 == 0 and "머리글 4개" in oh6 and len(cf) == 3 and cf[1][1] == "생산연도" and cf[1][3] == "보존기간" and cf[2][8] == "가상 비공개 제목 XYZ" and "Traceback" not in oh6
           and os.path.exists(f"{t}/산출/통보준비2/열맞춤_등록정보.xlsx") and "고친 사본" in md2 and "XYZ" not in md2, oh1 + oh2 + oh3 + oh4 + md2[:800])
 
     # 별지 제7호서식 작업지(정수점검서·상태검사서 가~마)와 결과 반영
@@ -2561,6 +2569,221 @@ def main():
     check("광디스크 오류율: DVD 초기 100·정기 140/280(ISO 29121), 3년 주기 지남, BD R-SER, CD BLER 220, 수정불가 즉시, 중국 기준 초기 80",
           cdk == 1 and dk["D1"][6] == 2 and dk["D2"][6] == 1 and "지남" in str(dk["D2"][9]) and dk["D3"][6] == 3 and dk["B1"][6] == 2
           and dk["C1"][6] == 3 and dk["D4"][6] == 3 and dkc["D1"][6] == 2 and dkc["D2"][6] == 1, odk + str(dk))
+
+    # 한국어 엑셀 'CSV(쉼표로 분리)' = CP949: UTF-8과 같은 판정이 나와야 한다
+    enc_rows = [["관리번호", "제목", "단위과제코드", "보존기간", "종료년도"], ["E1", "예산서", "A001", "5년", "2020"], ["E2", "기타", "Z999", "7년", "2022"]]
+    for enc_ in ("utf-8-sig", "cp949"):
+        with open(f"{t}/인코딩_{enc_}.csv", "w", encoding=enc_, newline="") as fh:
+            csv.writer(fh).writerows(enc_rows)
+    enc_res = {}
+    for enc_ in ("utf-8-sig", "cp949"):
+        ce_, oe_ = run([S("retention-review", "scripts", "check_retention.py"), f"{t}/인코딩_{enc_}.csv", "--criteria", crit, "--year", "2026",
+                        "-o", f"{t}/산출/enc_{enc_}.xlsx"])
+        enc_res[enc_] = (ce_, sorted((r[0], r[5]) for r in openpyxl.load_workbook(f"{t}/산출/enc_{enc_}.xlsx")["보존기간 점검"].iter_rows(min_row=2, values_only=True)) if ce_ == 0 else oe_)
+    with open(f"{t}/민원_cp949.txt", "w", encoding="cp949") as fh:
+        fh.write("입금 계좌 국민은행 123456-01-234567\n법인번호: 110111-2345678\n사건 2023가단12345\n")
+    cpe, ope = run([S("pii-redact", "scripts", "pii_scan.py"), f"{t}/민원_cp949.txt", "-o", f"{t}/산출/pii_cp949.csv"])
+    kcp = {r[2] for r in list(csv.reader(open(f"{t}/산출/pii_cp949.csv", encoding="utf-8-sig")))[1:]} if cpe in (0, 1) else set()
+    with open(f"{t}/깨진.csv", "wb") as fh:
+        fh.write(b"\xff\xfe\x00\xd8broken")
+    cbad, obad = run([S("retention-review", "scripts", "check_retention.py"), f"{t}/깨진.csv", "--criteria", crit, "-o", f"{t}/산출/bad.xlsx"])
+    check("입력 인코딩: CP949 CSV도 UTF-8과 같은 판정, CP949 글의 문맥형 개인정보(계좌·법인·사건) 탐지, 둘 다 아니면 입력 오류(2)",
+          enc_res["utf-8-sig"][0] == 0 and enc_res["utf-8-sig"] == enc_res["cp949"] and ("E2", "허용 값 아님") in enc_res["cp949"][1]
+          and {"계좌번호(문맥)", "법인등록번호(문맥)", "사건번호"} <= kcp and cbad == 2 and "Traceback" not in obad and "CSV UTF-8" in obad,
+          f"{enc_res} {kcp} {cbad} {obad[-200:]}")
+
+    # 빈 입력: 추적 오류 대신 입력 오류(2)
+    open(f"{t}/빈목록.csv", "w").close()
+    empties = {}
+    for args_ in ([S("retention-review", "scripts", "check_retention.py"), f"{t}/빈목록.csv", "--criteria", crit],
+                  [S("records-schedule-check", "scripts", "schedule_check.py"), f"{t}/빈목록.csv"],
+                  [S("access-request", "scripts", "foi_deadlines.py"), f"{t}/빈목록.csv"],
+                  [S("agency-closure", "scripts", "merge_schedule.py"), f"{t}/빈목록.csv", f"{t}/빈목록.csv"],
+                  [S("preservation-inspection", "scripts", "bio_check.py"), f"{t}/빈목록.csv"]):
+        cz, oz = run(args_ + ["-o", f"{t}/산출/빈.xlsx"], cwd=t)
+        empties[os.path.basename(args_[0])] = (cz, "Traceback" in oz, "내용이 없습니다" in oz)
+    check("빈 CSV: 보존기간·기준표·정보공개 기한·통폐합·생물오염 모두 '내용이 없습니다' 입력 오류(2), 추적 오류 없음",
+          all(v == (2, False, True) for v in empties.values()), str(empties))
+
+    # -o 가 입력 파일과 같으면: 덮어쓰지 않고 입력 오류(2) — 같은 경로·상대 경로·심볼릭 링크
+    xlsx(f"{t}/덮어쓰기.xlsx", enc_rows)
+    before_ = open(f"{t}/덮어쓰기.xlsx", "rb").read()
+    if os.name != "nt":
+        os.symlink(f"{t}/덮어쓰기.xlsx", f"{t}/덮어쓰기_링크.xlsx")
+    ow = {}
+    for name_, args_ in (("보존기간", [S("retention-review", "scripts", "check_retention.py"), "덮어쓰기.xlsx", "--criteria", crit]),
+                         ("기준표", [S("records-schedule-check", "scripts", "schedule_check.py"), f"{t}/덮어쓰기.xlsx"]),
+                         ("재분류", [S("disclosure-reclass", "scripts", "reclass_candidates.py"), f"{t}/덮어쓰기.xlsx"]),
+                         ("목록검수", [S("listing-qa", "scripts", "listing_qa.py"), f"{t}/덮어쓰기.xlsx"])):
+        for out_ in ([f"{t}/덮어쓰기.xlsx", "./덮어쓰기.xlsx"] + ([f"{t}/덮어쓰기_링크.xlsx"] if os.name != "nt" else [])):
+            co_, oo_ = run(args_ + ["-o", out_], cwd=t)
+            ow[(name_, out_)] = (co_, "덮어쓰지 않습니다" in oo_)
+    guarded = [p_ for p_ in glob.glob(S("*", "scripts", "*.py")) if re.search(r'add_argument\("-o", "--out', open(p_, encoding="utf-8").read())]
+    unguarded = [os.path.relpath(p_, ROOT) for p_ in guarded if "refuse_overwrite(a)" not in open(p_, encoding="utf-8").read()]
+    check("결과(-o)가 입력과 같으면 덮어쓰지 않고 입력 오류(2) — 절대·상대 경로·심볼릭 링크, -o 있는 스크립트 전부 보호",
+          all(v == (2, True) for v in ow.values()) and open(f"{t}/덮어쓰기.xlsx", "rb").read() == before_ and not unguarded and len(guarded) >= 90,
+          f"{ow} unguarded={unguarded}")
+
+    # 보존기간 표기 흔들림: 5·5.0(엑셀 숫자 칸)·05년·전각 ５년·'5 년' 은 모두 5년 — '허용 값 아님'이 나오면 안 된다
+    with open(f"{t}/표기.csv", "w", encoding="utf-8-sig", newline="") as fh:
+        csv.writer(fh).writerows([enc_rows[0]] + [[f"N{i}", "예산서", "A001", v_, "2020"] for i, v_ in enumerate(["5", "5.0", "05년", "５년", "5 년", "１０년"])])
+    cn_, on_ = run([S("retention-review", "scripts", "check_retention.py"), f"{t}/표기.csv", "--criteria", crit, "--year", "2026", "-o", f"{t}/산출/표기.xlsx"])
+    nchk = [(r[0], r[5]) for r in openpyxl.load_workbook(f"{t}/산출/표기.xlsx")["보존기간 점검"].iter_rows(min_row=2, values_only=True)] if cn_ == 0 else on_
+    check("보존기간 표기 맞춤: 5·5.0·05년·５년·'5 년' → 5년(기준표 10년보다 짧음), １０년 → 10년(문제 없음), '허용 값 아님' 0",
+          cn_ == 0 and sorted(x for x, _ in nchk) == ["N0", "N1", "N2", "N3", "N4"] and all(y == "기준표보다 짧음" for _, y in nchk), str(nchk))
+
+    # 열 수 없는 표: 옛 .xls·한셀 .cell·암호 건 엑셀(OLE 머리)·DRM 으로 잠긴 .xlsx·xlsx 전용 스크립트에 .csv
+    with open(f"{t}/옛형식.xls", "wb") as fh:
+        fh.write(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\0" * 504)
+    with open(f"{t}/한셀.cell", "wb") as fh:
+        fh.write(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\0" * 504)
+    with open(f"{t}/암호.xlsx", "wb") as fh:
+        fh.write(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1" + b"\0" * 504)
+    with open(f"{t}/잠금.xlsx", "wb") as fh:
+        fh.write(b"DRMONE\x00\x01" + bytes(range(256)) * 4)
+    sheets = {}
+    for f_, why_ in (("옛형식.xls", "옛 엑셀(.xls)"), ("한셀.cell", "한셀(.cell)"), ("암호.xlsx", "암호가 걸린"), ("잠금.xlsx", "문서보안(DRM)")):
+        for sc_ in ([S("retention-review", "scripts", "check_retention.py"), f"{t}/{f_}", "--criteria", crit],
+                    [S("listing-qa", "scripts", "listing_qa.py"), f"{t}/{f_}"],
+                    [S("disposal-dossier", "scripts", "build_dossier.py"), f"{t}/{f_}"]):
+            cs_, os_ = run(sc_ + ["-o", f"{t}/산출/열기.xlsx"], cwd=t)
+            sheets[(os.path.basename(sc_[0]), f_)] = (cs_, why_ in os_, "Traceback" in os_)
+    cc_, oc_ = run([S("listing-qa", "scripts", "listing_qa.py"), f"{t}/표기.csv", "-o", f"{t}/산출/열기.xlsx"], cwd=t)
+    check("열 수 없는 표(.xls·.cell·암호 엑셀·DRM 잠금, xlsx 전용에 .csv): 까닭을 밝힌 입력 오류(2), 추적 오류 없음",
+          all(v == (2, True, False) for v in sheets.values()) and cc_ == 2 and ".xlsx 로만" in oc_ and "Traceback" not in oc_,
+          f"{sheets} csv={cc_} {oc_[-160:]}")
+
+    # 수식 주입: 입력 글자 '=...'는 결과에서 글자로, 스크립트가 만든 계산식·서식(템플릿)의 합계 수식은 수식으로
+    with open(f"{t}/수식.csv", "w", encoding="utf-8-sig", newline="") as fh:
+        csv.writer(fh).writerows([enc_rows[0], ["X1", '=HYPERLINK("http://example.invalid","열기")', "A001", "5년", "2015"],
+                                  ["X2", "=1+1 계산서", "A001", "5년", "2015"]])
+    cx_, ox_ = run([S("retention-review", "scripts", "check_retention.py"), f"{t}/수식.csv", "--criteria", crit, "--year", "2026", "-o", f"{t}/산출/수식.xlsx"])
+    inj = [(c.data_type, c.value) for sh in openpyxl.load_workbook(f"{t}/산출/수식.xlsx").worksheets for r in sh.iter_rows() for c in r
+           if isinstance(c.value, str) and c.value.startswith("=")] if cx_ == 0 else []
+    own = {}
+    for k_, p_ in (("청사이전", f"{t}/산출/청사이전.xlsx"), ("통보서식", f"{t}/산출/통보서식.xlsx"), ("업무분석", f"{t}/산출/업무분석.xlsx")):
+        own[k_] = sum(c.data_type == "f" for sh in openpyxl.load_workbook(p_).worksheets for r in sh.iter_rows() for c in r) if os.path.exists(p_) else -1
+    nform = sum(c.data_type == "f" for sh in openpyxl.load_workbook(form).worksheets for r in sh.iter_rows() for c in r)
+    check("수식 주입 막기: 입력 '=HYPERLINK(…)'·'=1+1 계산서'는 결과에서 글자(s), 청사이전 견적·업무분석 계산식·통보 서식 합계 수식은 그대로",
+          len(inj) >= 2 and all(d == "s" for d, _ in inj) and own["청사이전"] >= 6 and own["업무분석"] > 0 and own["통보서식"] >= nform > 0,
+          f"{inj} {own} form={nform}")
+
+    # 날짜 칸 읽기: 공문서식 '2026. 12. 1.'·붙여 쓴 20261201·'2026년 12월 1일'·엑셀 날짜, 없는 날짜는 None(멈추지 않음)
+    import datetime as _dt
+    dcases = ["2026. 12. 1.", "2026.12.01", "2026-12-01", "20261201", "2026/12/1", "2026년 12월 1일", "2026-12-01 00:00:00",
+              _dt.datetime(2026, 12, 1), _dt.date(2026, 12, 1)]
+    # 일(日)이 없는 값을 '2026-01-02'처럼 쪼개 읽으면 안 된다
+    dnone = ["2026. 2. 30.", "", None, "2026-12", "2026.12.", "202612", "2026년 12월", "2026", "2020-2025", "제2026-12호"]
+    dres = {}
+    for rel_, fn_ in (("access-request/scripts/foi_deadlines.py", "parse_date"), ("access-request/scripts/foi_forms.py", "day"),
+                      ("listing-qa/scripts/listing_qa.py", "day"), ("media-check/scripts/media_inventory.py", "day"),
+                      ("security-disaster-plan/scripts/sd_plan.py", "day"), ("evaluation-readiness/scripts/eval_readiness.py", "pdate")):
+        sp = importlib.util.spec_from_file_location("d_" + fn_ + str(len(dres)), os.path.join(ROOT, "skills", rel_))
+        md = importlib.util.module_from_spec(sp)
+        sp.loader.exec_module(md)
+        g_ = getattr(md, fn_)
+        try:
+            got_ = [g_(c) for c in dcases] + [g_(c) for c in dnone]
+            norm_ = [tuple(x) if isinstance(x, tuple) else ((x.year, x.month, x.day) if x else None) for x in got_]
+            dres[rel_.split("/")[-1]] = norm_ == [(2026, 12, 1)] * len(dcases) + [None] * len(dnone) or norm_
+        except Exception as e_:
+            dres[rel_.split("/")[-1]] = repr(e_)
+    check("날짜 칸: 공문서식 '2026. 12. 1.'·20261201·'2026년 12월 1일'·엑셀 날짜를 6개 스크립트가 같게 읽고, 없는 날짜(2. 30.)·일이 없는 값(2026-12)은 None",
+          all(v is True for v in dres.values()), str(dres))
+
+    # 서식이 끝 행까지 뻗은 통합문서: 수식 막기 훅이 100만 행을 훑어 멈춘 듯 보이면 안 된다
+    far = openpyxl.Workbook()
+    far.active["A1"] = "=1+1 계산서"
+    far.active["A1"].data_type = "s"
+    far.active.cell(1048576, 20).value = "끝"
+    far.save(f"{t}/끝행.xlsx")
+    code_far = ("import importlib.util as u,sys\ns=u.spec_from_file_location('m',sys.argv[1]);m=u.module_from_spec(s);s.loader.exec_module(m)\n"
+                "m.keep_text_cells()\nimport openpyxl\nwb=openpyxl.load_workbook(sys.argv[2]);wb.active['A2']='=1+1 계산서';wb.save(sys.argv[3])")
+    try:
+        pf = subprocess.run([PY, "-c", code_far, S("retention-review", "scripts", "check_retention.py"), f"{t}/끝행.xlsx", f"{t}/산출/끝행.xlsx"],
+                            capture_output=True, text=True, timeout=30)
+        far_ok = pf.returncode == 0 and all(openpyxl.load_workbook(f"{t}/산출/끝행.xlsx").active[c].data_type == "s" for c in ("A1", "A2"))
+        far_msg = pf.stderr[-200:]
+    except subprocess.TimeoutExpired:
+        far_ok, far_msg = False, "30초 초과"
+    check("수식 막기 속도: 끝 행(1,048,576)에 값이 있는 통합문서도 30초 안에 읽고 저장, 글자 유지", far_ok, far_msg)
+
+    # UTF-16 글(메모장 '유니코드'·엑셀 '유니코드 텍스트'): 개인정보 0건으로 잘못 알리지 않는다
+    u16 = {}
+    for enc_ in ("utf-16", "utf-16-be"):
+        with open(f"{t}/민원_{enc_}.txt", "wb") as fh:
+            fh.write((b"\xfe\xff" if enc_ == "utf-16-be" else b"") + "입금 계좌 국민은행 123456-01-234567\n연락처 010-1234-5678\n".encode(enc_))
+        run([S("pii-redact", "scripts", "pii_scan.py"), f"{t}/민원_{enc_}.txt", "-o", f"{t}/산출/pii_{enc_}.csv"])
+        u16[enc_] = {x[2] for x in list(csv.reader(open(f"{t}/산출/pii_{enc_}.csv", encoding="utf-8-sig")))[1:]}
+    check("UTF-16 글(리틀·빅 엔디언)의 개인정보: 계좌(문맥)·휴대전화 탐지", all(v == {"계좌번호(문맥)", "휴대전화"} for v in u16.values()), str(u16))
+
+    # 판정기 모형 다시 만들기(개발용): 약한 이름표 규칙, 없는 폴더·문장 부족이면 함께 실린 모형을 덮지 않음
+    trn = S("retention-review", "scripts", "retention_judge_train.py")
+    sp = importlib.util.spec_from_file_location("rjt", trn)
+    rjt = importlib.util.module_from_spec(sp)
+    sp.loader.exec_module(rjt)
+    wk = [rjt.weak(x) for x in ("사업주는 근로자 명부와 임금대장을 3년간 보존하여야 한다.", "위반한 자는 1년 이하의 징역에 처한다.",
+                                 "시장은 신청을 받은 날부터 30일 이내에 결과를 통보하여야 한다.", "기록물은 영구 보존한다.")]
+    model_ = S("retention-review", "assets", "law", "retention_judge_model.json")
+    mb_ = open(model_, "rb").read()
+    cm_, om_ = run([trn, f"{t}/없는폴더", "-o", f"{t}/산출/모형.json"])
+    os.makedirs(f"{t}/법령본문", exist_ok=True)
+    with open(f"{t}/법령본문/a.txt", "w", encoding="utf-8") as fh:
+        fh.write("사업주는 근로자 명부를 3년간 보존하여야 한다. 위반한 자는 1년 이하의 징역에 처한다.")
+    cf_, of_ = run([trn, f"{t}/법령본문", "-o", f"{t}/산출/모형.json"])
+    check("판정기 학습(개발용): 약한 이름표 의무1·벌칙0·기한0·영구1, 없는 폴더·문장 부족(각 20 미만)은 입력 오류(2)·모형 안 씀",
+          wk == [1, 0, 0, 1] and cm_ == 2 and "폴더가 없습니다" in om_ and cf_ == 2 and not os.path.exists(f"{t}/산출/모형.json")
+          and open(model_, "rb").read() == mb_, f"{wk} {cm_} {cf_} {of_[-150:]}")
+
+    # 보호 훅 우회 막기: 맥 NFD 한글·대소문자·셸 기호(; & < > *)·Grep glob·스크립트 -o, 그리고 비슷한 이름은 통과
+    import unicodedata as _ud
+    g_ = os.path.join(ROOT, "hooks", "pre_tool_guard.py")
+    nfd_s, nfd_o = _ud.normalize("NFD", "비밀"), _ud.normalize("NFD", "원본")
+    hooks_ = [(2, "Read", {"file_path": f"/w/{nfd_s}/a.xlsx"}), (2, "Read", {"file_path": "/w/Secret/a.xlsx"}),
+              (2, "Read", {"file_path": "C:\\w\\SECRET\\a.xlsx"}), (2, "Grep", {"pattern": "x", "path": ".", "glob": "비밀/**"}),
+              (2, "Bash", {"command": "cd 비밀; cat a.txt"}), (2, "Bash", {"command": "cat<비밀/a.txt"}), (2, "Bash", {"command": "ls 비밀*"}),
+              (2, "Bash", {"command": "cd 비밀&&cat a"}), (2, "Write", {"file_path": f"/w/{nfd_o}/a.txt"}),
+              (2, "Write", {"file_path": "/w/Originals/a.txt"}), (2, "Bash", {"command": "echo x>원본/a.txt"}),
+              (2, "Bash", {"command": "echo x >원본/a.txt"}), (2, "Bash", {"command": "python3 s.py in.xlsx -o 원본/out.xlsx"}),
+              (2, "Bash", {"command": "python3 s.py in.xlsx --out=./보존/out.xlsx"}), (2, "Bash", {"command": "cp a.txt ./원본/"}),
+              (0, "Write", {"file_path": "/w/결과/a.txt"}), (0, "Read", {"file_path": "/w/비밀번호관리/a.txt"}),
+              (0, "Read", {"file_path": "/w/공개/비밀유지계약.pdf"}), (0, "Read", {"file_path": "/w/원본/a.xlsx"}),
+              (0, "Bash", {"command": "python3 s.py 원본/목록.xlsx -o 산출/결과.xlsx"}), (0, "Read", {"file_path": "/w/secretary/a.txt"}),
+              (0, "Write", {"file_path": "/w/원본과대조/a.txt"})]
+    hmiss = []
+    for want_, tool_, inp_ in hooks_:
+        rc_ = subprocess.run([PY, g_], input=json.dumps({"tool_name": tool_, "tool_input": inp_}), capture_output=True, text=True).returncode
+        if rc_ != want_:
+            hmiss.append((want_, rc_, tool_, inp_))
+    check("보호 훅 우회 막기: NFD 한글·대소문자·윈도 경로·셸 기호(; & < > *)·Grep glob·스크립트 -o/--out 차단(15), 비슷한 이름·읽기·다른 폴더 결과는 통과(7)",
+          not hmiss, str(hmiss))
+
+    # 모든 스크립트 --help: argparse 도움말의 '%' 같은 서식 오류로 죽지 않는지 (하위 명령 포함)
+    help_fail = []
+    for sp_ in sorted(glob.glob(S("*", "scripts", "*.py"))):
+        ch_, oh_ = run([sp_, "--help"])
+        if ch_ != 0:
+            help_fail.append((os.path.relpath(sp_, ROOT), oh_.strip().splitlines()[-1:]))
+            continue
+        subs_ = re.search(r"^\s*\{([\w,-]+)\}", oh_, re.M)
+        for sub_ in (subs_.group(1).split(",") if subs_ else []):
+            cs_, os_ = run([sp_, sub_, "--help"])
+            if cs_ != 0:
+                help_fail.append((os.path.relpath(sp_, ROOT) + " " + sub_, os_.strip().splitlines()[-1:]))
+    check("모든 스크립트·하위 명령 --help 정상 종료(도움말 '%' 서식 오류 없음)", not help_fail, str(help_fail))
+
+    # .ics 줄 접기(RFC 5545 3.1): 75옥텟 이하, UTF-8 글자 중간에서 자르지 않음, 펼치면 원문
+    if cyp == 0:
+        rawi = open(f"{t}/산출/일정2027.ics", "rb").read()
+        phys = rawi.split(b"\r\n")
+        unf = rawi.replace(b"\r\n ", b"").decode("utf-8")
+        ok_fold = (max(len(x) for x in phys) <= 75 and any(x.startswith(b" ") for x in phys)
+                   and unf.count("\r\n") == sum(1 for x in phys[:-1] if not x.startswith(b" ")) and "증명자료 첨부" in unf)
+        try:
+            [x.decode("utf-8") for x in phys]
+        except UnicodeDecodeError:
+            ok_fold = False
+        check(".ics 줄 접기: 물리 줄 75옥텟 이하·접힌 줄은 공백으로 시작·각 줄이 온전한 UTF-8", ok_fold, str(max(len(x) for x in phys)))
 
     # 플러그인 훅 명령: Windows(Git Bash)처럼 python3가 없거나 가짜일 때도 보호가 꺼지지 않는지
     hj = os.path.join(ROOT, "hooks", "hooks.json")

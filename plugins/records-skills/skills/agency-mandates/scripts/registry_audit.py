@@ -17,6 +17,21 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 KEY = lambda n: re.sub(r"[\sㆍ·ᆞ]|\(재\)|재단법인|\(주\)|주식회사|\(사\)|사단법인|㈜|농업회사법인", "", n or "")
 
 
+def refuse_overwrite(a, out_attr="out"):
+    """결과 경로(-o)가 입력으로 받은 파일과 같으면 입력 오류(2)로 멈춘다 — 원본은 읽기만 한다."""
+    out = getattr(a, out_attr, None)
+    if not isinstance(out, str) or not out:
+        return
+    o = os.path.normcase(os.path.realpath(out))  # 윈도는 대소문자 구별 없음
+    for k, v in vars(a).items():
+        if k == out_attr:
+            continue
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if isinstance(x, str) and x and os.path.isfile(x) and os.path.normcase(os.path.realpath(x)) == o:
+                print(f"입력 오류: 결과 파일(-o {out})이 입력 파일({x})과 같습니다 — 원본을 덮어쓰지 않습니다. 다른 이름을 주세요.", file=sys.stderr)
+                raise SystemExit(2)
+
+
 def load(d, fn):
     p = os.path.join(d, fn)
     return list(csv.DictReader(open(p, encoding="utf-8-sig"))) if os.path.exists(p) else []
@@ -27,6 +42,7 @@ def main():
     ap.add_argument("--registry", default=os.path.join(HERE, "..", "assets", "registry"))
     ap.add_argument("-o", "--out")
     a = ap.parse_args()
+    refuse_overwrite(a)
     d = a.registry
     sub, ra = load(d, "subordinate_agencies.csv"), load(d, "responsible_agencies.csv")
     cm, gov = load(d, "administrative_committees.csv"), load(d, "gov24_sites.csv")
