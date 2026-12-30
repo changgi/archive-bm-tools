@@ -84,6 +84,7 @@ def main() -> int:
     with open(pii_csv, encoding="utf-8-sig") as f:
         pii_rows = list(csv.DictReader(f))
     pii_files = collections.Counter(r["파일"] for r in pii_rows if r["유형"] != "읽기 실패")
+    pii_unread = [(r["파일"], r["검증"]) for r in pii_rows if r["유형"] == "읽기 실패"]
     pii_kinds = collections.Counter(r["유형"] for r in pii_rows if r["유형"] != "읽기 실패")
 
     now = dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
@@ -92,7 +93,8 @@ def main() -> int:
          "| 항목 | 결과 |", "| --- | --- |",
          f"| 포맷 위험 표시 | {len(flagged)}개 |",
          f"| 중복 묶음 | {len(dups)}묶음 ({sum(len(v) for v in dups.values())}개 파일) |",
-         f"| 개인정보 후보 | {sum(pii_kinds.values())}건 · {len(pii_files)}개 파일 |", "",
+         f"| 개인정보 후보 | {sum(pii_kinds.values())}건 · {len(pii_files)}개 파일 |",
+         f"| 개인정보를 확인하지 못한 파일 | {len(pii_unread)}개 |", "",
          "## 확장자 분포", "", "| 확장자 | 파일 수 |", "| --- | --- |",
          *[f"| {k} | {v} |" for k, v in by_ext.most_common()], ""]
     if flagged:
@@ -107,10 +109,13 @@ def main() -> int:
           "- 중복은 어느 쪽이 원본인지 확인 후 목록에 반영(삭제는 사람이)",
           "- 개인정보 후보가 있는 파일은 공개구분 판단 때 부분공개 검토",
           "- 이관 목록이 있으면 transfer-reconcile로 대조", "",
+          *(["## 개인정보를 확인하지 못한 파일", "", "없다는 뜻이 아니다. 형식을 바꾸거나 눈으로 확인한다.", "",
+             *[f"- `{p}` — {w}" for p, w in pii_unread[:50]], *([f"- … 외 {len(pii_unread) - 50}개(개인정보 CSV 참고)"] if len(pii_unread) > 50 else []), ""]
+            if pii_unread else []),
           "## 도구 출력", "", f"- 포맷 식별: {fmt_msg}", f"- 개인정보: {pii_msg}"]
     with open(os.path.join(a.outdir, "보고서.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(L) + "\n")
-    print(f"파일 {len(files)} · 위험 {len(flagged)} · 중복 {len(dups)}묶음 · 개인정보 후보 {sum(pii_kinds.values())}건 → {a.outdir}/보고서.md")
+    print(f"파일 {len(files)} · 위험 {len(flagged)} · 중복 {len(dups)}묶음 · 개인정보 후보 {sum(pii_kinds.values())}건 · 확인 못 함 {len(pii_unread)}개 → {a.outdir}/보고서.md")
     return 0
 
 

@@ -2715,7 +2715,45 @@ def main():
             fh.write((b"\xfe\xff" if enc_ == "utf-16-be" else b"") + "입금 계좌 국민은행 123456-01-234567\n연락처 010-1234-5678\n".encode(enc_))
         run([S("pii-redact", "scripts", "pii_scan.py"), f"{t}/민원_{enc_}.txt", "-o", f"{t}/산출/pii_{enc_}.csv"])
         u16[enc_] = {x[2] for x in list(csv.reader(open(f"{t}/산출/pii_{enc_}.csv", encoding="utf-8-sig")))[1:]}
-    check("UTF-16 글(리틀·빅 엔디언)의 개인정보: 계좌(문맥)·휴대전화 탐지", all(v == {"계좌번호(문맥)", "휴대전화"} for v in u16.values()), str(u16))
+    # 읽는 범위·표기: 놓치고도 '0건'이라고 하지 않는다. 못 읽은 파일은 '읽기 실패'로 남긴다 (값은 모두 지어낸 것)
+    import zipfile as _zf
+    from openpyxl.comments import Comment
+    pd_ = f"{t}/개인정보범위"
+    os.makedirs(pd_)
+    wns = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+    for n_, parts in {
+        "워드.docx": {"word/document.xml": f'<w:document {wns}><w:body><w:p><w:r><w:t>연락처 010-12</w:t></w:r><w:r><w:t>34-5678</w:t></w:r></w:p>'
+                      '<w:p><w:del><w:r><w:delText>test1@example.com</w:delText></w:r></w:del></w:p></w:body></w:document>',
+                      "word/footnotes.xml": f'<w:footnotes {wns}><w:p><w:r><w:t>02-123-4567</w:t></w:r></w:p></w:footnotes>'},
+        "한글.hwpx": {"Contents/section0.xml": '<s xmlns:hp="x"><hp:p><hp:run><hp:t>010-12</hp:t></hp:run><hp:run><hp:t>34-5678</hp:t></hp:run></hp:p></s>'},
+        "발표.pptx": {"ppt/slides/slide1.xml": '<s xmlns:a="x"><a:p><a:r><a:t>담당 010-1234-5678</a:t></a:r></a:p></s>'}}.items():
+        with _zf.ZipFile(f"{pd_}/{n_}", "w") as z_:
+            for k_, v_ in parts.items():
+                z_.writestr(k_, v_)
+    wbp = openpyxl.Workbook()
+    wbp.active.append(["성명", "계좌번호", "휴대전화", "주민등록번호"])
+    wbp.active.append(["가나다", "12345601234567", 1012345678, 501013234567])
+    wbp.active["A2"].comment = Comment("집 02-123-4567", "x")
+    wbp.save(f"{pd_}/표.xlsx")
+    with open(f"{pd_}/옛문서.hwp", "wb") as fh:
+        fh.write(b"\xd0\xcf\x11\xe0" + b"0" * 64)
+    pb_ = pypdf.PdfWriter(); pb_.add_blank_page(100, 100); pb_.write(f"{pd_}/스캔.pdf")
+    forms_ = ["０１０－１２３４－５６７８", "010–1234–5678", "010 - 1234 - 5678", "+82-10-1234-5678", "010)1234-5678", "010ㅡ1234ㅡ5678", "010\u200b-1234-5678"]
+    for i_, x_ in enumerate(forms_):
+        with open(f"{pd_}/표기{i_}.txt", "w", encoding="utf-8") as fh:
+            fh.write(x_)
+    with open(f"{pd_}/아님.txt", "w", encoding="utf-8") as fh:  # 잡으면 안 되는 것
+        fh.write("입금 20261230123000 접수 2026-1234-5678 주민센터 1234567890 문서 3010-1234-56789\n")
+    _, orng = run([S("pii-redact", "scripts", "pii_scan.py"), pd_, "-o", f"{t}/산출/범위.csv"])
+    rng = {}
+    for x_ in list(csv.reader(open(f"{t}/산출/범위.csv", encoding="utf-8-sig")))[1:]:
+        rng.setdefault(os.path.basename(x_[0]), []).append(x_[2])
+    rng = {k_: sorted(v_) for k_, v_ in rng.items()}
+    want_ = {"워드.docx": ["이메일", "일반전화", "휴대전화"], "한글.hwpx": ["휴대전화"], "발표.pptx": ["휴대전화"],
+             "표.xlsx": sorted(["계좌번호(문맥)", "휴대전화", "주민·외국인등록번호", "일반전화"]), "옛문서.hwp": ["읽기 실패"], "스캔.pdf": ["읽기 실패"],
+             **{f"표기{i_}.txt": ["휴대전화"] for i_ in range(len(forms_))}}
+    check("개인정보를 놓치고 0건이라 하지 않기: UTF-16 글, docx·pptx·hwpx(조각난 번호·각주·지운 글), 엑셀 메모·머리글 열, 표기 7가지, .hwp·스캔 PDF는 '읽기 실패'",
+          all(v == {"계좌번호(문맥)", "휴대전화"} for v in u16.values()) and rng == want_ and "확인하지 않은 것" in orng, f"{u16} {rng}")
 
     # 판정기 모형 다시 만들기(개발용): 약한 이름표 규칙, 없는 폴더·문장 부족이면 함께 실린 모형을 덮지 않음
     trn = S("retention-review", "scripts", "retention_judge_train.py")
