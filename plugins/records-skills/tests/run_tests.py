@@ -2664,6 +2664,8 @@ def main():
     import datetime as _dt
     dcases = ["2026. 12. 1.", "2026.12.01", "2026-12-01", "20261201", "2026/12/1", "2026년 12월 1일", "2026-12-01 00:00:00",
               _dt.datetime(2026, 12, 1), _dt.date(2026, 12, 1)]
+    # 일(日)이 없는 값을 '2026-01-02'처럼 쪼개 읽으면 안 된다
+    dnone = ["2026. 2. 30.", "", None, "2026-12", "2026.12.", "202612", "2026년 12월", "2026", "2020-2025", "제2026-12호"]
     dres = {}
     for rel_, fn_ in (("access-request/scripts/foi_deadlines.py", "parse_date"), ("access-request/scripts/foi_forms.py", "day"),
                       ("listing-qa/scripts/listing_qa.py", "day"), ("media-check/scripts/media_inventory.py", "day"),
@@ -2673,13 +2675,39 @@ def main():
         sp.loader.exec_module(md)
         g_ = getattr(md, fn_)
         try:
-            got_ = [g_(c) for c in dcases] + [g_("2026. 2. 30."), g_(""), g_(None)]
+            got_ = [g_(c) for c in dcases] + [g_(c) for c in dnone]
             norm_ = [tuple(x) if isinstance(x, tuple) else ((x.year, x.month, x.day) if x else None) for x in got_]
-            dres[rel_.split("/")[-1]] = norm_ == [(2026, 12, 1)] * len(dcases) + [None, None, None] or norm_
+            dres[rel_.split("/")[-1]] = norm_ == [(2026, 12, 1)] * len(dcases) + [None] * len(dnone) or norm_
         except Exception as e_:
             dres[rel_.split("/")[-1]] = repr(e_)
-    check("날짜 칸: 공문서식 '2026. 12. 1.'·20261201·'2026년 12월 1일'·엑셀 날짜를 6개 스크립트가 같게 읽고, 없는 날짜(2. 30.)는 None",
+    check("날짜 칸: 공문서식 '2026. 12. 1.'·20261201·'2026년 12월 1일'·엑셀 날짜를 6개 스크립트가 같게 읽고, 없는 날짜(2. 30.)·일이 없는 값(2026-12)은 None",
           all(v is True for v in dres.values()), str(dres))
+
+    # 서식이 끝 행까지 뻗은 통합문서: 수식 막기 훅이 100만 행을 훑어 멈춘 듯 보이면 안 된다
+    far = openpyxl.Workbook()
+    far.active["A1"] = "=1+1 계산서"
+    far.active["A1"].data_type = "s"
+    far.active.cell(1048576, 20).value = "끝"
+    far.save(f"{t}/끝행.xlsx")
+    code_far = ("import importlib.util as u,sys\ns=u.spec_from_file_location('m',sys.argv[1]);m=u.module_from_spec(s);s.loader.exec_module(m)\n"
+                "m.keep_text_cells()\nimport openpyxl\nwb=openpyxl.load_workbook(sys.argv[2]);wb.active['A2']='=1+1 계산서';wb.save(sys.argv[3])")
+    try:
+        pf = subprocess.run([PY, "-c", code_far, S("retention-review", "scripts", "check_retention.py"), f"{t}/끝행.xlsx", f"{t}/산출/끝행.xlsx"],
+                            capture_output=True, text=True, timeout=30)
+        far_ok = pf.returncode == 0 and all(openpyxl.load_workbook(f"{t}/산출/끝행.xlsx").active[c].data_type == "s" for c in ("A1", "A2"))
+        far_msg = pf.stderr[-200:]
+    except subprocess.TimeoutExpired:
+        far_ok, far_msg = False, "30초 초과"
+    check("수식 막기 속도: 끝 행(1,048,576)에 값이 있는 통합문서도 30초 안에 읽고 저장, 글자 유지", far_ok, far_msg)
+
+    # UTF-16 글(메모장 '유니코드'·엑셀 '유니코드 텍스트'): 개인정보 0건으로 잘못 알리지 않는다
+    u16 = {}
+    for enc_ in ("utf-16", "utf-16-be"):
+        with open(f"{t}/민원_{enc_}.txt", "wb") as fh:
+            fh.write((b"\xfe\xff" if enc_ == "utf-16-be" else b"") + "입금 계좌 국민은행 123456-01-234567\n연락처 010-1234-5678\n".encode(enc_))
+        run([S("pii-redact", "scripts", "pii_scan.py"), f"{t}/민원_{enc_}.txt", "-o", f"{t}/산출/pii_{enc_}.csv"])
+        u16[enc_] = {x[2] for x in list(csv.reader(open(f"{t}/산출/pii_{enc_}.csv", encoding="utf-8-sig")))[1:]}
+    check("UTF-16 글(리틀·빅 엔디언)의 개인정보: 계좌(문맥)·휴대전화 탐지", all(v == {"계좌번호(문맥)", "휴대전화"} for v in u16.values()), str(u16))
 
     # 판정기 모형 다시 만들기(개발용): 약한 이름표 규칙, 없는 폴더·문장 부족이면 함께 실린 모형을 덮지 않음
     trn = S("retention-review", "scripts", "retention_judge_train.py")

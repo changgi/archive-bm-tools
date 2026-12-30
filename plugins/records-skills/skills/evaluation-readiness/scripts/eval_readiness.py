@@ -80,19 +80,18 @@ def keep_text_cells(own_formulas=False):
         out = read(self, *args, **kw)
         if not getattr(self, "read_only", False):
             self.wb._own_formulas = {(ws.title, c.coordinate, c.value) for ws in self.wb.worksheets
-                                     for row in ws.iter_rows() for c in row if c.data_type == "f"}
+                                     for c in list(getattr(ws, "_cells", {}).values()) if c.data_type == "f"}
         return out
     ExcelReader.read = _read
     save = openpyxl.Workbook.save
 
     def _save(self, *args, **kw):
         kept = getattr(self, "_own_formulas", set())
-        for ws in self.worksheets:
-            for row in ws.iter_rows():
-                for c in row:
-                    if (c.data_type == "f" and isinstance(c.value, str) and not ours(c.value)
-                            and (ws.title, c.coordinate, c.value) not in kept):
-                        c.data_type = "s"
+        for ws in self.worksheets:  # 실제로 있는 칸만 본다 — iter_rows 는 서식이 끝 행까지 뻗은 시트에서 100만 행을 훑는다
+            for c in list(getattr(ws, "_cells", {}).values()):
+                if (c.data_type == "f" and isinstance(c.value, str) and not ours(c.value)
+                        and (ws.title, c.coordinate, c.value) not in kept):
+                    c.data_type = "s"
         return save(self, *args, **kw)
     _save._text_cells = True
     openpyxl.Workbook.save = _save
@@ -119,7 +118,9 @@ def pdate(v):
         return v.date()
     if isinstance(v, dt.date):
         return v
-    m = re.search(r"(\d{4})\s*(?:[-./년]\s*)?(\d{1,2})\s*(?:[-./월]\s*)?(\d{1,2})(?!\d)", str(v or ""))
+    # 구분자가 있거나 여덟 자리로 붙여 쓴 날짜만 — '2026-12'(일 없음)를 1월 2일로 읽지 않는다
+    m = (re.search(r"(?<!\d)(\d{4})(?:\s*[-./년]\s*|\s+)(\d{1,2})(?:\s*[-./월]\s*|\s+)(\d{1,2})(?!\d)", str(v or ""))
+         or re.search(r"(?<!\d)(\d{4})(\d{2})(\d{2})(?=\d{6}(?!\d)|\D|$)", str(v or "")))
     try:
         return dt.date(int(m[1]), int(m[2]), int(m[3])) if m else None
     except ValueError:

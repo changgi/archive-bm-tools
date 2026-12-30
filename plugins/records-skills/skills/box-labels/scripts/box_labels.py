@@ -89,19 +89,18 @@ def keep_text_cells(own_formulas=False):
         out = read(self, *args, **kw)
         if not getattr(self, "read_only", False):
             self.wb._own_formulas = {(ws.title, c.coordinate, c.value) for ws in self.wb.worksheets
-                                     for row in ws.iter_rows() for c in row if c.data_type == "f"}
+                                     for c in list(getattr(ws, "_cells", {}).values()) if c.data_type == "f"}
         return out
     ExcelReader.read = _read
     save = openpyxl.Workbook.save
 
     def _save(self, *args, **kw):
         kept = getattr(self, "_own_formulas", set())
-        for ws in self.worksheets:
-            for row in ws.iter_rows():
-                for c in row:
-                    if (c.data_type == "f" and isinstance(c.value, str) and not ours(c.value)
-                            and (ws.title, c.coordinate, c.value) not in kept):
-                        c.data_type = "s"
+        for ws in self.worksheets:  # 실제로 있는 칸만 본다 — iter_rows 는 서식이 끝 행까지 뻗은 시트에서 100만 행을 훑는다
+            for c in list(getattr(ws, "_cells", {}).values()):
+                if (c.data_type == "f" and isinstance(c.value, str) and not ours(c.value)
+                        and (ws.title, c.coordinate, c.value) not in kept):
+                    c.data_type = "s"
         return save(self, *args, **kw)
     _save._text_cells = True
     openpyxl.Workbook.save = _save
