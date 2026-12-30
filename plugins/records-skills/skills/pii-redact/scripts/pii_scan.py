@@ -16,15 +16,17 @@ import io
 import os
 import re
 import sys
+import unicodedata
+import xml.etree.ElementTree as ET
 import zipfile
 
 PATTERNS = {
     "주민·외국인등록번호": re.compile(r"(?<!\d)(\d{2})(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])\s?[-–]?\s?([1-8])(\d{6})(?!\d)"),
-    "휴대전화": re.compile(r"(?<!\d)01[016789][-.\s]?\d{3,4}[-.\s]?\d{4}(?!\d)"),
-    "일반전화": re.compile(r"(?<!\d)0(2|[3-6][1-5])[-.)\s]\d{3,4}[-.\s]\d{4}(?!\d)"),
+    "휴대전화": re.compile(r"(?:(?<!\d)0|\+82[-.\s]?(?:\(?0\)?)?|(?<!\d)82[-.\s](?:\(?0\)?)?)1[016789](?:\s?[-.)]\s?|\s)?\d{3,4}(?:\s?[-.]\s?|\s)?\d{4}(?!\d)"),
+    "일반전화": re.compile(r"(?<!\d)0(2|[3-6][1-5]|70)(?:\s?[-.)]\s?|\s)\d{3,4}(?:\s?[-.]\s?|\s)\d{4}(?!\d)"),
     "이메일": re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),
     "카드번호": re.compile(r"(?<!\d)(?:\d{4}[-\s]?){3}\d{4}(?!\d)"),
-    "계좌번호(문맥)": re.compile(r"(계좌|입금|은행|예금주)[^\n\d]{0,12}(\d{2,6}[-\s]\d{2,6}[-\s]\d{2,8}(?:[-\s]\d{1,4})?)"),
+    "계좌번호(문맥)": re.compile(r"(계좌|입금|은행|예금주)[^\n\d]{0,12}(\d{2,6}[-\s]\d{2,6}[-\s]\d{2,8}(?:[-\s]\d{1,4})?|\d{10,14}(?!\d))"),
     # 아래는 국가기록원 「전자기록물 공개재분류를 위한 비공개정보 필터링 및 마스킹 기술 적용방안 연구」의 제6호 정규식 10종에 맞춰 더한 것
     "여권번호": re.compile(r"(?<![A-Za-z0-9])(?:[MSRODG]\d{8}|[MSRODG]\d{3}[A-Z]\d{4})(?![A-Za-z0-9])"),
     "운전면허번호": re.compile(r"(?<!\d)(?:1[1-9]|2[0-8])[-\s]?\d{2}[-\s]?\d{6}[-\s]?\d{2}(?!\d)"),
@@ -35,6 +37,11 @@ PATTERNS = {
 }
 NEW_KINDS = {"여권번호", "운전면허번호", "사업자등록번호", "법인등록번호(문맥)", "군번(문맥)", "사건번호"}
 CONTEXT_KINDS = {"계좌번호(문맥)", "법인등록번호(문맥)", "군번(문맥)"}
+# 글자만 다른 같은 표기: 전각 숫자·기호, 여러 줄표(‐‑‒–—−－), 줄 안 바꾸는 빈칸. 한 글자를 한 글자로만 바꾼다
+SAME = {**{0xFF10 + i: str(i) for i in range(10)}, **{ord(c): "-" for c in "‐‑‒–—―−－﹣"},
+        ord("．"): ".", ord("＠"): "@", ord("（"): "(", ord("）"): ")", ord("＋"): "+", 0xA0: " ", 0x2007: " ", 0x202F: " ", 0x3000: " "}
+ZERO = re.compile("[\u200b\u200c\u200d\u2060\ufeff\u00ad]")  # 눈에 안 보이는 글자
+ODD = re.compile("[" + re.escape("".join(map(chr, SAME))) + "ㅡ\u200b\u200c\u200d\u2060\ufeff\u00ad\u1100-\u11ff]")
 DUMMY = re.compile(r"(\d)\1{4,}")  # 같은 숫자 5자리 이상(11111·00000)은 예시·더미로 보고 뺀다(같은 연구)
 
 
@@ -141,13 +148,24 @@ def mask_all(ctx: str) -> str:
     return re.sub(r"\d{5,}", lambda m: m.group(0)[:1] + "*" * (len(m.group(0)) - 2) + m.group(0)[-1:], ctx)
 
 
+def same_form(text: str) -> str:
+    """표기만 다른 글자를 맞춘다(맥에서 온 자모 풀린 한글 포함). 'ㅡ'는 숫자 사이에서만 줄표로 본다."""
+    if not ODD.search(text):  # 대부분의 줄은 바꿀 것이 없다
+        return text
+    text = ZERO.sub("", unicodedata.normalize("NFC", text)).translate(SAME)
+    return re.sub(r"(?<=\d)\s?ㅡ\s?(?=\d)", "-", text)
+
+
 def scan_text(text: str):
     """(유형, 가린 값, 검증, 앞뒤 문맥) 목록을 돌려준다."""
+    text = same_form(text)
     found = []
     for kind, rx in PATTERNS.items():
         for m in rx.finditer(text):
             raw = m.group(2) if kind in CONTEXT_KINDS else m.group(0)
             digits = re.sub(r"\D", "", raw)
+            if kind == "계좌번호(문맥)" and raw.isdigit() and "계좌" not in m.group(0):
+                continue  # 붙여 쓴 숫자는 '계좌'가 있을 때만 — '입금 20261230…' 같은 일시·접수번호를 잡지 않게
             if kind in NEW_KINDS and DUMMY.search(digits):
                 continue
             check = ""
@@ -166,33 +184,101 @@ def scan_text(text: str):
     return [f for f in found if not (f[0] == "주민·외국인등록번호" and f[1] in corp)]  # 같은 값이 법인등록번호로 잡혔으면 하나만
 
 
+def xml_text(data: bytes) -> str:
+    """docx·hwpx·pptx·메모 XML의 글자. 한 문단 안에서 서식 때문에 나뉜 조각은 그대로 붙인다('010-12' + '34-5678').
+    표의 한 줄은 한 줄로 모아 '계좌번호 | 값'이 이어지게 한다. 변경 추적으로 지운 글(delText)도 파일에 남아 있으므로 읽는다."""
+    def walk(e):
+        n = e.tag.rsplit("}", 1)[-1] if isinstance(e.tag, str) else ""
+        if n == "Fallback":  # 같은 글상자의 호환용 사본
+            return ""
+        if n in ("tab", "br", "cr", "lineBreak", "nbSpace", "fwSpace"):
+            return " "
+        body = (e.text or "") if n in ("t", "delText") else ""
+        for c in e:
+            body += walk(c) + ((c.tail or "") if n in ("t", "delText") else "")
+        if n == "tr":
+            return re.sub(r"\s*\n\s*", " ", body).strip() + "\n"
+        return body + "\n" if n == "p" else body
+    return walk(ET.fromstring(data))
+
+
+HDR = [(re.compile(r"계좌|예금주|법인\s*(?:등록)?\s*번호|군번"), None),
+       (re.compile(r"주민\s*(?:등록)?\s*번호|외국인\s*등록"), 13), (re.compile(r"휴대|핸드폰|전화|연락처|H\.?P", re.I), "0")]
+
+
+def with_header(rows):
+    """표에서 머리글을 값 앞에 붙인다 — '계좌번호' 열의 값은 그 줄에 '계좌'라는 말이 없어 문맥형이 놓친다.
+    엑셀 숫자 칸이 잃은 앞자리 0(휴대전화 1012345678, 2000년대 주민번호)도 머리글을 보고 되살린다."""
+    head = {}
+    for n, row in enumerate(rows, 1):
+        out = []
+        for i, v in enumerate(row):
+            t = "" if v is None else str(v)
+            nd = sum(c.isdigit() for c in t)
+            rule = nd < 5 and 0 < len(t) <= 20 and next(((h, k) for h, k in HDR if h.search(same_form(t))), None)
+            if rule:
+                head[i] = (t.strip(), rule[1])
+            elif i in head and nd >= 6:
+                name, fix = head[i]
+                bare = t[:-2] if re.fullmatch(r"\d+\.0", t) else t
+                if fix == "0" and re.fullmatch(r"1[016789]\d{7,8}", bare):
+                    t = "0" + bare
+                elif fix == 13 and re.fullmatch(r"\d{10,12}", bare):
+                    t = bare.zfill(13)
+                elif fix is None:
+                    t = f"{name} {bare}"
+            out.append(t)
+        yield n, " | ".join(out)
+
+
+TEXTLESS = "글자층이 없는 쪽 — 스캔 문서로 보임. OCR 하거나 눈으로 확인"
+UNREAD = {".hwp": "한글에서 HWPX로 저장해 다시", ".doc": "Word에서 .docx로 저장해 다시", ".xls": "엑셀에서 .xlsx로 저장해 다시",
+          ".ppt": "PowerPoint에서 .pptx로 저장해 다시", ".cell": "한셀에서 .xlsx로 저장해 다시",
+          ".eml": "email-appraisal 스킬로", ".msg": "email-appraisal 스킬로", ".mbox": "email-appraisal 스킬로"}
+
+
 def read_units(path: str):
-    """(위치, 텍스트) 단위로 읽는다. 위치는 행·셀·쪽 번호."""
+    """(위치, 텍스트) 단위로 읽는다. 위치는 행·셀·쪽 번호. 읽지 못하는 형식은 ValueError — 조용히 0건이 되지 않게."""
     ext = os.path.splitext(path)[1].lower()
-    if ext in (".txt", ".md"):
+    if ext in (".txt", ".md", ".log", ".json", ".xml", ".html", ".htm"):
         for i, line in enumerate(io.StringIO(read_text(path)), 1):
             yield f"{i}행", line
     elif ext in (".csv", ".tsv"):
         f = io.StringIO(read_text(path), newline="")
-        for i, row in enumerate(csv.reader(f, delimiter="\t" if ext == ".tsv" else ","), 1):
-            yield f"{i}행", " | ".join(row)
-    elif ext == ".xlsx":
+        for i, text in with_header(csv.reader(f, delimiter="\t" if ext == ".tsv" else ",")):
+            yield f"{i}행", text
+    elif ext in (".xlsx", ".xlsm"):
         import openpyxl
         wb = openpyxl.load_workbook(path, read_only=True, data_only=True)
         for ws in wb.worksheets:
-            for r, row in enumerate(ws.iter_rows(values_only=True), 1):
-                text = " | ".join("" if v is None else str(v) for v in row)
+            for r, text in with_header(ws.iter_rows(values_only=True)):
                 if text.strip(" |"):
                     yield f"{ws.title}!{r}행", text
+        with zipfile.ZipFile(path) as z:  # 칸 메모·글상자는 위에서 안 읽힌다
+            for name in sorted(n for n in z.namelist() if re.match(r"xl/(?:comments|threadedComments/|drawings/drawing)[^/]*\.xml$", n)
+                               or re.match(r"xl/comments/[^/]+\.xml$", n)):
+                yield ("메모" if "omment" in name else "글상자") + f"({os.path.basename(name)})", xml_text(z.read(name))
     elif ext == ".pdf":
         from pypdf import PdfReader
+        blank = []
         for i, page in enumerate(PdfReader(path).pages, 1):
-            yield f"{i}쪽", page.extract_text() or ""
-    elif ext == ".hwpx":
+            t = page.extract_text() or ""
+            if not t.strip():
+                blank.append(i)
+            yield f"{i}쪽", t
+        if blank:
+            raise ValueError(f"{TEXTLESS}: {len(blank)}쪽({', '.join(map(str, blank[:10]))}{' …' if len(blank) > 10 else ''})")
+    elif ext in (".hwpx", ".docx", ".docm", ".pptx", ".pptm"):
+        want = {".h": r"Contents/section[^/]*\.xml$", ".d": r"word/(?:document|header|footer|footnotes|endnotes|comments)\d*\.xml$",
+                ".p": r"ppt/(?:slides|notesSlides|comments)/[^/]+\.xml$"}[ext[:2]]
         with zipfile.ZipFile(path) as z:
-            for name in sorted(n for n in z.namelist() if n.startswith("Contents/section")):
-                xml = z.read(name).decode("utf-8", "replace")
-                yield name, re.sub(r"<[^>]+>", " ", xml)
+            names = sorted(n for n in z.namelist() if re.match(want, n))
+            if not names:
+                raise ValueError("본문을 찾지 못했습니다(암호·문서보안이 걸렸을 수 있음) — 직접 확인")
+            for name in names:
+                yield name, xml_text(z.read(name))
+    else:
+        raise ValueError(f"읽지 못하는 형식({ext or '확장자 없음'}) — " + (UNREAD.get(ext, "직접") + " 확인"))
 
 
 def iter_files(target: str):
@@ -225,6 +311,8 @@ def main() -> int:
         w.writerow(["파일", "위치", "유형", "가린 값", "검증", "문맥(가림)"])
         w.writerows(rows)
     hits = sum(1 for r in rows if r[2] != "읽기 실패")
+    if len(rows) > hits:
+        print("주의: '읽기 실패' 파일은 확인하지 않은 것입니다. 개인정보가 없다는 뜻이 아닙니다.", file=sys.stderr)
     print(f"탐지 {hits}건 · 읽기 실패 {len(rows) - hits}건 → {a.out}")
     return 1 if hits else 0
 
