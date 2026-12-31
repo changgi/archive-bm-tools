@@ -15,6 +15,7 @@ import io
 import os
 import re
 import sys
+import zipfile
 
 ALIAS = {"부서": ["부서", "처리과", "생산부서", "부서명"], "제목": ["기록물철제목", "철제목", "제목", "기록물철 제목"], "연도": ["생산연도", "생산년도"],
          "보존": ["보존기간"], "위치": ["보관위치", "위치", "보관장소"], "권": ["권수", "수량"], "쪽": ["쪽수"], "비밀": ["비밀구분", "비밀여부"]}
@@ -40,6 +41,24 @@ CHECK = [("1. 기본계획", "기관 청사 이전 추진계획(일정) 숙지",
 OLD_SHEETS = {".xls": "옛 엑셀(.xls)", ".xlsb": "엑셀 바이너리(.xlsb)", ".cell": "한셀(.cell)", ".ods": "ODS(.ods)"}
 
 
+def note_other_sheets(a, skip=("out", "outdir"), known=()):
+    """표는 첫 시트만 읽는다. 내용이 있는 시트가 더 있으면(부서별로 나눈 목록 등) 읽지 않았다고 알린다.
+    known: 이 이름의 시트가 있으면 그것을 골라 읽는 스크립트(앞 단계 결과 파일)라 알리지 않는다."""
+    for k, v in vars(a).items():
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if k in skip or not (isinstance(x, str) and x.lower().endswith((".xlsx", ".xlsm")) and os.path.isfile(x)):
+                continue
+            try:
+                with zipfile.ZipFile(x) as z:
+                    full = [n for n in z.namelist() if re.match(r"xl/worksheets/[^/]+\.xml$", n) and b"<row" in z.open(n).read(65536)]
+                    names = re.findall(r'<sheet [^>]*?name="([^"]*)"', z.read("xl/workbook.xml").decode("utf-8", "replace"))
+            except (OSError, KeyError, zipfile.BadZipFile):
+                continue
+            if len(full) > 1 and not set(known) & set(names):
+                print(f"주의: {x} — 첫 시트 '{names[0] if names else ''}'만 읽었습니다. 내용이 있는 시트가 {len(full)}개입니다"
+                      f"({', '.join(names[:8])}). 나머지는 점검하지 않았으니 한 시트로 합치거나 따로 저장해 돌리세요.", file=sys.stderr)
+
+
 def refuse_old_sheet(a):
     """표 입력을 열기 전에 확인한다 — openpyxl 은 .xlsx(zip)만 읽는다. 아니면 입력 오류(2)로 까닭을 알린다.
     · .xls·.cell·.xlsb·.ods 확장자
@@ -62,6 +81,7 @@ def refuse_old_sheet(a):
                     say(x, "암호가 걸린 엑셀(또는 이름만 바꾼 옛 .xls)이라 열 수 없습니다. 암호를 풀고"
                         if head.startswith(b"\xd0\xcf\x11\xe0") else
                         "문서보안(DRM)으로 잠겼거나 .xlsx 가 아닌 파일이라 열 수 없습니다. DRM 을 해제하고")
+    note_other_sheets(a)
     hook = sys.excepthook
 
     def _sheet_hook(t, e, tb):
@@ -156,7 +176,7 @@ def main() -> int:
     refuse_old_sheet(a)
     if a.list.lower().endswith((".xlsx", ".xlsm")):
         from openpyxl import load_workbook
-        rows = [["" if v is None else str(v).strip() for v in r] for r in load_workbook(a.list, read_only=True, data_only=True).active.iter_rows(values_only=True)]
+        rows = [["" if v is None else str(v).strip() for v in r] for r in load_workbook(a.list, read_only=True, data_only=True).worksheets[0].iter_rows(values_only=True)]
     else:
         rows = list(csv.reader(open_in(a.list)))
     head = [re.sub(r"\s", "", h) for h in rows[0]]
