@@ -23,6 +23,7 @@ import argparse
 import os
 import re
 import sys
+import zipfile
 
 ALIAS = {"시스템명": ["시스템명", "정보시스템명", "시스템"], "개요": ["시스템개요", "시스템 개요", "개요", "주요기능"],
          "데이터": ["데이터세트내용", "생성되는 데이터세트 내용", "데이터세트 내용", "보유데이터"], "부서": ["부서명", "담당부서", "기관명(부서명)"],
@@ -39,6 +40,24 @@ NO = lambda v: str(v or "").strip().upper() in ("N", "아니오", "X", "FALSE", 
 
 
 OLD_SHEETS = {".xls": "옛 엑셀(.xls)", ".xlsb": "엑셀 바이너리(.xlsb)", ".cell": "한셀(.cell)", ".ods": "ODS(.ods)"}
+
+
+def note_other_sheets(a, skip=("out", "outdir"), known=()):
+    """표는 첫 시트만 읽는다. 내용이 있는 시트가 더 있으면(부서별로 나눈 목록 등) 읽지 않았다고 알린다.
+    known: 이 이름의 시트가 있으면 그것을 골라 읽는 스크립트(앞 단계 결과 파일)라 알리지 않는다."""
+    for k, v in vars(a).items():
+        for x in (v if isinstance(v, (list, tuple)) else [v]):
+            if k in skip or not (isinstance(x, str) and x.lower().endswith((".xlsx", ".xlsm")) and os.path.isfile(x)):
+                continue
+            try:
+                with zipfile.ZipFile(x) as z:
+                    full = [n for n in z.namelist() if re.match(r"xl/worksheets/[^/]+\.xml$", n) and b"<row" in z.open(n).read(65536)]
+                    names = re.findall(r'<sheet [^>]*?name="([^"]*)"', z.read("xl/workbook.xml").decode("utf-8", "replace"))
+            except (OSError, KeyError, zipfile.BadZipFile):
+                continue
+            if len(full) > 1 and not set(known) & set(names):
+                print(f"주의: {x} — 첫 시트 '{names[0] if names else ''}'만 읽었습니다. 내용이 있는 시트가 {len(full)}개입니다"
+                      f"({', '.join(names[:8])}). 나머지는 점검하지 않았으니 한 시트로 합치거나 따로 저장해 돌리세요.", file=sys.stderr)
 
 
 def refuse_old_sheet(a):
@@ -63,6 +82,7 @@ def refuse_old_sheet(a):
                     say(x, "암호가 걸린 엑셀(또는 이름만 바꾼 옛 .xls)이라 열 수 없습니다. 암호를 풀고"
                         if head.startswith(b"\xd0\xcf\x11\xe0") else
                         "문서보안(DRM)으로 잠겼거나 .xlsx 가 아닌 파일이라 열 수 없습니다. DRM 을 해제하고")
+    note_other_sheets(a)
     hook = sys.excepthook
 
     def _sheet_hook(t, e, tb):

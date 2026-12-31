@@ -139,7 +139,7 @@ def main() -> int:
     if a.roles:
         if a.roles.lower().endswith((".xlsx", ".xlsm")):
             import openpyxl as _ox
-            rr = [["" if v is None else str(v).strip() for v in r] for r in _ox.load_workbook(a.roles, read_only=True, data_only=True).active.iter_rows(values_only=True)]
+            rr = [["" if v is None else str(v).strip() for v in r] for r in _ox.load_workbook(a.roles, read_only=True, data_only=True).worksheets[0].iter_rows(values_only=True)]
         else:
             import csv
             rr = list(csv.reader(open_in(a.roles)))

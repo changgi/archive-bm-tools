@@ -401,7 +401,7 @@ def cmd_batch(a):
     import argparse as _ap
     if a.list.lower().endswith((".xlsx", ".xlsm")):
         import openpyxl
-        rows = [["" if v is None else str(v).strip() for v in r] for r in openpyxl.load_workbook(a.list, read_only=True, data_only=True).active.iter_rows(values_only=True)]
+        rows = [["" if v is None else str(v).strip() for v in r] for r in openpyxl.load_workbook(a.list, read_only=True, data_only=True).worksheets[0].iter_rows(values_only=True)]
     else:
         rows = list(csv.reader(open_in(a.list)))
     rows = [r for r in rows if any(r)]

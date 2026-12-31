@@ -126,7 +126,51 @@ def main():
     shutil.rmtree(bag)
     run([S("transfer-reconcile", "scripts", "make_bag.py"), f"{t}/ok", bag])
     code, out = run([S("records-qa-gate", "scripts", "qa_gate.py"), f"{t}/산출/좋은목록.xlsx", "--source", f"{t}/원본목록.xlsx", "--manifest", f"{bag}/manifest-sha256.txt", "-o", f"{t}/산출/qa_good.md"])
-    check("검수 게이트: 올바른 목록 통과", code == 0, out.strip())
+    ok_gate1, out_gate1 = code == 0, out.strip()
+
+    # 5-1. 거짓 통과 막기: 행 0개·둘째(숨은) 시트의 비밀·빈 해시 목록은 실패, 윈도 줄바꿈 해시 목록은 통과, 원본에서 빠진 건은 알림
+    import hashlib as _hl
+    gh = ["관리번호", "제목", "생산기관", "생산일자", "공개구분", "보존기간", "근거"]
+    gr = ["A1", "계획", "총무과", "2020-01-02", "공개", "5년", "기준표"]
+
+    def book(name_, *sheets_):
+        w_ = openpyxl.Workbook()
+        w_.remove(w_.active)
+        for ti_, rows_ in sheets_:
+            x_ = w_.create_sheet(ti_)
+            for y_ in rows_:
+                x_.append(y_)
+            if ti_ == "숨김":
+                x_.sheet_state = "hidden"
+        w_.active = len(w_.worksheets) - 1 if len(w_.worksheets) == 2 and w_.worksheets[1].sheet_state == "visible" else 0
+        w_.save(f"{t}/{name_}.xlsx")
+        return f"{t}/{name_}.xlsx"
+    g0 = book("관문빈표", ("목록", [gh]))
+    g2 = book("관문두시트", ("총무과", [gh, gr]), ("기획과", [gh, ["B1", "Ⅱ급 비밀 작전", "기획과", "2020-01-02", "공개", "5년", "x"]]))
+    g3 = book("관문숨김", ("목록", [gh, gr]), ("숨김", [["메모"], ["대외비 표시"]]))
+    g1 = book("관문정상", ("목록", [gh, gr]))
+    gs = book("관문원본", ("목록", [["관리번호", "생산기관"], ["A1", "총무과"], ["A2", "총무과"]]))
+    os.makedirs(f"{t}/관문가방")
+    with open(f"{t}/관문가방/a.txt", "wb") as fh:
+        fh.write(b"x")
+    for n_, body_ in (("윈도.txt", _hl.sha256(b"x").hexdigest().upper() + " *a.txt\r\n"), ("빈.txt", "")):
+        with open(f"{t}/관문가방/{n_}", "w", newline="") as fh:
+            fh.write(body_)
+
+    def gate(*x_):
+        c_, _ = run([S("records-qa-gate", "scripts", "qa_gate.py"), *x_, "-o", f"{t}/산출/관문.md"])
+        return c_, open(f"{t}/산출/관문.md", encoding="utf-8").read()
+    gg = {"빈표": gate(g0), "두시트": gate(g2), "숨김": gate(g3), "정상": gate(g1), "윈도": gate(g1, "--manifest", f"{t}/관문가방/윈도.txt"),
+          "빈해시": gate(g1, "--manifest", f"{t}/관문가방/빈.txt"), "원본": gate(g1, "--source", gs)}
+    _, osh = run([S("records-schedule-check", "scripts", "schedule_check.py"), g2, "-o", f"{t}/산출/시트.xlsx"])
+    ok_gate2 = ({k_: v_[0] for k_, v_ in gg.items()} == {"빈표": 1, "두시트": 1, "숨김": 1, "정상": 0, "윈도": 0, "빈해시": 1, "원본": 0}
+                and "점검할 행이 없음" in gg["빈표"][1] and "기획과!2행 비밀 표시" in gg["두시트"][1] and "숨김!2행" in gg["숨김"][1]
+                and "해시 목록이 비어" in gg["빈해시"][1] and "이 표에 없는 관리번호 1건(A2)" in gg["원본"][1] and "'생산일자' 열이 한쪽에 없어" in gg["원본"][1]
+                and "첫 시트 '총무과'만" in osh)
+    # 첫 시트를 읽는다고 한 스크립트가 '마지막으로 보던 시트'(.active)를 읽지 않는지
+    act_ = [os.path.relpath(p_, ROOT) for p_ in glob.glob(S("*", "scripts", "*.py")) if re.search(r"load_workbook\([^)\n]*\)\.active\b", open(p_, encoding="utf-8").read())]
+    check("검수 게이트: 올바른 목록 통과, 거짓 통과 없음(행 0개·둘째 시트·숨은 시트의 비밀·빈 해시 목록), 윈도 해시 목록, 첫 시트만 읽었다는 알림",
+          ok_gate1 and ok_gate2 and not act_, f"{out_gate1} { {k_: v_[0] for k_, v_ in gg.items()} } {osh[-200:]} active={act_}")
 
     # 6. 문서번호 범위 펼치기
     xlsx(f"{t}/문서번호.xlsx", [["철관리번호", "구기록물문서번호"],

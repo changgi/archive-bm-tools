@@ -12,7 +12,7 @@
   진본성   --source를 주면 관리번호별 생산기관·생산일자가 원본 목록과 같은지
   무결성   --manifest를 주면 파일 해시가 manifest와 같은지
   신뢰성   '근거' 열이 있으면 비어 있는 행이 없는지
-  이용가능성 필수 열 빈칸, 공개구분 값(공개·부분공개·비공개), 비공개 사유의 호수(1~8호)와 구체 사유,
+  이용가능성 점검할 행이 있는지, 필수 열 빈칸, 공개구분 값(공개·부분공개·비공개), 비공개 사유의 호수(1~8호)와 구체 사유,
            '공개' 행에 개인정보 후보가 남아 있는지, 생산일자 형식
 종료 코드: 0 통과 · 1 실패 · 2 입력 오류
 """
@@ -112,18 +112,26 @@ def open_in(path):
     raise SystemExit(2)
 
 
-def read_table(path):
+def read_sheets(path):
+    """[(시트 이름, 머리글, [(실제 행 번호, {열: 값})])] — 엑셀은 숨은 시트까지 모두 읽는다."""
     ext = os.path.splitext(path)[1].lower()
     if ext == ".xlsx":
         import openpyxl
-        ws = openpyxl.load_workbook(path, read_only=True, data_only=True).worksheets[0]
-        rows = [["" if v is None else str(v).strip() for v in r] for r in ws.iter_rows(values_only=True)]
+        raw = [(ws.title, [["" if v is None else str(v).strip() for v in r] for r in ws.iter_rows(values_only=True)])
+               for ws in openpyxl.load_workbook(path, read_only=True, data_only=True).worksheets]
     else:
         with open_in(path) as f:
-            rows = [[c.strip() for c in r] for r in csv.reader(f)]
-    rows = [r for r in rows if any(r)]
-    head, body = rows[0], rows[1:]
-    return head, [dict(zip(head, r + [""] * (len(head) - len(r)))) for r in body]
+            raw = [("", [[c.strip() for c in r] for r in csv.reader(f)])]
+    out = []
+    for name, rows in raw:
+        rows = [(n, r) for n, r in enumerate(rows, 1) if any(r)]
+        if not rows:
+            continue
+        head = rows[0][1]
+        out.append((name, head, [(n, dict(zip(head, r + [""] * (len(head) - len(r))))) for n, r in rows[1:]]))
+    if not out:
+        raise ValueError(f"{path} — 내용이 없습니다(빈 파일이거나 빈 시트).")
+    return out
 
 
 def col(head, name):
@@ -155,22 +163,42 @@ def main() -> int:
     keep_text_cells()
 
     try:
-        head, rows = read_table(a.table)
+        sheets = read_sheets(a.table)
+        src_sheets = read_sheets(a.source) if a.source else []
     except Exception as e:
         print(f"입력 오류: {e}", file=sys.stderr)
         return 2
     fails = {"비밀 차단": [], "진본성": [], "무결성": [], "신뢰성": [], "이용가능성": []}
     note = []
 
+    # 점검할 표: 첫 시트와, 머리글이 같은 시트(부서별로 나눈 목록). 나머지 시트도 비밀 표시는 본다
+    head = sheets[0][1]
+    tables = [t for t in sheets if set(t[1]) == set(head)]
+    others = [t for t in sheets if set(t[1]) != set(head)]
+    many = len(tables) > 1
+    rows = [((f"{name}!" if many else "") + f"{n}행", x) for name, _, body in tables for n, x in body]
+    if not rows:
+        fails["이용가능성"].append("점검할 행이 없음 — 머리글만 있거나 다른 시트에 목록이 있음")
+    for name, h, body in others:
+        cells = [(1, c) for c in h] + [(n, v) for n, x in body for v in x.values()]
+        for n, v in cells:
+            m = SECRET_MARK_RX.search(v)
+            if m:
+                fails["비밀 차단"].append(f"{name}!{n}행 비밀 표시 발견: {m.group(0)}")
+        for c in (c for c in h if SECRET_COL_RX.search(c) and "비공개" not in c):
+            fails["비밀 차단"] += [f"{name}!{n}행 {c} = '{x[c]}' — 비밀기록물은 AI 처리 대상이 아님" for n, x in body if x[c].strip().lower() not in SECRET_EMPTY]
+    if others:
+        note.append(f"머리글이 다른 시트 {len(others)}개({', '.join(t[0] for t in others[:8])})는 비밀 표시만 보고 다른 점검은 하지 않음")
+
     # 비밀 차단: 비밀 구분 열 또는 비밀 표시
     secret_cols = [h for h in head if SECRET_COL_RX.search(h) and "비공개" not in h]
-    for i, r in enumerate(rows, 2):
+    for i, r in rows:
         for c in secret_cols:
             if r[c].strip().lower() not in SECRET_EMPTY:
-                fails["비밀 차단"].append(f"{i}행 {c} = '{r[c]}' — 비밀기록물은 AI 처리 대상이 아님")
+                fails["비밀 차단"].append(f"{i} {c} = '{r[c]}' — 비밀기록물은 AI 처리 대상이 아님")
         marks = {m.group(0) for v in r.values() for m in SECRET_MARK_RX.finditer(v)}
         if marks:
-            fails["비밀 차단"].append(f"{i}행 비밀 표시 발견: {', '.join(sorted(marks))}")
+            fails["비밀 차단"].append(f"{i} 비밀 표시 발견: {', '.join(sorted(marks))}")
 
     # 이용가능성: 필수 열
     for name in [s.strip() for s in a.required.split(",") if s.strip()]:
@@ -178,83 +206,104 @@ def main() -> int:
         if not c:
             fails["이용가능성"].append(f"필수 열 없음: {name}")
             continue
-        for i, r in enumerate(rows, 2):
+        for i, r in rows:
             if not r[c]:
-                fails["이용가능성"].append(f"{i}행 {c} 빈칸")
+                fails["이용가능성"].append(f"{i} {c} 빈칸")
 
     disc = col(head, "공개구분")
     reason = col(head, "비공개사유") or col(head, "비공개 사유")
     date = col(head, "생산일자")
-    for i, r in enumerate(rows, 2):
+    for i, r in rows:
         if disc and r[disc]:
             v = r[disc].replace(" ", "")
             if v not in DISCLOSURE:
-                fails["이용가능성"].append(f"{i}행 공개구분 값이 표준과 다름: '{r[disc]}'")
+                fails["이용가능성"].append(f"{i} 공개구분 값이 표준과 다름: '{r[disc]}'")
             elif v in ("부분공개", "비공개"):
                 txt = r.get(reason, "") if reason else ""
                 if not REASON_RX.search(txt):
-                    fails["이용가능성"].append(f"{i}행 {v}인데 정보공개법 제9조 호수(1~8호)가 없음")
+                    fails["이용가능성"].append(f"{i} {v}인데 정보공개법 제9조 호수(1~8호)가 없음")
                 elif len(REASON_RX.sub("", txt).strip(" ,·-()")) < 4:
-                    fails["이용가능성"].append(f"{i}행 비공개 사유가 호수뿐이고 구체 사유가 없음")
+                    fails["이용가능성"].append(f"{i} 비공개 사유가 호수뿐이고 구체 사유가 없음")
             elif v == "공개" and scan_text:
                 hits = scan_text(" | ".join(r.values()))
                 if hits:
                     kinds = ", ".join(sorted({h[0] for h in hits}))
-                    fails["이용가능성"].append(f"{i}행 '공개'인데 개인정보 후보 남음: {kinds}")
+                    fails["이용가능성"].append(f"{i} '공개'인데 개인정보 후보 남음: {kinds}")
         if date and r[date] and not DATE_RX.match(r[date]):
-            fails["이용가능성"].append(f"{i}행 생산일자 형식 확인 필요: '{r[date]}'")
+            fails["이용가능성"].append(f"{i} 생산일자 형식 확인 필요: '{r[date]}'")
     if not scan_text:
         note.append("pii-redact 스킬을 찾지 못해 개인정보 점검을 건너뜀")
 
     # 신뢰성: 근거 열
     ev = col(head, "근거")
     if ev:
-        for i, r in enumerate(rows, 2):
+        for i, r in rows:
             if not r[ev]:
-                fails["신뢰성"].append(f"{i}행 판단 근거 빈칸")
+                fails["신뢰성"].append(f"{i} 판단 근거 빈칸")
     else:
         note.append("'근거' 열이 없어 신뢰성(판단 근거) 점검을 건너뜀")
 
     # 진본성: 원본 목록 대조
     if a.source:
-        sh, srows = read_table(a.source)
+        sh = src_sheets[0][1]
+        srows = [x for t in src_sheets if set(t[1]) == set(sh) for _, x in t[2]]
         k_out, k_src = col(head, a.key), col(sh, a.key)
         if not (k_out and k_src):
             fails["진본성"].append(f"대조 키 열 '{a.key}'가 한쪽에 없음")
         else:
             src = {r[k_src]: r for r in srows}
-            for i, r in enumerate(rows, 2):
+            for name in ("생산기관", "생산일자"):
+                if not (col(head, name) and col(sh, name)):
+                    note.append(f"'{name}' 열이 한쪽에 없어 원본과 견주지 못함")
+            seen = {}
+            for i, r in rows:
+                if r[k_out] in seen and r[k_out]:
+                    fails["진본성"].append(f"{i} {r[k_out]}: {seen[r[k_out]]}과 {a.key}가 겹침")
+                seen.setdefault(r[k_out], i)
+            lost = [k for k in src if k and k not in seen]
+            if lost:
+                note.append(f"원본 목록에 있는데 이 표에 없는 {a.key} {len(lost)}건({', '.join(lost[:5])}{' …' if len(lost) > 5 else ''}) — 일부만 뽑은 표가 아니면 빠진 것")
+            for i, r in rows:
                 s = src.get(r[k_out])
                 if s is None:
-                    fails["진본성"].append(f"{i}행 {r[k_out]}: 원본 목록에 없음")
+                    fails["진본성"].append(f"{i} {r[k_out]}: 원본 목록에 없음")
                     continue
                 for name in ("생산기관", "생산일자"):
                     co, cs = col(head, name), col(sh, name)
                     if co and cs and r[co] != s[cs]:
-                        fails["진본성"].append(f"{i}행 {r[k_out]} {name} 불일치: '{r[co]}' ≠ 원본 '{s[cs]}'")
+                        fails["진본성"].append(f"{i} {r[k_out]} {name} 불일치: '{r[co]}' ≠ 원본 '{s[cs]}'")
     else:
         note.append("--source가 없어 진본성(원본 대조) 점검을 건너뜀")
 
     # 무결성: manifest 대조
     if a.manifest:
         base = a.data_dir or os.path.dirname(a.manifest)
+        listed = 0
         with open_in(a.manifest) as f:
             for line in f:
+                line = line.strip("\r\n")  # 윈도 줄바꿈의 \r 이 파일 이름에 붙지 않게
                 if not line.strip():
                     continue
-                digest, rel = line.rstrip("\n").split(maxsplit=1)
+                m = re.match(r"([0-9A-Fa-f]{64})\s+\*?(.+)$", line)  # '*'는 sha256sum -b 표시
+                if not m:
+                    fails["무결성"].append(f"해시 목록을 읽지 못한 줄: {line[:60]}")
+                    continue
+                digest, rel = m[1].lower(), m[2]
+                listed += 1
                 p = os.path.join(base, rel)
                 if not os.path.exists(p):
                     fails["무결성"].append(f"파일 없음: {rel}")
                 elif sha256(p) != digest:
                     fails["무결성"].append(f"해시 불일치: {rel}")
+        if not listed:
+            fails["무결성"].append("해시 목록이 비어 있음 — 대조한 파일이 없음")
     else:
         note.append("--manifest가 없어 무결성(해시) 점검을 건너뜀")
 
     total = sum(len(v) for v in fails.values())
     now = dt.datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
     lines = [f"# 검수 결과 — {'통과' if total == 0 else '실패'}", "",
-             f"- 대상: `{a.table}` ({len(rows)}행)", f"- 시각: {now}", f"- 실패 {total}건", "",
+             f"- 대상: `{a.table}` ({len(rows)}행{f', 시트 {len(tables)}개' if many else ''})", f"- 시각: {now}", f"- 실패 {total}건", "",
              "| 속성 | 실패 | 첫 항목 |", "| --- | --- | --- |"]
     for k, v in fails.items():
         lines.append(f"| {k} | {len(v)} | {v[0] if v else '—'} |")
